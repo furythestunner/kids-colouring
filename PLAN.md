@@ -23,7 +23,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 ## Themes
 - About 20 sheets per theme. First: Elsa, Cars, Bluey, Paw Patrol, Winnie the Pooh, Mickey & Minnie,
   Disney Princesses, Toy Story, Lion King.
-- Bluey is built in (works offline on first open). The rest live in a private repo; the app downloads new
+- A starter theme of original line art is built in (works offline on first open). Character sheets: the
+  user downloads them into inbox/<theme>/, tools/make_theme.py cleans them. Themes live in a private repo; the app downloads new
   themes itself on Wi-Fi.
 
 ## Odd cases
@@ -32,8 +33,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Every picture autosaves.
 
 ## Build order
-1. Pipeline test: cloud build + AltStore install of a test canvas app. ← current
-2. Free colouring, all tools, sparkle, colours, undo, eraser, autosave, gallery, Bluey built in.
+1. Pipeline test: cloud build + AltStore install of a test canvas app. Done.
+2. Free colouring, all tools, sparkle, colours, undo, eraser, autosave, gallery, starter theme. ← current
 3. Tap fill and assisted colouring.
 4. Dot connect.
 5. Theme download, the other 8 themes, sounds, save to Photos, parent lock.
