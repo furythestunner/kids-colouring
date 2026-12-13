@@ -1,0 +1,39 @@
+# Színező: kids colouring app for iPad (family use only)
+
+Agreed on 2026-12-13. Private: never App Store, never shared.
+
+## Target
+- iPad 6th generation, iPadOS 17.7.11 (deployment target iOS 17.0). Finger only.
+- Child aged 3.5, design for age 3 to 5. Icons only, no text. One child, no profiles.
+
+## Build and install
+- No Mac: GitHub Actions (macos-15 runner) builds an unsigned .ipa with XcodeGen + xcodebuild.
+- Install: AltStore Classic + AltServer on the Windows PC, free Apple ID. Auto-renew over Wi-Fi every 7 days.
+- Cost: 0 USD.
+
+## App
+- Flow: theme, then picture, then one of 4 game icons.
+- Game types: dot connect (dots made from each sheet's outline, default 1-10, parent can raise to 20),
+  tap fill, assisted colouring (paint stays in the area first touched), free colouring (no assist).
+- Tools: crayon, marker, pencil, glitter pen, rainbow pen, stickers.
+- Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
+- Colours: one colour button opens 24 swatches.
+- Also: undo, eraser, gallery (autosave), save to Photos, sounds. Parent lock: easy sum.
+
+## Themes
+- About 20 sheets per theme. First: Elsa, Cars, Bluey, Paw Patrol, Winnie the Pooh, Mickey & Minnie,
+  Disney Princesses, Toy Story, Lion King.
+- Bluey is built in (works offline on first open). The rest live in a private repo; the app downloads new
+  themes itself on Wi-Fi.
+
+## Odd cases
+- Download fails: keep current themes, retry next open, no message to the child.
+- Theme removed online: stays on the iPad until the parent deletes it.
+- Every picture autosaves.
+
+## Build order
+1. Pipeline test: cloud build + AltStore install of a test canvas app. ← current
+2. Free colouring, all tools, sparkle, colours, undo, eraser, autosave, gallery, Bluey built in.
+3. Tap fill and assisted colouring.
+4. Dot connect.
+5. Theme download, the other 8 themes, sounds, save to Photos, parent lock.

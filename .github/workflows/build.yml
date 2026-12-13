@@ -1,0 +1,47 @@
+name: Build iPad app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Colouring/**"
+      - "project.yml"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: |
+          curl -sSL -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          unzip -q xcodegen.zip -d "$RUNNER_TEMP/xcodegen"
+          echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned, AltStore signs it)
+        run: |
+          xcodebuild -project Colouring.xcodeproj -target Colouring \
+            -configuration Release -sdk iphoneos \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 40
+          test -d build/Release-iphoneos/Colouring.app
+
+      - name: Package .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/Colouring.app Payload/
+          zip -qry "Colouring-${{ github.run_number }}.ipa" Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Colouring-${{ github.run_number }}
+          path: Colouring-${{ github.run_number }}.ipa
+          retention-days: 30
