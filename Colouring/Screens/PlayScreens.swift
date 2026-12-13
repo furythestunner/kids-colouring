@@ -392,7 +392,7 @@ final class ScratchSurface: UIView {
 
     private func scratch(from a: CGPoint, to b: CGPoint) {
         guard let ctx else { return }
-        let radius: CGFloat = 52
+        let radius: CGFloat = 24 // a thin scratch: the picture takes a while to find
         ctx.saveGState()
         ctx.setBlendMode(.clear)
         ctx.setLineWidth(radius * 2)

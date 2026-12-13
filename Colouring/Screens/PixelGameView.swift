@@ -206,6 +206,13 @@ private struct PixelBoard: View {
                              (size.height - g * CGFloat(rows - 1) - 24) / CGFloat(rows)))
         let pitch = side + g
         let gridW = pitch * CGFloat(cols) - g, gridH = pitch * CGFloat(rows) - g
+        // Zoomed in, the window grows to the whole space between the rails; the grid stays centred in it.
+        let zoomed = zoom > 1.01
+        // The touch area is always the whole space (so finger points never jump); only the visible window grows.
+        let frameW = max(gridW, size.width - 24), frameH = max(gridH, size.height - 24)
+        let viewW = zoomed ? frameW : gridW, viewH = zoomed ? frameH : gridH
+        let gridSize = CGSize(width: gridW, height: gridH), window = CGSize(width: viewW, height: viewH)
+        let centre = CGSize(width: frameW, height: frameH)
         return VStack(spacing: g) {
             ForEach(0..<rows, id: \.self) { r in
                 HStack(spacing: g) {
@@ -218,8 +225,12 @@ private struct PixelBoard: View {
         .background(finished || picture.shaped ? Color.white : lineColour)
         .scaleEffect(zoom)
         .offset(shift)
-        .frame(width: gridW, height: gridH)
-        .clipped()
+        .frame(width: frameW, height: frameH)
+        .mask(Rectangle().frame(width: viewW, height: viewH))
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.white)
+            .frame(width: viewW + 24, height: viewH + 24))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(lineColour, lineWidth: finished ? 0 : 6)
+            .frame(width: viewW + 24, height: viewH + 24))
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -229,13 +240,13 @@ private struct PixelBoard: View {
                         if moveStart == nil { moveStart = value.location; baseShift = shift }
                         if let start = moveStart {
                             dragDelta = CGSize(width: value.location.x - start.x, height: value.location.y - start.y)
-                            updateShift(size: CGSize(width: gridW, height: gridH))
+                            updateShift(grid: gridSize, window: window, centre: centre)
                         }
                         return
                     }
                     // Screen point to grid point: undo the shift and the zoom around the centre.
-                    let x = (value.location.x - gridW / 2 - shift.width) / zoom + gridW / 2
-                    let y = (value.location.y - gridH / 2 - shift.height) / zoom + gridH / 2
+                    let x = (value.location.x - frameW / 2 - shift.width) / zoom + gridW / 2
+                    let y = (value.location.y - frameH / 2 - shift.height) / zoom + gridH / 2
                     let c = Int(x / pitch), r = Int(y / pitch)
                     guard x >= 0, y >= 0, c < cols, r < rows else { return }
                     touch(r * cols + c)
@@ -254,7 +265,7 @@ private struct PixelBoard: View {
                         lastCell = nil
                         if pinchShift == nil { pinchShift = shift; pinchPoint = value.startLocation }
                         zoom = min(4, max(1, baseZoom * value.magnification))
-                        updateShift(size: CGSize(width: gridW, height: gridH))
+                        updateShift(grid: gridSize, window: window, centre: centre)
                     }
                     .onEnded { _ in
                         pinchShift = nil
@@ -267,30 +278,29 @@ private struct PixelBoard: View {
                     })
         )
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.white))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(lineColour, lineWidth: finished ? 0 : 6))
         .scaleEffect(finished ? 1.03 : 1)
         .animation(.spring(response: 0.5, dampingFraction: 0.55), value: finished)
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: zoomed)
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("pixel-grid")
         .accessibilityValue(zoom > 1.01 ? "zoomed" : "")
     }
 
     /// One place sets the shift: the zoom around the pinch point, plus how far the fingers moved.
-    private func updateShift(size: CGSize) {
+    private func updateShift(grid: CGSize, window: CGSize, centre: CGSize) {
         var s = pinchShift ?? baseShift
         if let p = pinchPoint {
-            let px = p.x - size.width / 2, py = p.y - size.height / 2
+            let px = p.x - centre.width / 2, py = p.y - centre.height / 2
             let k = zoom / baseZoom
             s = CGSize(width: px - (px - s.width) * k, height: py - (py - s.height) * k)
         }
         shift = clampShift(CGSize(width: s.width + dragDelta.width, height: s.height + dragDelta.height),
-                           zoom: zoom, size: size)
+                           zoom: zoom, grid: grid, window: window)
     }
 
-    /// The zoomed grid may move only as far as its own edge.
-    private func clampShift(_ s: CGSize, zoom: CGFloat, size: CGSize) -> CGSize {
-        let maxX = (zoom - 1) * size.width / 2, maxY = (zoom - 1) * size.height / 2
+    /// The zoomed grid may move only until its edge reaches the window's edge.
+    private func clampShift(_ s: CGSize, zoom: CGFloat, grid: CGSize, window: CGSize) -> CGSize {
+        let maxX = max(0, (zoom * grid.width - window.width) / 2), maxY = max(0, (zoom * grid.height - window.height) / 2)
         return CGSize(width: min(maxX, max(-maxX, s.width)), height: min(maxY, max(-maxY, s.height)))
     }
 

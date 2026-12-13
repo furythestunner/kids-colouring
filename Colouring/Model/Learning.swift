@@ -286,6 +286,16 @@ enum StickerBook {
         UserDefaults.standard.set(list, forKey: key)
     }
 
+    /// Removes the stickers whose id starts with a prefix ("trace:" = traced digits and letters).
+    /// Returns how many went.
+    @discardableResult
+    static func remove(prefix: String) -> Int {
+        let list = items
+        let kept = list.filter { !$0.hasPrefix(prefix) }
+        UserDefaults.standard.set(kept, forKey: key)
+        return list.count - kept.count
+    }
+
     /// The sticker in slot n (0-based): the same one every time.
     static func emoji(_ slot: Int) -> String {
         let all = ["🦄", "🐱", "🐶", "🦋", "🌈", "🐰", "🦊", "🐢", "🐝", "🌸", "🍓", "🐳", "🦁", "🐼",
