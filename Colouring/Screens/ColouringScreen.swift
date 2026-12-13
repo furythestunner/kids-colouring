@@ -76,7 +76,7 @@ struct ColouringBoard: View {
 
     private var toolRail: some View {
         VStack(spacing: 12) {
-            ForEach(Tool.allCases) { tool in
+            ForEach(Tool.tools(for: controller.mode)) { tool in
                 toolButton(tool)
             }
             Spacer(minLength: 0)

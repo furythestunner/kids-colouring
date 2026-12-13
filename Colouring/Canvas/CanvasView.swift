@@ -7,6 +7,9 @@ final class CanvasView: UIView {
     var color: UIColor = Palette.uiColors[0]
     var stickerEmoji: String = Stickers.all[0]
     var onChange: (() -> Void)?
+    let mode: GameMode
+    /// The sheet's areas, built in the background for tap fill and assisted colouring.
+    private var regions: RegionMap?
 
     let canvasSize: CGSize
     private let surface: PaintSurface
@@ -37,11 +40,14 @@ final class CanvasView: UIView {
     private var dirtyRect: CGRect = .null
     private var glitterAtStart: [CGPoint] = []
     private var paintNeedsRefresh = false
+    private var strokeClip: (rect: CGRect, image: CGImage)?
+    private var strokeArea: Int32 = 0
     private var displayLink: CADisplayLink?
 
-    init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem]) {
+    init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode) {
         guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
         self.surface = surface
+        self.mode = mode
         self.canvasSize = CGSize(width: lineArt.width, height: lineArt.height)
         self.grain = SparkleArt.makeGrain(width: lineArt.width, height: lineArt.height)
         super.init(frame: .zero)
@@ -65,7 +71,17 @@ final class CanvasView: UIView {
         isAccessibilityElement = true
         accessibilityIdentifier = "canvas"
         accessibilityTraits = .allowsDirectInteraction
+
+        if mode == .tapFill || mode == .assisted {
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let map = RegionMap.build(lineArt: lineArt)
+                DispatchQueue.main.async { self?.regions = map }
+            }
+        }
     }
+
+    /// True once tap fill and assisted colouring can work (used by UI tests).
+    var areasReady: Bool { regions != nil }
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
@@ -144,6 +160,8 @@ final class CanvasView: UIView {
         let p = canvasPoint(touch)
         if tool == .sticker {
             placeSticker(at: p)
+        } else if mode == .tapFill {
+            fill(at: p)
         } else {
             beginStroke(at: p)
         }
@@ -162,6 +180,15 @@ final class CanvasView: UIView {
     // MARK: Strokes
 
     private func beginStroke(at p: CGPoint) {
+        strokeClip = nil
+        strokeArea = 0
+        if mode == .assisted, let map = regions {
+            // Paint stays inside the area the finger started in. No area (a thick black part): no paint.
+            let area = map.area(at: p)
+            guard area != 0, let clip = map.mask(for: area) else { return }
+            strokeArea = area
+            strokeClip = clip
+        }
         surface.beginStroke()
         lastPoint = p
         strokeDistance = 0
@@ -188,6 +215,8 @@ final class CanvasView: UIView {
     private func endStroke() {
         guard lastPoint != nil else { return }
         lastPoint = nil
+        strokeClip = nil
+        strokeArea = 0
         stopEmitter()
         undoStack.append(.paint(surface.patch(for: dirtyRect), glitter: glitterAtStart))
         glitterAtStart = []
@@ -205,6 +234,7 @@ final class CanvasView: UIView {
         dirtyRect = dirtyRect.union(box)
 
         ctx.saveGState()
+        if let clip = strokeClip { ctx.clip(to: clip.rect, mask: clip.image) }
         ctx.setLineWidth(w)
         ctx.setLineCap(.round)
         ctx.setLineJoin(.round)
@@ -276,8 +306,9 @@ final class CanvasView: UIView {
         while nextGlitterAt <= strokeDistance + len {
             let t = len > 0 ? min(max((nextGlitterAt - strokeDistance) / len, 0), 1) : 0
             let jitter = w * 0.4
-            glitterPoints.append(CGPoint(x: a.x + (b.x - a.x) * t + CGFloat.random(in: -jitter...jitter),
-                                         y: a.y + (b.y - a.y) * t + CGFloat.random(in: -jitter...jitter)))
+            let p = CGPoint(x: a.x + (b.x - a.x) * t + CGFloat.random(in: -jitter...jitter),
+                            y: a.y + (b.y - a.y) * t + CGFloat.random(in: -jitter...jitter))
+            if strokeArea == 0 || regions?.label(at: p) == strokeArea { glitterPoints.append(p) }
             nextGlitterAt += 22
         }
     }
@@ -286,12 +317,70 @@ final class CanvasView: UIView {
         guard !glitterPoints.isEmpty else { return }
         let dx = b.x - a.x, dy = b.y - a.y
         let len2 = dx * dx + dy * dy
+        let area = strokeArea
+        let map = regions
         glitterPoints.removeAll { p in
+            if area != 0, map?.label(at: p) != area { return false }
             var t: CGFloat = 0
             if len2 > 0 { t = min(max(((p.x - a.x) * dx + (p.y - a.y) * dy) / len2, 0), 1) }
             let cx = a.x + dx * t, cy = a.y + dy * t
             return hypot(p.x - cx, p.y - cy) <= radius
         }
+    }
+
+    // MARK: Tap fill
+
+    private func fill(at p: CGPoint) {
+        guard let map = regions else { return }
+        let area = map.area(at: p)
+        guard area != 0, let clip = map.mask(for: area) else { return }
+        let r = clip.rect
+        surface.beginStroke()
+        let glitterBefore = glitterPoints
+        let ctx = surface.context
+        ctx.saveGState()
+        ctx.clip(to: r, mask: clip.image)
+        switch tool {
+        case .eraser:
+            ctx.setBlendMode(.clear)
+            ctx.fill(r)
+            glitterPoints.removeAll { map.label(at: $0) == area }
+        case .rainbow:
+            let colors = stride(from: 0.0, through: 0.85, by: 0.85 / 6).map {
+                UIColor(hue: $0, saturation: 0.85, brightness: 0.97, alpha: 1).cgColor
+            }
+            if let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+                                         colors: colors as CFArray, locations: nil) {
+                ctx.drawLinearGradient(gradient, start: CGPoint(x: r.minX, y: r.minY),
+                                       end: CGPoint(x: r.maxX, y: r.maxY), options: [])
+            }
+        case .crayon:
+            if let mask = grainMask(for: r) { ctx.clip(to: mask.rect, mask: mask.image) }
+            ctx.setFillColor(color.withAlphaComponent(0.85).cgColor)
+            ctx.fill(r)
+        case .glitter:
+            ctx.setFillColor(color.cgColor)
+            ctx.fill(r)
+            let pixels = Int(map.pixelCount[Int(area)])
+            for _ in 0..<min(pixels / 60, 8000) {
+                let x = CGFloat.random(in: r.minX..<r.maxX), y = CGFloat.random(in: r.minY..<r.maxY)
+                let s = CGFloat.random(in: 1.5...3.5)
+                let light = CGFloat.random(in: 0...1) < 0.65
+                ctx.setFillColor(light ? UIColor(white: 1, alpha: 0.85).cgColor : UIColor(white: 0, alpha: 0.22).cgColor)
+                ctx.fillEllipse(in: CGRect(x: x - s, y: y - s, width: 2 * s, height: 2 * s))
+            }
+            let room = max(0, 4000 - glitterPoints.count)
+            glitterPoints += map.randomPoints(in: area, count: min(pixels / 700, room, 600))
+        default:
+            ctx.setFillColor(color.cgColor)
+            ctx.fill(r)
+        }
+        ctx.restoreGState()
+        undoStack.append(.paint(surface.patch(for: r), glitter: glitterBefore))
+        trimUndo()
+        refreshPaint()
+        if tool != .eraser { burst(at: p) }
+        onChange?()
     }
 
     // MARK: Stickers

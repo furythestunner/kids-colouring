@@ -12,6 +12,7 @@ final class ColouringController: ObservableObject {
     @Published private(set) var canUndo = false
 
     let canvas: CanvasView
+    let mode: GameMode
     private var meta: ArtworkMeta
     private let lineArt: CGImage
     private weak var store: ArtworkStore?
@@ -36,13 +37,17 @@ final class ColouringController: ObservableObject {
         guard let theme = library.theme(id: meta.themeID),
               let sheet = theme.sheet(id: meta.sheetID),
               let line = UIImage(contentsOfFile: theme.url(for: sheet.image).path)?.cgImage,
-              let canvas = CanvasView(lineArt: line, paint: paint, glitter: meta.glitter, stickers: meta.stickers)
+              let canvas = CanvasView(lineArt: line, paint: paint, glitter: meta.glitter, stickers: meta.stickers,
+                                      mode: meta.mode)
         else { return nil }
 
         self.meta = meta
         self.lineArt = line
         self.store = store
         self.canvas = canvas
+        self.mode = meta.mode
+        tool = meta.mode.startTool
+        lastColourTool = tool
         canvas.tool = tool
         canvas.color = Palette.uiColors[colourIndex]
         canvas.stickerEmoji = sticker

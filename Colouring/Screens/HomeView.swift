@@ -51,9 +51,11 @@ struct HomeView: View {
             // Small and pale on purpose: the parent area sits behind a sum anyway.
             Button { showParent = true } label: {
                 Image(systemName: "gearshape.fill")
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.8))
-                    .padding(14)
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 56, height: 56)
+                    .background(Circle().fill(Color.gray.opacity(0.55)))
+                    .padding(16)
             }
             .accessibilityIdentifier("parent")
         }

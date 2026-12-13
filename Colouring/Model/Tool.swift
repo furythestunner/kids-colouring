@@ -30,6 +30,11 @@ enum Tool: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The tool rail for a mode. Tap fill has no pencil: a thin pencil fill looks like the marker.
+    static func tools(for mode: GameMode) -> [Tool] {
+        mode == .tapFill ? [.marker, .crayon, .glitter, .rainbow, .eraser, .sticker] : allCases
+    }
+
     /// Tools that paint with the colour picked in the colour panel.
     var usesColour: Bool {
         switch self {
@@ -43,7 +48,10 @@ enum GameMode: String, Codable, CaseIterable, Hashable {
     case free, tapFill, assisted, dots
 
     /// Modes built so far. The mode picker appears once there is more than one.
-    static let available: [GameMode] = [.free]
+    static let available: [GameMode] = [.tapFill, .assisted, .free]
+
+    /// The tool a new picture starts with.
+    var startTool: Tool { self == .tapFill ? .marker : .crayon }
 
     var symbol: String {
         switch self {

@@ -21,6 +21,10 @@ final class ScreenshotTests: XCTestCase {
         shot("02-sheets")
 
         app.buttons["sheet-0"].tap()
+        let free = app.buttons["mode-free"]
+        XCTAssertTrue(free.waitForExistence(timeout: 5), "no mode picker")
+        shot("02b-mode-picker")
+        free.tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         shot("03-empty-canvas")
@@ -82,6 +86,58 @@ final class ScreenshotTests: XCTestCase {
             sleep(1)
             shot("12-parent-settings")
         }
+    }
+
+    /// Tap fill, then assisted colouring, on the first sheet.
+    func testModes() {
+        let fill = openSheet(mode: "mode-tapFill")
+        tap(fill, (0.50, 0.45))
+        pickColour(5)
+        tap(fill, (0.04, 0.50))
+        app.buttons["tool-crayon"].tap()
+        pickColour(9)
+        tap(fill, (0.86, 0.18))
+        app.buttons["tool-glitter"].tap()
+        pickColour(13)
+        tap(fill, (0.14, 0.84))
+        app.buttons["tool-rainbow"].tap()
+        tap(fill, (0.50, 0.12))
+        sleep(1)
+        shot("21-tap-fill")
+        app.buttons["back"].firstMatch.tap()
+        app.buttons["back"].firstMatch.tap()
+
+        let assisted = openSheet(mode: "mode-assisted")
+        draw(assisted, tool: "tool-crayon", from: (0.50, 0.45), to: (0.97, 0.50))
+        pickColour(2)
+        draw(assisted, tool: "tool-marker", from: (0.03, 0.10), to: (0.95, 0.92))
+        pickColour(17)
+        draw(assisted, tool: "tool-glitter", from: (0.45, 0.40), to: (0.05, 0.60))
+        sleep(1)
+        shot("22-assisted")
+    }
+
+    private func openSheet(mode: String) -> XCUIElement {
+        let theme = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-'")).firstMatch
+        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no theme card")
+        theme.tap()
+        app.buttons["sheet-0"].tap()
+        let pick = app.buttons[mode]
+        XCTAssertTrue(pick.waitForExistence(timeout: 5), "no \(mode)")
+        pick.tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
+        sleep(4) // the area map is built in the background
+        return canvas
+    }
+
+    private func pickColour(_ i: Int) {
+        app.buttons["colour-button"].tap()
+        app.buttons["swatch-\(i)"].tap()
+    }
+
+    private func tap(_ canvas: XCUIElement, _ at: (CGFloat, CGFloat)) {
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: at.0, dy: at.1)).tap()
     }
 
     private func draw(_ canvas: XCUIElement, tool: String, from a: (CGFloat, CGFloat), to b: (CGFloat, CGFloat)) {
