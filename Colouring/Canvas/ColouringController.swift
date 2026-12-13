@@ -49,14 +49,16 @@ final class ColouringController: ObservableObject {
         }
         // A new dot picture starts with the game; a saved one is already joined.
         var dotCount = 0
+        var partsGame = false
         if case .new = ref, meta.mode == .dots {
             dotCount = min(max(UserDefaults.standard.object(forKey: "dots.count") as? Int ?? 10, 5), 40)
         }
+        if case .new = ref, meta.mode == .parts { partsGame = true }
         guard let theme = library.theme(id: meta.themeID),
               let sheet = theme.sheet(id: meta.sheetID),
               let line = UIImage(contentsOfFile: theme.url(for: sheet.image).path)?.cgImage,
               let canvas = CanvasView(lineArt: line, paint: paint, glitter: meta.glitter, stickers: meta.stickers,
-                                      mode: meta.mode, dotCount: dotCount)
+                                      mode: meta.mode, dotCount: dotCount, partsGame: partsGame)
         else { return nil }
 
         self.meta = meta

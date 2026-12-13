@@ -63,7 +63,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var displayLink: CADisplayLink?
 
     init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode,
-          dotCount: Int = 0) {
+          dotCount: Int = 0, partsGame: Bool = false) {
         guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
         self.surface = surface
         self.mode = mode
@@ -99,7 +99,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         accessibilityIdentifier = "canvas"
         accessibilityTraits = .allowsDirectInteraction
 
-        if dotCount > 0 {
+        if dotCount > 0 || partsGame {
             // The picture stays hidden until the last dot: that is the surprise.
             dotsActive = true
             lineArtLayer.opacity = 0
@@ -109,9 +109,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 let map = RegionMap.build(lineArt: lineArt)
                 let gap = min(130, Self.dotRadius(for: dotCount) * 2.8)
                 let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: gap) ?? [] : []
+                let outlines = partsGame ? map?.bodyParts().outlines ?? [] : []
                 DispatchQueue.main.async {
                     self?.regions = map
                     if dotCount > 0 { self?.startDots(dots) }
+                    if partsGame { self?.startParts(outlines) }
                 }
             }
         }
@@ -160,7 +162,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var fitScale: CGFloat { min(bounds.width / canvasSize.width, bounds.height / canvasSize.height) }
 
     /// Scales the sheet to fit, times the zoom, and keeps it from sliding off the screen.
-    private func applyTransform(animated: Bool) {
+    private func applyTransform(animated: Bool, duration: CFTimeInterval = 0.25) {
         guard bounds.width > 0, bounds.height > 0 else { return }
         let s = fitScale * zoom
         let limitX = max(0, (canvasSize.width * s - bounds.width) / 2)
@@ -169,7 +171,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         pan.y = min(max(pan.y, -limitY), limitY)
         CATransaction.begin()
         if animated {
-            CATransaction.setAnimationDuration(0.25)
+            CATransaction.setAnimationDuration(duration)
+            CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeInEaseOut))
         } else {
             CATransaction.setDisableActions(true)
         }
@@ -179,6 +182,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
 
     @objc private func pinched(_ g: UIPinchGestureRecognizer) {
+        guard parts.isEmpty || !dotsActive else { return } // the part game zooms by itself
         let v = g.location(in: self)
         switch g.state {
         case .began:
@@ -206,7 +210,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     @objc private func moved(_ g: UIPanGestureRecognizer) {
         defer { g.setTranslation(.zero, in: self) }
-        guard pinchStart == nil, zoom > 1 else { return }
+        guard pinchStart == nil, zoom > 1, parts.isEmpty || !dotsActive else { return }
         let t = g.translation(in: self)
         pan.x += t.x
         pan.y += t.y
@@ -538,9 +542,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             finishDots(animated: false) // no usable outline: straight to colouring
             return
         }
-        dots = points
         dotRadius = Self.dotRadius(for: points.count)
         dotHitRadius = dotRadius * 2.4
+        setupDotLayers()
+        placeDots(points)
+    }
+
+    private func setupDotLayers() {
         dotsLayer.frame = CGRect(origin: .zero, size: canvasSize)
         container.insertSublayer(dotsLayer, below: emitter)
         for shape in [dotLines, rubberBand] {
@@ -555,6 +563,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         rubberBand.strokeColor = Self.dotPurple.withAlphaComponent(0.45).cgColor
         rubberBand.lineWidth = 12
         rubberBand.lineDashPattern = [26, 20]
+    }
+
+    /// Puts numbered dots on the sheet (the old ones go). Dot 1 is already joined.
+    private func placeDots(_ points: [CGPoint]) {
+        for d in dotLayers { d.removeFromSuperlayer() }
+        dotLayers = []
+        dots = points
         let fontSize = (dotRadius * 0.95).rounded()
         let font = UIFont.systemFont(ofSize: fontSize, weight: .heavy)
         for (i, p) in points.enumerated() {
@@ -562,7 +577,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             d.bounds = CGRect(x: 0, y: 0, width: dotRadius * 2, height: dotRadius * 2)
             d.position = p
             d.cornerRadius = dotRadius
-            d.borderWidth = 7
+            d.borderWidth = 7 * dotRadius / 46
             d.borderColor = Self.dotPurple.cgColor
             d.backgroundColor = UIColor.white.cgColor
             let t = CATextLayer()
@@ -571,7 +586,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             t.fontSize = fontSize
             t.alignmentMode = .center
             t.foregroundColor = UIColor.black.cgColor
-            t.contentsScale = 2
+            t.contentsScale = max(2, UIScreen.main.scale * fitScale * zoom * 1.2)
             t.frame = CGRect(x: 0, y: dotRadius - fontSize * 0.64, width: dotRadius * 2, height: fontSize * 1.28)
             d.addSublayer(t)
             dotsLayer.addSublayer(d)
@@ -636,20 +651,17 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     private func joinNextDot() {
         let i = reached
-        let path = dotLines.path.map { UIBezierPath(cgPath: $0) } ?? UIBezierPath()
-        if i > 0 {
-            path.move(to: dots[i - 1])
-            path.addLine(to: dots[i])
-        }
+        let lines = parts.isEmpty ? dotLines : partLines
+        let path = lines.path.map { UIBezierPath(cgPath: $0) } ?? UIBezierPath()
+        if i > 0 { addJoin(to: path, from: i - 1, to: i) }
         reached += 1
         if reached == dots.count {
             // The last dot closes the shape back to dot 1.
-            path.move(to: dots[i])
-            path.addLine(to: dots[0])
+            addJoin(to: path, from: i, to: 0)
         }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        dotLines.path = path.cgPath
+        lines.path = path.cgPath
         CATransaction.commit()
         let pop = CASpringAnimation(keyPath: "transform.scale")
         pop.fromValue = 1.6
@@ -660,12 +672,167 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         updateDotStyles()
         burst(at: dots[i], rainbow: true)
         Sound.dot(i % 20)
-        if reached == dots.count { finishDots(animated: true) }
+        if reached == dots.count {
+            if parts.isEmpty { finishDots(animated: true) } else { partDone() }
+        }
+    }
+
+    /// The line from one dot to the next: straight in the dot game, along the outline in the part game.
+    private func addJoin(to path: UIBezierPath, from a: Int, to b: Int) {
+        guard !parts.isEmpty, partIndex < parts.count else {
+            path.move(to: dots[a])
+            path.addLine(to: dots[b])
+            return
+        }
+        let part = parts[partIndex]
+        let count = part.edge.count
+        let start = part.dotIndex[a]
+        var end = part.dotIndex[b]
+        if end <= start { end += count }
+        path.move(to: part.edge[start % count])
+        var j = start + 4
+        while j < end {
+            path.addLine(to: part.edge[j % count])
+            j += 4
+        }
+        path.addLine(to: part.edge[end % count])
+    }
+
+    // MARK: Body-part dot game
+
+    /// One part of the picture: its outline (smoothed) and where its dots sit on it.
+    private struct Part {
+        let edge: [CGPoint]
+        let dotIndex: [Int]
+        let box: CGRect
+    }
+    private var parts: [Part] = []
+    private var partIndex = 0
+    private var partLines = CAShapeLayer()
+
+    private func startParts(_ outlines: [[CGPoint]]) {
+        parts = outlines.compactMap(Self.makePart)
+        guard !parts.isEmpty else {
+            finishDots(animated: false) // nothing to join: straight to colouring
+            return
+        }
+        setupDotLayers()
+        showPart(0)
+    }
+
+    /// Smooths the pixel-step outline and spreads 3 to 8 dots evenly along it, dot 1 at the top.
+    private static func makePart(_ raw: [CGPoint]) -> Part? {
+        let n = raw.count
+        guard n >= 24 else { return nil }
+        let r = 5
+        var edge: [CGPoint] = []
+        edge.reserveCapacity(n)
+        for i in 0..<n {
+            var x: CGFloat = 0, y: CGFloat = 0
+            for k in -r...r {
+                let p = raw[(i + k + n) % n]
+                x += p.x
+                y += p.y
+            }
+            edge.append(CGPoint(x: x / CGFloat(2 * r + 1), y: y / CGFloat(2 * r + 1)))
+        }
+        var length: CGFloat = 0
+        for i in 0..<n { length += hypot(edge[(i + 1) % n].x - edge[i].x, edge[(i + 1) % n].y - edge[i].y) }
+        let dotCount = min(8, max(3, Int(length / 320)))
+        let dotIndex = (0..<dotCount).map { $0 * n / dotCount }
+        var box = CGRect.null
+        for p in edge { box = box.union(CGRect(origin: p, size: .zero)) }
+        return Part(edge: edge, dotIndex: dotIndex, box: box)
+    }
+
+    /// Zooms to one part and puts its dots out. Earlier parts keep their purple lines.
+    private func showPart(_ i: Int) {
+        guard bounds.width > 0, bounds.height > 0 else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in self?.showPart(i) }
+            return
+        }
+        partIndex = i
+        let part = parts[i]
+        zoomTo(part.box)
+        // Dots, lines and the dashed line keep the same size on screen at every zoom.
+        dotRadius = 46 / zoom
+        dotHitRadius = dotRadius * 2.4
+        let lines = CAShapeLayer()
+        lines.frame = dotsLayer.bounds
+        lines.fillColor = Self.dotPurple.withAlphaComponent(0).cgColor
+        lines.strokeColor = Self.dotPurple.cgColor
+        lines.lineWidth = 16 / zoom
+        lines.lineCap = .round
+        lines.lineJoin = .round
+        dotsLayer.insertSublayer(lines, below: rubberBand)
+        partLines = lines
+        rubberBand.lineWidth = 12 / zoom
+        rubberBand.lineDashPattern = [NSNumber(value: Double(26 / zoom)), NSNumber(value: Double(20 / zoom))]
+        placeDots(part.dotIndex.map { part.edge[$0] })
+        updatePartsValue()
+    }
+
+    /// The part is closed: it fills softly, sparkles, then the next part comes (or the whole picture).
+    private func partDone() {
+        let part = parts[partIndex]
+        let closed = UIBezierPath()
+        closed.move(to: part.edge[0])
+        for j in stride(from: 4, to: part.edge.count, by: 4) { closed.addLine(to: part.edge[j]) }
+        closed.close()
+        let fill = CABasicAnimation(keyPath: "fillColor")
+        fill.fromValue = Self.dotPurple.withAlphaComponent(0).cgColor
+        fill.toValue = Self.dotPurple.withAlphaComponent(0.18).cgColor
+        fill.duration = 0.4
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        partLines.path = closed.cgPath
+        partLines.fillColor = Self.dotPurple.withAlphaComponent(0.18).cgColor
+        CATransaction.commit()
+        partLines.add(fill, forKey: "fill")
+        burst(at: CGPoint(x: part.box.midX, y: part.box.midY), rainbow: true)
+        Sound.twinkle.play()
+        for d in dotLayers { d.removeAnimation(forKey: "pulse") }
+        accessibilityValue = ""
+        let next = partIndex + 1
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            guard let self, self.dotsActive else { return }
+            if next < self.parts.count {
+                self.showPart(next)
+            } else {
+                self.finishDots(animated: true)
+            }
+        }
+    }
+
+    /// Fills the view with one part, with room around it. Never smaller than the whole sheet, at most 3x.
+    private func zoomTo(_ box: CGRect) {
+        let fit = fitScale
+        let target = min(bounds.width * 0.6 / max(box.width * fit, 1), bounds.height * 0.6 / max(box.height * fit, 1))
+        zoom = min(max(target, 1), 3)
+        let s = fit * zoom
+        pan = CGPoint(x: (canvasSize.width / 2 - box.midX) * s, y: (canvasSize.height / 2 - box.midY) * s)
+        applyTransform(animated: true, duration: 0.8)
+    }
+
+    /// For UI tests: this part's dots as fractions of the visible sheet, "x,y;x,y;...".
+    private func updatePartsValue() {
+        let frame = container.frame.intersection(bounds)
+        guard frame.width > 0, frame.height > 0 else { return }
+        accessibilityValue = dots.map { p -> String in
+            let v = container.convert(p, to: layer)
+            return String(format: "%.4f,%.4f", (v.x - frame.minX) / frame.width, (v.y - frame.minY) / frame.height)
+        }.joined(separator: ";")
     }
 
     /// All dots joined: the picture fades in with sparkles, and the tools come out for colouring.
     private func finishDots(animated: Bool) {
         dotsActive = false
+        if !parts.isEmpty {
+            // The part game ends zoomed out on the whole picture.
+            zoom = 1
+            pan = .zero
+            applyTransform(animated: animated, duration: 1.0)
+        }
         accessibilityValue = nil
         rubberBand.path = nil
         CATransaction.begin()

@@ -23,6 +23,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   fireworks), emoji animals drawn in code. The picture stays open.
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).
   Tap or swipe the matching squares; a wrong shape only wiggles. 12 original pictures, progress kept.
+- Part game (fifth game icon, simple sheets only: 2+ parts, at most 16 closed areas): the app splits the
+  sheet into its closed areas, zooms to one part at a time (highest big part first, then its neighbours),
+  and each part gets its own dots 1..n; the joined line follows the outline, so it curves.
 
 ## Themes
 - About 20 sheets per theme. First: Elsa, Cars, Bluey, Paw Patrol, Winnie the Pooh, Mickey & Minnie,

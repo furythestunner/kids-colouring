@@ -203,6 +203,41 @@ final class ScreenshotTests: XCTestCase {
         shot("29-gallery-after")
     }
 
+    /// Part game on the starter cat: it zooms to each part, and its dots join along the outline.
+    func testParts() {
+        let theme = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-'")).firstMatch
+        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no theme card")
+        theme.tap()
+        app.buttons["sheet-6"].tap()
+        let pick = app.buttons["mode-parts"]
+        XCTAssertTrue(pick.waitForExistence(timeout: 15), "no part game icon on the cat")
+        shot("40-parts-picker")
+        pick.tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
+        sleep(5)
+        var shown = 0
+        for part in 0..<10 {
+            let value = canvas.value as? String ?? ""
+            let dots = value.split(separator: ";").compactMap { pair -> CGVector? in
+                let c = pair.split(separator: ",")
+                guard c.count == 2, let x = Double(c[0]), let y = Double(c[1]) else { return nil }
+                return CGVector(dx: x, dy: y)
+            }
+            if dots.isEmpty { break }
+            shot("41-part-\(part)")
+            for (i, d) in dots.enumerated() where i > 0 {
+                canvas.coordinate(withNormalizedOffset: d).tap()
+                if part == 0 && i == dots.count / 2 { shot("41-part-0-halfway") }
+            }
+            shown += 1
+            sleep(2)
+        }
+        XCTAssertGreaterThanOrEqual(shown, 2, "fewer than 2 parts")
+        sleep(2)
+        shot("49-parts-done")
+    }
+
     /// Pixel game: the heart. Swipe every row with the first colour, then again with the second.
     func testPixel() {
         let card = app.buttons["pixel"]

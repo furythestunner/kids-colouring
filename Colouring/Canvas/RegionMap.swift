@@ -208,16 +208,7 @@ final class RegionMap {
         guard count >= 3 else { return [] }
 
         // 1. Background: the most common area number along the sheet border.
-        var tally: [Int32: Int] = [:]
-        for x in stride(from: 0, to: w, by: 8) {
-            tally[labels[x], default: 0] += 1
-            tally[labels[(h - 1) * w + x], default: 0] += 1
-        }
-        for y in stride(from: 0, to: h, by: 8) {
-            tally[labels[y * w], default: 0] += 1
-            tally[labels[y * w + w - 1], default: 0] += 1
-        }
-        guard let bg = tally.max(by: { $0.value < $1.value })?.key else { return [] }
+        guard let bg = backgroundLabel() else { return [] }
 
         // 2. The biggest piece of drawing (everything that is not background).
         var piece = [Int32](repeating: 0, count: n)
@@ -248,29 +239,7 @@ final class RegionMap {
         // 3. Walk around its outer edge (Moore neighbour tracing), clockwise from the top.
         func isIn(_ x: Int, _ y: Int) -> Bool { x >= 0 && y >= 0 && x < w && y < h && piece[y * w + x] == best }
         guard let first = piece.firstIndex(of: best) else { return [] }
-        let dirs: [(Int, Int)] = [(-1, 0), (-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1)]
-        let sx = first % w, sy = first / w
-        var cx = sx, cy = sy, back = 0, steps = 0
-        var edge: [CGPoint] = [CGPoint(x: cx, y: cy)]
-        repeat {
-            var moved = false
-            for k in 1...8 {
-                let d = (back + k) % 8
-                let nx = cx + dirs[d].0, ny = cy + dirs[d].1
-                guard isIn(nx, ny) else { continue }
-                let pd = (back + k - 1) % 8
-                let px = cx + dirs[pd].0, py = cy + dirs[pd].1
-                cx = nx
-                cy = ny
-                back = dirs.firstIndex { $0.0 == px - cx && $0.1 == py - cy } ?? 0
-                edge.append(CGPoint(x: cx, y: cy))
-                moved = true
-                break
-            }
-            steps += 1
-            if !moved { break }
-        } while !(cx == sx && cy == sy) && steps < 4 * n
-        if edge.count > 1, edge.last == edge.first { edge.removeLast() }
+        let edge = traceEdge(startX: first % w, startY: first / w, maxSteps: 4 * n, isIn: isIn)
         guard edge.count > count * 4 else { return [] }
 
         // 4. Keep the corners: simplify the edge until about `count` points are left.
@@ -338,6 +307,177 @@ final class RegionMap {
             if mid < picked[at] { picked.sort() }
         }
         return picked.count >= 3 ? picked.map { edge[$0] } : []
+    }
+
+    /// The most common area number along the sheet border: the paper around the drawing.
+    private func backgroundLabel() -> Int32? {
+        let w = width, h = height
+        var tally: [Int32: Int] = [:]
+        for x in stride(from: 0, to: w, by: 8) {
+            tally[labels[x], default: 0] += 1
+            tally[labels[(h - 1) * w + x], default: 0] += 1
+        }
+        for y in stride(from: 0, to: h, by: 8) {
+            tally[labels[y * w], default: 0] += 1
+            tally[labels[y * w + w - 1], default: 0] += 1
+        }
+        return tally.max(by: { $0.value < $1.value })?.key
+    }
+
+    /// Walks around the outer edge of a shape (Moore neighbour tracing), clockwise.
+    /// The start must be the shape's first pixel in reading order (top row, leftmost).
+    private func traceEdge(startX sx: Int, startY sy: Int, maxSteps: Int, isIn: (Int, Int) -> Bool) -> [CGPoint] {
+        let dirs: [(Int, Int)] = [(-1, 0), (-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1)]
+        var cx = sx, cy = sy, back = 0, steps = 0
+        var edge: [CGPoint] = [CGPoint(x: cx, y: cy)]
+        repeat {
+            var moved = false
+            for k in 1...8 {
+                let d = (back + k) % 8
+                let nx = cx + dirs[d].0, ny = cy + dirs[d].1
+                guard isIn(nx, ny) else { continue }
+                let pd = (back + k - 1) % 8
+                let px = cx + dirs[pd].0, py = cy + dirs[pd].1
+                cx = nx
+                cy = ny
+                back = dirs.firstIndex { $0.0 == px - cx && $0.1 == py - cy } ?? 0
+                edge.append(CGPoint(x: cx, y: cy))
+                moved = true
+                break
+            }
+            steps += 1
+            if !moved { break }
+        } while !(cx == sx && cy == sy) && steps < maxSteps
+        if edge.count > 1, edge.last == edge.first { edge.removeLast() }
+        return edge
+    }
+
+    // MARK: Body-part dot game
+
+    /// The parts of a picture for the body-part dot game, in drawing order.
+    struct BodyParts {
+        /// Outer edge of each part, along the middle of its line, clockwise from its top.
+        let outlines: [[CGPoint]]
+        /// Closed areas of at least 0.05% of the sheet. Many areas mean a busy picture.
+        let areaCount: Int
+        /// Simple enough for the game: at least 2 parts and at most 16 areas.
+        var isSimple: Bool { outlines.count >= 2 && areaCount <= 16 }
+    }
+
+    /// Splits the picture into its closed areas and puts them in drawing order: first the highest big
+    /// part (usually the head), then always a neighbour of what is drawn, the highest first (ears, then body).
+    /// Small pieces and pieces inside another piece (eyes, wheel hubs, a belly) are left out.
+    /// Slow (it walks the whole sheet): call off the main thread.
+    func bodyParts(maxParts: Int = 8) -> BodyParts {
+        let w = width, h = height, n = w * h
+        let none = BodyParts(outlines: [], areaCount: 0)
+        guard pixelCount.count > 1, let bg = backgroundLabel() else { return none }
+
+        // 1. Candidates: areas of at least 0.25% of the sheet that do not touch its border.
+        var areaCount = 0
+        var cand: [Int32] = []
+        for li in 1..<pixelCount.count where Int32(li) != bg {
+            let size = Int(pixelCount[li])
+            if size * 2000 >= n { areaCount += 1 }
+            guard size * 400 >= n else { continue }
+            if minX[li] == 0 || minY[li] == 0 || Int(maxX[li]) == w - 1 || Int(maxY[li]) == h - 1 { continue }
+            cand.append(Int32(li))
+        }
+
+        // 2. Drop pieces that sit inside a bigger piece.
+        func sample(_ l: Int32) -> (x: Int, y: Int)? {
+            let li = Int(l)
+            let y0 = Int(minY[li]), y1 = Int(maxY[li]), x0 = Int(minX[li]), x1 = Int(maxX[li])
+            for y in y0...y1 {
+                let row = y * w
+                for x in x0...x1 where labels[row + x] == l { return (x, y) }
+            }
+            return nil
+        }
+        var nested = Set<Int32>()
+        for a in cand {
+            let ai = Int(a)
+            let box = bounds(of: a)
+            let inner = cand.filter { b in
+                b != a && pixelCount[Int(b)] < pixelCount[ai] && box.contains(bounds(of: b))
+            }
+            guard !inner.isEmpty else { continue }
+            // Flood the box from its rim over everything that is not area a: what is left over is inside a.
+            let x0 = Int(minX[ai]), y0 = Int(minY[ai])
+            let bw = Int(maxX[ai]) - x0 + 1, bh = Int(maxY[ai]) - y0 + 1
+            var outside = [Bool](repeating: false, count: bw * bh)
+            var stack: [Int] = []
+            func push(_ x: Int, _ y: Int) {
+                let k = y * bw + x
+                if !outside[k], labels[(y0 + y) * w + x0 + x] != a {
+                    outside[k] = true
+                    stack.append(k)
+                }
+            }
+            for x in 0..<bw { push(x, 0); push(x, bh - 1) }
+            for y in 0..<bh { push(0, y); push(bw - 1, y) }
+            while let k = stack.popLast() {
+                let x = k % bw, y = k / bw
+                if x > 0 { push(x - 1, y) }
+                if x < bw - 1 { push(x + 1, y) }
+                if y > 0 { push(x, y - 1) }
+                if y < bh - 1 { push(x, y + 1) }
+            }
+            for b in inner {
+                guard let p = sample(b) else { continue }
+                let x = p.x - x0, y = p.y - y0
+                if x >= 0, y >= 0, x < bw, y < bh, !outside[y * bw + x] { nested.insert(b) }
+            }
+        }
+        cand.removeAll { nested.contains($0) }
+
+        // 3. Keep the biggest parts: at least 3% of the biggest one, at most maxParts.
+        guard let biggest = cand.map({ Int(pixelCount[Int($0)]) }).max() else {
+            return BodyParts(outlines: [], areaCount: areaCount)
+        }
+        cand = cand.filter { Int(pixelCount[Int($0)]) * 100 >= biggest * 3 }
+        cand = Array(cand.sorted { pixelCount[Int($0)] > pixelCount[Int($1)] }.prefix(maxParts))
+
+        // 4. Order: the highest big part first, then neighbours, the highest first.
+        var centreY: [Int32: CGFloat] = [:]
+        for l in cand {
+            let li = Int(l)
+            var sum = 0, count = 0
+            for y in Int(minY[li])...Int(maxY[li]) {
+                let row = y * w
+                for x in Int(minX[li])...Int(maxX[li]) where labels[row + x] == l {
+                    sum += y
+                    count += 1
+                }
+            }
+            centreY[l] = CGFloat(sum) / CGFloat(max(count, 1))
+        }
+        let big = cand.filter { Int(pixelCount[Int($0)]) * 5 >= biggest }
+        guard let first = big.min(by: { centreY[$0, default: 0] < centreY[$1, default: 0] }) else {
+            return BodyParts(outlines: [], areaCount: areaCount)
+        }
+        var order = [first]
+        var left = cand.filter { $0 != first }
+        let pad = 0.02 * CGFloat(max(w, h))
+        while !left.isEmpty {
+            let touching = left.filter { l in
+                order.contains { bounds(of: $0).insetBy(dx: -pad, dy: -pad).intersects(bounds(of: l)) }
+            }
+            let pool = touching.isEmpty ? left : touching
+            guard let pick = pool.min(by: { centreY[$0, default: 0] < centreY[$1, default: 0] }) else { break }
+            order.append(pick)
+            left.removeAll { $0 == pick }
+        }
+
+        // 5. The outer edge of each part, from its top.
+        let outlines = order.compactMap { l -> [CGPoint]? in
+            guard let start = sample(l) else { return nil }
+            let edge = traceEdge(startX: start.x, startY: start.y, maxSteps: 4 * n) { x, y in
+                x >= 0 && y >= 0 && x < w && y < h && labels[y * w + x] == l
+            }
+            return edge.count >= 24 ? edge : nil
+        }
+        return BodyParts(outlines: outlines, areaCount: areaCount)
     }
 
     /// Random points inside one area, for glitter twinkles.

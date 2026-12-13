@@ -64,9 +64,9 @@ enum Tool: String, CaseIterable, Identifiable {
 }
 
 enum GameMode: String, Codable, CaseIterable, Hashable {
-    case free, tapFill, assisted, dots
+    case free, tapFill, assisted, dots, parts
 
-    /// Modes built so far. The mode picker appears once there is more than one.
+    /// Modes for every sheet. The part game is added only on simple sheets (see PartsCheck).
     static let available: [GameMode] = [.tapFill, .assisted, .dots, .free]
 
     /// Short Hungarian label under the mode button, for the parent.
@@ -76,6 +76,7 @@ enum GameMode: String, Codable, CaseIterable, Hashable {
         case .tapFill: return "Kitöltés"
         case .assisted: return "Vonalon belül"
         case .dots: return "Pontösszekötő"
+        case .parts: return "Részenként"
         }
     }
 
@@ -88,6 +89,7 @@ enum GameMode: String, Codable, CaseIterable, Hashable {
         case .tapFill: return "drop.fill"
         case .assisted: return "paintbrush.pointed.fill"
         case .dots: return "point.3.connected.trianglepath.dotted"
+        case .parts: return "plus.magnifyingglass"
         }
     }
 }

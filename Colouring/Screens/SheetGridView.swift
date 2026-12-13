@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The pictures of one theme. Tapping a picture opens it (mode picker once there are more modes).
 struct SheetGridView: View {
@@ -6,6 +7,8 @@ struct SheetGridView: View {
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var router: Router
     @State private var pickingFor: SheetInfo?
+    /// True when the open sheet is simple enough for the part game (the fifth icon).
+    @State private var partsOK = false
 
     private let columns = [GridItem(.adaptive(minimum: 210), spacing: 24)]
 
@@ -41,6 +44,7 @@ struct SheetGridView: View {
         .overlay {
             if let sheet = pickingFor, let theme = library.theme(id: themeID) {
                 ModePicker(
+                    modes: GameMode.available + (partsOK ? [.parts] : []),
                     onPick: { mode in
                         pickingFor = nil
                         router.go(.colouring(.new(themeID: theme.id, sheetID: sheet.id, mode: mode)))
@@ -55,31 +59,65 @@ struct SheetGridView: View {
             router.go(.colouring(.new(themeID: theme.id, sheetID: sheet.id, mode: GameMode.available[0])))
         } else {
             pickingFor = sheet
+            partsOK = PartsCheck.cached(theme: theme.id, sheet: sheet.id) ?? false
+            let url = theme.url(for: sheet.image)
+            Task {
+                let ok = await PartsCheck.run(theme: theme.id, sheet: sheet.id, url: url)
+                if pickingFor?.id == sheet.id {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { partsOK = ok }
+                }
+            }
         }
     }
 }
 
-/// Four big game icons. Only modes that are built show up.
+/// Big game icons: four for every sheet, a fifth (part game) on simple sheets.
 struct ModePicker: View {
+    let modes: [GameMode]
     let onPick: (GameMode) -> Void
     let onClose: () -> Void
 
     var body: some View {
         ZStack {
             Color.black.opacity(0.3).ignoresSafeArea().onTapGesture(perform: onClose)
-            HStack(spacing: 28) {
-                ForEach(GameMode.available, id: \.self) { mode in
+            HStack(spacing: modes.count > 4 ? 20 : 28) {
+                ForEach(modes, id: \.self) { mode in
                     VStack(spacing: 8) {
-                        RoundIconButton(symbol: mode.symbol, size: 130, fill: .purple) { onPick(mode) }
+                        RoundIconButton(symbol: mode.symbol, size: modes.count > 4 ? 110 : 130,
+                                        fill: mode == .parts ? Color(red: 0.25, green: 0.6, blue: 0.95) : .purple) {
+                            onPick(mode)
+                        }
                             .accessibilityIdentifier("mode-\(mode.rawValue)")
                         Text(mode.label)
                             .font(.system(size: 16, weight: .semibold, design: .rounded))
                             .foregroundStyle(Color(white: 0.35))
                     }
+                    .transition(.scale.combined(with: .opacity))
                 }
             }
             .padding(36)
             .background(RoundedRectangle(cornerRadius: 40).fill(Color.white))
         }
+    }
+}
+
+/// Is a sheet simple enough for the part game? Worked out once per sheet, off the main thread, then kept.
+enum PartsCheck {
+    private static func key(_ theme: String, _ sheet: String) -> String { "parts.simple.v1.\(theme).\(sheet)" }
+
+    static func cached(theme: String, sheet: String) -> Bool? {
+        UserDefaults.standard.object(forKey: key(theme, sheet)) as? Bool
+    }
+
+    static func run(theme: String, sheet: String, url: URL) async -> Bool {
+        if let known = cached(theme: theme, sheet: sheet) { return known }
+        let path = url.path
+        let ok = await Task.detached(priority: .userInitiated) { () -> Bool in
+            guard let line = UIImage(contentsOfFile: path)?.cgImage,
+                  let map = RegionMap.build(lineArt: line) else { return false }
+            return map.bodyParts().isSimple
+        }.value
+        UserDefaults.standard.set(ok, forKey: key(theme, sheet))
+        return ok
     }
 }

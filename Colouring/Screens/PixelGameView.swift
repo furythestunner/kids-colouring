@@ -190,6 +190,7 @@ private struct PixelBoard: View {
         .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(lineColour, lineWidth: finished ? 0 : 6))
         .scaleEffect(finished ? 1.03 : 1)
         .animation(.spring(response: 0.5, dampingFraction: 0.55), value: finished)
+        .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("pixel-grid")
     }
 
@@ -211,6 +212,7 @@ private struct PixelBoard: View {
             }
         }
         .frame(width: side, height: side)
+        .background(Color.white)
         .modifier(Shake(shakes: CGFloat(shakes[i] ?? 0)))
     }
 
