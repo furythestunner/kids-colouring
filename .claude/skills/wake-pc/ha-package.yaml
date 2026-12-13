@@ -1,0 +1,85 @@
+# Home Assistant package for /wake-pc: save it as /config/packages/claude_wake.yaml.
+# Needs, once:
+# - packages turned on in configuration.yaml:  homeassistant:  packages: !include_dir_named packages
+# - in /config/secrets.yaml (the token: GitHub, Settings, Developer settings, Fine-grained tokens; only the repo that
+#   holds the wake issue; Repository permissions, Issues: Read and write):
+#     claude_wake_auth: "Bearer github_pat_..."
+# - OWNER/REPO/NUMBER (twice): the wake issue, the same as WAKE_PC_ISSUE in the cloud environment.
+# - the names marked FILL IN: your PC's Wake-on-LAN switch (on = the PC answers ping) and how you wake it.
+# Then a Core restart (rest and rest_command are read at start).
+# How: every 15 s the sensor reads the issue's comments of the last 10 minutes (one request; GitHub allows 5,000 an
+# hour per token, and only the home's own IP is used). A new "wake" comment starts the automation, which wakes the
+# PC and answers with an "up" or "fail" comment. Nothing at home is open to the internet.
+
+rest:
+  - resource_template: >-
+      https://api.github.com/repos/OWNER/REPO/issues/NUMBER/comments?per_page=100&since={{
+      (utcnow() - timedelta(minutes=10)).strftime('%Y-%m-%dT%H:%M:%SZ') }}
+    scan_interval: 15
+    timeout: 10
+    headers:
+      Authorization: !secret claude_wake_auth
+      Accept: application/vnd.github+json
+      X-GitHub-Api-Version: "2022-11-28"
+    sensor:
+      - name: Claude wake request
+        unique_id: claude_wake_request
+        # The id of the newest comment whose first line is "wake" (a tool may add a footer below it), or "none".
+        value_template: >-
+          {% set w = value_json | default([], true) | selectattr('body', 'defined')
+             | selectattr('body', 'match', '(?i)^wake\s*($|\n)') | list %}
+          {{ w[-1].id if w else 'none' }}
+
+rest_command:
+  claude_wake_reply:
+    url: https://api.github.com/repos/OWNER/REPO/issues/NUMBER/comments
+    method: post
+    headers:
+      Authorization: !secret claude_wake_auth
+      Accept: application/vnd.github+json
+      X-GitHub-Api-Version: "2022-11-28"
+    content_type: application/json
+    payload: '{"body": "{{ message }}"}'
+
+automation:
+  - id: claude_wake_pc_github
+    alias: Claude wake PC (GitHub)
+    description: A cloud Claude session asks for the PC; wake it and answer "up" when Windows and Claude run.
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: sensor.claude_wake_request
+        not_from: [unavailable, unknown]
+        not_to: [unavailable, unknown, none]
+    actions:
+      - if:
+          - condition: state
+            entity_id: switch.desktop_pc          # FILL IN: the PC's Wake-on-LAN switch
+            state: "on"
+        then:
+          - action: rest_command.claude_wake_reply
+            data:
+              message: up
+          - stop: PC already on
+      - action: switch.turn_on                    # FILL IN: or your own wake script
+        target:
+          entity_id: switch.desktop_pc
+      - wait_for_trigger:
+          - trigger: state
+            entity_id: switch.desktop_pc          # FILL IN: the same switch
+            to: "on"
+        timeout: "00:04:00"
+        continue_on_timeout: true
+      - if:
+          - condition: template
+            value_template: "{{ wait.trigger is none }}"
+        then:
+          - action: rest_command.claude_wake_reply
+            data:
+              message: fail
+          - stop: PC did not wake
+      - delay: "00:01:00"                         # Windows login and Claude start
+      - action: rest_command.claude_wake_reply
+        data:
+          message: up
