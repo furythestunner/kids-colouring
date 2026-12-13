@@ -454,6 +454,7 @@ final class ScreenshotTests: XCTestCase {
                 i = j
             }
             if stroke == 0 { shot(halfwayShot) }
+            sleep(1) // the last stroke swaps the board for the reward; let that finish before looking again
         }
     }
 
