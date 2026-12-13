@@ -289,7 +289,8 @@ final class RegionMap {
             keep[0] = true
             keep[far] = true
             var ranges = [(0, far), (far, ring.count - 1)]
-            while let (a, b) = ranges.popLast() {
+            while let range = ranges.popLast() {
+                let (a, b) = range
                 guard b - a > 1 else { continue }
                 var worst = 0.0 as CGFloat, at = -1
                 for i in (a + 1)..<b {
