@@ -242,7 +242,9 @@ struct TraceView: View {
     private func traceValue(_ g: Glyph, origin: CGPoint, scale: CGFloat, size: CGSize) -> String {
         guard strokeIndex < g.strokes.count, size.width > 0, size.height > 0 else { return "" }
         let stroke = g.strokes[strokeIndex]
-        return stride(from: 0, to: stroke.count, by: 4).map { i -> String in
+        var picks = Array(stride(from: 0, to: stroke.count, by: 4))
+        if let last = picks.last, last != stroke.count - 1 { picks.append(stroke.count - 1) }
+        return picks.map { i -> String in
             let p = stroke[i]
             return String(format: "%.4f,%.4f", (origin.x + p.x * scale) / size.width, (origin.y + p.y * scale) / size.height)
         }.joined(separator: ";")
