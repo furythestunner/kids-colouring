@@ -73,6 +73,11 @@ struct ParentSettings: View {
     @EnvironmentObject private var sync: ThemeSync
     @AppStorage("dots.count") private var dotsCount = 10
     @AppStorage("sound.on") private var soundOn = true
+    @AppStorage("voice.on") private var voiceOn = true
+    @AppStorage("music.on") private var musicOn = true
+    @AppStorage("music.volume") private var musicVolume = 0.18
+    @AppStorage("pixel.keys") private var pixelKeys = PixelKeys.shapes.rawValue
+    @AppStorage("hand.left") private var leftHanded = false
     @StateObject private var update = UpdateCheck()
     @Environment(\.openURL) private var openURL
 
@@ -100,12 +105,39 @@ struct ParentSettings: View {
                 }
                 Section("Hangok") {
                     Toggle("Hangeffektek", isOn: $soundOn)
-                    Text("A némító kapcsoló és a hangerő gombok is hatnak rájuk.")
+                    Toggle("Beszéd (számok, betűk, színek)", isOn: $voiceOn)
+                        .accessibilityIdentifier("voice-on")
+                    Toggle("Háttérzene", isOn: $musicOn)
+                        .onChange(of: musicOn) { _, _ in Music.settingsChanged() }
+                        .accessibilityIdentifier("music-on")
+                    if musicOn {
+                        HStack {
+                            Image(systemName: "speaker.fill").foregroundStyle(.secondary)
+                            Slider(value: $musicVolume, in: 0.05...0.6)
+                                .onChange(of: musicVolume) { _, _ in Music.settingsChanged() }
+                            Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
+                        }
+                    }
+                    Text("A némító kapcsoló és a hangerő gombok is hatnak rájuk. A beszéd az iPad magyar hangját használja: "
+                         + "szebb hang a Beállítások > Kisegítő lehetőségek > Felolvasott tartalom > Hangok > Magyar alatt tölthető le.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
                 Section("Pontösszekötő") {
                     Stepper("Pontok száma: \(dotsCount)", value: $dotsCount, in: 5...40)
+                }
+                Section("Pixel játék jelei") {
+                    Picker("Jelek a négyzeteken", selection: $pixelKeys) {
+                        Text("Formák").tag(PixelKeys.shapes.rawValue)
+                        Text("Számok").tag(PixelKeys.numbers.rawValue)
+                        Text("Betűk").tag(PixelKeys.letters.rawValue)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("pixel-keys")
+                }
+                Section("Elrendezés") {
+                    Toggle("Balkezes (eszközök jobb oldalon)", isOn: $leftHanded)
+                        .accessibilityIdentifier("left-handed")
                 }
                 Section("Témák a készüléken") {
                     ForEach(library.themes) { theme in

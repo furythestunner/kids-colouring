@@ -16,9 +16,17 @@ struct ColouringApp: App {
                 .environmentObject(router)
                 .environmentObject(sync)
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { sync.run(library: library) }
+                    if phase == .active {
+                        sync.run(library: library)
+                        Music.start()
+                    } else if phase == .background {
+                        Music.pause()
+                    }
                 }
-                .task { sync.run(library: library) }
+                .task {
+                    sync.run(library: library)
+                    Music.start()
+                }
                 .persistentSystemOverlays(.hidden)
                 .statusBarHidden(true)
         }
@@ -43,6 +51,15 @@ struct RootView: View {
                         PixelListView()
                     case .pixel(let id):
                         PixelGameView(pictureID: id)
+                    case .learn(let kind):
+                        LearnListView(kind: kind)
+                    case .trace(let text):
+                        TraceView(text: text)
+                            .id(text) // "next" builds a fresh screen
+                    case .scratch:
+                        ScratchView()
+                    case .stickerBook:
+                        StickerBookView()
                     }
                 }
         }

@@ -8,6 +8,8 @@ struct HomeView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var sync: ThemeSync
     @State private var showParent = false
+    @State private var pickPaper = false
+    @State private var stickers = StickerBook.count
 
     private let columns = [GridItem(.adaptive(minimum: 260), spacing: 36)]
 
@@ -15,6 +17,15 @@ struct HomeView: View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 36) {
                 themeFolder(.basic, title: "Egyszerű rajzok", tint: Color(red: 1.0, green: 0.80, blue: 0.55))
+
+                folder(title: "Számok", tint: Color(red: 1.0, green: 0.88, blue: 0.70), id: "learn-numbers",
+                       action: { router.go(.learn(.numbers)) }) {
+                    learnCover("123")
+                }
+                folder(title: "Betűk", tint: Color(red: 0.80, green: 0.90, blue: 1.0), id: "learn-letters",
+                       action: { router.go(.learn(.letters)) }) {
+                    learnCover("ABC")
+                }
                 themeFolder(.characters, title: "Mesehősök", tint: Color(red: 0.82, green: 0.72, blue: 1.0))
 
                 folder(title: "Pixel", tint: Color(red: 0.70, green: 0.90, blue: 0.75), id: "pixel",
@@ -23,6 +34,18 @@ struct HomeView: View {
                         PixelThumb(picture: cover, filled: Array(repeating: true, count: cover.cells.count))
                             .padding(26)
                     }
+                }
+
+                folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
+                    paperCover
+                }
+                folder(title: "Kaparós kép", tint: Color(red: 0.15, green: 0.10, blue: 0.28), id: "scratch",
+                       action: { router.go(.scratch) }) {
+                    scratchCover
+                }
+                folder(title: "Matricák", tint: Color(red: 1.0, green: 0.93, blue: 0.60), id: "sticker-book",
+                       action: { router.go(.stickerBook) }) {
+                    stickerCover
                 }
 
                 folder(title: "Kész rajzok", tint: Color(red: 0.55, green: 0.80, blue: 1.0), id: "gallery",
@@ -54,12 +77,91 @@ struct HomeView: View {
             }
             .accessibilityIdentifier("parent")
         }
+        .overlay {
+            if pickPaper {
+                PaperPicker(onPick: { id in
+                    pickPaper = false
+                    router.go(.colouring(.new(themeID: BlankPaper.themeID, sheetID: id, mode: .free)))
+                }, onClose: { pickPaper = false })
+            }
+        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: pickPaper)
+        .onAppear { stickers = StickerBook.count }
         .fullScreenCover(isPresented: $showParent) {
             ParentGate(onClose: { showParent = false })
                 .environmentObject(library)
                 .environmentObject(sync)
         }
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// Big coloured digits or letters, each tilted a little.
+    private func learnCover(_ text: String) -> some View {
+        HStack(spacing: 2) {
+            ForEach(Array(text.enumerated()), id: \.offset) { i, ch in
+                Text(String(ch))
+                    .font(.system(size: 76, weight: .heavy, design: .rounded))
+                    .foregroundStyle(LearnKind.tint(i))
+                    .rotationEffect(.degrees(i % 2 == 0 ? -6 : 6))
+            }
+        }
+        .shadow(color: .white, radius: 2)
+    }
+
+    /// The papers side by side, with a drawing hand.
+    private var paperCover: some View {
+        ZStack {
+            HStack(spacing: -18) {
+                ForEach(BlankPaper.papers) { paper in
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Color(uiColor: UIColor(hex: paper.hex)))
+                        .frame(width: 54, height: 72)
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.black.opacity(0.15), lineWidth: 2))
+                }
+            }
+            Image(systemName: "hand.draw.fill")
+                .font(.system(size: 44, weight: .bold))
+                .foregroundStyle(.purple)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .padding(16)
+        }
+    }
+
+    /// A night sky with a rainbow stripe scratched into it.
+    private var scratchCover: some View {
+        ZStack {
+            LinearGradient(colors: [Color(red: 0.10, green: 0.10, blue: 0.22), Color(red: 0.20, green: 0.08, blue: 0.30)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: [.red, .orange, .yellow, .green, .blue, .purple], startPoint: .leading, endPoint: .trailing)
+                .mask(Capsule().frame(width: 150, height: 44).rotationEffect(.degrees(-20)))
+            Image(systemName: "sparkles")
+                .font(.system(size: 44, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .padding(16)
+        }
+    }
+
+    /// The sticker book with the number of stickers.
+    private var stickerCover: some View {
+        ZStack {
+            Image(systemName: "book.closed.fill")
+                .font(.system(size: 80, weight: .bold))
+                .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.20))
+            Text("\(stickers)")
+                .font(.system(size: 40, weight: .heavy, design: .rounded))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .background(Capsule().fill(Color.orange))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .padding(14)
+            Image(systemName: "star.fill")
+                .font(.system(size: 34))
+                .foregroundStyle(.yellow)
+                .shadow(radius: 2)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(14)
+        }
     }
 
     /// A folder of themes; hidden when no theme belongs to the group. The cover is the first theme's cover.

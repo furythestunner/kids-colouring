@@ -5,6 +5,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 ## Target
 - iPad 6th generation, iPadOS 17.7.11 (deployment target iOS 17.0). Finger only.
 - Child aged 3.5, design for age 3 to 5. Icons only, no text. One child, no profiles.
+  Exception: learning content (digits, letters, words to read) is shown on purpose; buttons stay icons.
 
 ## Build and install
 - No Mac: GitHub Actions (macos-15 runner) builds an unsigned .ipa with XcodeGen + xcodebuild.
@@ -12,17 +13,39 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Cost: 0 USD.
 
 ## App
-- Flow: theme, then picture, then one of 4 game icons.
+- Flow: theme, then picture, then one of 5 game icons (6 with the part game).
 - Game types: dot connect (dots made from each sheet's outline, default 1-10, parent can raise to 20),
-  tap fill, assisted colouring (paint stays in the area first touched), free colouring (no assist).
-- Tools: crayon, marker, pencil, glitter pen, rainbow pen, stickers.
+  tap fill, colour by number, assisted colouring (paint stays in the area first touched), free colouring.
+- Colour by number: big closed areas get a digit 1 to 3, 4 or 5 (more areas, more numbers); five numbered
+  colours replace the colour button. A wrong number wiggles and the voice says the right one. When all are
+  coloured: fanfare, then the normal tools.
+- Tools: pencil, crayon, marker, brush, glitter pen, rainbow pen, stamp brush (the chosen sticker, small,
+  again and again along the stroke), eraser, stickers. Tap fill also has the pattern tool (stripes, dots,
+  checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half.
+- Voice (iPad's Hungarian voice, parent switch): says each dot's number, counts all dots again at the end
+  (up to 15), colour names, pixel marks, numbers, letters and words. Stuck for 9 s: the next dot or number hops
+  and is said aloud.
+- Background music: 3 original loops (tools/make_music.py), quiet, quieter while the voice speaks; parent
+  switch and volume. The silent switch mutes all sound.
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
-- Colours: one colour button opens 24 swatches.
+- Colours: one colour button opens 24 swatches in rainbow rows of 6 (bright, light, dark, browns and greys).
 - Also: undo, eraser, gallery (autosave), save to Photos, sounds. Parent lock: easy sum.
 - Green check ("Kész") under the bin: saves and plays a random party (runner, parade, jumper, balloons,
   fireworks), emoji animals drawn in code. After the party the picture closes (back to the sheets).
-- Home screen of folders, each with a small title: simple pictures, characters (themes not in the basic
-  list, or theme.json "group"), pixel, finished drawings. A theme folder opens all its themes' sheets in one list.
+  Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
+  voice reads the word, the child taps the first letter, then the party.
+- Home screen of folders, each with a small title: simple pictures, numbers, letters, characters (themes not
+  in the basic list, or theme.json "group"), pixel, blank paper, scratch picture, sticker book, finished
+  drawings. A theme folder opens all its themes' sheets in one list.
+- Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow).
+  A digit then asks to count that many things (each tap says the next number); a letter shows its word and
+  picture, and opens a matching colouring sheet if there is one.
+- Sticker book: every finished picture, pixel picture, traced digit or letter and scratch picture adds one
+  sticker in a numbered slot; tapping a slot says its number.
+- Blank paper: white, black, blue, pink or yellow paper for free drawing. Scratch picture: rub off a night
+  sky to find a simple sheet in rainbow colours.
+- Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
+  left-handed layout (tools on the right).
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).
   Tap or swipe the matching squares; a wrong shape only wiggles. 12 original pictures, progress kept.
   Shaded group: 8 animals with 5, 8 or 12 colours (12 shapes), grids up to 18 wide that follow the outline.

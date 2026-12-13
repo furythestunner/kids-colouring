@@ -16,6 +16,13 @@ final class ColouringController: ObservableObject {
     @Published private(set) var zoomed = false
     /// True while the dots are not joined yet: the tools stay hidden.
     @Published private(set) var dotsActive = false
+    /// True while numbered areas are left (colour by number): numbers replace the colours.
+    @Published private(set) var numbersActive = false
+    @Published private(set) var numberPick = 1
+    @Published private(set) var mirror = false
+    @Published private(set) var patternIndex = 0
+    /// The word card after the green check (pictures with a known word); nil when none shows.
+    @Published private(set) var wordCard: Word?
     @Published var brushSize: BrushSize =
         BrushSize(rawValue: UserDefaults.standard.object(forKey: "brush.size") as? Int ?? 1) ?? .medium {
         didSet {
@@ -33,11 +40,12 @@ final class ColouringController: ObservableObject {
     private var saveTask: Task<Void, Never>?
     private var lastColourTool: Tool = .crayon
 
-    var colour: Color { Palette.colors[colourIndex] }
+    var colour: Color { numbersActive ? NumberPalette.colors[numberPick - 1] : Palette.colors[colourIndex] }
+    private var wordShown = false
 
     init?(ref: ColouringRef, library: ThemeLibrary, store: ArtworkStore) {
         var paint: CGImage?
-        let meta: ArtworkMeta
+        var meta: ArtworkMeta
         switch ref {
         case .new(let themeID, let sheetID, let mode):
             meta = ArtworkMeta(id: UUID(), themeID: themeID, sheetID: sheetID, mode: mode,
@@ -54,11 +62,24 @@ final class ColouringController: ObservableObject {
             dotCount = min(max(UserDefaults.standard.object(forKey: "dots.count") as? Int ?? 10, 5), 40)
         }
         if case .new = ref, meta.mode == .parts { partsGame = true }
-        guard let theme = library.theme(id: meta.themeID),
-              let sheet = theme.sheet(id: meta.sheetID),
-              let line = UIImage(contentsOfFile: theme.url(for: sheet.image).path)?.cgImage,
+        var numbersGame = false
+        if case .new = ref, meta.mode == .numbers { numbersGame = true }
+        var paper = UIColor.white
+        let lineImage: CGImage?
+        if let blank = BlankPaper.paper(themeID: meta.themeID, sheetID: meta.sheetID) {
+            // Blank paper: no line art, the paper has a colour.
+            meta.paper = blank
+            paper = UIColor(hex: blank)
+            lineImage = BlankPaper.lineArt
+        } else if let theme = library.theme(id: meta.themeID), let sheet = theme.sheet(id: meta.sheetID) {
+            lineImage = UIImage(contentsOfFile: theme.url(for: sheet.image).path)?.cgImage
+        } else {
+            lineImage = nil
+        }
+        guard let line = lineImage,
               let canvas = CanvasView(lineArt: line, paint: paint, glitter: meta.glitter, stickers: meta.stickers,
-                                      mode: meta.mode, dotCount: dotCount, partsGame: partsGame)
+                                      mode: meta.mode, dotCount: dotCount, partsGame: partsGame,
+                                      numbersGame: numbersGame, paper: paper)
         else { return nil }
 
         self.meta = meta
@@ -76,14 +97,52 @@ final class ColouringController: ObservableObject {
         canvas.onZoomChange = { [weak self] in self?.zoomed = $0 }
         dotsActive = canvas.dotsActive
         canvas.onDotsFinished = { [weak self] in self?.dotsActive = false }
+        numbersActive = canvas.numbersActive
+        canvas.onNumbersFinished = { [weak self] in self?.numbersFinished() }
+        if numbersActive {
+            canvas.numberPick = numberPick
+            canvas.color = NumberPalette.uiColors[numberPick - 1]
+        }
     }
 
     private func toolChanged() {
         Sound.tap.play()
         canvas.tool = tool
         if tool.usesColour { lastColourTool = tool }
-        showStickers = tool == .sticker
+        showStickers = tool == .sticker || tool == .stamp
         showColours = false
+    }
+
+    /// A tool button: tapping the pattern tool again gives the next pattern.
+    func select(_ t: Tool) {
+        if t == .pattern, tool == .pattern {
+            Sound.tap.play()
+            patternIndex = (patternIndex + 1) % 4
+            canvas.patternIndex = patternIndex
+        } else {
+            tool = t
+        }
+    }
+
+    func toggleMirror() {
+        Sound.tap.play()
+        mirror.toggle()
+        canvas.mirror = mirror
+    }
+
+    /// Colour by number: the child picks a number; the voice says it.
+    func pickNumber(_ n: Int) {
+        Sound.colour.play()
+        Speech.number(n)
+        numberPick = n
+        canvas.numberPick = n
+        canvas.color = NumberPalette.uiColors[n - 1]
+    }
+
+    /// All numbered areas are coloured: back to the normal colours and tools.
+    private func numbersFinished() {
+        numbersActive = false
+        canvas.color = Palette.uiColors[colourIndex]
     }
 
     func nextBrushSize() {
@@ -99,6 +158,7 @@ final class ColouringController: ObservableObject {
 
     func pickColour(_ index: Int) {
         Sound.colour.play()
+        Speech.say(Palette.names[index])
         colourIndex = index
         canvas.color = Palette.uiColors[index]
         showColours = false
@@ -135,6 +195,22 @@ final class ColouringController: ObservableObject {
     func finish() {
         closePanels()
         saveNow()
+        StickerBook.add("art:\(meta.id.uuidString)")
+        if !wordShown, let word = Words.forSheet(meta.sheetID) {
+            wordShown = true
+            wordCard = word
+        } else {
+            startParty()
+        }
+    }
+
+    /// The word card is done (first letter tapped): now the party.
+    func wordDone() {
+        wordCard = nil
+        startParty()
+    }
+
+    private func startParty() {
         celebration = Celebration.random()
         Sound.fanfare.play()
     }

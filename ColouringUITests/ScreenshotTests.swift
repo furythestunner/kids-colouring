@@ -46,7 +46,7 @@ final class ScreenshotTests: XCTestCase {
 
         app.buttons["colour-button"].tap()
         shot("04-colour-panel")
-        app.buttons["swatch-13"].tap()
+        app.buttons["swatch-4"].tap()
 
         draw(canvas, tool: "tool-glitter", from: (0.08, 0.62), to: (0.50, 0.66))
         draw(canvas, tool: "tool-glitter", from: (0.08, 0.66), to: (0.50, 0.70))
@@ -96,9 +96,14 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         shot("07g-zoom-reset")
 
-        // Green check: a party plays over the picture, then the picture closes (back to the sheets).
+        // Green check: the word card (the sun is "NAP"), then a party, then the picture closes.
         app.buttons["done"].tap()
-        sleep(1)
+        let firstLetter = app.buttons["word-letter-0"]
+        if firstLetter.waitForExistence(timeout: 5) {
+            sleep(3)
+            firstLetter.tap()
+            sleep(3)
+        }
         shot("07h-celebration")
         sleep(5)
         shot("07i-after-done")
@@ -138,13 +143,13 @@ final class ScreenshotTests: XCTestCase {
     func testModes() {
         let fill = openSheet(mode: "mode-tapFill")
         tap(fill, (0.50, 0.45))
-        pickColour(5)
+        pickColour(7)
         tap(fill, (0.04, 0.50))
         app.buttons["tool-crayon"].tap()
-        pickColour(9)
+        pickColour(3)
         tap(fill, (0.86, 0.18))
         app.buttons["tool-glitter"].tap()
-        pickColour(13)
+        pickColour(4)
         tap(fill, (0.14, 0.84))
         app.buttons["tool-rainbow"].tap()
         tap(fill, (0.50, 0.12))
@@ -155,9 +160,9 @@ final class ScreenshotTests: XCTestCase {
 
         let assisted = openSheet(mode: "mode-assisted")
         draw(assisted, tool: "tool-crayon", from: (0.50, 0.45), to: (0.97, 0.50))
-        pickColour(2)
+        pickColour(13)
         draw(assisted, tool: "tool-marker", from: (0.03, 0.10), to: (0.95, 0.92))
-        pickColour(17)
+        pickColour(14)
         draw(assisted, tool: "tool-glitter", from: (0.45, 0.40), to: (0.05, 0.60))
         sleep(1)
         shot("22-assisted")
@@ -178,7 +183,7 @@ final class ScreenshotTests: XCTestCase {
             canvas.coordinate(withNormalizedOffset: d).tap()
             if i == dots.count / 2 { shot("24-dots-halfway") }
         }
-        sleep(2)
+        sleep(9) // the voice counts the dots again before the picture comes
         shot("25-dots-done")
         draw(canvas, tool: "tool-crayon", from: (0.40, 0.45), to: (0.60, 0.50))
         sleep(1)
@@ -294,6 +299,145 @@ final class ScreenshotTests: XCTestCase {
         shot("39c-pixel-zoom-reset")
     }
 
+    /// Learning: trace the digit 3 and count 3 things, trace the letter A, then the sticker book.
+    func testLearning() {
+        shot("50-home-learning")
+        let numbers = app.buttons["learn-numbers"]
+        scrollTo(numbers, in: app)
+        numbers.tap()
+        shot("51-numbers-list")
+        app.buttons["learn-3"].tap()
+        let board = app.descendants(matching: .any)["trace-board"]
+        XCTAssertTrue(board.waitForExistence(timeout: 5), "no trace board")
+        shot("52-trace-3-start")
+        trace(board, halfwayShot: "53-trace-3-halfway")
+        sleep(2)
+        shot("54-count-start")
+        for i in 0..<3 {
+            app.buttons["count-\(i)"].tap()
+            sleep(1)
+        }
+        shot("55-count-done")
+        sleep(6)
+        shot("56-trace-next-buttons")
+
+        app.buttons["back"].firstMatch.tap()
+        app.buttons["back"].firstMatch.tap()
+        let letters = app.buttons["learn-letters"]
+        scrollTo(letters, in: app)
+        letters.tap()
+        shot("57-letters-list")
+        app.buttons["learn-0"].tap()
+        let letterBoard = app.descendants(matching: .any)["trace-board"]
+        XCTAssertTrue(letterBoard.waitForExistence(timeout: 5), "no trace board for A")
+        trace(letterBoard, halfwayShot: "58-trace-a-halfway")
+        sleep(2)
+        shot("59-letter-word")
+        sleep(6)
+
+        app.buttons["back"].firstMatch.tap()
+        app.buttons["back"].firstMatch.tap()
+        let book = app.buttons["sticker-book"]
+        scrollTo(book, in: app)
+        book.tap()
+        sleep(1)
+        shot("60-sticker-book")
+    }
+
+    /// Colour by number on the sun, then the green check: the word card, then the party.
+    func testNumbersAndWord() {
+        let canvas = openSheet(mode: "mode-numbers")
+        let value = canvas.value as? String ?? ""
+        let targets = value.split(separator: ";").compactMap { item -> (Int, CGVector)? in
+            let parts = item.split(separator: "@")
+            guard parts.count == 2, let n = Int(parts[0]) else { return nil }
+            let c = parts[1].split(separator: ",")
+            guard c.count == 2, let x = Double(c[0]), let y = Double(c[1]) else { return nil }
+            return (n, CGVector(dx: x, dy: y))
+        }
+        XCTAssertGreaterThanOrEqual(targets.count, 2, "no numbers: \(value)")
+        shot("61-numbers-start")
+        // One wrong try first: the digit wiggles.
+        if let first = targets.first {
+            app.buttons["number-\(first.0 % 5 + 1)"].tap()
+            canvas.coordinate(withNormalizedOffset: first.1).tap()
+        }
+        for (i, t) in targets.enumerated() {
+            app.buttons["number-\(t.0)"].tap()
+            canvas.coordinate(withNormalizedOffset: t.1).tap()
+            if i == targets.count / 2 { shot("62-numbers-halfway") }
+        }
+        sleep(2)
+        shot("63-numbers-done")
+        app.buttons["done"].tap()
+        let card = app.buttons["word-letter-0"]
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "no word card")
+        sleep(4)
+        shot("64-word-card")
+        app.buttons["word-letter-0"].tap()
+        sleep(3)
+        shot("65-word-party")
+    }
+
+    /// Blank black paper with mirror drawing, then a scratch picture.
+    func testPaperAndScratch() {
+        let paper = app.buttons["paper"]
+        scrollTo(paper, in: app)
+        paper.tap()
+        shot("66-paper-picker")
+        app.buttons["paper-black"].tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
+        app.buttons["mirror"].tap()
+        draw(canvas, tool: "tool-glitter", from: (0.10, 0.20), to: (0.40, 0.70))
+        draw(canvas, tool: "tool-rainbow", from: (0.15, 0.80), to: (0.45, 0.30))
+        app.buttons["tool-stamp"].tap()
+        app.buttons["sticker-1"].tap()
+        let a = canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.10, dy: 0.50))
+        a.press(forDuration: 0.05, thenDragTo: canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.42, dy: 0.55)))
+        sleep(1)
+        shot("67-paper-mirror")
+        app.buttons["back"].firstMatch.tap()
+        sleep(1)
+
+        let scratch = app.buttons["scratch"]
+        scrollTo(scratch, in: app)
+        scratch.tap()
+        let board = app.descendants(matching: .any)["scratch-board"]
+        XCTAssertTrue(board.waitForExistence(timeout: 5), "no scratch board")
+        shot("68-scratch-start")
+        for row in 0..<12 {
+            let y = 0.04 + Double(row) * 0.085
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: y))
+                .press(forDuration: 0.02, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: y)))
+            if row == 4 { shot("69-scratch-halfway") }
+        }
+        sleep(2)
+        shot("70-scratch-done")
+    }
+
+    /// Follows the trace board's current stroke, piece by piece, until no stroke is left.
+    private func trace(_ board: XCUIElement, halfwayShot: String) {
+        for stroke in 0..<8 {
+            guard board.exists else { break } // all traced: the reward replaces the board
+            let value = board.value as? String ?? ""
+            let points = value.split(separator: ";").compactMap { pair -> CGVector? in
+                let c = pair.split(separator: ",")
+                guard c.count == 2, let x = Double(c[0]), let y = Double(c[1]) else { return nil }
+                return CGVector(dx: x, dy: y)
+            }
+            guard points.count >= 2 else { break }
+            var i = 0
+            while i + 1 < points.count {
+                let j = min(i + 2, points.count - 1)
+                board.coordinate(withNormalizedOffset: points[i])
+                    .press(forDuration: 0.02, thenDragTo: board.coordinate(withNormalizedOffset: points[j]))
+                i = j
+            }
+            if stroke == 0 { shot(halfwayShot) }
+        }
+    }
+
     /// Centre of a square in the 10 x 10 pixel grid, as a share of the grid view.
     private func cell(_ col: Int, _ row: Int) -> CGVector {
         CGVector(dx: 0.065 + CGFloat(col) * 0.0967, dy: 0.065 + CGFloat(row) * 0.0967)
@@ -343,7 +487,7 @@ final class ScreenshotTests: XCTestCase {
     /// Lazy grids build cards only near the screen: swipe up until the element exists and can be tapped.
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
         var tries = 0
-        while !(element.exists && element.isHittable) && tries < 6 {
+        while !(element.exists && element.isHittable) && tries < 10 {
             app.swipeUp()
             tries += 1
         }

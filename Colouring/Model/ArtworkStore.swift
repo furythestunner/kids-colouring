@@ -17,6 +17,8 @@ struct ArtworkMeta: Codable, Identifiable, Hashable {
     var stickers: [StickerItem]
     /// Glitter twinkle positions, flat x,y pairs in canvas pixels.
     var glitter: [Float]
+    /// Blank paper only: the paper colour (missing for sheets with line art, which are white).
+    var paper: UInt32? = nil
 }
 
 /// Saves each picture in Documents/Artworks/<id>/: meta.json, paint.png, thumb.jpg.
@@ -73,7 +75,8 @@ final class ArtworkStore: ObservableObject {
             if let png = UIImage(cgImage: paint).pngData() {
                 try? png.write(to: self.paintURL(meta.id), options: .atomic)
             }
-            let thumb = Composer.composite(paint: paint, lineArt: lineArt, stickers: meta.stickers, maxSide: 520)
+            let thumb = Composer.composite(paint: paint, lineArt: lineArt, stickers: meta.stickers, maxSide: 520,
+                                           paper: meta.paper)
             if let jpg = thumb.jpegData(compressionQuality: 0.85) {
                 try? jpg.write(to: self.thumbURL(meta.id), options: .atomic)
             }
@@ -87,7 +90,8 @@ final class ArtworkStore: ObservableObject {
 
 /// Builds a flat picture: white paper, paint, line art, stickers.
 enum Composer {
-    static func composite(paint: CGImage?, lineArt: CGImage, stickers: [StickerItem], maxSide: CGFloat) -> UIImage {
+    static func composite(paint: CGImage?, lineArt: CGImage, stickers: [StickerItem], maxSide: CGFloat,
+                          paper: UInt32? = nil) -> UIImage {
         let w = CGFloat(lineArt.width), h = CGFloat(lineArt.height)
         let scale = min(1, maxSide / max(w, h))
         let size = CGSize(width: (w * scale).rounded(), height: (h * scale).rounded())
@@ -96,7 +100,7 @@ enum Composer {
         format.opaque = true
         return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
             let rect = CGRect(origin: .zero, size: size)
-            UIColor.white.setFill()
+            (paper.map { UIColor(hex: $0) } ?? UIColor.white).setFill()
             ctx.fill(rect)
             if let paint { UIImage(cgImage: paint).draw(in: rect) }
             UIImage(cgImage: lineArt).draw(in: rect)

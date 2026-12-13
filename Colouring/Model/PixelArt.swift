@@ -32,12 +32,42 @@ struct PixelPicture: Identifiable {
 }
 
 /// The shape that marks a colour, one per slot (up to 12 colours).
+/// The parent picks the marks: shapes (default), numbers 1 to 12, or letters a to l.
 enum PixelShape {
+    private static let shapes = ["circle", "star", "square", "heart", "triangle", "diamond",
+                                 "hexagon", "moon", "cloud", "drop", "bolt", "suit.club"]
+    private static let shapeNames = ["kör", "csillag", "négyzet", "szív", "háromszög", "rombusz",
+                                     "hatszög", "hold", "felhő", "csepp", "villám", "lóhere"]
+    private static let letters = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]
+    private static let letterNames = ["a", "bé", "cé", "dé", "e", "ef", "gé", "há", "i", "jé", "ká", "el"]
+
     static func symbol(_ slot: Int, filled: Bool) -> String {
-        let names = ["circle", "star", "square", "heart", "triangle", "diamond",
-                     "hexagon", "moon", "cloud", "drop", "bolt", "suit.club"]
-        let name = names[slot % names.count]
+        let i = slot % shapes.count
+        let name: String
+        switch PixelKeys.current {
+        case .shapes: name = shapes[i]
+        case .numbers: name = "\(i + 1).circle"
+        case .letters: name = "\(letters[i]).circle"
+        }
         return filled ? name + ".fill" : name
+    }
+
+    /// What the voice says when the child picks this colour.
+    static func spoken(_ slot: Int) -> String {
+        let i = slot % shapes.count
+        switch PixelKeys.current {
+        case .shapes: return shapeNames[i]
+        case .numbers: return Speech.word(for: i + 1)
+        case .letters: return letterNames[i]
+        }
+    }
+}
+
+enum PixelKeys: String {
+    case shapes, numbers, letters
+
+    static var current: PixelKeys {
+        PixelKeys(rawValue: UserDefaults.standard.string(forKey: "pixel.keys") ?? "") ?? .shapes
     }
 }
 
