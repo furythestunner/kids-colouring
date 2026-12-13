@@ -5,6 +5,8 @@ struct ColouringApp: App {
     @StateObject private var library = ThemeLibrary()
     @StateObject private var store = ArtworkStore()
     @StateObject private var router = Router()
+    @StateObject private var sync = ThemeSync()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -12,6 +14,11 @@ struct ColouringApp: App {
                 .environmentObject(library)
                 .environmentObject(store)
                 .environmentObject(router)
+                .environmentObject(sync)
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { sync.run(library: library) }
+                }
+                .task { sync.run(library: library) }
                 .persistentSystemOverlays(.hidden)
                 .statusBarHidden(true)
         }

@@ -5,6 +5,8 @@ struct HomeView: View {
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var store: ArtworkStore
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var sync: ThemeSync
+    @State private var showParent = false
 
     private let columns = [GridItem(.adaptive(minimum: 250), spacing: 28)]
 
@@ -45,6 +47,21 @@ struct HomeView: View {
             .padding(36)
         }
         .background(AppBackground())
+        .overlay(alignment: .bottomTrailing) {
+            // Small and pale on purpose: the parent area sits behind a sum anyway.
+            Button { showParent = true } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 26, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .padding(14)
+            }
+            .accessibilityIdentifier("parent")
+        }
+        .fullScreenCover(isPresented: $showParent) {
+            ParentGate(onClose: { showParent = false })
+                .environmentObject(library)
+                .environmentObject(sync)
+        }
         .toolbar(.hidden, for: .navigationBar)
     }
 }

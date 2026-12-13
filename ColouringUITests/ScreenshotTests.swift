@@ -66,6 +66,21 @@ final class ScreenshotTests: XCTestCase {
             art.tap()
             sleep(2)
             shot("10-reopened")
+            app.buttons["back"].firstMatch.tap()
+        }
+        app.buttons["back"].firstMatch.tap()
+
+        // Parent area: solve the sum shown on screen.
+        app.buttons["parent"].tap()
+        let sum = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' + '")).firstMatch
+        XCTAssertTrue(sum.waitForExistence(timeout: 5), "no parent sum")
+        shot("11-parent-gate")
+        let parts = sum.label.components(separatedBy: CharacterSet.decimalDigits.inverted).filter { !$0.isEmpty }
+        if parts.count >= 2, let a = Int(parts[0]), let b = Int(parts[1]) {
+            for digit in String(a + b) { app.buttons["key-\(digit)"].tap() }
+            app.buttons["key-OK"].tap()
+            sleep(1)
+            shot("12-parent-settings")
         }
     }
 

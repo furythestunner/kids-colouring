@@ -48,7 +48,8 @@ final class ThemeLibrary: ObservableObject {
         var found: [Theme] = []
         let decoder = JSONDecoder()
         for root in Self.roots() {
-            let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+            let folders = (try? FileManager.default.contentsOfDirectory(
+                at: root, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
             for folder in folders.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
                 guard let data = try? Data(contentsOf: folder.appendingPathComponent("theme.json")),
                       let manifest = try? decoder.decode(ThemeManifest.self, from: data),
