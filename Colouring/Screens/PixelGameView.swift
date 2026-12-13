@@ -133,6 +133,8 @@ private struct PixelBoard: View {
     /// True from the moment a pinch starts until every finger is lifted: no colouring then.
     @State private var moving = false
     @State private var moveStart: CGPoint?
+    /// The shift when the pinch began: the zoom grows from between the fingers.
+    @State private var pinchShift: CGSize?
 
     private let cells: [Int?]
     private let gap: CGFloat = 3
@@ -247,10 +249,20 @@ private struct PixelBoard: View {
                         guard !finished else { return }
                         moving = true
                         lastCell = nil
-                        zoom = min(4, max(1, baseZoom * value.magnification))
-                        shift = clampShift(shift, zoom: zoom, size: CGSize(width: gridW, height: gridH))
+                        if pinchShift == nil { pinchShift = shift }
+                        let start = pinchShift ?? shift
+                        let newZoom = min(4, max(1, baseZoom * value.magnification))
+                        // Keep the point between the fingers in place while the grid grows.
+                        let px = value.startLocation.x - gridW / 2, py = value.startLocation.y - gridH / 2
+                        let k = newZoom / baseZoom
+                        zoom = newZoom
+                        shift = clampShift(CGSize(width: px - (px - start.width) * k,
+                                                  height: py - (py - start.height) * k),
+                                           zoom: newZoom, size: CGSize(width: gridW, height: gridH))
                     }
                     .onEnded { _ in
+                        pinchShift = nil
+                        moveStart = nil
                         baseZoom = zoom
                         if zoom < 1.05 { resetZoom() }
                     })
