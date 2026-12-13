@@ -11,3 +11,12 @@ Rulings on this project, with the date. A ruling that replaces an earlier one ed
 - 🟢 2026-12-13: The repo uses the shared workflow from furythestunner/workflows (full sync, like life-admin).
   Work branch `kids-test`; each feature on `kids-test-<topic>` with its own pull request to `main`.
 - 🟢 2026-12-13: Only kids-colouring joins the sync. kids-colouring-releases and kids-colouring-themes stay as they are.
+- 🟢 2026-12-13: Character themes sit in sub-folders, one per theme, each with a small title like the home folders.
+  Disney themes (Hercegnők, Jégvarázs) go in a "Disney" folder; Bluey gets its own folder beside it. Why: one
+  mixed list of 35 sheets was too long, and Bluey is not Disney (#7).
+- 🟢 2026-12-13: Colour by number uses each character's real colours, from a colour map per sheet that Claude
+  writes into theme.json. Sheets without a map keep today's numbers. Why: round-robin colours gave a red-bodied,
+  yellow-headed Olaf.
+- 🟢 2026-12-13: Colour by number: every area big enough to tap gets a number (Olaf's nose does); the child can
+  zoom in. Only the very tiny areas fill by themselves with their real colour when the picture is done. A number
+  whose areas are all filled leaves the number column. Why: Balázs's test on the iPad, Olaf sheet.
