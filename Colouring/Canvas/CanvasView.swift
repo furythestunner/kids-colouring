@@ -1,8 +1,4 @@
-        // One silent hop after 12 s of no touch; it does not repeat until the child touches again.
-        if (dotsActive || numbersActive), strokeTouch == nil, !hintShown, now - lastTouch > 12 {
-            hintShown = true
-            giveHint()
-        }import UIKit
+import UIKit
 
 /// The drawing board: paint bitmap under the sheet's line art, stickers and sparkles on top.
 /// All layers live in `container`, which uses canvas pixels and is scaled to fit the view.
@@ -287,8 +283,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         if paintNeedsRefresh { refreshPaint() }
         let now = CACurrentMediaTime()
         twinkles.update(points: glitterPoints, now: now)
-        if (dotsActive || numbersActive), strokeTouch == nil, now - lastTouch > 9 {
-            lastTouch = now
+        // One silent hop after 12 s of no touch; it does not repeat until the child touches again.
+        if (dotsActive || numbersActive), strokeTouch == nil, !hintShown, now - lastTouch > 12 {
+            hintShown = true
             giveHint()
         }
     }
