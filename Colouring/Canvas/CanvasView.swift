@@ -2,7 +2,7 @@ import UIKit
 
 /// The drawing board: paint bitmap under the sheet's line art, stickers and sparkles on top.
 /// All layers live in `container`, which uses canvas pixels and is scaled to fit the view.
-final class CanvasView: UIView {
+final class CanvasView: UIView, UIGestureRecognizerDelegate {
     var tool: Tool = .crayon
     var color: UIColor = Palette.uiColors[0]
     var stickerEmoji: String = Stickers.all[0]
@@ -46,6 +46,15 @@ final class CanvasView: UIView {
     private var strokeClip: (rect: CGRect, image: CGImage)?
     private var strokeArea: Int32 = 0
     private var removedInStroke: [(Int, StickerItem)] = []
+
+    // Touch and zoom state
+    private var strokeTouch: UITouch?
+    private var pendingTap: CGPoint?
+    private(set) var zoom: CGFloat = 1
+    private var pan: CGPoint = .zero
+    private var pinchStart: (zoom: CGFloat, canvas: CGPoint)?
+    /// Called with true when the picture is zoomed in, false when it fits again.
+    var onZoomChange: ((Bool) -> Void)?
     private var displayLink: CADisplayLink?
 
     init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode) {
@@ -71,7 +80,15 @@ final class CanvasView: UIView {
         refreshPaint()
 
         backgroundColor = .clear
-        isMultipleTouchEnabled = false
+        isMultipleTouchEnabled = true
+        clipsToBounds = true
+        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinched(_:)))
+        let move = UIPanGestureRecognizer(target: self, action: #selector(moved(_:)))
+        move.minimumNumberOfTouches = 2
+        for g in [pinch, move] as [UIGestureRecognizer] {
+            g.delegate = self
+            addGestureRecognizer(g)
+        }
         isAccessibilityElement = true
         accessibilityIdentifier = "canvas"
         accessibilityTraits = .allowsDirectInteraction
@@ -118,14 +135,76 @@ final class CanvasView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        applyTransform(animated: false)
+    }
+
+    // MARK: Zoom (two fingers)
+
+    private var fitScale: CGFloat { min(bounds.width / canvasSize.width, bounds.height / canvasSize.height) }
+
+    /// Scales the sheet to fit, times the zoom, and keeps it from sliding off the screen.
+    private func applyTransform(animated: Bool) {
         guard bounds.width > 0, bounds.height > 0 else { return }
-        let s = min(bounds.width / canvasSize.width, bounds.height / canvasSize.height)
+        let s = fitScale * zoom
+        let limitX = max(0, (canvasSize.width * s - bounds.width) / 2)
+        let limitY = max(0, (canvasSize.height * s - bounds.height) / 2)
+        pan.x = min(max(pan.x, -limitX), limitX)
+        pan.y = min(max(pan.y, -limitY), limitY)
         CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        container.position = CGPoint(x: bounds.midX, y: bounds.midY)
+        if animated {
+            CATransaction.setAnimationDuration(0.25)
+        } else {
+            CATransaction.setDisableActions(true)
+        }
+        container.position = CGPoint(x: bounds.midX + pan.x, y: bounds.midY + pan.y)
         container.setAffineTransform(CGAffineTransform(scaleX: s, y: s))
         CATransaction.commit()
     }
+
+    @objc private func pinched(_ g: UIPinchGestureRecognizer) {
+        let v = g.location(in: self)
+        switch g.state {
+        case .began:
+            cancelStroke()
+            pinchStart = (zoom, container.convert(v, from: layer))
+        case .changed:
+            guard let start = pinchStart else { return }
+            zoom = min(max(start.zoom * g.scale, 0.8), 4)
+            // The spot of the picture that was under the fingers stays under them.
+            let s = fitScale * zoom
+            let x = v.x - (start.canvas.x - canvasSize.width / 2) * s
+            let y = v.y - (start.canvas.y - canvasSize.height / 2) * s
+            pan = CGPoint(x: x - bounds.midX, y: y - bounds.midY)
+            applyTransform(animated: false)
+        default:
+            pinchStart = nil
+            if zoom < 1.05 {
+                zoom = 1
+                pan = .zero
+                applyTransform(animated: true)
+            }
+            onZoomChange?(zoom > 1)
+        }
+    }
+
+    @objc private func moved(_ g: UIPanGestureRecognizer) {
+        defer { g.setTranslation(.zero, in: self) }
+        guard pinchStart == nil, zoom > 1 else { return }
+        let t = g.translation(in: self)
+        pan.x += t.x
+        pan.y += t.y
+        applyTransform(animated: false)
+    }
+
+    func resetZoom() {
+        zoom = 1
+        pan = .zero
+        applyTransform(animated: true)
+        onZoomChange?(false)
+    }
+
+    func gestureRecognizer(_ g: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
@@ -160,32 +239,78 @@ final class CanvasView: UIView {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // A second finger means zoom: drop whatever the first finger started.
+        if strokeTouch != nil || touches.count > 1 || (event?.allTouches?.count ?? 1) > 1 {
+            cancelStroke()
+            pendingTap = nil
+            strokeTouch = nil
+            return
+        }
         guard let touch = touches.first else { return }
+        strokeTouch = touch
         let p = canvasPoint(touch)
-        if tool == .sticker {
-            placeSticker(at: p)
-        } else if mode == .tapFill, tool == .eraser, let index = stickerIndex(at: p) {
-            // In tap fill the eraser takes off a sticker it taps, before it clears an area.
-            let item = removeSticker(at: index)
-            undoStack.append(.paint(nil, glitter: glitterPoints, removed: [(index, item)]))
-            trimUndo()
-            onChange?()
-        } else if mode == .tapFill {
-            fill(at: p)
+        if tool == .sticker || mode == .tapFill {
+            pendingTap = p // done when the finger lifts, so a pinch never fills or places a sticker
         } else {
             beginStroke(at: p)
         }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard tool != .sticker, lastPoint != nil, let touch = touches.first else { return }
+        guard let touch = strokeTouch, touches.contains(touch), lastPoint != nil else { return }
         let all = event?.coalescedTouches(for: touch) ?? [touch]
         for t in all { continueStroke(to: canvasPoint(t)) }
         paintNeedsRefresh = true
     }
 
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { endStroke() }
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { endStroke() }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = strokeTouch, touches.contains(touch) else { return }
+        strokeTouch = nil
+        if let p = pendingTap {
+            pendingTap = nil
+            tap(at: p)
+        } else {
+            endStroke()
+        }
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        cancelStroke()
+        pendingTap = nil
+        strokeTouch = nil
+    }
+
+    private func tap(at p: CGPoint) {
+        if tool == .sticker {
+            placeSticker(at: p)
+        } else if tool == .eraser, let index = stickerIndex(at: p) {
+            // In tap fill the eraser takes off a sticker it taps, before it clears an area.
+            let item = removeSticker(at: index)
+            undoStack.append(.paint(nil, glitter: glitterPoints, removed: [(index, item)]))
+            trimUndo()
+            onChange?()
+        } else {
+            fill(at: p)
+        }
+    }
+
+    /// Takes back a stroke that turned into a pinch: pixels, glitter and erased stickers.
+    private func cancelStroke() {
+        guard lastPoint != nil else { return }
+        lastPoint = nil
+        stopEmitter()
+        if let patch = surface.patch(for: dirtyRect) { surface.restore(patch) }
+        glitterPoints = glitterAtStart
+        for (index, item) in removedInStroke.reversed() {
+            stickers.insert(item, at: index)
+            addStickerLayer(item, animated: false, at: index)
+        }
+        removedInStroke = []
+        glitterAtStart = []
+        strokeClip = nil
+        strokeArea = 0
+        paintNeedsRefresh = true
+    }
 
     // MARK: Strokes
 

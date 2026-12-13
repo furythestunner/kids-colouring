@@ -74,6 +74,18 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         shot("07e-clear-undone")
 
+        // Pinch zoom, draw a little while zoomed, then the zoom-out button.
+        canvas.pinch(withScale: 2.5, velocity: 2)
+        sleep(1)
+        draw(canvas, tool: "tool-pencil", from: (0.46, 0.50), to: (0.54, 0.52))
+        sleep(1)
+        shot("07f-zoomed")
+        let reset = app.buttons["zoom-reset"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 3), "no zoom-out button")
+        reset.tap()
+        sleep(1)
+        shot("07g-zoom-reset")
+
         app.buttons["back"].firstMatch.tap()
         app.buttons["back"].firstMatch.tap()
         sleep(3)

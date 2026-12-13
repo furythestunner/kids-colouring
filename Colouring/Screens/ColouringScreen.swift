@@ -74,6 +74,7 @@ struct ColouringBoard: View {
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showColours)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showStickers)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.askClear)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.zoomed)
     }
 
     /// Clear all asks first, with icons only: red bin = yes, grey cross = no.
@@ -158,6 +159,13 @@ struct ColouringBoard: View {
             .padding(.top, 10)
             .accessibilityIdentifier("clear")
             Spacer(minLength: 0)
+            if controller.zoomed {
+                RoundIconButton(symbol: "arrow.down.right.and.arrow.up.left", size: 64, fill: .purple) {
+                    controller.resetZoom()
+                }
+                .transition(.scale.combined(with: .opacity))
+                .accessibilityIdentifier("zoom-reset")
+            }
             Button { controller.toggleColours() } label: {
                 Circle()
                     .fill(controller.colour)

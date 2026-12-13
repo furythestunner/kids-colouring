@@ -11,6 +11,7 @@ final class ColouringController: ObservableObject {
     @Published private(set) var sticker: String = Stickers.all[0]
     @Published private(set) var canUndo = false
     @Published var askClear = false
+    @Published private(set) var zoomed = false
 
     let canvas: CanvasView
     let mode: GameMode
@@ -53,6 +54,7 @@ final class ColouringController: ObservableObject {
         canvas.color = Palette.uiColors[colourIndex]
         canvas.stickerEmoji = sticker
         canvas.onChange = { [weak self] in self?.changed() }
+        canvas.onZoomChange = { [weak self] in self?.zoomed = $0 }
     }
 
     private func toolChanged() {
@@ -86,6 +88,8 @@ final class ColouringController: ObservableObject {
     }
 
     func undo() { canvas.undo() }
+
+    func resetZoom() { canvas.resetZoom() }
 
     func clearAll() {
         askClear = false
