@@ -15,8 +15,8 @@ final class ScreenshotTests: XCTestCase {
     func testTour() {
         shot("01-home")
 
-        let theme = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-'")).firstMatch
-        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no theme card")
+        let theme = app.buttons["folder-basic"]
+        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()
         shot("02-sheets")
 
@@ -207,8 +207,8 @@ final class ScreenshotTests: XCTestCase {
 
     /// Part game on the starter cat: it zooms to each part, and its dots join along the outline.
     func testParts() {
-        let theme = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-'")).firstMatch
-        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no theme card")
+        let theme = app.buttons["folder-basic"]
+        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()
         app.buttons["sheet-6"].tap()
         let pick = app.buttons["mode-parts"]
@@ -289,8 +289,8 @@ final class ScreenshotTests: XCTestCase {
     }
 
     private func openSheet(mode: String) -> XCUIElement {
-        let theme = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-'")).firstMatch
-        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no theme card")
+        let theme = app.buttons["folder-basic"]
+        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()
         app.buttons["sheet-0"].tap()
         let pick = app.buttons[mode]

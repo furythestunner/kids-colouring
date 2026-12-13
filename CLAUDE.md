@@ -31,7 +31,8 @@ pull request that adds or changes a feature updates its line in `PLAN.md`. `INST
 
 ## Hard rules
 
-- The child cannot read: icons only, no text in the child's screens.
+- The child cannot read: icons only, no text in the child's screens. One exception: the home folders have a small
+  title under them (Balázs, 2026-12-13).
 - `inbox/`, `dist/`, `themes-private/` and built files stay out of git (`.gitignore`).
 - Character sheets come only from Balázs's own downloads; built-in art is original.
 

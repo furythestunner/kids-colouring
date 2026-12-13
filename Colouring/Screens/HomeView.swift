@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Start screen in sections: simple pictures, character pictures, pixel games, finished drawings.
-/// Each section starts with a coloured icon only (the child cannot read); the title is for VoiceOver.
+/// Start screen: one folder per category. A folder opens every drawing in it.
+/// Each folder has a small title under it (for the parent; the child goes by the picture).
 struct HomeView: View {
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var store: ArtworkStore
@@ -9,33 +9,37 @@ struct HomeView: View {
     @EnvironmentObject private var sync: ThemeSync
     @State private var showParent = false
 
-    private let columns = [GridItem(.adaptive(minimum: 230), spacing: 24)]
+    private let columns = [GridItem(.adaptive(minimum: 260), spacing: 36)]
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 30) {
-                themeSection(.basic, title: "Egyszerű rajzok", symbol: "scribble.variable",
-                             colour: Color(red: 0.98, green: 0.55, blue: 0.25))
-                themeSection(.characters, title: "Mesehősök", symbol: "sparkles",
-                             colour: Color(red: 0.62, green: 0.35, blue: 0.90))
-                section(title: "Pixel", symbol: "square.grid.3x3.fill", colour: Color(red: 0.25, green: 0.70, blue: 0.45)) {
-                    pixelCard
-                }
-                section(title: "Kész rajzok", symbol: "photo.on.rectangle.angled",
-                        colour: Color(red: 0.25, green: 0.55, blue: 0.95)) {
-                    ForEach(Array(store.artworks.prefix(7).enumerated()), id: \.element.id) { index, art in
-                        Button { Sound.tap.play(); router.go(.colouring(.existing(art.id))) } label: {
-                            ThumbView(url: store.thumbURL(art.id), version: art.updated)
-                                .aspectRatio(4 / 3, contentMode: .fit)
-                                .card()
-                        }
-                        .buttonStyle(PressableStyle())
-                        .accessibilityIdentifier("recent-\(index)")
+            LazyVGrid(columns: columns, spacing: 36) {
+                themeFolder(.basic, title: "Egyszerű rajzok", tint: Color(red: 1.0, green: 0.80, blue: 0.55))
+                themeFolder(.characters, title: "Mesehősök", tint: Color(red: 0.82, green: 0.72, blue: 1.0))
+
+                folder(title: "Pixel", tint: Color(red: 0.70, green: 0.90, blue: 0.75), id: "pixel",
+                       action: { router.go(.pixelList) }) {
+                    if let cover = PixelLibrary.all.first(where: { $0.id == "fox" }) ?? PixelLibrary.all.first {
+                        PixelThumb(picture: cover, filled: Array(repeating: true, count: cover.cells.count))
+                            .padding(26)
                     }
-                    galleryCard
+                }
+
+                folder(title: "Kész rajzok", tint: Color(red: 0.55, green: 0.80, blue: 1.0), id: "gallery",
+                       action: { router.go(.gallery) }) {
+                    if let latest = store.artworks.first {
+                        ThumbView(url: store.thumbURL(latest.id), version: latest.updated)
+                            .padding(22)
+                            .rotationEffect(.degrees(-3))
+                    } else {
+                        Image(systemName: "photo.on.rectangle.angled")
+                            .font(.system(size: 70, weight: .bold))
+                            .foregroundStyle(.white)
+                            .shadow(radius: 4)
+                    }
                 }
             }
-            .padding(32)
+            .padding(40)
         }
         .background(AppBackground())
         .overlay(alignment: .bottomTrailing) {
@@ -58,80 +62,46 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    // MARK: Sections
-
+    /// A folder of themes; hidden when no theme belongs to the group. The cover is the first theme's cover.
     @ViewBuilder
-    private func themeSection(_ group: ThemeGroup, title: String, symbol: String, colour: Color) -> some View {
-        let themes = library.themes.filter { $0.group == group }
-        if !themes.isEmpty {
-            section(title: title, symbol: symbol, colour: colour) {
-                ForEach(themes) { theme in
-                    Button { Sound.tap.play(); router.go(.theme(theme.id)) } label: {
-                        ThumbView(url: theme.url(for: theme.cover))
-                            .aspectRatio(4 / 3, contentMode: .fit)
-                            .card()
+    private func themeFolder(_ group: ThemeGroup, title: String, tint: Color) -> some View {
+        if let first = library.themes.first(where: { $0.group == group }) {
+            folder(title: title, tint: tint, id: "folder-\(group.rawValue)",
+                   action: { router.go(.folder(group)) }) {
+                ThumbView(url: first.url(for: first.cover))
+                    .padding(14)
+            }
+        }
+    }
+
+    /// A card with two paper edges behind it (so it reads as a pile), a small title under it.
+    private func folder<Cover: View>(title: String, tint: Color, id: String, action: @escaping () -> Void,
+                                     @ViewBuilder cover: () -> Cover) -> some View {
+        Button { Sound.tap.play(); action() } label: {
+            VStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .fill(tint.opacity(0.55))
+                        .rotationEffect(.degrees(-5))
+                        .offset(x: -8, y: 6)
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .fill(tint.opacity(0.8))
+                        .rotationEffect(.degrees(4))
+                        .offset(x: 8, y: 4)
+                    ZStack {
+                        tint
+                        cover()
                     }
-                    .buttonStyle(PressableStyle())
-                    .accessibilityIdentifier("theme-\(theme.id)")
+                    .card()
                 }
-            }
-        }
-    }
+                .aspectRatio(4 / 3, contentMode: .fit)
 
-    private func section<Content: View>(title: String, symbol: String, colour: Color,
-                                        @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 54, height: 54)
-                .background(Circle().fill(colour))
-                .shadow(color: .black.opacity(0.15), radius: 3, y: 2)
-                .accessibilityLabel(title)
-            LazyVGrid(columns: columns, spacing: 24) {
-                content()
+                Text(title)
+                    .font(.system(size: 20, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color(white: 0.3))
             }
-        }
-    }
-
-    // MARK: Cards
-
-    private var pixelCard: some View {
-        Button { Sound.tap.play(); router.go(.pixelList) } label: {
-            ZStack {
-                Color(red: 0.70, green: 0.90, blue: 0.75)
-                if let cover = PixelLibrary.all.first(where: { $0.id == "fox" }) ?? PixelLibrary.all.first {
-                    PixelThumb(picture: cover, filled: Array(repeating: true, count: cover.cells.count))
-                        .padding(26)
-                }
-                Image(systemName: "square.grid.3x3.fill")
-                    .font(.system(size: 50, weight: .bold))
-                    .foregroundStyle(.white)
-                    .shadow(radius: 4)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(18)
-            }
-            .aspectRatio(4 / 3, contentMode: .fit)
-            .card()
         }
         .buttonStyle(PressableStyle())
-        .accessibilityIdentifier("pixel")
-    }
-
-    /// Opens the whole gallery (select, delete, save to Photos).
-    private var galleryCard: some View {
-        Button { Sound.tap.play(); router.go(.gallery) } label: {
-            ZStack {
-                Color(red: 0.55, green: 0.80, blue: 1.0)
-                Image(systemName: "photo.on.rectangle.angled")
-                    .font(.system(size: 70, weight: .bold))
-                    .foregroundStyle(.white)
-                    .shadow(radius: 4)
-            }
-            .aspectRatio(4 / 3, contentMode: .fit)
-            .card()
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityIdentifier("gallery")
+        .accessibilityIdentifier(id)
     }
 }

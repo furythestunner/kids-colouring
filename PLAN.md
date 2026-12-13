@@ -21,8 +21,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Also: undo, eraser, gallery (autosave), save to Photos, sounds. Parent lock: easy sum.
 - Green check ("Kész") under the bin: saves and plays a random party (runner, parade, jumper, balloons,
   fireworks), emoji animals drawn in code. After the party the picture closes (back to the sheets).
-- Home screen in sections: simple pictures, characters (themes not in the basic list, or theme.json
-  "group"), pixel, finished drawings (latest 7 + the gallery).
+- Home screen of folders, each with a small title: simple pictures, characters (themes not in the basic
+  list, or theme.json "group"), pixel, finished drawings. A theme folder opens all its themes' sheets in one list.
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).
   Tap or swipe the matching squares; a wrong shape only wiggles. 12 original pictures, progress kept.
   Shaded group: 8 animals with 5, 8 or 12 colours (12 shapes), grids up to 18 wide that follow the outline.
