@@ -463,7 +463,8 @@ final class ScreenshotTests: XCTestCase {
     }
 
     private func openSheet(mode: String) -> XCUIElement {
-        openMenu("menu-drawing")
+        // From the first level, open the drawing group first (a second sheet starts in the drawing group).
+        if !app.buttons["folder-basic"].waitForExistence(timeout: 2) { openMenu("menu-drawing") }
         let theme = app.buttons["folder-basic"]
         XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()
