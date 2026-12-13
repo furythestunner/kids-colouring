@@ -53,6 +53,18 @@ final class PaintSurface {
         memcpy(snapshot, data, byteCount)
     }
 
+    /// Puts the pixels of `rect` back as they were before the stroke.
+    func restoreSnapshot(_ rect: CGRect) {
+        let r = rect.integral.intersection(bounds)
+        guard !r.isNull, r.width >= 1, r.height >= 1, let base = context.data else { return }
+        let x = Int(r.minX), y = Int(r.minY), w = Int(r.width), h = Int(r.height)
+        let bpr = context.bytesPerRow
+        for row in 0..<h {
+            let offset = (y + row) * bpr + x * 4
+            memcpy(base + offset, snapshot + offset, w * 4)
+        }
+    }
+
     /// The pixels of `rect` as they were before the stroke.
     func patch(for rect: CGRect) -> PaintPatch? {
         let r = rect.integral.intersection(bounds)

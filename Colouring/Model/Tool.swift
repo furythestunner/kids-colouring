@@ -1,7 +1,7 @@
 import CoreGraphics
 
 enum Tool: String, CaseIterable, Identifiable {
-    case pencil, crayon, marker, glitter, rainbow, eraser, sticker
+    case pencil, crayon, marker, brush, glitter, rainbow, eraser, sticker
 
     var id: String { rawValue }
 
@@ -10,6 +10,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .pencil: return "pencil"
         case .crayon: return "scribble.variable"
         case .marker: return "highlighter"
+        case .brush: return "paintbrush.pointed.fill"
         case .glitter: return "sparkles"
         case .rainbow: return "rainbow"
         case .eraser: return "eraser.fill"
@@ -23,6 +24,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .pencil: return "Ceruza"
         case .crayon: return "Zsírkréta"
         case .marker: return "Filc"
+        case .brush: return "Ecset"
         case .glitter: return "Csillám"
         case .rainbow: return "Szivárvány"
         case .eraser: return "Radír"
@@ -36,6 +38,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .pencil: return 10
         case .crayon: return 36
         case .marker: return 48
+        case .brush: return 40
         case .glitter: return 40
         case .rainbow: return 42
         case .eraser: return 64
@@ -54,7 +57,7 @@ enum Tool: String, CaseIterable, Identifiable {
     /// Tools that paint with the colour picked in the colour panel.
     var usesColour: Bool {
         switch self {
-        case .pencil, .crayon, .marker, .glitter: return true
+        case .pencil, .crayon, .marker, .brush, .glitter: return true
         default: return false
         }
     }

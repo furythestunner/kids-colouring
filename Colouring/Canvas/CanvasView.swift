@@ -6,6 +6,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     var tool: Tool = .crayon
     /// Brush size chosen by the child (1 = the tool's normal width).
     var widthScale: CGFloat = 1
+    /// The whole current stroke. Pencil and marker are see-through: each new segment redraws the
+    /// stroke in one go over the pre-stroke pixels, so the stroke does not darken where it joins itself.
+    private var strokePath = CGMutablePath()
     var color: UIColor = Palette.uiColors[0]
     var stickerEmoji: String = Stickers.all[0]
     var onChange: (() -> Void)?
@@ -355,6 +358,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         nextGlitterAt = 0
         dirtyRect = .null
         glitterAtStart = glitterPoints
+        strokePath = CGMutablePath()
+        strokePath.move(to: p)
         drawSegment(from: p, to: p)
         paintNeedsRefresh = true
         if tool == .glitter || tool == .rainbow {
@@ -406,13 +411,29 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         ctx.setLineJoin(.round)
         switch tool {
         case .pencil, .marker:
-            ctx.setStrokeColor(color.cgColor)
-            strokeLine(ctx, a, b)
+            // Pencil: grainy and light, like a coloured pencil. Marker: bright but see-through,
+            // so crossing strokes get darker, like a felt-tip pen.
+            strokePath.addLine(to: b)
+            let r = box.insetBy(dx: -2, dy: -2).integral.intersection(CGRect(origin: .zero, size: canvasSize))
+            guard !r.isNull else { break }
+            dirtyRect = dirtyRect.union(r)
+            surface.restoreSnapshot(r)
+            ctx.clip(to: r)
+            if tool == .pencil, let mask = grainMask(for: r) {
+                ctx.clip(to: mask.rect, mask: mask.image)
+            }
+            ctx.setStrokeColor(color.withAlphaComponent(tool == .pencil ? 0.62 : 0.72).cgColor)
+            ctx.addPath(strokePath)
+            ctx.strokePath()
         case .crayon:
             if let mask = grainMask(for: box) {
                 ctx.clip(to: mask.rect, mask: mask.image)
             }
             ctx.setStrokeColor(color.withAlphaComponent(0.85).cgColor)
+            strokeLine(ctx, a, b)
+        case .brush:
+            // Covering paint: going over the same place again does not make it darker.
+            ctx.setStrokeColor(color.cgColor)
             strokeLine(ctx, a, b)
         case .rainbow:
             let hue = (strokeDistance / 520).truncatingRemainder(dividingBy: 1)

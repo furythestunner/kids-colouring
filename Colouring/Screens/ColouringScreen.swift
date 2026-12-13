@@ -98,7 +98,7 @@ struct ColouringBoard: View {
     // MARK: Left: tools
 
     private var toolRail: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 1) {
             ForEach(Tool.tools(for: controller.mode)) { tool in
                 toolButton(tool)
             }
@@ -129,8 +129,8 @@ struct ColouringBoard: View {
                         }
                     }
                 }
-                .frame(width: 72, height: 44)
-                .padding(.top, 6)
+                .frame(width: 72, height: 40)
+                .padding(.top, 4)
                 Caption(text: controller.brushSize.label)
             }
         }
@@ -151,7 +151,7 @@ struct ColouringBoard: View {
                         .shadow(color: .black.opacity(selected ? 0.25 : 0.12), radius: selected ? 6 : 2, y: 2)
                     toolIcon(tool)
                 }
-                .frame(width: 64, height: 64)
+                .frame(width: 56, height: 56)
                 .overlay(Circle().stroke(selected ? Color.orange : Color.clear, lineWidth: 5))
                 .scaleEffect(selected ? 1.08 : 1)
                 .animation(.spring(response: 0.25), value: selected)
@@ -169,16 +169,16 @@ struct ColouringBoard: View {
         case .rainbow:
             Image(systemName: tool.symbol)
                 .symbolRenderingMode(.multicolor)
-                .font(.system(size: 30, weight: .bold))
+                .font(.system(size: 26, weight: .bold))
         case .eraser:
             Image(systemName: tool.symbol)
-                .font(.system(size: 30, weight: .bold))
+                .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(Color(red: 1.0, green: 0.55, blue: 0.65))
         case .sticker:
-            Text(controller.sticker).font(.system(size: 36))
+            Text(controller.sticker).font(.system(size: 32))
         default:
             Image(systemName: tool.symbol)
-                .font(.system(size: 30, weight: .bold))
+                .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(controller.colour)
                 .shadow(color: .black.opacity(0.35), radius: 0.5)
         }
