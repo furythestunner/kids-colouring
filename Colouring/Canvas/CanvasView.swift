@@ -411,18 +411,15 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         ctx.setLineJoin(.round)
         switch tool {
         case .pencil, .marker:
-            // Pencil: grainy and light, like a coloured pencil. Marker: bright but see-through,
-            // so crossing strokes get darker, like a felt-tip pen.
+            // Pencil: smooth and a little lighter; a second pass over it is nearly full colour.
+            // Marker: bright but see-through, so crossing strokes get darker, like a felt-tip pen.
             strokePath.addLine(to: b)
             let r = box.insetBy(dx: -2, dy: -2).integral.intersection(CGRect(origin: .zero, size: canvasSize))
             guard !r.isNull else { break }
             dirtyRect = dirtyRect.union(r)
             surface.restoreSnapshot(r)
             ctx.clip(to: r)
-            if tool == .pencil, let mask = grainMask(for: r) {
-                ctx.clip(to: mask.rect, mask: mask.image)
-            }
-            ctx.setStrokeColor(color.withAlphaComponent(tool == .pencil ? 0.62 : 0.72).cgColor)
+            ctx.setStrokeColor(color.withAlphaComponent(tool == .pencil ? 0.65 : 0.72).cgColor)
             ctx.addPath(strokePath)
             ctx.strokePath()
         case .crayon:
