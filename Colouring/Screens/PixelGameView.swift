@@ -77,7 +77,7 @@ struct PixelListView: View {
     }
 }
 
-/// Small picture for the list: coloured squares are in colour, the rest pale grey.
+/// Small picture for the list: coloured squares in full colour, the rest faded, so the child sees what it becomes.
 struct PixelThumb: View {
     let picture: PixelPicture
     let filled: [Bool]
@@ -93,7 +93,7 @@ struct PixelThumb: View {
                 let rect = CGRect(x: x0 + CGFloat(i % w) * side, y: y0 + CGFloat(i / w) * side,
                                   width: side, height: side).insetBy(dx: 0.5, dy: 0.5)
                 let done = i < filled.count && filled[i]
-                ctx.fill(Path(rect), with: .color(done ? picture.colour(slot) : Color(white: 0.88)))
+                ctx.fill(Path(rect), with: .color(done ? picture.colour(slot) : picture.colour(slot).opacity(0.3)))
             }
         }
     }
@@ -125,6 +125,14 @@ private struct PixelBoard: View {
     @State private var askClear = false
     @State private var shakes: [Int: Int] = [:]
     @State private var lastCell: Int?
+    /// Pinch zoom of the grid (1 to 4) and its shift. Two fingers zoom and move; one finger colours.
+    @State private var zoom: CGFloat = 1
+    @State private var baseZoom: CGFloat = 1
+    @State private var shift: CGSize = .zero
+    @State private var baseShift: CGSize = .zero
+    /// True from the moment a pinch starts until every finger is lifted: no colouring then.
+    @State private var moving = false
+    @State private var moveStart: CGPoint?
 
     private let cells: [Int?]
     private let gap: CGFloat = 3
@@ -150,6 +158,13 @@ private struct PixelBoard: View {
                 VStack {
                     RoundIconButton(symbol: "chevron.backward") { router.back() }
                         .accessibilityIdentifier("back")
+                    if zoom > 1.01 {
+                        RoundIconButton(symbol: "arrow.down.right.and.arrow.up.left", size: 64,
+                                        fill: Color(red: 0.35, green: 0.6, blue: 0.95)) { resetZoom() }
+                            .accessibilityIdentifier("pixel-zoom-reset")
+                            .padding(.top, 16)
+                            .transition(.scale.combined(with: .opacity))
+                    }
                     Spacer()
                     RoundIconButton(symbol: "trash.fill", size: 64, fill: Color(red: 0.95, green: 0.45, blue: 0.45)) {
                         askClear = true
@@ -185,6 +200,7 @@ private struct PixelBoard: View {
         let side = floor(min((size.width - g * CGFloat(cols - 1) - 24) / CGFloat(cols),
                              (size.height - g * CGFloat(rows - 1) - 24) / CGFloat(rows)))
         let pitch = side + g
+        let gridW = pitch * CGFloat(cols) - g, gridH = pitch * CGFloat(rows) - g
         return VStack(spacing: g) {
             ForEach(0..<rows, id: \.self) { r in
                 HStack(spacing: g) {
@@ -195,15 +211,49 @@ private struct PixelBoard: View {
             }
         }
         .background(finished || picture.shaped ? Color.white : lineColour)
+        .scaleEffect(zoom)
+        .offset(shift)
+        .frame(width: gridW, height: gridH)
+        .clipped()
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
-                    let c = Int(value.location.x / pitch), r = Int(value.location.y / pitch)
-                    guard value.location.x >= 0, value.location.y >= 0, c < cols, r < rows else { return }
+                    if moving {
+                        // Two fingers down: the grid follows them.
+                        if moveStart == nil { moveStart = value.location; baseShift = shift }
+                        if let start = moveStart {
+                            shift = clampShift(CGSize(width: baseShift.width + value.location.x - start.x,
+                                                      height: baseShift.height + value.location.y - start.y),
+                                               zoom: zoom, size: CGSize(width: gridW, height: gridH))
+                        }
+                        return
+                    }
+                    // Screen point to grid point: undo the shift and the zoom around the centre.
+                    let x = (value.location.x - gridW / 2 - shift.width) / zoom + gridW / 2
+                    let y = (value.location.y - gridH / 2 - shift.height) / zoom + gridH / 2
+                    let c = Int(x / pitch), r = Int(y / pitch)
+                    guard x >= 0, y >= 0, c < cols, r < rows else { return }
                     touch(r * cols + c)
                 }
-                .onEnded { _ in lastCell = nil }
+                .onEnded { _ in
+                    lastCell = nil
+                    moving = false
+                    moveStart = nil
+                    baseShift = shift
+                }
+                .simultaneously(with: MagnifyGesture()
+                    .onChanged { value in
+                        guard !finished else { return }
+                        moving = true
+                        lastCell = nil
+                        zoom = min(4, max(1, baseZoom * value.magnification))
+                        shift = clampShift(shift, zoom: zoom, size: CGSize(width: gridW, height: gridH))
+                    }
+                    .onEnded { _ in
+                        baseZoom = zoom
+                        if zoom < 1.05 { resetZoom() }
+                    })
         )
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.white))
@@ -212,6 +262,22 @@ private struct PixelBoard: View {
         .animation(.spring(response: 0.5, dampingFraction: 0.55), value: finished)
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("pixel-grid")
+        .accessibilityValue(zoom > 1.01 ? "zoomed" : "")
+    }
+
+    /// The zoomed grid may move only as far as its own edge.
+    private func clampShift(_ s: CGSize, zoom: CGFloat, size: CGSize) -> CGSize {
+        let maxX = (zoom - 1) * size.width / 2, maxY = (zoom - 1) * size.height / 2
+        return CGSize(width: min(maxX, max(-maxX, s.width)), height: min(maxY, max(-maxY, s.height)))
+    }
+
+    private func resetZoom() {
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+            zoom = 1
+            shift = .zero
+        }
+        baseZoom = 1
+        baseShift = .zero
     }
 
     @ViewBuilder
@@ -272,6 +338,7 @@ private struct PixelBoard: View {
             }
         } else {
             lastCell = nil
+            resetZoom()
             withAnimation { finished = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                 party = Celebration.random()

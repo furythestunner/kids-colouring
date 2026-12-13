@@ -26,6 +26,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).
   Tap or swipe the matching squares; a wrong shape only wiggles. 12 original pictures, progress kept.
   Shaded group: 8 animals with 5, 8 or 12 colours (12 shapes), grids up to 18 wide that follow the outline.
+  Two fingers zoom (up to 4x) and move the grid; one finger colours; a blue button resets the zoom.
+  The list shows each picture faded in its colours, so the child sees what it becomes.
 - Part game (fifth game icon, simple sheets only: 2+ parts, at most 16 closed areas): the app splits the
   sheet into its closed areas, zooms to one part at a time (highest big part first, then its neighbours),
   and each part gets its own dots 1..n; the joined line follows the outline, so it curves.
