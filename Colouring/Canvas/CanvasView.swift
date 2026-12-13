@@ -306,6 +306,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         } else if tool == .eraser, let index = stickerIndex(at: p) {
             // In tap fill the eraser takes off a sticker it taps, before it clears an area.
             let item = removeSticker(at: index)
+            Sound.pop.play()
             undoStack.append(.paint(nil, glitter: glitterPoints, removed: [(index, item)]))
             trimUndo()
             onChange?()
@@ -353,7 +354,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         glitterAtStart = glitterPoints
         drawSegment(from: p, to: p)
         paintNeedsRefresh = true
-        if tool == .glitter || tool == .rainbow { startEmitter(at: p) }
+        if tool == .glitter || tool == .rainbow {
+            startEmitter(at: p)
+            Sound.twinkle.play()
+        } else if tool == .eraser {
+            Sound.erase.play()
+        }
     }
 
     private func continueStroke(to p: CGPoint) {
@@ -622,6 +628,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         dotLayers[i].add(pop, forKey: "pop")
         updateDotStyles()
         burst(at: dots[i], rainbow: true)
+        Sound.dot(i)
         if reached == dots.count { finishDots(animated: true) }
     }
 
@@ -651,6 +658,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                                rainbow: true)
                 }
             }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { Sound.fanfare.play() }
             onChange?() // the finished picture goes to the gallery
         }
         onDotsFinished?()
@@ -709,6 +717,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         trimUndo()
         refreshPaint()
         if tool != .eraser { burst(at: p) }
+        (tool == .eraser ? Sound.erase : Sound.fill).play()
         onChange?()
     }
 
@@ -717,6 +726,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private func placeSticker(at p: CGPoint) {
         let item = StickerItem(emoji: stickerEmoji, x: Double(p.x), y: Double(p.y), size: 220)
         stickers.append(item)
+        Sound.sticker.play()
         addStickerLayer(item, animated: true)
         undoStack.append(.sticker)
         trimUndo()
@@ -758,6 +768,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             if len2 > 0 { t = min(max(((p.x - a.x) * dx + (p.y - a.y) * dy) / len2, 0), 1) }
             if hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t)) <= CGFloat(s.size) * 0.4 + radius {
                 removedInStroke.append((i, removeSticker(at: i)))
+                Sound.pop.play()
             }
         }
     }

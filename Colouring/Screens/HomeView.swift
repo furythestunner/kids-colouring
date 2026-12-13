@@ -14,7 +14,7 @@ struct HomeView: View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 28) {
                 ForEach(library.themes) { theme in
-                    Button { router.go(.theme(theme.id)) } label: {
+                    Button { Sound.tap.play(); router.go(.theme(theme.id)) } label: {
                         ThumbView(url: theme.url(for: theme.cover))
                             .aspectRatio(4 / 3, contentMode: .fit)
                             .card()
@@ -23,7 +23,7 @@ struct HomeView: View {
                     .accessibilityIdentifier("theme-\(theme.id)")
                 }
 
-                Button { router.go(.gallery) } label: {
+                Button { Sound.tap.play(); router.go(.gallery) } label: {
                     ZStack {
                         Color(red: 0.55, green: 0.80, blue: 1.0)
                         if let latest = store.artworks.first {
@@ -49,7 +49,7 @@ struct HomeView: View {
         .background(AppBackground())
         .overlay(alignment: .bottomTrailing) {
             // Small and pale on purpose: the parent area sits behind a sum anyway.
-            Button { showParent = true } label: {
+            Button { Sound.tap.play(); showParent = true } label: {
                 Image(systemName: "gearshape.fill")
                     .font(.system(size: 30, weight: .bold))
                     .foregroundStyle(.white)

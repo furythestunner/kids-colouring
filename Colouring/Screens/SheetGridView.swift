@@ -23,7 +23,7 @@ struct SheetGridView: View {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 24) {
                         ForEach(Array(theme.sheets.enumerated()), id: \.element.id) { index, sheet in
-                            Button { open(theme: theme, sheet: sheet) } label: {
+                            Button { Sound.tap.play(); open(theme: theme, sheet: sheet) } label: {
                                 ThumbView(url: theme.url(for: sheet.thumb))
                                     .aspectRatio(4 / 3, contentMode: .fit)
                                     .card()

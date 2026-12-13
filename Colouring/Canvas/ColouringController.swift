@@ -67,6 +67,7 @@ final class ColouringController: ObservableObject {
     }
 
     private func toolChanged() {
+        Sound.tap.play()
         canvas.tool = tool
         if tool.usesColour { lastColourTool = tool }
         showStickers = tool == .sticker
@@ -74,11 +75,13 @@ final class ColouringController: ObservableObject {
     }
 
     func toggleColours() {
+        Sound.tap.play()
         showStickers = false
         showColours.toggle()
     }
 
     func pickColour(_ index: Int) {
+        Sound.colour.play()
         colourIndex = index
         canvas.color = Palette.uiColors[index]
         showColours = false
@@ -86,6 +89,7 @@ final class ColouringController: ObservableObject {
     }
 
     func pickSticker(_ emoji: String) {
+        Sound.tap.play()
         sticker = emoji
         canvas.stickerEmoji = emoji
         showStickers = false
@@ -96,11 +100,16 @@ final class ColouringController: ObservableObject {
         showStickers = false
     }
 
-    func undo() { canvas.undo() }
+    func undo() {
+        guard canvas.canUndo else { return }
+        Sound.undo.play()
+        canvas.undo()
+    }
 
     func resetZoom() { canvas.resetZoom() }
 
     func clearAll() {
+        Sound.clear.play()
         askClear = false
         canvas.clearAll()
     }

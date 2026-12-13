@@ -36,7 +36,7 @@ struct RoundIconButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(action: { Sound.tap.play(); action() }) {
             Image(systemName: symbol)
                 .font(.system(size: size * 0.42, weight: .heavy))
                 .foregroundStyle(.white)

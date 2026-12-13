@@ -72,6 +72,7 @@ struct ParentSettings: View {
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var sync: ThemeSync
     @AppStorage("dots.count") private var dotsCount = 10
+    @AppStorage("sound.on") private var soundOn = true
     @StateObject private var update = UpdateCheck()
     @Environment(\.openURL) private var openURL
 
@@ -96,6 +97,12 @@ struct ParentSettings: View {
                     if sync.hasToken {
                         Button("Kulcs törlése", role: .destructive) { sync.removeToken() }
                     }
+                }
+                Section("Hangok") {
+                    Toggle("Hangeffektek", isOn: $soundOn)
+                    Text("A némító kapcsoló és a hangerő gombok is hatnak rájuk.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 Section("Pontösszekötő") {
                     Stepper("Pontok száma: \(dotsCount)", value: $dotsCount, in: 5...20)
