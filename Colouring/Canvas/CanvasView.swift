@@ -13,6 +13,21 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     var stickerEmoji: String = Stickers.all[0]
     var onChange: (() -> Void)?
     let mode: GameMode
+    /// Mirror drawing: every stroke is also drawn on the other half of the sheet.
+    var mirror = false {
+        didSet {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            mirrorLine.isHidden = !mirror
+            CATransaction.commit()
+        }
+    }
+    /// The pattern of the pattern tool (tap fill): stripes, dots, checks, zigzag.
+    var patternIndex = 0
+    /// Colour by number: the number (1 to 5) the child has picked.
+    var numberPick = 1
+    private let paperColor: UIColor
+    private let mirrorLine = CAShapeLayer()
     /// The sheet's areas, built in the background for tap fill and assisted colouring.
     private var regions: RegionMap?
 
@@ -51,6 +66,14 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var strokeClip: (rect: CGRect, image: CGImage)?
     private var strokeArea: Int32 = 0
     private var removedInStroke: [(Int, StickerItem)] = []
+    /// The mirrored half of the current stroke (mirror drawing).
+    private var strokeMirrored = false
+    private var mirrorPath = CGMutablePath()
+    private var mirrorClip: (rect: CGRect, image: CGImage)?
+    private var mirrorArea: Int32 = 0
+    private var nextStampAt: CGFloat = 0
+    /// When the finger last touched the sheet, for the "stuck?" hint.
+    private var lastTouch = CACurrentMediaTime()
 
     // Touch and zoom state
     private var strokeTouch: UITouch?
@@ -63,10 +86,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var displayLink: CADisplayLink?
 
     init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode,
-          dotCount: Int = 0, partsGame: Bool = false) {
+          dotCount: Int = 0, partsGame: Bool = false, numbersGame: Bool = false, paper: UIColor = .white) {
         guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
         self.surface = surface
         self.mode = mode
+        self.paperColor = paper
         self.canvasSize = CGSize(width: lineArt.width, height: lineArt.height)
         self.grain = SparkleArt.makeGrain(width: lineArt.width, height: lineArt.height)
         super.init(frame: .zero)
@@ -104,16 +128,19 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             dotsActive = true
             lineArtLayer.opacity = 0
         }
+        if numbersGame { numbersActive = true }
         if mode != .free {
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 let map = RegionMap.build(lineArt: lineArt)
                 let gap = min(130, Self.dotRadius(for: dotCount) * 2.8)
                 let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: gap) ?? [] : []
                 let outlines = partsGame ? map?.bodyParts().outlines ?? [] : []
+                let spots = numbersGame ? map?.numberSpots() ?? [] : []
                 DispatchQueue.main.async {
                     self?.regions = map
                     if dotCount > 0 { self?.startDots(dots) }
                     if partsGame { self?.startParts(outlines) }
+                    if numbersGame { self?.startNumbers(spots) }
                 }
             }
         }
@@ -142,10 +169,21 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             sub.frame = bounds
             container.addSublayer(sub)
         }
-        paperLayer.backgroundColor = UIColor.white.cgColor
+        paperLayer.backgroundColor = paperColor.cgColor
         paintLayer.contentsGravity = .resize
         lineArtLayer.contentsGravity = .resize
         lineArtLayer.contents = lineArt
+        // Mirror drawing: a dashed line down the middle shows where the halves meet.
+        let middle = UIBezierPath()
+        middle.move(to: CGPoint(x: bounds.midX, y: 0))
+        middle.addLine(to: CGPoint(x: bounds.midX, y: bounds.maxY))
+        mirrorLine.frame = bounds
+        mirrorLine.path = middle.cgPath
+        mirrorLine.strokeColor = UIColor.systemPurple.withAlphaComponent(0.35).cgColor
+        mirrorLine.lineWidth = 6
+        mirrorLine.lineDashPattern = [30, 24]
+        mirrorLine.isHidden = true
+        container.insertSublayer(mirrorLine, above: lineArtLayer)
         emitter.emitterShape = .point
         emitter.renderMode = .unordered
         emitter.birthRate = 0
@@ -242,7 +280,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     fileprivate func tick() {
         if paintNeedsRefresh { refreshPaint() }
-        twinkles.update(points: glitterPoints, now: CACurrentMediaTime())
+        let now = CACurrentMediaTime()
+        twinkles.update(points: glitterPoints, now: now)
+        if (dotsActive || numbersActive), strokeTouch == nil, now - lastTouch > 9 {
+            lastTouch = now
+            giveHint()
+        }
     }
 
     private func refreshPaint() {
@@ -269,10 +312,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         }
         guard let touch = touches.first else { return }
         strokeTouch = touch
+        lastTouch = CACurrentMediaTime()
         let p = canvasPoint(touch)
         if dotsActive {
             dotTouch(p)
-        } else if tool == .sticker || mode == .tapFill {
+        } else if tool == .sticker || mode.fillsByTap {
             pendingTap = p // done when the finger lifts, so a pinch never fills or places a sticker
         } else {
             beginStroke(at: p)
@@ -293,6 +337,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = strokeTouch, touches.contains(touch) else { return }
         strokeTouch = nil
+        lastTouch = CACurrentMediaTime()
         rubberBand.path = nil
         if dotsActive { return }
         if let p = pendingTap {
@@ -340,30 +385,50 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         glitterAtStart = []
         strokeClip = nil
         strokeArea = 0
+        mirrorClip = nil
+        strokeMirrored = false
         paintNeedsRefresh = true
     }
 
     // MARK: Strokes
 
+    private func mirrored(_ p: CGPoint) -> CGPoint { CGPoint(x: canvasSize.width - p.x, y: p.y) }
+
     private func beginStroke(at p: CGPoint) {
         strokeClip = nil
         strokeArea = 0
+        mirrorClip = nil
+        mirrorArea = 0
+        strokeMirrored = mirror
         if mode == .assisted, let map = regions {
             // Paint stays inside the area the finger started in. No area (a thick black part): no paint.
             let area = map.area(at: p)
             guard area != 0, let clip = map.mask(for: area) else { return }
             strokeArea = area
             strokeClip = clip
+            if strokeMirrored {
+                // The mirrored half stays inside its own area. No area there: this stroke is not mirrored.
+                let other = map.area(at: mirrored(p))
+                if other != 0, let otherClip = map.mask(for: other) {
+                    mirrorArea = other
+                    mirrorClip = otherClip
+                } else {
+                    strokeMirrored = false
+                }
+            }
         }
         surface.beginStroke()
         removedInStroke = []
         lastPoint = p
         strokeDistance = 0
         nextGlitterAt = 0
+        nextStampAt = 0
         dirtyRect = .null
         glitterAtStart = glitterPoints
         strokePath = CGMutablePath()
         strokePath.move(to: p)
+        mirrorPath = CGMutablePath()
+        mirrorPath.move(to: mirrored(p))
         drawSegment(from: p, to: p)
         paintNeedsRefresh = true
         if tool == .glitter || tool == .rainbow {
@@ -371,6 +436,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             Sound.twinkle.play()
         } else if tool == .eraser {
             Sound.erase.play()
+        } else if tool == .stamp {
+            Sound.sticker.play()
         }
     }
 
@@ -391,6 +458,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         lastPoint = nil
         strokeClip = nil
         strokeArea = 0
+        mirrorClip = nil
+        strokeMirrored = false
         stopEmitter()
         undoStack.append(.paint(surface.patch(for: dirtyRect), glitter: glitterAtStart, removed: removedInStroke))
         glitterAtStart = []
@@ -400,32 +469,102 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         onChange?()
     }
 
+    private static func segmentBox(_ a: CGPoint, _ b: CGPoint, _ w: CGFloat) -> CGRect {
+        CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(b.x - a.x), height: abs(b.y - a.y))
+            .insetBy(dx: -w, dy: -w)
+    }
+
+    /// One piece of the stroke, and its mirror image when mirror drawing is on.
     private func drawSegment(from a: CGPoint, to b: CGPoint) {
-        let ctx = surface.context
         let w = tool.width * widthScale
         let len = hypot(b.x - a.x, b.y - a.y)
-        let box = CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(b.x - a.x), height: abs(b.y - a.y))
-            .insetBy(dx: -w, dy: -w)
-        dirtyRect = dirtyRect.union(box)
-
-        ctx.saveGState()
-        if let clip = strokeClip { ctx.clip(to: clip.rect, mask: clip.image) }
-        ctx.setLineWidth(w)
-        ctx.setLineCap(.round)
-        ctx.setLineJoin(.round)
         switch tool {
         case .pencil, .marker:
             // Pencil: smooth and a little lighter; a second pass over it is nearly full colour.
             // Marker: bright but see-through, so crossing strokes get darker, like a felt-tip pen.
+            // The whole stroke is redrawn over the pixels from before the stroke, in one go.
             strokePath.addLine(to: b)
-            let r = box.insetBy(dx: -2, dy: -2).integral.intersection(CGRect(origin: .zero, size: canvasSize))
-            guard !r.isNull else { break }
-            dirtyRect = dirtyRect.union(r)
-            surface.restoreSnapshot(r)
-            ctx.clip(to: r)
-            ctx.setStrokeColor(color.withAlphaComponent(tool == .pencil ? 0.65 : 0.72).cgColor)
-            ctx.addPath(strokePath)
-            ctx.strokePath()
+            var r = Self.segmentBox(a, b, w).insetBy(dx: -2, dy: -2).integral
+            if strokeMirrored {
+                mirrorPath.addLine(to: mirrored(b))
+                r = r.union(Self.segmentBox(mirrored(a), mirrored(b), w).insetBy(dx: -2, dy: -2).integral)
+            }
+            r = r.intersection(CGRect(origin: .zero, size: canvasSize))
+            if !r.isNull {
+                dirtyRect = dirtyRect.union(r)
+                surface.restoreSnapshot(r)
+                strokeWhole(strokePath, clip: strokeClip, in: r, width: w)
+                if strokeMirrored { strokeWhole(mirrorPath, clip: mirrorClip, in: r, width: w) }
+            }
+        case .stamp:
+            stampAlong(a, b, len)
+        default:
+            paintSegment(a, b, len: len, width: w, clip: strokeClip, area: strokeArea, main: true)
+            if strokeMirrored {
+                paintSegment(mirrored(a), mirrored(b), len: len, width: w, clip: mirrorClip, area: mirrorArea, main: false)
+            }
+        }
+        strokeDistance += len
+    }
+
+    /// Pencil and marker: the stroke so far as one path, so it does not darken where it joins itself.
+    private func strokeWhole(_ path: CGPath, clip: (rect: CGRect, image: CGImage)?, in r: CGRect, width w: CGFloat) {
+        let ctx = surface.context
+        ctx.saveGState()
+        if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
+        ctx.clip(to: r)
+        ctx.setLineWidth(w)
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
+        ctx.setStrokeColor(color.withAlphaComponent(tool == .pencil ? 0.65 : 0.72).cgColor)
+        ctx.addPath(path)
+        ctx.strokePath()
+        ctx.restoreGState()
+    }
+
+    /// Stamp brush: the chosen sticker, small, again and again along the stroke, as paint.
+    private func stampAlong(_ a: CGPoint, _ b: CGPoint, _ len: CGFloat) {
+        let size = 90 * widthScale
+        let gap = size * 1.15
+        let image = SparkleArt.emojiImage(stickerEmoji).cgImage
+        while nextStampAt <= strokeDistance + len {
+            let t = len > 0 ? min(max((nextStampAt - strokeDistance) / len, 0), 1) : 0
+            let p = CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+            let turn = CGFloat.random(in: -0.35...0.35)
+            stamp(image, at: p, size: size, turn: turn, clip: strokeClip)
+            if strokeMirrored { stamp(image, at: mirrored(p), size: size, turn: -turn, clip: mirrorClip) }
+            nextStampAt += gap
+        }
+    }
+
+    private func stamp(_ image: CGImage?, at p: CGPoint, size: CGFloat, turn: CGFloat,
+                       clip: (rect: CGRect, image: CGImage)?) {
+        guard let image else { return }
+        let ctx = surface.context
+        dirtyRect = dirtyRect.union(CGRect(x: p.x - size, y: p.y - size, width: size * 2, height: size * 2))
+        ctx.saveGState()
+        if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
+        // The paint context is upside down (canvas y goes down): turn the picture back up.
+        ctx.translateBy(x: p.x, y: p.y)
+        ctx.rotate(by: turn)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.draw(image, in: CGRect(x: -size / 2, y: -size / 2, width: size, height: size))
+        ctx.restoreGState()
+    }
+
+    /// Every other tool. `main` is false for the mirrored half: no sparkle emitter, no double glitter.
+    private func paintSegment(_ a: CGPoint, _ b: CGPoint, len: CGFloat, width w: CGFloat,
+                              clip: (rect: CGRect, image: CGImage)?, area: Int32, main: Bool) {
+        let ctx = surface.context
+        let box = Self.segmentBox(a, b, w)
+        dirtyRect = dirtyRect.union(box)
+
+        ctx.saveGState()
+        if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
+        ctx.setLineWidth(w)
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
+        switch tool {
         case .crayon:
             if let mask = grainMask(for: box) {
                 ctx.clip(to: mask.rect, mask: mask.image)
@@ -444,17 +583,16 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             ctx.setStrokeColor(color.cgColor)
             strokeLine(ctx, a, b)
             speckles(ctx, a, b, len, w)
-            addGlitterPoints(a, b, len, w)
+            if main { addGlitterPoints(a, b, len, w) }
         case .eraser:
             ctx.setBlendMode(.clear)
             strokeLine(ctx, a, b)
-            eraseGlitter(near: a, b, radius: w / 2)
+            eraseGlitter(near: a, b, radius: w / 2, area: area)
             eraseStickers(near: a, b, radius: w / 2)
-        case .sticker:
+        case .pencil, .marker, .stamp, .sticker, .pattern:
             break
         }
         ctx.restoreGState()
-        strokeDistance += len
     }
 
     private func strokeLine(_ ctx: CGContext, _ a: CGPoint, _ b: CGPoint) {
@@ -498,15 +636,18 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             let p = CGPoint(x: a.x + (b.x - a.x) * t + CGFloat.random(in: -jitter...jitter),
                             y: a.y + (b.y - a.y) * t + CGFloat.random(in: -jitter...jitter))
             if strokeArea == 0 || regions?.label(at: p) == strokeArea { glitterPoints.append(p) }
+            if strokeMirrored {
+                let m = mirrored(p)
+                if mirrorArea == 0 || regions?.label(at: m) == mirrorArea { glitterPoints.append(m) }
+            }
             nextGlitterAt += 22
         }
     }
 
-    private func eraseGlitter(near a: CGPoint, _ b: CGPoint, radius: CGFloat) {
+    private func eraseGlitter(near a: CGPoint, _ b: CGPoint, radius: CGFloat, area: Int32) {
         guard !glitterPoints.isEmpty else { return }
         let dx = b.x - a.x, dy = b.y - a.y
         let len2 = dx * dx + dy * dy
-        let area = strokeArea
         let map = regions
         glitterPoints.removeAll { p in
             if area != 0, map?.label(at: p) != area { return false }
@@ -672,8 +813,52 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         updateDotStyles()
         burst(at: dots[i], rainbow: true)
         Sound.dot(i % 20)
+        Speech.number(i + 1) // the dot's number, aloud
         if reached == dots.count {
-            if parts.isEmpty { finishDots(animated: true) } else { partDone() }
+            if parts.isEmpty { countThenFinish() } else { partDone() }
+        }
+    }
+
+    /// All dots joined: the voice counts them again while each dot hops, then the picture comes.
+    /// Long rows (over 15 dots) and a muted voice skip the counting.
+    private func countThenFinish() {
+        let count = dots.count
+        guard count <= 15, Speech.isOn else {
+            finishDots(animated: true)
+            return
+        }
+        rubberBand.path = nil
+        let step = 0.62
+        for k in 0..<count {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7 + step * Double(k)) { [weak self] in
+                guard let self, self.dotsActive, k < self.dotLayers.count else { return }
+                self.hop(self.dotLayers[k], by: 1.7)
+                Speech.number(k + 1)
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9 + step * Double(count)) { [weak self] in
+            guard let self, self.dotsActive else { return }
+            self.finishDots(animated: true)
+        }
+    }
+
+    private func hop(_ layer: CALayer, by scale: CGFloat) {
+        let pop = CASpringAnimation(keyPath: "transform.scale")
+        pop.fromValue = scale
+        pop.toValue = 1
+        pop.damping = 7
+        pop.duration = pop.settlingDuration
+        layer.add(pop, forKey: "hop")
+    }
+
+    /// Nothing touched for a while: the next dot (or a number to colour) hops, and the voice says it.
+    private func giveHint() {
+        if dotsActive, reached > 0, reached < dots.count, reached < dotLayers.count {
+            hop(dotLayers[reached], by: 2.0)
+            Speech.number(reached + 1)
+        } else if numbersActive, let spot = numberTargets.first(where: { $0.number == numberPick }) ?? numberTargets.first {
+            hop(spot.layer, by: 1.8)
+            Speech.number(spot.number)
         }
     }
 
@@ -862,12 +1047,115 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         onDotsFinished?()
     }
 
+    // MARK: Colour by number
+
+    /// One numbered area still to colour.
+    private struct NumberTarget {
+        let label: Int32
+        let number: Int
+        let layer: CALayer
+    }
+    private var numberTargets: [NumberTarget] = []
+    private let numbersLayer = CALayer()
+    /// True while numbered areas are left. The child picks numbers, not colours, until then.
+    private(set) var numbersActive = false
+    var onNumbersFinished: (() -> Void)?
+
+    /// Puts a digit in each big area: 3 numbers on simple sheets, up to 5 on busy ones.
+    private func startNumbers(_ spots: [RegionMap.NumberSpot]) {
+        guard spots.count >= 2 else {
+            finishNumbers(animated: false) // nothing to number: plain tap fill
+            return
+        }
+        let kinds = spots.count <= 6 ? 3 : spots.count <= 12 ? 4 : 5
+        numbersLayer.frame = CGRect(origin: .zero, size: canvasSize)
+        container.insertSublayer(numbersLayer, below: emitter)
+        for (i, spot) in spots.enumerated() {
+            let number = i % kinds + 1
+            let size = min(max(spot.room * 1.3, 64), 150)
+            let badge = CALayer()
+            badge.bounds = CGRect(x: 0, y: 0, width: size, height: size)
+            badge.position = spot.point
+            badge.cornerRadius = size / 2
+            badge.backgroundColor = UIColor.white.withAlphaComponent(0.9).cgColor
+            badge.borderWidth = max(4, size * 0.06)
+            badge.borderColor = NumberPalette.uiColors[number - 1].cgColor
+            let t = CATextLayer()
+            let fontSize = (size * 0.68).rounded()
+            t.string = "\(number)"
+            t.font = UIFont.systemFont(ofSize: fontSize, weight: .heavy)
+            t.fontSize = fontSize
+            t.alignmentMode = .center
+            t.foregroundColor = UIColor(white: 0.2, alpha: 1).cgColor
+            t.contentsScale = 3
+            t.frame = CGRect(x: 0, y: size / 2 - fontSize * 0.64, width: size, height: fontSize * 1.28)
+            badge.addSublayer(t)
+            numbersLayer.addSublayer(badge)
+            numberTargets.append(NumberTarget(label: spot.label, number: number, layer: badge))
+        }
+        // For UI tests: "number@x,y;..." as fractions of the sheet.
+        accessibilityValue = numberTargets.map {
+            String(format: "%d@%.4f,%.4f", $0.number,
+                   $0.layer.position.x / canvasSize.width, $0.layer.position.y / canvasSize.height)
+        }.joined(separator: ";")
+    }
+
+    /// A tap on a numbered area with the wrong number: the digit wiggles and the voice says it.
+    /// Returns false when the fill may go on.
+    private func numberCheck(area: Int32) -> Bool {
+        guard numbersActive, tool != .eraser,
+              let target = numberTargets.first(where: { $0.label == area }) else { return false }
+        guard target.number != numberPick else { return false }
+        let wiggle = CAKeyframeAnimation(keyPath: "transform.rotation.z")
+        wiggle.values = [0, 0.25, -0.25, 0.18, -0.18, 0]
+        wiggle.duration = 0.45
+        target.layer.add(wiggle, forKey: "wiggle")
+        Speech.number(target.number)
+        return true
+    }
+
+    /// The right number filled its area: the digit pops away. The last one ends the game.
+    private func numberFilled(area: Int32) {
+        guard numbersActive, let i = numberTargets.firstIndex(where: { $0.label == area }) else { return }
+        let target = numberTargets.remove(at: i)
+        Speech.number(target.number)
+        let l = target.layer
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { l.removeFromSuperlayer() }
+        CATransaction.setAnimationDuration(0.35)
+        l.opacity = 0
+        l.transform = CATransform3DMakeScale(1.6, 1.6, 1)
+        CATransaction.commit()
+        if numberTargets.isEmpty {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.finishNumbers(animated: true) }
+        }
+    }
+
+    private func finishNumbers(animated: Bool) {
+        guard numbersActive else { return }
+        numbersActive = false
+        accessibilityValue = nil
+        let layer = numbersLayer
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { layer.removeFromSuperlayer() }
+        if animated {
+            for (k, s) in [CGPoint(x: 0.5, y: 0.5), CGPoint(x: 0.25, y: 0.3), CGPoint(x: 0.75, y: 0.7)].enumerated() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 * Double(k)) { [weak self] in
+                    guard let self else { return }
+                    self.burst(at: CGPoint(x: s.x * self.canvasSize.width, y: s.y * self.canvasSize.height), rainbow: true)
+                }
+            }
+            Sound.fanfare.play()
+        }
+        onNumbersFinished?()
+    }
+
     // MARK: Tap fill
 
     private func fill(at p: CGPoint) {
         guard let map = regions else { return }
         let area = map.area(at: p)
         guard area != 0, let clip = map.mask(for: area) else { return }
+        if numberCheck(area: area) { return }
         let r = clip.rect
         surface.beginStroke()
         let glitterBefore = glitterPoints
@@ -906,6 +1194,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             }
             let room = max(0, 4000 - glitterPoints.count)
             glitterPoints += map.randomPoints(in: area, count: min(pixels / 700, room, 600))
+        case .pattern:
+            // A pale wash of the colour, then the pattern in full colour on top.
+            ctx.setFillColor(UIColor.white.cgColor)
+            ctx.fill(r)
+            ctx.setFillColor(color.withAlphaComponent(0.22).cgColor)
+            ctx.fill(r)
+            drawPattern(ctx, in: r)
         default:
             ctx.setFillColor(color.cgColor)
             ctx.fill(r)
@@ -916,7 +1211,67 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         refreshPaint()
         if tool != .eraser { burst(at: p) }
         (tool == .eraser ? Sound.erase : Sound.fill).play()
+        numberFilled(area: area)
         onChange?()
+    }
+
+    /// The pattern tool's patterns, fixed to the canvas, so neighbouring areas line up.
+    private func drawPattern(_ ctx: CGContext, in r: CGRect) {
+        ctx.setFillColor(color.cgColor)
+        ctx.setStrokeColor(color.cgColor)
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
+        let gap: CGFloat = 56
+        let x0 = floor(r.minX / gap) * gap - gap, y0 = floor(r.minY / gap) * gap - gap
+        switch patternIndex % 4 {
+        case 0: // diagonal stripes
+            ctx.setLineWidth(20)
+            var x = x0 - r.height
+            while x < r.maxX + gap {
+                ctx.move(to: CGPoint(x: x, y: r.maxY + gap))
+                ctx.addLine(to: CGPoint(x: x + r.height + 2 * gap, y: r.minY - gap))
+                x += gap
+            }
+            ctx.strokePath()
+        case 1: // dots
+            var y = y0, row = 0
+            while y < r.maxY + gap {
+                var x = x0 + (row % 2 == 0 ? 0 : gap / 2)
+                while x < r.maxX + gap {
+                    ctx.fillEllipse(in: CGRect(x: x - 13, y: y - 13, width: 26, height: 26))
+                    x += gap
+                }
+                y += gap
+                row += 1
+            }
+        case 2: // checks
+            var y = y0
+            while y < r.maxY + gap {
+                var x = x0
+                while x < r.maxX + gap {
+                    if Int((x / gap).rounded() + (y / gap).rounded()) % 2 == 0 {
+                        ctx.fill(CGRect(x: x, y: y, width: gap, height: gap))
+                    }
+                    x += gap
+                }
+                y += gap
+            }
+        default: // zigzag rows
+            ctx.setLineWidth(14)
+            var y = y0
+            while y < r.maxY + gap {
+                var x = x0
+                ctx.move(to: CGPoint(x: x, y: y))
+                var up = true
+                while x < r.maxX + gap {
+                    x += gap / 2
+                    ctx.addLine(to: CGPoint(x: x, y: y + (up ? -gap / 4 : gap / 4)))
+                    up.toggle()
+                }
+                y += gap
+            }
+            ctx.strokePath()
+        }
     }
 
     // MARK: Stickers

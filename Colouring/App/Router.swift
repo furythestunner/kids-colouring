@@ -11,6 +11,11 @@ enum Route: Hashable {
     case colouring(ColouringRef)
     case pixelList
     case pixel(String)
+    /// Numbers or letters to trace.
+    case learn(LearnKind)
+    case trace(String)
+    case scratch
+    case stickerBook
 }
 
 final class Router: ObservableObject {
@@ -19,4 +24,10 @@ final class Router: ObservableObject {
     func go(_ route: Route) { path.append(route) }
     func back() { if !path.isEmpty { path.removeLast() } }
     func home() { path.removeAll() }
+
+    /// Swaps the screen on top for another (the "next letter" button), so back still goes to the list.
+    func replaceTop(_ route: Route) {
+        if !path.isEmpty { path.removeLast() }
+        path.append(route)
+    }
 }

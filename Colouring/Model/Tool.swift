@@ -1,7 +1,7 @@
 import CoreGraphics
 
 enum Tool: String, CaseIterable, Identifiable {
-    case pencil, crayon, marker, brush, glitter, rainbow, eraser, sticker
+    case pencil, crayon, marker, brush, glitter, rainbow, stamp, pattern, eraser, sticker
 
     var id: String { rawValue }
 
@@ -13,6 +13,8 @@ enum Tool: String, CaseIterable, Identifiable {
         case .brush: return "paintbrush.pointed.fill"
         case .glitter: return "sparkles"
         case .rainbow: return "rainbow"
+        case .stamp: return "pawprint.fill"
+        case .pattern: return "square.grid.3x3.fill"
         case .eraser: return "eraser.fill"
         case .sticker: return "star.fill"
         }
@@ -27,6 +29,8 @@ enum Tool: String, CaseIterable, Identifiable {
         case .brush: return "Ecset"
         case .glitter: return "Csillám"
         case .rainbow: return "Szivárvány"
+        case .stamp: return "Nyomda"
+        case .pattern: return "Minta"
         case .eraser: return "Radír"
         case .sticker: return "Matrica"
         }
@@ -41,33 +45,39 @@ enum Tool: String, CaseIterable, Identifiable {
         case .brush: return 40
         case .glitter: return 40
         case .rainbow: return 42
+        case .stamp: return 60
+        case .pattern: return 0
         case .eraser: return 64
         case .sticker: return 0
         }
     }
 
     /// Tools that draw strokes, so the brush size matters.
-    var hasSize: Bool { self != .sticker }
+    var hasSize: Bool { self != .sticker && self != .pattern }
 
     /// The tool rail for a mode. Tap fill has no pencil: a thin pencil fill looks like the marker.
     static func tools(for mode: GameMode) -> [Tool] {
-        mode == .tapFill ? [.marker, .crayon, .glitter, .rainbow, .eraser, .sticker] : allCases
+        mode.fillsByTap ? [.marker, .crayon, .glitter, .rainbow, .pattern, .eraser, .sticker]
+            : allCases.filter { $0 != .pattern }
     }
 
     /// Tools that paint with the colour picked in the colour panel.
     var usesColour: Bool {
         switch self {
-        case .pencil, .crayon, .marker, .brush, .glitter: return true
+        case .pencil, .crayon, .marker, .brush, .glitter, .pattern: return true
         default: return false
         }
     }
 }
 
 enum GameMode: String, Codable, CaseIterable, Hashable {
-    case free, tapFill, assisted, dots, parts
+    case free, tapFill, assisted, dots, parts, numbers
 
     /// Modes for every sheet. The part game is added only on simple sheets (see PartsCheck).
-    static let available: [GameMode] = [.tapFill, .assisted, .dots, .free]
+    static let available: [GameMode] = [.tapFill, .numbers, .assisted, .dots, .free]
+
+    /// Modes where a tap fills a whole area (no strokes).
+    var fillsByTap: Bool { self == .tapFill || self == .numbers }
 
     /// Short Hungarian label under the mode button, for the parent.
     var label: String {
@@ -77,11 +87,12 @@ enum GameMode: String, Codable, CaseIterable, Hashable {
         case .assisted: return "Vonalon belül"
         case .dots: return "Pontösszekötő"
         case .parts: return "Részenként"
+        case .numbers: return "Számos színező"
         }
     }
 
     /// The tool a new picture starts with.
-    var startTool: Tool { self == .tapFill ? .marker : .crayon }
+    var startTool: Tool { fillsByTap ? .marker : .crayon }
 
     var symbol: String {
         switch self {
@@ -90,6 +101,7 @@ enum GameMode: String, Codable, CaseIterable, Hashable {
         case .assisted: return "paintbrush.pointed.fill"
         case .dots: return "point.3.connected.trianglepath.dotted"
         case .parts: return "plus.magnifyingglass"
+        case .numbers: return "number.circle.fill"
         }
     }
 }

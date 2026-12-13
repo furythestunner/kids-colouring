@@ -8,6 +8,8 @@ struct HomeView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var sync: ThemeSync
     @State private var showParent = false
+    @State private var pickPaper = false
+    @State private var stickers = StickerBook.count
 
     private let columns = [GridItem(.adaptive(minimum: 230), spacing: 24)]
 
@@ -16,10 +18,21 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 30) {
                 themeSection(.basic, title: "Egyszerű rajzok", symbol: "scribble.variable",
                              colour: Color(red: 0.98, green: 0.55, blue: 0.25))
+                section(title: "Tanulás", symbol: "graduationcap.fill", colour: Color(red: 0.90, green: 0.30, blue: 0.45)) {
+                    learnCard(text: "123", kind: .numbers, id: "learn-numbers",
+                              background: Color(red: 1.0, green: 0.88, blue: 0.70))
+                    learnCard(text: "ABC", kind: .letters, id: "learn-letters",
+                              background: Color(red: 0.80, green: 0.90, blue: 1.0))
+                    stickerBookCard
+                }
                 themeSection(.characters, title: "Mesehősök", symbol: "sparkles",
                              colour: Color(red: 0.62, green: 0.35, blue: 0.90))
                 section(title: "Pixel", symbol: "square.grid.3x3.fill", colour: Color(red: 0.25, green: 0.70, blue: 0.45)) {
                     pixelCard
+                }
+                section(title: "Rajzlap", symbol: "paintpalette.fill", colour: Color(red: 0.55, green: 0.40, blue: 0.85)) {
+                    paperCard
+                    scratchCard
                 }
                 section(title: "Kész rajzok", symbol: "photo.on.rectangle.angled",
                         colour: Color(red: 0.25, green: 0.55, blue: 0.95)) {
@@ -50,6 +63,16 @@ struct HomeView: View {
             }
             .accessibilityIdentifier("parent")
         }
+        .overlay {
+            if pickPaper {
+                PaperPicker(onPick: { id in
+                    pickPaper = false
+                    router.go(.colouring(.new(themeID: BlankPaper.themeID, sheetID: id, mode: .free)))
+                }, onClose: { pickPaper = false })
+            }
+        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: pickPaper)
+        .onAppear { stickers = StickerBook.count }
         .fullScreenCover(isPresented: $showParent) {
             ParentGate(onClose: { showParent = false })
                 .environmentObject(library)
@@ -116,6 +139,103 @@ struct HomeView: View {
         }
         .buttonStyle(PressableStyle())
         .accessibilityIdentifier("pixel")
+    }
+
+    private func learnCard(text: String, kind: LearnKind, id: String, background: Color) -> some View {
+        Button { Sound.tap.play(); router.go(.learn(kind)) } label: {
+            ZStack {
+                background
+                HStack(spacing: 2) {
+                    ForEach(Array(text.enumerated()), id: \.offset) { i, ch in
+                        Text(String(ch))
+                            .font(.system(size: 76, weight: .heavy, design: .rounded))
+                            .foregroundStyle(LearnKind.tint(i))
+                            .rotationEffect(.degrees(i % 2 == 0 ? -6 : 6))
+                    }
+                }
+                .shadow(color: .white, radius: 2)
+            }
+            .aspectRatio(4 / 3, contentMode: .fit)
+            .card()
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityIdentifier(id)
+    }
+
+    /// The sticker book: one sticker for each finished thing, with the number of stickers.
+    private var stickerBookCard: some View {
+        Button { Sound.tap.play(); router.go(.stickerBook) } label: {
+            ZStack {
+                Color(red: 1.0, green: 0.93, blue: 0.60)
+                Image(systemName: "book.closed.fill")
+                    .font(.system(size: 80, weight: .bold))
+                    .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.20))
+                Text("\(stickers)")
+                    .font(.system(size: 40, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
+                    .background(Capsule().fill(Color.orange))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(14)
+                Image(systemName: "star.fill")
+                    .font(.system(size: 34))
+                    .foregroundStyle(.yellow)
+                    .shadow(radius: 2)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .padding(14)
+            }
+            .aspectRatio(4 / 3, contentMode: .fit)
+            .card()
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityIdentifier("sticker-book")
+    }
+
+    /// Empty paper in a colour, for free drawing.
+    private var paperCard: some View {
+        Button { Sound.tap.play(); pickPaper = true } label: {
+            ZStack {
+                Color.white
+                HStack(spacing: -18) {
+                    ForEach(BlankPaper.papers) { paper in
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color(uiColor: UIColor(hex: paper.hex)))
+                            .frame(width: 54, height: 72)
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.black.opacity(0.15), lineWidth: 2))
+                    }
+                }
+                Image(systemName: "hand.draw.fill")
+                    .font(.system(size: 44, weight: .bold))
+                    .foregroundStyle(.purple)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(16)
+            }
+            .aspectRatio(4 / 3, contentMode: .fit)
+            .card()
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityIdentifier("paper")
+    }
+
+    /// Scratch art: rub off the night sky to find a rainbow picture.
+    private var scratchCard: some View {
+        Button { Sound.tap.play(); router.go(.scratch) } label: {
+            ZStack {
+                LinearGradient(colors: [Color(red: 0.10, green: 0.10, blue: 0.22), Color(red: 0.20, green: 0.08, blue: 0.30)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [.red, .orange, .yellow, .green, .blue, .purple], startPoint: .leading, endPoint: .trailing)
+                    .mask(Capsule().frame(width: 150, height: 44).rotationEffect(.degrees(-20)))
+                Image(systemName: "sparkles")
+                    .font(.system(size: 44, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(16)
+            }
+            .aspectRatio(4 / 3, contentMode: .fit)
+            .card()
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityIdentifier("scratch")
     }
 
     /// Opens the whole gallery (select, delete, save to Photos).

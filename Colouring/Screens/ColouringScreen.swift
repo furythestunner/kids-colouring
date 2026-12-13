@@ -41,14 +41,20 @@ struct ColouringScreen: View {
 struct ColouringBoard: View {
     @ObservedObject var controller: ColouringController
     @EnvironmentObject private var router: Router
+    /// Left-handed: the tools go to the right side, the colour and undo to the left.
+    @AppStorage("hand.left") private var leftHanded = false
+
+    /// Where the tool panel opens: next to the tool rail.
+    private var toolSide: Alignment { leftHanded ? .trailing : .leading }
+    private var colourSide: Alignment { leftHanded ? .leading : .trailing }
 
     var body: some View {
         ZStack {
             HStack(spacing: 14) {
-                toolRail
+                if leftHanded { rightRail } else { toolRail }
                 CanvasHost(canvas: controller.canvas)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                rightRail
+                if leftHanded { toolRail } else { rightRail }
             }
             .padding(14)
 
@@ -59,16 +65,20 @@ struct ColouringBoard: View {
             }
             if controller.showColours {
                 colourPanel
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-                    .padding(.trailing, 110)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: colourSide)
+                    .padding(leftHanded ? .leading : .trailing, 110)
             }
             if controller.askClear {
                 clearCheck
             }
             if controller.showStickers {
                 stickerPanel
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                    .padding(.leading, 110)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: toolSide)
+                    .padding(leftHanded ? .trailing : .leading, 110)
+            }
+            if let word = controller.wordCard {
+                WordCard(word: word) { controller.wordDone() }
+                    .id(word.id)
             }
             if let party = controller.celebration {
                 // After the party the picture closes, so the child can pick the next one.
@@ -109,15 +119,36 @@ struct ColouringBoard: View {
             ForEach(Tool.tools(for: controller.mode)) { tool in
                 toolButton(tool)
             }
-            if controller.mode != .tapFill {
+            if !controller.mode.fillsByTap {
                 sizeButton
             }
             Spacer(minLength: 0)
         }
         .frame(width: 84)
-        .opacity(controller.dotsActive ? 0 : 1)
-        .allowsHitTesting(!controller.dotsActive)
-        .animation(.easeInOut(duration: 0.4), value: controller.dotsActive)
+        .opacity(hideTools ? 0 : 1)
+        .allowsHitTesting(!hideTools)
+        .animation(.easeInOut(duration: 0.4), value: hideTools)
+    }
+
+    /// The dot games and colour by number hide the tools until they are done.
+    private var hideTools: Bool { controller.dotsActive || controller.numbersActive }
+
+    /// Mirror drawing on or off: the other half of the sheet copies every stroke.
+    private var mirrorButton: some View {
+        Button { controller.toggleMirror() } label: {
+            VStack(spacing: 2) {
+                Image(systemName: "arrow.left.and.right.righttriangle.left.righttriangle.right.fill")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(controller.mirror ? Color.white : Color.purple)
+                    .frame(width: 56, height: 46)
+                    .background(Capsule().fill(controller.mirror ? Color.purple : Color.white))
+                    .shadow(color: .black.opacity(0.12), radius: 2, y: 2)
+                    .padding(.top, 6)
+                Caption(text: "Tükör")
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("mirror")
     }
 
     /// One button: each tap makes the line thinner or thicker (thin, medium, thick, then thin again).
@@ -150,7 +181,7 @@ struct ColouringBoard: View {
 
     private func toolButton(_ tool: Tool) -> some View {
         let selected = controller.tool == tool
-        return Button { controller.tool = tool } label: {
+        return Button { controller.select(tool) } label: {
             VStack(spacing: 2) {
                 ZStack {
                     Circle()
@@ -158,9 +189,11 @@ struct ColouringBoard: View {
                         .shadow(color: .black.opacity(selected ? 0.25 : 0.12), radius: selected ? 6 : 2, y: 2)
                     toolIcon(tool)
                 }
-                .frame(width: 56, height: 56)
+                .frame(width: 50, height: 50)
                 .overlay(Circle().stroke(selected ? Color.orange : Color.clear, lineWidth: 5))
-                .scaleEffect(selected ? 1.08 : 1)
+                .scaleEffect(selected ? 1.12 : 1)
+                // The chosen tool sticks out towards the sheet, like a crayon pulled from the box.
+                .offset(x: selected ? (leftHanded ? -12 : 12) : 0)
                 .animation(.spring(response: 0.25), value: selected)
                 .padding(.top, 4)
                 Caption(text: tool.label)
@@ -183,6 +216,18 @@ struct ColouringBoard: View {
                 .foregroundStyle(Color(red: 1.0, green: 0.55, blue: 0.65))
         case .sticker:
             Text(controller.sticker).font(.system(size: 32))
+        case .stamp:
+            ZStack(alignment: .bottomTrailing) {
+                Image(systemName: tool.symbol)
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(Color(white: 0.55))
+                    .frame(width: 50, height: 50)
+                Text(controller.sticker).font(.system(size: 20)).offset(x: -4, y: -4)
+            }
+        case .pattern:
+            PatternSwatch(index: controller.patternIndex, colour: controller.colour)
+                .frame(width: 32, height: 32)
+                .clipShape(Circle())
         default:
             Image(systemName: tool.symbol)
                 .font(.system(size: 26, weight: .bold))
@@ -197,6 +242,7 @@ struct ColouringBoard: View {
         VStack(spacing: 18) {
             RoundIconButton(symbol: "chevron.backward") { router.back() }
                 .accessibilityIdentifier("back")
+            if !controller.numbersActive {
             VStack(spacing: 2) {
                 RoundIconButton(symbol: "trash.fill", size: 60, fill: Color(red: 0.95, green: 0.45, blue: 0.45)) {
                     controller.closePanels()
@@ -210,10 +256,18 @@ struct ColouringBoard: View {
                 .accessibilityIdentifier("done")
                 .padding(.top, 10)
                 Caption(text: "Kész")
+                if !controller.mode.fillsByTap {
+                    mirrorButton
+                }
             }
             .padding(.top, 6)
-            .opacity(controller.dotsActive ? 0 : 1)
-            .allowsHitTesting(!controller.dotsActive)
+            .opacity(hideTools ? 0 : 1)
+            .allowsHitTesting(!hideTools)
+            }
+            if controller.numbersActive {
+                numberColumn
+                    .transition(.scale.combined(with: .opacity))
+            }
             Spacer(minLength: 0)
             if controller.zoomed {
                 VStack(spacing: 2) {
@@ -227,6 +281,7 @@ struct ColouringBoard: View {
             }
             Group {
                 VStack(spacing: 2) {
+                    if !controller.numbersActive {
                     Button { controller.toggleColours() } label: {
                         Circle()
                             .fill(controller.colour)
@@ -237,6 +292,7 @@ struct ColouringBoard: View {
                     .buttonStyle(PressableStyle())
                     .accessibilityIdentifier("colour-button")
                     Caption(text: "Szín")
+                    }
                 }
                 VStack(spacing: 2) {
                     RoundIconButton(symbol: "arrow.uturn.backward", fill: .blue) { controller.undo() }
@@ -250,19 +306,40 @@ struct ColouringBoard: View {
             .allowsHitTesting(!controller.dotsActive)
         }
         .frame(width: 84)
-        .animation(.easeInOut(duration: 0.4), value: controller.dotsActive)
+        .animation(.easeInOut(duration: 0.4), value: hideTools)
+    }
+
+    /// Colour by number: five big numbered colours instead of the colour button.
+    private var numberColumn: some View {
+        VStack(spacing: 12) {
+            ForEach(1...NumberPalette.hex.count, id: \.self) { n in
+                Button { controller.pickNumber(n) } label: {
+                    Text("\(n)")
+                        .font(.system(size: 36, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.35), radius: 1)
+                        .frame(width: 70, height: 70)
+                        .background(Circle().fill(NumberPalette.colors[n - 1]))
+                        .overlay(Circle().stroke(Color.orange, lineWidth: n == controller.numberPick ? 6 : 0).padding(-6))
+                        .scaleEffect(n == controller.numberPick ? 1.08 : 1)
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityIdentifier("number-\(n)")
+            }
+        }
+        .animation(.spring(response: 0.25), value: controller.numberPick)
     }
 
     // MARK: Panels
 
     private var colourPanel: some View {
-        let grid = Array(repeating: GridItem(.fixed(64), spacing: 14), count: 4)
+        let grid = Array(repeating: GridItem(.fixed(70), spacing: 14), count: Palette.columns)
         return LazyVGrid(columns: grid, spacing: 14) {
             ForEach(0..<Palette.colors.count, id: \.self) { i in
                 Button { controller.pickColour(i) } label: {
                     Circle()
                         .fill(Palette.colors[i])
-                        .frame(width: 64, height: 64)
+                        .frame(width: 70, height: 70)
                         .overlay(Circle().stroke(Color.black.opacity(0.12), lineWidth: 2))
                         .overlay(Circle().stroke(Color.orange, lineWidth: i == controller.colourIndex ? 5 : 0))
                 }
@@ -274,7 +351,7 @@ struct ColouringBoard: View {
         .padding(22)
         .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color.white))
         .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
-        .transition(.scale(scale: 0.6, anchor: .trailing).combined(with: .opacity))
+        .transition(.scale(scale: 0.6, anchor: leftHanded ? .leading : .trailing).combined(with: .opacity))
     }
 
     private var stickerPanel: some View {
@@ -295,7 +372,7 @@ struct ColouringBoard: View {
         .padding(20)
         .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color.white))
         .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
-        .transition(.scale(scale: 0.6, anchor: .leading).combined(with: .opacity))
+        .transition(.scale(scale: 0.6, anchor: leftHanded ? .trailing : .leading).combined(with: .opacity))
     }
 }
 
@@ -303,4 +380,57 @@ struct CanvasHost: UIViewRepresentable {
     let canvas: CanvasView
     func makeUIView(context: Context) -> CanvasView { canvas }
     func updateUIView(_ uiView: CanvasView, context: Context) {}
+}
+
+/// A small picture of the pattern tool's current pattern, for its button.
+struct PatternSwatch: View {
+    let index: Int
+    let colour: Color
+
+    var body: some View {
+        Canvas { ctx, size in
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(colour.opacity(0.22)))
+            let gap = size.width / 3
+            switch index % 4 {
+            case 0:
+                var p = Path()
+                var x = -size.height
+                while x < size.width + gap {
+                    p.move(to: CGPoint(x: x, y: size.height))
+                    p.addLine(to: CGPoint(x: x + size.height, y: 0))
+                    x += gap
+                }
+                ctx.stroke(p, with: .color(colour), lineWidth: gap * 0.38)
+            case 1:
+                for r in 0..<4 {
+                    for c in 0..<4 {
+                        let x = CGFloat(c) * gap + (r % 2 == 0 ? 0 : gap / 2), y = CGFloat(r) * gap
+                        let d = gap * 0.45
+                        ctx.fill(Path(ellipseIn: CGRect(x: x - d / 2, y: y - d / 2, width: d, height: d)), with: .color(colour))
+                    }
+                }
+            case 2:
+                for r in 0..<3 {
+                    for c in 0..<3 where (r + c) % 2 == 0 {
+                        ctx.fill(Path(CGRect(x: CGFloat(c) * gap, y: CGFloat(r) * gap, width: gap, height: gap)),
+                                 with: .color(colour))
+                    }
+                }
+            default:
+                var p = Path()
+                for r in 0..<3 {
+                    let y = CGFloat(r) * gap + gap / 2
+                    p.move(to: CGPoint(x: 0, y: y))
+                    var x: CGFloat = 0
+                    var up = true
+                    while x < size.width {
+                        x += gap / 2
+                        p.addLine(to: CGPoint(x: x, y: y + (up ? -gap / 4 : gap / 4)))
+                        up.toggle()
+                    }
+                }
+                ctx.stroke(p, with: .color(colour), lineWidth: gap * 0.22)
+            }
+        }
+    }
 }

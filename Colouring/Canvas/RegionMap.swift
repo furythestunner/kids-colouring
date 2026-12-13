@@ -199,6 +199,64 @@ final class RegionMap {
         return (rect, image)
     }
 
+    // MARK: Colour by number
+
+    /// One numbered area: where its digit goes, and how much room the digit has (canvas pixels).
+    struct NumberSpot {
+        let label: Int32
+        let point: CGPoint
+        let room: CGFloat
+    }
+
+    /// Areas big enough for a digit, without the paper around the drawing. Each gets its most open
+    /// spot: the sample point that is furthest from the area's edge in the 4 directions.
+    /// Biggest areas first, at most `limit`.
+    func numberSpots(minRoom: CGFloat = 36, limit: Int = 24) -> [NumberSpot] {
+        guard pixelCount.count > 1 else { return [] }
+        let bg = backgroundLabel()
+        let minPixels = Int32(width * height / 1200)
+        var spots: [NumberSpot] = []
+        labels.withUnsafeBufferPointer { lb in
+            for l in 1..<pixelCount.count where pixelCount[l] >= minPixels && Int32(l) != bg {
+                let label = Int32(l)
+                let box = bounds(of: label)
+                guard !box.isNull else { continue }
+                var best: (CGPoint, CGFloat)?
+                let steps = 14
+                for sy in 1..<steps {
+                    let y = Int(box.minY + box.height * CGFloat(sy) / CGFloat(steps))
+                    for sx in 1..<steps {
+                        let x = Int(box.minX + box.width * CGFloat(sx) / CGFloat(steps))
+                        guard x >= 0, y >= 0, x < width, y < height, lb[y * width + x] == label else { continue }
+                        let room = CGFloat(clearance(lb, x: x, y: y, label: label, limit: 160))
+                        if room > (best?.1 ?? 0) { best = (CGPoint(x: x, y: y), room) }
+                    }
+                }
+                if let best, best.1 >= minRoom {
+                    spots.append(NumberSpot(label: label, point: best.0, room: best.1))
+                }
+            }
+        }
+        spots.sort { pixelCount[Int($0.label)] > pixelCount[Int($1.label)] }
+        return Array(spots.prefix(limit))
+    }
+
+    /// Steps from a point to the area's edge, the shortest of left, right, up, down and the 4 diagonals.
+    private func clearance(_ lb: UnsafeBufferPointer<Int32>, x: Int, y: Int, label: Int32, limit: Int) -> Int {
+        let dirs = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)]
+        var shortest = limit
+        for (dx, dy) in dirs {
+            var k = 1
+            while k < shortest {
+                let xx = x + dx * k, yy = y + dy * k
+                if xx < 0 || yy < 0 || xx >= width || yy >= height || lb[yy * width + xx] != label { break }
+                k += 1
+            }
+            shortest = min(shortest, k)
+        }
+        return shortest
+    }
+
     // MARK: Dot game
 
     /// Dots for the dot game: corners of the outer edge of the biggest drawn shape,

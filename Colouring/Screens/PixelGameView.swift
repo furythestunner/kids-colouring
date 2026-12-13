@@ -269,10 +269,12 @@ private struct PixelBoard: View {
             Sound.twinkle.play()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 withAnimation(.spring(response: 0.3)) { selected = next }
+                Speech.say(PixelShape.spoken(next))
             }
         } else {
             lastCell = nil
             withAnimation { finished = true }
+            StickerBook.add("pixel:\(picture.id)")
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                 party = Celebration.random()
                 Sound.fanfare.play()
@@ -302,6 +304,7 @@ private struct PixelBoard: View {
         let done = !cells.indices.contains { cells[$0] == slot && !filled[$0] }
         return Button {
                     Sound.colour.play()
+                    Speech.say(PixelShape.spoken(slot))
                     withAnimation(.spring(response: 0.3)) { selected = slot }
                 } label: {
                     ZStack {

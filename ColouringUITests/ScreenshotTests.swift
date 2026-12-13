@@ -46,7 +46,7 @@ final class ScreenshotTests: XCTestCase {
 
         app.buttons["colour-button"].tap()
         shot("04-colour-panel")
-        app.buttons["swatch-13"].tap()
+        app.buttons["swatch-4"].tap()
 
         draw(canvas, tool: "tool-glitter", from: (0.08, 0.62), to: (0.50, 0.66))
         draw(canvas, tool: "tool-glitter", from: (0.08, 0.66), to: (0.50, 0.70))
@@ -138,13 +138,13 @@ final class ScreenshotTests: XCTestCase {
     func testModes() {
         let fill = openSheet(mode: "mode-tapFill")
         tap(fill, (0.50, 0.45))
-        pickColour(5)
+        pickColour(7)
         tap(fill, (0.04, 0.50))
         app.buttons["tool-crayon"].tap()
-        pickColour(9)
+        pickColour(3)
         tap(fill, (0.86, 0.18))
         app.buttons["tool-glitter"].tap()
-        pickColour(13)
+        pickColour(4)
         tap(fill, (0.14, 0.84))
         app.buttons["tool-rainbow"].tap()
         tap(fill, (0.50, 0.12))
@@ -155,9 +155,9 @@ final class ScreenshotTests: XCTestCase {
 
         let assisted = openSheet(mode: "mode-assisted")
         draw(assisted, tool: "tool-crayon", from: (0.50, 0.45), to: (0.97, 0.50))
-        pickColour(2)
+        pickColour(13)
         draw(assisted, tool: "tool-marker", from: (0.03, 0.10), to: (0.95, 0.92))
-        pickColour(17)
+        pickColour(14)
         draw(assisted, tool: "tool-glitter", from: (0.45, 0.40), to: (0.05, 0.60))
         sleep(1)
         shot("22-assisted")
