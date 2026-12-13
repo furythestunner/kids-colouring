@@ -18,7 +18,9 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "Színező"
+        # ASCII only: Apple rejects App ID names with accents (AltServer: "The name for this app is invalid").
+        # The Hungarian name comes from Colouring/hu.lproj/InfoPlist.strings.
+        INFOPLIST_KEY_CFBundleDisplayName: "Szinezo"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIRequiresFullScreen: YES

@@ -38,6 +38,8 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Release-iphoneos/Colouring.app Payload/
+          plutil -p Payload/Colouring.app/Info.plist | grep -E "CFBundle(DisplayName|Name|Identifier|Version|ShortVersionString)"
+          ls Payload/Colouring.app/hu.lproj
           zip -qry "Colouring-${{ github.run_number }}.ipa" Payload
 
       - uses: actions/upload-artifact@v4
