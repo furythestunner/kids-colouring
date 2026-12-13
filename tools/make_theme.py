@@ -1,7 +1,7 @@
 """Turns downloaded colouring sheets (PNG, JPG, WEBP, PDF) into a theme folder for the app.
 
 Run:
-  uv run --with pillow --with pymupdf python -I tools/make_theme.py --src <folder> --id bluey --name Bluey --out <themes folder>
+  uv run --with pillow --with pymupdf --with numpy python -I tools/make_theme.py --src <folder> --id bluey --name Bluey --out <themes folder>
 
 For each sheet it:
   1. rasterises PDFs (every page becomes a sheet),
@@ -41,11 +41,77 @@ def load_pages(path: Path):
                 yield img.convert("RGB")
 
 
+def inside_frame(alpha: Image.Image) -> Image.Image:
+    """If the page has a printed border frame, keep only what is inside it.
+    This drops logos and footer text that sit outside the frame."""
+    import numpy as np
+
+    ink = np.asarray(alpha) > 100
+    h, w = ink.shape
+    rows = np.where(ink.sum(axis=1) > 0.55 * w)[0]
+    cols = np.where(ink.sum(axis=0) > 0.55 * h)[0]
+    if len(rows) < 2 or len(cols) < 2:
+        return alpha
+    top, bottom, left, right = rows.min(), rows.max(), cols.min(), cols.max()
+    if bottom - top < 0.4 * h or right - left < 0.4 * w:
+        return alpha
+    # Step past the frame line itself.
+    def past(lines, start, step):
+        i = start
+        while 0 <= i < len(lines) and lines[i]:
+            i += step
+        return i
+    row_full = ink.sum(axis=1) > 0.55 * w
+    col_full = ink.sum(axis=0) > 0.55 * h
+    t = past(row_full, top, 1) + 6
+    b = past(row_full, bottom, -1) - 6
+    l = past(col_full, left, 1) + 6
+    r = past(col_full, right, -1) - 6
+    if b - t < 50 or r - l < 50:
+        return alpha
+    return drop_edge_bits(alpha.crop((l, t, r, b)))
+
+
+def drop_edge_bits(alpha: Image.Image, max_share: float = 0.03) -> Image.Image:
+    """Removes small ink pieces cut by the frame crop (e.g. the bottom of a logo).
+    Only pieces touching the edge and smaller than max_share of the page go."""
+    from collections import deque
+
+    import numpy as np
+
+    a = np.array(alpha)
+    ink = a > 60
+    h, w = ink.shape
+    seen = np.zeros_like(ink)
+    limit = max_share * h * w
+    border = [(0, x) for x in range(w)] + [(h - 1, x) for x in range(w)] + \
+             [(y, 0) for y in range(h)] + [(y, w - 1) for y in range(h)]
+    for sy, sx in border:
+        if not ink[sy, sx] or seen[sy, sx]:
+            continue
+        piece, queue = [], deque([(sy, sx)])
+        seen[sy, sx] = True
+        while queue:
+            y, x = queue.popleft()
+            piece.append((y, x))
+            if len(piece) > limit:
+                break
+            for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= ny < h and 0 <= nx < w and ink[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True
+                    queue.append((ny, nx))
+        if len(piece) <= limit:
+            ys, xs = zip(*piece)
+            a[list(ys), list(xs)] = 0
+    return Image.fromarray(a)
+
+
 def to_line_art(page: Image.Image) -> Image.Image | None:
     gray = ImageOps.autocontrast(page.convert("L"), cutoff=1)
     # Dark pixels become ink. Soft edge between 120 and 220 keeps lines smooth.
     alpha = gray.point(lambda v: 255 if v < 120 else (0 if v > 220 else int((220 - v) * 255 / 100)))
     alpha = alpha.filter(ImageFilter.MedianFilter(3))
+    alpha = inside_frame(alpha)
     box = alpha.point(lambda v: 255 if v > 60 else 0).getbbox()
     if not box:
         return None
