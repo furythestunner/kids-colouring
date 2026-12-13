@@ -34,9 +34,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   fireworks), emoji animals drawn in code. After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
-- Home screen in sections: simple pictures, characters (themes not in the basic list, or theme.json
-  "group"), learning (numbers, letters, sticker book), pixel, blank paper and scratch pictures, finished
-  drawings (latest 7 + the gallery).
+- Home screen of folders, each with a small title: simple pictures, numbers, letters, characters (themes not
+  in the basic list, or theme.json "group"), pixel, blank paper, scratch picture, sticker book, finished
+  drawings. A theme folder opens all its themes' sheets in one list.
 - Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow).
   A digit then asks to count that many things (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one.
@@ -49,6 +49,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).
   Tap or swipe the matching squares; a wrong shape only wiggles. 12 original pictures, progress kept.
   Shaded group: 8 animals with 5, 8 or 12 colours (12 shapes), grids up to 18 wide that follow the outline.
+  Two fingers zoom (up to 4x) and move the grid; one finger colours; a blue button resets the zoom.
+  The list shows each picture faded in its colours, so the child sees what it becomes.
 - Part game (fifth game icon, simple sheets only: 2+ parts, at most 16 closed areas): the app splits the
   sheet into its closed areas, zooms to one part at a time (highest big part first, then its neighbours),
   and each part gets its own dots 1..n; the joined line follows the outline, so it curves.

@@ -41,8 +41,8 @@ struct RootView: View {
             HomeView()
                 .navigationDestination(for: Route.self) { route in
                     switch route {
-                    case .theme(let id):
-                        SheetGridView(themeID: id)
+                    case .folder(let group):
+                        SheetGridView(group: group)
                     case .gallery:
                         GalleryView()
                     case .colouring(let ref):

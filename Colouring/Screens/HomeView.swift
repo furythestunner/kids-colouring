@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Start screen in sections: simple pictures, character pictures, pixel games, finished drawings.
-/// Each section starts with a coloured icon only (the child cannot read); the title is for VoiceOver.
+/// Start screen: one folder per category. A folder opens every drawing in it.
+/// Each folder has a small title under it (for the parent; the child goes by the picture).
 struct HomeView: View {
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var store: ArtworkStore
@@ -11,44 +11,58 @@ struct HomeView: View {
     @State private var pickPaper = false
     @State private var stickers = StickerBook.count
 
-    private let columns = [GridItem(.adaptive(minimum: 230), spacing: 24)]
+    private let columns = [GridItem(.adaptive(minimum: 260), spacing: 36)]
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 30) {
-                themeSection(.basic, title: "Egyszerű rajzok", symbol: "scribble.variable",
-                             colour: Color(red: 0.98, green: 0.55, blue: 0.25))
-                section(title: "Tanulás", symbol: "graduationcap.fill", colour: Color(red: 0.90, green: 0.30, blue: 0.45)) {
-                    learnCard(text: "123", kind: .numbers, id: "learn-numbers",
-                              background: Color(red: 1.0, green: 0.88, blue: 0.70))
-                    learnCard(text: "ABC", kind: .letters, id: "learn-letters",
-                              background: Color(red: 0.80, green: 0.90, blue: 1.0))
-                    stickerBookCard
+            LazyVGrid(columns: columns, spacing: 36) {
+                themeFolder(.basic, title: "Egyszerű rajzok", tint: Color(red: 1.0, green: 0.80, blue: 0.55))
+
+                folder(title: "Számok", tint: Color(red: 1.0, green: 0.88, blue: 0.70), id: "learn-numbers",
+                       action: { router.go(.learn(.numbers)) }) {
+                    learnCover("123")
                 }
-                themeSection(.characters, title: "Mesehősök", symbol: "sparkles",
-                             colour: Color(red: 0.62, green: 0.35, blue: 0.90))
-                section(title: "Pixel", symbol: "square.grid.3x3.fill", colour: Color(red: 0.25, green: 0.70, blue: 0.45)) {
-                    pixelCard
+                folder(title: "Betűk", tint: Color(red: 0.80, green: 0.90, blue: 1.0), id: "learn-letters",
+                       action: { router.go(.learn(.letters)) }) {
+                    learnCover("ABC")
                 }
-                section(title: "Rajzlap", symbol: "paintpalette.fill", colour: Color(red: 0.55, green: 0.40, blue: 0.85)) {
-                    paperCard
-                    scratchCard
-                }
-                section(title: "Kész rajzok", symbol: "photo.on.rectangle.angled",
-                        colour: Color(red: 0.25, green: 0.55, blue: 0.95)) {
-                    ForEach(Array(store.artworks.prefix(7).enumerated()), id: \.element.id) { index, art in
-                        Button { Sound.tap.play(); router.go(.colouring(.existing(art.id))) } label: {
-                            ThumbView(url: store.thumbURL(art.id), version: art.updated)
-                                .aspectRatio(4 / 3, contentMode: .fit)
-                                .card()
-                        }
-                        .buttonStyle(PressableStyle())
-                        .accessibilityIdentifier("recent-\(index)")
+                themeFolder(.characters, title: "Mesehősök", tint: Color(red: 0.82, green: 0.72, blue: 1.0))
+
+                folder(title: "Pixel", tint: Color(red: 0.70, green: 0.90, blue: 0.75), id: "pixel",
+                       action: { router.go(.pixelList) }) {
+                    if let cover = PixelLibrary.all.first(where: { $0.id == "fox" }) ?? PixelLibrary.all.first {
+                        PixelThumb(picture: cover, filled: Array(repeating: true, count: cover.cells.count))
+                            .padding(26)
                     }
-                    galleryCard
+                }
+
+                folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
+                    paperCover
+                }
+                folder(title: "Kaparós kép", tint: Color(red: 0.15, green: 0.10, blue: 0.28), id: "scratch",
+                       action: { router.go(.scratch) }) {
+                    scratchCover
+                }
+                folder(title: "Matricák", tint: Color(red: 1.0, green: 0.93, blue: 0.60), id: "sticker-book",
+                       action: { router.go(.stickerBook) }) {
+                    stickerCover
+                }
+
+                folder(title: "Kész rajzok", tint: Color(red: 0.55, green: 0.80, blue: 1.0), id: "gallery",
+                       action: { router.go(.gallery) }) {
+                    if let latest = store.artworks.first {
+                        ThumbView(url: store.thumbURL(latest.id), version: latest.updated)
+                            .padding(22)
+                            .rotationEffect(.degrees(-3))
+                    } else {
+                        Image(systemName: "photo.on.rectangle.angled")
+                            .font(.system(size: 70, weight: .bold))
+                            .foregroundStyle(.white)
+                            .shadow(radius: 4)
+                    }
                 }
             }
-            .padding(32)
+            .padding(40)
         }
         .background(AppBackground())
         .overlay(alignment: .bottomTrailing) {
@@ -81,177 +95,115 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    // MARK: Sections
+    /// Big coloured digits or letters, each tilted a little.
+    private func learnCover(_ text: String) -> some View {
+        HStack(spacing: 2) {
+            ForEach(Array(text.enumerated()), id: \.offset) { i, ch in
+                Text(String(ch))
+                    .font(.system(size: 76, weight: .heavy, design: .rounded))
+                    .foregroundStyle(LearnKind.tint(i))
+                    .rotationEffect(.degrees(i % 2 == 0 ? -6 : 6))
+            }
+        }
+        .shadow(color: .white, radius: 2)
+    }
 
-    @ViewBuilder
-    private func themeSection(_ group: ThemeGroup, title: String, symbol: String, colour: Color) -> some View {
-        let themes = library.themes.filter { $0.group == group }
-        if !themes.isEmpty {
-            section(title: title, symbol: symbol, colour: colour) {
-                ForEach(themes) { theme in
-                    Button { Sound.tap.play(); router.go(.theme(theme.id)) } label: {
-                        ThumbView(url: theme.url(for: theme.cover))
-                            .aspectRatio(4 / 3, contentMode: .fit)
-                            .card()
-                    }
-                    .buttonStyle(PressableStyle())
-                    .accessibilityIdentifier("theme-\(theme.id)")
+    /// The papers side by side, with a drawing hand.
+    private var paperCover: some View {
+        ZStack {
+            HStack(spacing: -18) {
+                ForEach(BlankPaper.papers) { paper in
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Color(uiColor: UIColor(hex: paper.hex)))
+                        .frame(width: 54, height: 72)
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.black.opacity(0.15), lineWidth: 2))
                 }
             }
+            Image(systemName: "hand.draw.fill")
+                .font(.system(size: 44, weight: .bold))
+                .foregroundStyle(.purple)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .padding(16)
         }
     }
 
-    private func section<Content: View>(title: String, symbol: String, colour: Color,
-                                        @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 26, weight: .bold))
+    /// A night sky with a rainbow stripe scratched into it.
+    private var scratchCover: some View {
+        ZStack {
+            LinearGradient(colors: [Color(red: 0.10, green: 0.10, blue: 0.22), Color(red: 0.20, green: 0.08, blue: 0.30)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: [.red, .orange, .yellow, .green, .blue, .purple], startPoint: .leading, endPoint: .trailing)
+                .mask(Capsule().frame(width: 150, height: 44).rotationEffect(.degrees(-20)))
+            Image(systemName: "sparkles")
+                .font(.system(size: 44, weight: .bold))
                 .foregroundStyle(.white)
-                .frame(width: 54, height: 54)
-                .background(Circle().fill(colour))
-                .shadow(color: .black.opacity(0.15), radius: 3, y: 2)
-                .accessibilityLabel(title)
-            LazyVGrid(columns: columns, spacing: 24) {
-                content()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .padding(16)
+        }
+    }
+
+    /// The sticker book with the number of stickers.
+    private var stickerCover: some View {
+        ZStack {
+            Image(systemName: "book.closed.fill")
+                .font(.system(size: 80, weight: .bold))
+                .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.20))
+            Text("\(stickers)")
+                .font(.system(size: 40, weight: .heavy, design: .rounded))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .background(Capsule().fill(Color.orange))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .padding(14)
+            Image(systemName: "star.fill")
+                .font(.system(size: 34))
+                .foregroundStyle(.yellow)
+                .shadow(radius: 2)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(14)
+        }
+    }
+
+    /// A folder of themes; hidden when no theme belongs to the group. The cover is the first theme's cover.
+    @ViewBuilder
+    private func themeFolder(_ group: ThemeGroup, title: String, tint: Color) -> some View {
+        if let first = library.themes.first(where: { $0.group == group }) {
+            folder(title: title, tint: tint, id: "folder-\(group.rawValue)",
+                   action: { router.go(.folder(group)) }) {
+                ThumbView(url: first.url(for: first.cover))
+                    .padding(14)
             }
         }
     }
 
-    // MARK: Cards
-
-    private var pixelCard: some View {
-        Button { Sound.tap.play(); router.go(.pixelList) } label: {
-            ZStack {
-                Color(red: 0.70, green: 0.90, blue: 0.75)
-                if let cover = PixelLibrary.all.first(where: { $0.id == "fox" }) ?? PixelLibrary.all.first {
-                    PixelThumb(picture: cover, filled: Array(repeating: true, count: cover.cells.count))
-                        .padding(26)
-                }
-                Image(systemName: "square.grid.3x3.fill")
-                    .font(.system(size: 50, weight: .bold))
-                    .foregroundStyle(.white)
-                    .shadow(radius: 4)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(18)
-            }
-            .aspectRatio(4 / 3, contentMode: .fit)
-            .card()
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityIdentifier("pixel")
-    }
-
-    private func learnCard(text: String, kind: LearnKind, id: String, background: Color) -> some View {
-        Button { Sound.tap.play(); router.go(.learn(kind)) } label: {
-            ZStack {
-                background
-                HStack(spacing: 2) {
-                    ForEach(Array(text.enumerated()), id: \.offset) { i, ch in
-                        Text(String(ch))
-                            .font(.system(size: 76, weight: .heavy, design: .rounded))
-                            .foregroundStyle(LearnKind.tint(i))
-                            .rotationEffect(.degrees(i % 2 == 0 ? -6 : 6))
+    /// A card with two paper edges behind it (so it reads as a pile), a small title under it.
+    private func folder<Cover: View>(title: String, tint: Color, id: String, action: @escaping () -> Void,
+                                     @ViewBuilder cover: () -> Cover) -> some View {
+        Button { Sound.tap.play(); action() } label: {
+            VStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .fill(tint.opacity(0.55))
+                        .rotationEffect(.degrees(-5))
+                        .offset(x: -8, y: 6)
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .fill(tint.opacity(0.8))
+                        .rotationEffect(.degrees(4))
+                        .offset(x: 8, y: 4)
+                    ZStack {
+                        tint
+                        cover()
                     }
+                    .card()
                 }
-                .shadow(color: .white, radius: 2)
+                .aspectRatio(4 / 3, contentMode: .fit)
+
+                Text(title)
+                    .font(.system(size: 20, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color(white: 0.3))
             }
-            .aspectRatio(4 / 3, contentMode: .fit)
-            .card()
         }
         .buttonStyle(PressableStyle())
         .accessibilityIdentifier(id)
-    }
-
-    /// The sticker book: one sticker for each finished thing, with the number of stickers.
-    private var stickerBookCard: some View {
-        Button { Sound.tap.play(); router.go(.stickerBook) } label: {
-            ZStack {
-                Color(red: 1.0, green: 0.93, blue: 0.60)
-                Image(systemName: "book.closed.fill")
-                    .font(.system(size: 80, weight: .bold))
-                    .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.20))
-                Text("\(stickers)")
-                    .font(.system(size: 40, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16)
-                    .background(Capsule().fill(Color.orange))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(14)
-                Image(systemName: "star.fill")
-                    .font(.system(size: 34))
-                    .foregroundStyle(.yellow)
-                    .shadow(radius: 2)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .padding(14)
-            }
-            .aspectRatio(4 / 3, contentMode: .fit)
-            .card()
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityIdentifier("sticker-book")
-    }
-
-    /// Empty paper in a colour, for free drawing.
-    private var paperCard: some View {
-        Button { Sound.tap.play(); pickPaper = true } label: {
-            ZStack {
-                Color.white
-                HStack(spacing: -18) {
-                    ForEach(BlankPaper.papers) { paper in
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(Color(uiColor: UIColor(hex: paper.hex)))
-                            .frame(width: 54, height: 72)
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.black.opacity(0.15), lineWidth: 2))
-                    }
-                }
-                Image(systemName: "hand.draw.fill")
-                    .font(.system(size: 44, weight: .bold))
-                    .foregroundStyle(.purple)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(16)
-            }
-            .aspectRatio(4 / 3, contentMode: .fit)
-            .card()
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityIdentifier("paper")
-    }
-
-    /// Scratch art: rub off the night sky to find a rainbow picture.
-    private var scratchCard: some View {
-        Button { Sound.tap.play(); router.go(.scratch) } label: {
-            ZStack {
-                LinearGradient(colors: [Color(red: 0.10, green: 0.10, blue: 0.22), Color(red: 0.20, green: 0.08, blue: 0.30)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                LinearGradient(colors: [.red, .orange, .yellow, .green, .blue, .purple], startPoint: .leading, endPoint: .trailing)
-                    .mask(Capsule().frame(width: 150, height: 44).rotationEffect(.degrees(-20)))
-                Image(systemName: "sparkles")
-                    .font(.system(size: 44, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(16)
-            }
-            .aspectRatio(4 / 3, contentMode: .fit)
-            .card()
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityIdentifier("scratch")
-    }
-
-    /// Opens the whole gallery (select, delete, save to Photos).
-    private var galleryCard: some View {
-        Button { Sound.tap.play(); router.go(.gallery) } label: {
-            ZStack {
-                Color(red: 0.55, green: 0.80, blue: 1.0)
-                Image(systemName: "photo.on.rectangle.angled")
-                    .font(.system(size: 70, weight: .bold))
-                    .foregroundStyle(.white)
-                    .shadow(radius: 4)
-            }
-            .aspectRatio(4 / 3, contentMode: .fit)
-            .card()
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityIdentifier("gallery")
     }
 }

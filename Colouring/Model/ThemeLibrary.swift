@@ -16,7 +16,7 @@ struct ThemeManifest: Codable {
 }
 
 /// Where a theme sits on the home screen.
-enum ThemeGroup {
+enum ThemeGroup: String, Hashable {
     /// Simple shapes and animals drawn for the app.
     case basic
     /// Cartoon and film characters, downloaded.

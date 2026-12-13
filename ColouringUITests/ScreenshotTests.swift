@@ -15,8 +15,8 @@ final class ScreenshotTests: XCTestCase {
     func testTour() {
         shot("01-home")
 
-        let theme = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-'")).firstMatch
-        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no theme card")
+        let theme = app.buttons["folder-basic"]
+        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()
         shot("02-sheets")
 
@@ -212,8 +212,8 @@ final class ScreenshotTests: XCTestCase {
 
     /// Part game on the starter cat: it zooms to each part, and its dots join along the outline.
     func testParts() {
-        let theme = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-'")).firstMatch
-        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no theme card")
+        let theme = app.buttons["folder-basic"]
+        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()
         app.buttons["sheet-6"].tap()
         let pick = app.buttons["mode-parts"]
@@ -286,6 +286,17 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["pixel-19"].tap()
         sleep(1)
         shot("39-pixel-12-colours")
+
+        // Pinch zoom on the big grid; the reset button brings it back.
+        let big = app.descendants(matching: .any)["pixel-grid"]
+        big.pinch(withScale: 2.5, velocity: 1)
+        sleep(1)
+        shot("39b-pixel-zoomed")
+        let reset = app.buttons["pixel-zoom-reset"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 3), "no zoom reset button")
+        reset.tap()
+        sleep(1)
+        shot("39c-pixel-zoom-reset")
     }
 
     /// Learning: trace the digit 3 and count 3 things, trace the letter A, then the sticker book.
@@ -433,8 +444,8 @@ final class ScreenshotTests: XCTestCase {
     }
 
     private func openSheet(mode: String) -> XCUIElement {
-        let theme = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-'")).firstMatch
-        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no theme card")
+        let theme = app.buttons["folder-basic"]
+        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()
         app.buttons["sheet-0"].tap()
         let pick = app.buttons[mode]
