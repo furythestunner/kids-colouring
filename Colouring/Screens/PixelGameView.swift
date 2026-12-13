@@ -18,8 +18,37 @@ struct PixelListView: View {
             .padding(.top, 20)
 
             ScrollView {
-                LazyVGrid(columns: columns, spacing: 24) {
-                    ForEach(Array(PixelLibrary.all.enumerated()), id: \.element.id) { index, picture in
+                VStack(alignment: .leading, spacing: 26) {
+                    group(symbol: "square.grid.2x2.fill", label: "Egyszerű",
+                          pictures: PixelLibrary.all.filter { !$0.isShaded })
+                    group(symbol: "paintpalette.fill", label: "Árnyalt",
+                          pictures: PixelLibrary.all.filter { $0.isShaded })
+                }
+                .padding(28)
+            }
+        }
+        .background(AppBackground())
+        .toolbar(.hidden, for: .navigationBar)
+        .onAppear {
+            var all: [String: [Bool]] = [:]
+            for picture in PixelLibrary.all { all[picture.id] = PixelProgress.load(picture) }
+            progress = all
+        }
+    }
+
+    /// One group of pictures under an icon (no text: the child cannot read).
+    /// Identifiers count across the whole list, so "pixel-0" is always the heart.
+    private func group(symbol: String, label: String, pictures: [PixelPicture]) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Image(systemName: symbol)
+                .font(.system(size: 26, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 54, height: 54)
+                .background(Circle().fill(Color(red: 0.25, green: 0.70, blue: 0.45)))
+                .accessibilityLabel(label)
+            LazyVGrid(columns: columns, spacing: 24) {
+                ForEach(pictures) { picture in
+                        let index = PixelLibrary.all.firstIndex { $0.id == picture.id } ?? 0
                         let filled = progress[picture.id] ?? []
                         Button { Sound.tap.play(); router.go(.pixel(picture.id)) } label: {
                             PixelThumb(picture: picture, filled: filled)
@@ -39,16 +68,7 @@ struct PixelListView: View {
                         .buttonStyle(PressableStyle())
                         .accessibilityIdentifier("pixel-\(index)")
                     }
-                }
-                .padding(28)
             }
-        }
-        .background(AppBackground())
-        .toolbar(.hidden, for: .navigationBar)
-        .onAppear {
-            var all: [String: [Bool]] = [:]
-            for picture in PixelLibrary.all { all[picture.id] = PixelProgress.load(picture) }
-            progress = all
         }
     }
 
@@ -144,7 +164,7 @@ private struct PixelBoard: View {
                 }
 
                 slotRail
-                    .frame(width: 120)
+                    .frame(width: picture.colours.count > 6 ? 176 : 120)
             }
             .padding(20)
 
@@ -161,7 +181,7 @@ private struct PixelBoard: View {
 
     private func grid(in size: CGSize) -> some View {
         let cols = picture.width, rows = picture.height
-        let g = finished ? 0 : gap
+        let g = finished || picture.shaped ? 0 : gap
         let side = floor(min((size.width - g * CGFloat(cols - 1) - 24) / CGFloat(cols),
                              (size.height - g * CGFloat(rows - 1) - 24) / CGFloat(rows)))
         let pitch = side + g
@@ -174,7 +194,7 @@ private struct PixelBoard: View {
                 }
             }
         }
-        .background(finished ? Color.white : lineColour)
+        .background(finished || picture.shaped ? Color.white : lineColour)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -213,6 +233,12 @@ private struct PixelBoard: View {
         }
         .frame(width: side, height: side)
         .background(Color.white)
+        .overlay {
+            // A shaped grid draws its lines only around the picture's own squares.
+            if picture.shaped && !finished && cells[i] != nil {
+                Rectangle().strokeBorder(lineColour, lineWidth: 1.5)
+            }
+        }
         .modifier(Shake(shakes: CGFloat(shakes[i] ?? 0)))
     }
 
@@ -256,12 +282,25 @@ private struct PixelBoard: View {
 
     // MARK: Colours
 
+    /// Up to 6 colours in one column; more in two columns of smaller buttons.
     private var slotRail: some View {
-        VStack(spacing: 18) {
+        let count = picture.colours.count
+        let size: CGFloat = count <= 4 ? 96 : count <= 6 ? 80 : 70
+        let columns = Array(repeating: GridItem(.fixed(size), spacing: 16), count: count > 6 ? 2 : 1)
+        return VStack {
             Spacer(minLength: 0)
-            ForEach(0..<picture.colours.count, id: \.self) { slot in
-                let done = !cells.indices.contains { cells[$0] == slot && !filled[$0] }
-                Button {
+            LazyVGrid(columns: columns, spacing: count > 6 ? 14 : 18) {
+                ForEach(0..<count, id: \.self) { slot in
+                    slotButton(slot, size: size)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func slotButton(_ slot: Int, size: CGFloat) -> some View {
+        let done = !cells.indices.contains { cells[$0] == slot && !filled[$0] }
+        return Button {
                     Sound.colour.play()
                     withAnimation(.spring(response: 0.3)) { selected = slot }
                 } label: {
@@ -270,11 +309,11 @@ private struct PixelBoard: View {
                             .fill(picture.colour(slot))
                             .shadow(color: .black.opacity(0.2), radius: 4, y: 3)
                         Image(systemName: done ? "checkmark" : PixelShape.symbol(slot, filled: true))
-                            .font(.system(size: 44, weight: .heavy))
+                            .font(.system(size: size * 0.45, weight: .heavy))
                             .foregroundStyle(.white)
                             .shadow(color: .black.opacity(0.25), radius: 1)
                     }
-                    .frame(width: 96, height: 96)
+                    .frame(width: size, height: size)
                     .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous)
                         .stroke(Color.orange, lineWidth: slot == selected && !finished ? 6 : 0)
                         .padding(-7))
@@ -283,9 +322,6 @@ private struct PixelBoard: View {
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityIdentifier("pixel-colour-\(slot)")
-            }
-            Spacer(minLength: 0)
-        }
     }
 
     // MARK: Start again

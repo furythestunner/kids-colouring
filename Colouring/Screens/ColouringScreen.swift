@@ -71,7 +71,10 @@ struct ColouringBoard: View {
                     .padding(.leading, 110)
             }
             if let party = controller.celebration {
-                CelebrationOverlay(party: party) { controller.endCelebration(party.id) }
+                // After the party the picture closes, so the child can pick the next one.
+                CelebrationOverlay(party: party) {
+                    if controller.endCelebration(party.id) { router.back() }
+                }
                     .id(party.id)
             }
         }

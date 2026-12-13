@@ -96,16 +96,17 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         shot("07g-zoom-reset")
 
-        // Green check: a party plays over the picture, then the picture stays open.
+        // Green check: a party plays over the picture, then the picture closes (back to the sheets).
         app.buttons["done"].tap()
         sleep(1)
         shot("07h-celebration")
         sleep(5)
+        shot("07i-after-done")
 
-        app.buttons["back"].firstMatch.tap()
         app.buttons["back"].firstMatch.tap()
         sleep(3)
         shot("08-home-after")
+        scrollTo(app.buttons["gallery"], in: app)
         app.buttons["gallery"].tap()
         sleep(1)
         shot("09-gallery")
@@ -187,6 +188,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["back"].firstMatch.tap()
         app.buttons["back"].firstMatch.tap()
         sleep(2)
+        scrollTo(app.buttons["gallery"], in: app)
         app.buttons["gallery"].tap()
         let select = app.buttons["select"]
         XCTAssertTrue(select.waitForExistence(timeout: 5), "no select button")
@@ -270,6 +272,15 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["pixel-0"].tap()
         app.buttons["pixel-clear"].tap()
         app.buttons["pixel-clear-yes"].tap()
+
+        // A shaded picture: 12 colours in two columns, the grid follows the butterfly's outline.
+        app.buttons["back"].firstMatch.tap()
+        sleep(1)
+        shot("38-pixel-list-groups")
+        scrollTo(app.buttons["pixel-19"], in: app)
+        app.buttons["pixel-19"].tap()
+        sleep(1)
+        shot("39-pixel-12-colours")
     }
 
     /// Centre of a square in the 10 x 10 pixel grid, as a share of the grid view.
@@ -315,6 +326,15 @@ final class ScreenshotTests: XCTestCase {
         add(attachment)
         if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] {
             try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+        }
+    }
+
+    /// Lazy grids build cards only near the screen: swipe up until the element exists and can be tapped.
+    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
+        var tries = 0
+        while !(element.exists && element.isHittable) && tries < 6 {
+            app.swipeUp()
+            tries += 1
         }
     }
 }

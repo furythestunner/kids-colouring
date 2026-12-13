@@ -2,11 +2,16 @@ import SwiftUI
 
 /// The pixel game: each square shows a shape, each shape belongs to one colour.
 /// The child picks a colour and taps the squares with its shape; at the end a pixel picture appears.
-/// Pictures are original, drawn here as text: "." is an empty square, "a" to "d" are the colours in order.
+/// Pictures are original, drawn here as text: "." is an empty square, "a" to "l" are the colours in order.
 struct PixelPicture: Identifiable {
     let id: String
     let colours: [UInt32]
+    /// True: empty squares are left out, so the grid follows the picture's outline.
+    var shaped: Bool = false
     let rows: [String]
+
+    /// Shaded pictures have 5 or more colours; they sit in their own group in the list.
+    var isShaded: Bool { colours.count >= 5 }
 
     var width: Int { rows.map(\.count).max() ?? 0 }
     var height: Int { rows.count }
@@ -26,10 +31,11 @@ struct PixelPicture: Identifiable {
     func colour(_ slot: Int) -> Color { Color(uiColor: UIColor(hex: colours[slot])) }
 }
 
-/// The shape that marks a colour: slot 0 circle, 1 star, 2 square, 3 heart.
+/// The shape that marks a colour, one per slot (up to 12 colours).
 enum PixelShape {
     static func symbol(_ slot: Int, filled: Bool) -> String {
-        let names = ["circle", "star", "square", "heart"]
+        let names = ["circle", "star", "square", "heart", "triangle", "diamond",
+                     "hexagon", "moon", "cloud", "drop", "bolt", "suit.club"]
         let name = names[slot % names.count]
         return filled ? name + ".fill" : name
     }
@@ -45,8 +51,11 @@ enum PixelLibrary {
     private static let green: UInt32 = 0x43A047
     private static let blue: UInt32 = 0x1E88E5
 
+    /// Every picture: the simple ones first, then the shaded ones (PixelArtShaded.swift).
+    static let all: [PixelPicture] = basic + shaded
+
     /// Easiest first: one or two colours, then three, then four.
-    static let all: [PixelPicture] = [
+    static let basic: [PixelPicture] = [
         PixelPicture(id: "heart", colours: [red, pink], rows: [
             "..........",
             ".aaa..aaa.",
