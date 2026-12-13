@@ -2,12 +2,43 @@ import Foundation
 import Security
 
 /// The read-only GitHub key for the private themes repo, kept in the Keychain.
+/// The theme key. Kept in the Keychain and, as a backup, in the app's own data folder:
+/// a reinstall signed differently (AltServer by cable vs AltStore) loses the Keychain item,
+/// but the data folder survives updates.
 enum TokenStore {
     private static let service = "hu.family.colouring.themes"
     private static let account = "github"
 
+    private static var backupURL: URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return dir.appendingPathComponent("theme-key")
+    }
+
     static func save(_ token: String) {
-        delete()
+        saveToKeychain(token)
+        let url = backupURL
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? Data(token.utf8).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
+    static func load() -> String? {
+        if let token = loadFromKeychain(), !token.isEmpty {
+            if (try? Data(contentsOf: backupURL)) == nil { save(token) }
+            return token
+        }
+        guard let data = try? Data(contentsOf: backupURL),
+              let token = String(data: data, encoding: .utf8), !token.isEmpty else { return nil }
+        saveToKeychain(token)
+        return token
+    }
+
+    static func delete() {
+        deleteFromKeychain()
+        try? FileManager.default.removeItem(at: backupURL)
+    }
+
+    private static func saveToKeychain(_ token: String) {
+        deleteFromKeychain()
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -18,7 +49,7 @@ enum TokenStore {
         SecItemAdd(query as CFDictionary, nil)
     }
 
-    static func load() -> String? {
+    private static func loadFromKeychain() -> String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -32,7 +63,7 @@ enum TokenStore {
         return String(data: data, encoding: .utf8)
     }
 
-    static func delete() {
+    private static func deleteFromKeychain() {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
