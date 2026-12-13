@@ -89,7 +89,6 @@ struct TraceView: View {
     @State private var hops: [Int: Int] = [:]
     @State private var party: Celebration?
     @State private var rewardDone = false
-    @State private var pulse = false
 
     private static let rainbow: [Color] = ([0xE53935, 0x1E88E5, 0x43A047, 0xFB8C00, 0x8E24AA] as [UInt32])
         .map { Color(uiColor: UIColor(hex: $0)) }
@@ -147,7 +146,6 @@ struct TraceView: View {
         .onAppear {
             if glyph == nil { glyph = Glyphs.glyph(text) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { sayIt() }
-            withAnimation(.easeInOut(duration: 0.6).repeatForever()) { pulse = true }
         }
     }
 
@@ -178,7 +176,7 @@ struct TraceView: View {
 
         return ZStack {
             RoundedRectangle(cornerRadius: 36, style: .continuous).fill(Color.white)
-            Canvas { ctx, _ in
+            TimelineView(.animation) { timeline in Canvas { ctx, _ in
                 // The road: every stroke, wide and pale.
                 for stroke in g.strokes where !stroke.isEmpty {
                     let path = polyline(stroke.map(v))
@@ -198,7 +196,7 @@ struct TraceView: View {
                 // Where to start: a green dot with an arrow the way to go.
                 if strokeIndex < g.strokes.count, let stroke = Optional(g.strokes[strokeIndex]), !stroke.isEmpty {
                     let here = v(stroke[min(progress, stroke.count - 1)])
-                    let r = (pulse ? 17 : 13) * scale
+                    let r = (15 + 3 * sin(timeline.date.timeIntervalSinceReferenceDate * 6)) * scale
                     ctx.fill(Path(ellipseIn: CGRect(x: here.x - r, y: here.y - r, width: 2 * r, height: 2 * r)),
                              with: .color(Color(red: 0.25, green: 0.72, blue: 0.35)))
                     let ahead = min(progress + 8, stroke.count - 1)
@@ -214,7 +212,7 @@ struct TraceView: View {
                         ctx.fill(arrow, with: .color(.white))
                     }
                 }
-            }
+            } }
         }
         .contentShape(Rectangle())
         .gesture(
@@ -302,6 +300,7 @@ struct TraceView: View {
             progress = 0
             traced = false
             counted = 0
+            hops = [:]
             rewardDone = false
         }
         sayIt()

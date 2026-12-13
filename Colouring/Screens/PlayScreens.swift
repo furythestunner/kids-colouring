@@ -82,7 +82,15 @@ struct WordCard: View {
         if i == 0 {
             finished = true
             Sound.twinkle.play()
-            Speech.say("\(name), mint \(Words.spoken(word.text))") { onDone() }
+            var left = false
+            let leave = {
+                guard !left else { return }
+                left = true
+                onDone()
+            }
+            Speech.say("\(name), mint \(Words.spoken(word.text))") { leave() }
+            // Safety: if the voice never reports back, the card still goes away.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { leave() }
         } else {
             withAnimation(.linear(duration: 0.4)) { wiggles[i, default: 0] += 1 }
             Speech.say(name)

@@ -484,13 +484,15 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             // Marker: bright but see-through, so crossing strokes get darker, like a felt-tip pen.
             // The whole stroke is redrawn over the pixels from before the stroke, in one go.
             strokePath.addLine(to: b)
-            var r = Self.segmentBox(a, b, w).insetBy(dx: -2, dy: -2).integral
+            var boxes = [Self.segmentBox(a, b, w)]
             if strokeMirrored {
                 mirrorPath.addLine(to: mirrored(b))
-                r = r.union(Self.segmentBox(mirrored(a), mirrored(b), w).insetBy(dx: -2, dy: -2).integral)
+                boxes.append(Self.segmentBox(mirrored(a), mirrored(b), w))
             }
-            r = r.intersection(CGRect(origin: .zero, size: canvasSize))
-            if !r.isNull {
+            // Each box on its own (the two halves can be far apart): restore it, then redraw both halves in it.
+            for box in boxes {
+                let r = box.insetBy(dx: -2, dy: -2).integral.intersection(CGRect(origin: .zero, size: canvasSize))
+                guard !r.isNull else { continue }
                 dirtyRect = dirtyRect.union(r)
                 surface.restoreSnapshot(r)
                 strokeWhole(strokePath, clip: strokeClip, in: r, width: w)
