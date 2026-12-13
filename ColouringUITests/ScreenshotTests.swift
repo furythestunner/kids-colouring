@@ -96,9 +96,14 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         shot("07g-zoom-reset")
 
-        // Green check: a party plays over the picture, then the picture closes (back to the sheets).
+        // Green check: the word card (the sun is "NAP"), then a party, then the picture closes.
         app.buttons["done"].tap()
-        sleep(1)
+        let firstLetter = app.buttons["word-letter-0"]
+        if firstLetter.waitForExistence(timeout: 5) {
+            sleep(3)
+            firstLetter.tap()
+            sleep(3)
+        }
         shot("07h-celebration")
         sleep(5)
         shot("07i-after-done")
@@ -178,7 +183,7 @@ final class ScreenshotTests: XCTestCase {
             canvas.coordinate(withNormalizedOffset: d).tap()
             if i == dots.count / 2 { shot("24-dots-halfway") }
         }
-        sleep(2)
+        sleep(9) // the voice counts the dots again before the picture comes
         shot("25-dots-done")
         draw(canvas, tool: "tool-crayon", from: (0.40, 0.45), to: (0.60, 0.50))
         sleep(1)
@@ -354,7 +359,7 @@ final class ScreenshotTests: XCTestCase {
         sleep(2)
         shot("63-numbers-done")
         app.buttons["done"].tap()
-        let card = app.descendants(matching: .any)["word-card"]
+        let card = app.buttons["word-letter-0"]
         XCTAssertTrue(card.waitForExistence(timeout: 5), "no word card")
         sleep(4)
         shot("64-word-card")
@@ -403,6 +408,7 @@ final class ScreenshotTests: XCTestCase {
     /// Follows the trace board's current stroke, piece by piece, until no stroke is left.
     private func trace(_ board: XCUIElement, halfwayShot: String) {
         for stroke in 0..<8 {
+            guard board.exists else { break } // all traced: the reward replaces the board
             let value = board.value as? String ?? ""
             let points = value.split(separator: ";").compactMap { pair -> CGVector? in
                 let c = pair.split(separator: ",")
@@ -470,7 +476,7 @@ final class ScreenshotTests: XCTestCase {
     /// Lazy grids build cards only near the screen: swipe up until the element exists and can be tapped.
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
         var tries = 0
-        while !(element.exists && element.isHittable) && tries < 6 {
+        while !(element.exists && element.isHittable) && tries < 10 {
             app.swipeUp()
             tries += 1
         }

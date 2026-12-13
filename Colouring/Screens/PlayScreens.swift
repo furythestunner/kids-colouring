@@ -56,7 +56,6 @@ struct WordCard: View {
             }
             .transition(.scale(scale: 0.7).combined(with: .opacity))
         }
-        .accessibilityIdentifier("word-card")
         .onAppear(perform: start)
     }
 
