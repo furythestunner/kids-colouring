@@ -106,9 +106,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    /// The paper area, not the whole view, so UI tests can aim at the sheet.
+    /// The visible paper area, not the whole view, so UI tests can aim at the sheet.
+    /// Cut to the view while zoomed, or it would cover the tool buttons for accessibility.
     override var accessibilityFrame: CGRect {
-        get { UIAccessibility.convertToScreenCoordinates(container.frame, in: self) }
+        get { UIAccessibility.convertToScreenCoordinates(container.frame.intersection(bounds), in: self) }
         set {}
     }
 
