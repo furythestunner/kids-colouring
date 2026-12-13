@@ -1,0 +1,198 @@
+import SwiftUI
+import UIKit
+
+struct ColouringScreen: View {
+    let ref: ColouringRef
+    @EnvironmentObject private var library: ThemeLibrary
+    @EnvironmentObject private var store: ArtworkStore
+    @EnvironmentObject private var router: Router
+    @State private var controller: ColouringController?
+    @State private var failed = false
+
+    var body: some View {
+        ZStack {
+            AppBackground()
+            if let controller {
+                ColouringBoard(controller: controller)
+            } else if failed {
+                VStack(spacing: 30) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 90))
+                        .foregroundStyle(.orange)
+                    RoundIconButton(symbol: "house.fill") { router.home() }
+                }
+            } else {
+                ProgressView().scaleEffect(2)
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .onAppear {
+            guard controller == nil, !failed else { return }
+            controller = ColouringController(ref: ref, library: library, store: store)
+            failed = controller == nil
+        }
+        .onDisappear { controller?.saveNow() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+            controller?.saveNow()
+        }
+    }
+}
+
+struct ColouringBoard: View {
+    @ObservedObject var controller: ColouringController
+    @EnvironmentObject private var router: Router
+
+    var body: some View {
+        ZStack {
+            HStack(spacing: 14) {
+                toolRail
+                CanvasHost(canvas: controller.canvas)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                rightRail
+            }
+            .padding(14)
+
+            if controller.showColours || controller.showStickers {
+                Color.black.opacity(0.12)
+                    .ignoresSafeArea()
+                    .onTapGesture { controller.closePanels() }
+            }
+            if controller.showColours {
+                colourPanel
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                    .padding(.trailing, 110)
+            }
+            if controller.showStickers {
+                stickerPanel
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    .padding(.leading, 110)
+            }
+        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showColours)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showStickers)
+    }
+
+    // MARK: Left: tools
+
+    private var toolRail: some View {
+        VStack(spacing: 12) {
+            ForEach(Tool.allCases) { tool in
+                toolButton(tool)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(width: 84)
+    }
+
+    private func toolButton(_ tool: Tool) -> some View {
+        let selected = controller.tool == tool
+        return Button { controller.tool = tool } label: {
+            ZStack {
+                Circle()
+                    .fill(Color.white)
+                    .shadow(color: .black.opacity(selected ? 0.25 : 0.12), radius: selected ? 6 : 2, y: 2)
+                toolIcon(tool)
+            }
+            .frame(width: 70, height: 70)
+            .overlay(Circle().stroke(selected ? Color.orange : Color.clear, lineWidth: 5))
+            .scaleEffect(selected ? 1.1 : 1)
+            .animation(.spring(response: 0.25), value: selected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("tool-\(tool.rawValue)")
+    }
+
+    @ViewBuilder
+    private func toolIcon(_ tool: Tool) -> some View {
+        switch tool {
+        case .rainbow:
+            Image(systemName: tool.symbol)
+                .symbolRenderingMode(.multicolor)
+                .font(.system(size: 30, weight: .bold))
+        case .eraser:
+            Image(systemName: tool.symbol)
+                .font(.system(size: 30, weight: .bold))
+                .foregroundStyle(Color(red: 1.0, green: 0.55, blue: 0.65))
+        case .sticker:
+            Text(controller.sticker).font(.system(size: 36))
+        default:
+            Image(systemName: tool.symbol)
+                .font(.system(size: 30, weight: .bold))
+                .foregroundStyle(controller.colour)
+                .shadow(color: .black.opacity(0.35), radius: 0.5)
+        }
+    }
+
+    // MARK: Right: back, colour, undo
+
+    private var rightRail: some View {
+        VStack(spacing: 18) {
+            RoundIconButton(symbol: "chevron.backward") { router.back() }
+                .accessibilityIdentifier("back")
+            Spacer(minLength: 0)
+            Button { controller.toggleColours() } label: {
+                Circle()
+                    .fill(controller.colour)
+                    .frame(width: 78, height: 78)
+                    .overlay(Circle().stroke(Color.white, lineWidth: 6))
+                    .shadow(color: .black.opacity(0.25), radius: 5, y: 3)
+            }
+            .buttonStyle(PressableStyle())
+            .accessibilityIdentifier("colour-button")
+            RoundIconButton(symbol: "arrow.uturn.backward", fill: .blue) { controller.undo() }
+                .opacity(controller.canUndo ? 1 : 0.4)
+                .disabled(!controller.canUndo)
+                .accessibilityIdentifier("undo")
+        }
+        .frame(width: 84)
+    }
+
+    // MARK: Panels
+
+    private var colourPanel: some View {
+        let grid = Array(repeating: GridItem(.fixed(64), spacing: 14), count: 4)
+        return LazyVGrid(columns: grid, spacing: 14) {
+            ForEach(0..<Palette.colors.count, id: \.self) { i in
+                Button { controller.pickColour(i) } label: {
+                    Circle()
+                        .fill(Palette.colors[i])
+                        .frame(width: 64, height: 64)
+                        .overlay(Circle().stroke(Color.black.opacity(0.12), lineWidth: 2))
+                        .overlay(Circle().stroke(Color.orange, lineWidth: i == controller.colourIndex ? 5 : 0))
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityIdentifier("swatch-\(i)")
+            }
+        }
+        .padding(22)
+        .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color.white))
+        .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
+        .transition(.scale(scale: 0.6, anchor: .trailing).combined(with: .opacity))
+    }
+
+    private var stickerPanel: some View {
+        let grid = Array(repeating: GridItem(.fixed(76), spacing: 10), count: 3)
+        return LazyVGrid(columns: grid, spacing: 10) {
+            ForEach(Array(Stickers.all.enumerated()), id: \.offset) { i, emoji in
+                Button { controller.pickSticker(emoji) } label: {
+                    Text(emoji)
+                        .font(.system(size: 50))
+                        .frame(width: 76, height: 76)
+                        .background(Circle().fill(emoji == controller.sticker ? Color.orange.opacity(0.25) : Color.clear))
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityIdentifier("sticker-\(i)")
+            }
+        }
+        .padding(20)
+        .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color.white))
+        .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
+        .transition(.scale(scale: 0.6, anchor: .leading).combined(with: .opacity))
+    }
+}
+
+struct CanvasHost: UIViewRepresentable {
+    let canvas: CanvasView
+    func makeUIView(context: Context) -> CanvasView { canvas }
+    func updateUIView(_ uiView: CanvasView, context: Context) {}
+}

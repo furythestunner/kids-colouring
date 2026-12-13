@@ -5,9 +5,19 @@ on:
     branches: [main]
     paths:
       - "Colouring/**"
+      - "ColouringUITests/**"
+      - "Resources/**"
       - "project.yml"
       - ".github/workflows/build.yml"
   workflow_dispatch:
+    inputs:
+      screens:
+        description: "Also run the simulator tour and save screenshots"
+        type: boolean
+        default: false
+
+env:
+  XCODEGEN_URL: https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
 
 jobs:
   build:
@@ -18,7 +28,7 @@ jobs:
 
       - name: Install XcodeGen
         run: |
-          curl -sSL -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          curl -sSL -o xcodegen.zip "$XCODEGEN_URL"
           unzip -q xcodegen.zip -d "$RUNNER_TEMP/xcodegen"
           echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
 
@@ -26,12 +36,15 @@ jobs:
         run: xcodegen generate
 
       - name: Build (unsigned, AltStore signs it)
+        shell: bash
         run: |
+          set -o pipefail
           xcodebuild -project Colouring.xcodeproj -target Colouring \
             -configuration Release -sdk iphoneos \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tail -n 40
+            build > build.log 2>&1 || { grep -E "error:|warning: .*Swift" build.log | head -n 60; tail -n 40 build.log; exit 1; }
+          grep -c "warning:" build.log || true
           test -d build/Release-iphoneos/Colouring.app
 
       - name: Package .ipa
@@ -39,7 +52,7 @@ jobs:
           mkdir -p Payload
           cp -R build/Release-iphoneos/Colouring.app Payload/
           plutil -p Payload/Colouring.app/Info.plist | grep -E "CFBundle(DisplayName|Name|Identifier|Version|ShortVersionString)"
-          ls Payload/Colouring.app/hu.lproj
+          ls Payload/Colouring.app/Themes
           zip -qry "Colouring-${{ github.run_number }}.ipa" Payload
 
       - uses: actions/upload-artifact@v4
@@ -47,3 +60,45 @@ jobs:
           name: Colouring-${{ github.run_number }}
           path: Colouring-${{ github.run_number }}.ipa
           retention-days: 30
+
+  screens:
+    if: github.event_name == 'workflow_dispatch' && inputs.screens
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: |
+          curl -sSL -o xcodegen.zip "$XCODEGEN_URL"
+          unzip -q xcodegen.zip -d "$RUNNER_TEMP/xcodegen"
+          echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Pick an iPad simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("^iPad"))][0].udid')
+          echo "Simulator: $UDID"
+          xcrun simctl list devices available | grep -i ipad | head -n 5
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Run the tour
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p screens
+          export TEST_RUNNER_SCREENSHOT_DIR="$PWD/screens"
+          xcodebuild test -project Colouring.xcodeproj -scheme Colouring \
+            -destination "id=$UDID" CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || { grep -E "error|failed|Fail" test.log | head -n 60; tail -n 60 test.log; exit 1; }
+          grep -E "Test Case|passed|failed" test.log | tail -n 20
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens-${{ github.run_number }}
+          path: |
+            screens
+            test.log
+          retention-days: 14

@@ -1,0 +1,411 @@
+import UIKit
+
+/// The drawing board: paint bitmap under the sheet's line art, stickers and sparkles on top.
+/// All layers live in `container`, which uses canvas pixels and is scaled to fit the view.
+final class CanvasView: UIView {
+    var tool: Tool = .crayon
+    var color: UIColor = Palette.uiColors[0]
+    var stickerEmoji: String = Stickers.all[0]
+    var onChange: (() -> Void)?
+
+    let canvasSize: CGSize
+    private let surface: PaintSurface
+    private let grain: CGImage?
+
+    private let container = CALayer()
+    private let paperLayer = CALayer()
+    private let paintLayer = CALayer()
+    private let lineArtLayer = CALayer()
+    private let stickerLayer = CALayer()
+    private let twinkles = TwinkleField()
+    private let emitter = CAEmitterLayer()
+
+    private(set) var glitterPoints: [CGPoint] = []
+    private(set) var stickers: [StickerItem] = []
+
+    private enum UndoAction {
+        case paint(PaintPatch?, glitter: [CGPoint])
+        case sticker
+    }
+    private var undoStack: [UndoAction] = []
+    var canUndo: Bool { !undoStack.isEmpty }
+
+    // Stroke state
+    private var lastPoint: CGPoint?
+    private var strokeDistance: CGFloat = 0
+    private var nextGlitterAt: CGFloat = 0
+    private var dirtyRect: CGRect = .null
+    private var glitterAtStart: [CGPoint] = []
+    private var paintNeedsRefresh = false
+    private var displayLink: CADisplayLink?
+
+    init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem]) {
+        guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
+        self.surface = surface
+        self.canvasSize = CGSize(width: lineArt.width, height: lineArt.height)
+        self.grain = SparkleArt.makeGrain(width: lineArt.width, height: lineArt.height)
+        super.init(frame: .zero)
+
+        if let paint { surface.load(paint) }
+        var points: [CGPoint] = []
+        var i = 0
+        while i + 1 < glitter.count {
+            points.append(CGPoint(x: CGFloat(glitter[i]), y: CGFloat(glitter[i + 1])))
+            i += 2
+        }
+        glitterPoints = points
+        self.stickers = stickers
+
+        setupLayers(lineArt: lineArt)
+        for item in stickers { addStickerLayer(item, animated: false) }
+        refreshPaint()
+
+        backgroundColor = .clear
+        isMultipleTouchEnabled = false
+        isAccessibilityElement = true
+        accessibilityIdentifier = "canvas"
+        accessibilityTraits = .allowsDirectInteraction
+    }
+
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    // MARK: Layers
+
+    private func setupLayers(lineArt: CGImage) {
+        let bounds = CGRect(origin: .zero, size: canvasSize)
+        container.bounds = bounds
+        container.masksToBounds = true
+        container.cornerRadius = 28
+        for sub in [paperLayer, paintLayer, lineArtLayer, stickerLayer, twinkles.layer, emitter] {
+            sub.frame = bounds
+            container.addSublayer(sub)
+        }
+        paperLayer.backgroundColor = UIColor.white.cgColor
+        paintLayer.contentsGravity = .resize
+        lineArtLayer.contentsGravity = .resize
+        lineArtLayer.contents = lineArt
+        emitter.emitterShape = .point
+        emitter.renderMode = .unordered
+        emitter.birthRate = 0
+        layer.addSublayer(container)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, bounds.height > 0 else { return }
+        let s = min(bounds.width / canvasSize.width, bounds.height / canvasSize.height)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        container.position = CGPoint(x: bounds.midX, y: bounds.midY)
+        container.setAffineTransform(CGAffineTransform(scaleX: s, y: s))
+        CATransaction.commit()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil {
+            guard displayLink == nil else { return }
+            let link = CADisplayLink(target: DisplayLinkProxy(self), selector: #selector(DisplayLinkProxy.tick))
+            link.add(to: .main, forMode: .common)
+            displayLink = link
+        } else {
+            displayLink?.invalidate()
+            displayLink = nil
+        }
+    }
+
+    fileprivate func tick() {
+        if paintNeedsRefresh { refreshPaint() }
+        twinkles.update(points: glitterPoints, now: CACurrentMediaTime())
+    }
+
+    private func refreshPaint() {
+        paintNeedsRefresh = false
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        paintLayer.contents = surface.displayImage()
+        CATransaction.commit()
+    }
+
+    // MARK: Touches
+
+    private func canvasPoint(_ touch: UITouch) -> CGPoint {
+        container.convert(touch.location(in: self), from: layer)
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first else { return }
+        let p = canvasPoint(touch)
+        if tool == .sticker {
+            placeSticker(at: p)
+        } else {
+            beginStroke(at: p)
+        }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard tool != .sticker, lastPoint != nil, let touch = touches.first else { return }
+        let all = event?.coalescedTouches(for: touch) ?? [touch]
+        for t in all { continueStroke(to: canvasPoint(t)) }
+        paintNeedsRefresh = true
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { endStroke() }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { endStroke() }
+
+    // MARK: Strokes
+
+    private func beginStroke(at p: CGPoint) {
+        surface.beginStroke()
+        lastPoint = p
+        strokeDistance = 0
+        nextGlitterAt = 0
+        dirtyRect = .null
+        glitterAtStart = glitterPoints
+        drawSegment(from: p, to: p)
+        paintNeedsRefresh = true
+        if tool == .glitter || tool == .rainbow { startEmitter(at: p) }
+    }
+
+    private func continueStroke(to p: CGPoint) {
+        guard let last = lastPoint, hypot(p.x - last.x, p.y - last.y) >= 0.5 else { return }
+        drawSegment(from: last, to: p)
+        lastPoint = p
+        if emitter.birthRate > 0 {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            emitter.emitterPosition = p
+            CATransaction.commit()
+        }
+    }
+
+    private func endStroke() {
+        guard lastPoint != nil else { return }
+        lastPoint = nil
+        stopEmitter()
+        undoStack.append(.paint(surface.patch(for: dirtyRect), glitter: glitterAtStart))
+        glitterAtStart = []
+        trimUndo()
+        paintNeedsRefresh = true
+        onChange?()
+    }
+
+    private func drawSegment(from a: CGPoint, to b: CGPoint) {
+        let ctx = surface.context
+        let w = tool.width
+        let len = hypot(b.x - a.x, b.y - a.y)
+        let box = CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(b.x - a.x), height: abs(b.y - a.y))
+            .insetBy(dx: -w, dy: -w)
+        dirtyRect = dirtyRect.union(box)
+
+        ctx.saveGState()
+        ctx.setLineWidth(w)
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
+        switch tool {
+        case .pencil, .marker:
+            ctx.setStrokeColor(color.cgColor)
+            strokeLine(ctx, a, b)
+        case .crayon:
+            if let mask = grainMask(for: box) {
+                ctx.clip(to: mask.rect, mask: mask.image)
+            }
+            ctx.setStrokeColor(color.withAlphaComponent(0.85).cgColor)
+            strokeLine(ctx, a, b)
+        case .rainbow:
+            let hue = (strokeDistance / 520).truncatingRemainder(dividingBy: 1)
+            ctx.setStrokeColor(UIColor(hue: hue, saturation: 0.85, brightness: 0.97, alpha: 1).cgColor)
+            strokeLine(ctx, a, b)
+        case .glitter:
+            ctx.setStrokeColor(color.cgColor)
+            strokeLine(ctx, a, b)
+            speckles(ctx, a, b, len, w)
+            addGlitterPoints(a, b, len, w)
+        case .eraser:
+            ctx.setBlendMode(.clear)
+            strokeLine(ctx, a, b)
+            eraseGlitter(near: a, b, radius: w / 2)
+        case .sticker:
+            break
+        }
+        ctx.restoreGState()
+        strokeDistance += len
+    }
+
+    private func strokeLine(_ ctx: CGContext, _ a: CGPoint, _ b: CGPoint) {
+        ctx.beginPath()
+        ctx.move(to: a)
+        ctx.addLine(to: b)
+        ctx.strokePath()
+    }
+
+    /// The grain crop for a box. The crop is flipped vertically because the context is flipped,
+    /// so canvas pixel (x, y) always gets the same grain value and the paper texture stays put.
+    private func grainMask(for box: CGRect) -> (rect: CGRect, image: CGImage)? {
+        guard let grain else { return nil }
+        let r = box.integral.intersection(CGRect(origin: .zero, size: canvasSize))
+        guard !r.isNull, r.width >= 1, r.height >= 1 else { return nil }
+        let crop = CGRect(x: r.minX, y: canvasSize.height - r.maxY, width: r.width, height: r.height)
+        guard let image = grain.cropping(to: crop) else { return nil }
+        return (r, image)
+    }
+
+    private func speckles(_ ctx: CGContext, _ a: CGPoint, _ b: CGPoint, _ len: CGFloat, _ w: CGFloat) {
+        let count = max(2, Int(len / 2.5))
+        for _ in 0..<count {
+            let t = CGFloat.random(in: 0...1)
+            let angle = CGFloat.random(in: 0..<(2 * .pi))
+            let radius = CGFloat.random(in: 0...(w * 0.45))
+            let x = a.x + (b.x - a.x) * t + cos(angle) * radius
+            let y = a.y + (b.y - a.y) * t + sin(angle) * radius
+            let s = CGFloat.random(in: 1.5...3.5)
+            let light = CGFloat.random(in: 0...1) < 0.65
+            ctx.setFillColor(light ? UIColor(white: 1, alpha: 0.85).cgColor : UIColor(white: 0, alpha: 0.22).cgColor)
+            ctx.fillEllipse(in: CGRect(x: x - s, y: y - s, width: 2 * s, height: 2 * s))
+        }
+    }
+
+    private func addGlitterPoints(_ a: CGPoint, _ b: CGPoint, _ len: CGFloat, _ w: CGFloat) {
+        guard glitterPoints.count < 4000 else { return }
+        while nextGlitterAt <= strokeDistance + len {
+            let t = len > 0 ? min(max((nextGlitterAt - strokeDistance) / len, 0), 1) : 0
+            let jitter = w * 0.4
+            glitterPoints.append(CGPoint(x: a.x + (b.x - a.x) * t + CGFloat.random(in: -jitter...jitter),
+                                         y: a.y + (b.y - a.y) * t + CGFloat.random(in: -jitter...jitter)))
+            nextGlitterAt += 22
+        }
+    }
+
+    private func eraseGlitter(near a: CGPoint, _ b: CGPoint, radius: CGFloat) {
+        guard !glitterPoints.isEmpty else { return }
+        let dx = b.x - a.x, dy = b.y - a.y
+        let len2 = dx * dx + dy * dy
+        glitterPoints.removeAll { p in
+            var t: CGFloat = 0
+            if len2 > 0 { t = min(max(((p.x - a.x) * dx + (p.y - a.y) * dy) / len2, 0), 1) }
+            let cx = a.x + dx * t, cy = a.y + dy * t
+            return hypot(p.x - cx, p.y - cy) <= radius
+        }
+    }
+
+    // MARK: Stickers
+
+    private func placeSticker(at p: CGPoint) {
+        let item = StickerItem(emoji: stickerEmoji, x: Double(p.x), y: Double(p.y), size: 220)
+        stickers.append(item)
+        addStickerLayer(item, animated: true)
+        undoStack.append(.sticker)
+        trimUndo()
+        burst(at: p)
+        onChange?()
+    }
+
+    private func addStickerLayer(_ item: StickerItem, animated: Bool) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        let l = CALayer()
+        l.contents = SparkleArt.emojiImage(item.emoji).cgImage
+        l.bounds = CGRect(x: 0, y: 0, width: item.size, height: item.size)
+        l.position = CGPoint(x: item.x, y: item.y)
+        stickerLayer.addSublayer(l)
+        CATransaction.commit()
+        if animated {
+            let pop = CASpringAnimation(keyPath: "transform.scale")
+            pop.fromValue = 0.2
+            pop.toValue = 1
+            pop.damping = 9
+            pop.initialVelocity = 8
+            pop.duration = pop.settlingDuration
+            l.add(pop, forKey: "pop")
+        }
+    }
+
+    // MARK: Sparkle bursts
+
+    private func makeCell() -> CAEmitterCell {
+        let c = CAEmitterCell()
+        c.contents = SparkleArt.star
+        c.birthRate = 40
+        c.lifetime = 0.9
+        c.lifetimeRange = 0.3
+        c.velocity = 170
+        c.velocityRange = 90
+        c.emissionRange = .pi * 2
+        c.scale = 0.75
+        c.scaleRange = 0.35
+        c.scaleSpeed = -0.5
+        c.alphaSpeed = -1.0
+        c.spinRange = 6
+        if tool == .rainbow || tool == .sticker {
+            c.color = UIColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1).cgColor
+            c.redRange = 1
+            c.greenRange = 1
+            c.blueRange = 1
+        } else {
+            c.color = color.cgColor
+        }
+        return c
+    }
+
+    private func startEmitter(at p: CGPoint) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        emitter.emitterCells = [makeCell()]
+        emitter.emitterPosition = p
+        emitter.birthRate = 1
+        CATransaction.commit()
+    }
+
+    private func stopEmitter() {
+        emitter.birthRate = 0
+    }
+
+    private func burst(at p: CGPoint) {
+        startEmitter(at: p)
+        emitter.birthRate = 3
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in
+            guard let self, self.lastPoint == nil else { return }
+            self.stopEmitter()
+        }
+    }
+
+    // MARK: Undo and export
+
+    func undo() {
+        guard let action = undoStack.popLast() else { return }
+        switch action {
+        case .paint(let patch, let glitter):
+            if let patch { surface.restore(patch) }
+            glitterPoints = glitter
+            refreshPaint()
+        case .sticker:
+            _ = stickers.popLast()
+            stickerLayer.sublayers?.last?.removeFromSuperlayer()
+        }
+        onChange?()
+    }
+
+    /// Keeps undo memory under about 150 MB on the 2 GB iPad.
+    private func trimUndo() {
+        var total = 0
+        var keepFrom = 0
+        for (i, action) in undoStack.enumerated().reversed() {
+            if case .paint(let patch, _) = action { total += patch?.bytes.count ?? 0 }
+            if total > 150_000_000 || undoStack.count - i > 50 {
+                keepFrom = i + 1
+                break
+            }
+        }
+        if keepFrom > 0 { undoStack.removeFirst(keepFrom) }
+    }
+
+    var glitterFlat: [Float] { glitterPoints.flatMap { [Float($0.x), Float($0.y)] } }
+
+    func paintCopy() -> CGImage? { surface.copyImage() }
+}
+
+private final class DisplayLinkProxy: NSObject {
+    weak var view: CanvasView?
+    init(_ view: CanvasView) { self.view = view }
+    @objc func tick() { view?.tick() }
+}

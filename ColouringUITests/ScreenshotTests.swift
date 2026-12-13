@@ -1,0 +1,83 @@
+import XCTest
+
+/// Walks through the app in the simulator and saves screenshots for review.
+/// CI sets TEST_RUNNER_SCREENSHOT_DIR, which reaches the runner as SCREENSHOT_DIR.
+final class ScreenshotTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = true
+        app = XCUIApplication()
+        app.launch()
+    }
+
+    func testTour() {
+        shot("01-home")
+
+        let theme = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-'")).firstMatch
+        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no theme card")
+        theme.tap()
+        shot("02-sheets")
+
+        app.buttons["sheet-0"].tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
+        shot("03-empty-canvas")
+
+        draw(canvas, tool: "tool-crayon", from: (0.15, 0.25), to: (0.55, 0.30))
+        draw(canvas, tool: "tool-marker", from: (0.15, 0.40), to: (0.55, 0.45))
+        draw(canvas, tool: "tool-pencil", from: (0.15, 0.55), to: (0.55, 0.60))
+
+        app.buttons["colour-button"].tap()
+        shot("04-colour-panel")
+        app.buttons["swatch-13"].tap()
+
+        draw(canvas, tool: "tool-glitter", from: (0.15, 0.70), to: (0.60, 0.75))
+        draw(canvas, tool: "tool-rainbow", from: (0.60, 0.20), to: (0.85, 0.80))
+        draw(canvas, tool: "tool-eraser", from: (0.30, 0.20), to: (0.32, 0.80))
+
+        app.buttons["tool-sticker"].tap()
+        shot("05-sticker-panel")
+        app.buttons["sticker-3"].tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.30)).tap()
+        sleep(1)
+        shot("06-all-tools")
+
+        app.buttons["undo"].tap()
+        sleep(1)
+        shot("07-after-undo")
+
+        app.buttons["back"].firstMatch.tap()
+        app.buttons["back"].firstMatch.tap()
+        sleep(3)
+        shot("08-home-after")
+        app.buttons["gallery"].tap()
+        sleep(1)
+        shot("09-gallery")
+
+        let art = app.buttons["art-0"]
+        if art.waitForExistence(timeout: 5) {
+            art.tap()
+            sleep(2)
+            shot("10-reopened")
+        }
+    }
+
+    private func draw(_ canvas: XCUIElement, tool: String, from a: (CGFloat, CGFloat), to b: (CGFloat, CGFloat)) {
+        app.buttons[tool].tap()
+        let start = canvas.coordinate(withNormalizedOffset: CGVector(dx: a.0, dy: a.1))
+        let end = canvas.coordinate(withNormalizedOffset: CGVector(dx: b.0, dy: b.1))
+        start.press(forDuration: 0.05, thenDragTo: end)
+    }
+
+    private func shot(_ name: String) {
+        let png = XCUIScreen.main.screenshot().pngRepresentation
+        let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] {
+            try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+        }
+    }
+}
