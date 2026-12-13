@@ -57,6 +57,23 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         shot("07-after-undo")
 
+        // The eraser takes the butterfly sticker off; clear all asks, empties, and undo brings it back.
+        app.buttons["tool-sticker"].tap()
+        app.buttons["sticker-3"].tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.20, dy: 0.85)).tap()
+        draw(canvas, tool: "tool-eraser", from: (0.70, 0.25), to: (0.86, 0.25))
+        sleep(1)
+        shot("07b-sticker-erased")
+        app.buttons["clear"].tap()
+        sleep(1)
+        shot("07c-clear-check")
+        app.buttons["clear-yes"].tap()
+        sleep(1)
+        shot("07d-cleared")
+        app.buttons["undo"].tap()
+        sleep(1)
+        shot("07e-clear-undone")
+
         app.buttons["back"].firstMatch.tap()
         app.buttons["back"].firstMatch.tap()
         sleep(3)

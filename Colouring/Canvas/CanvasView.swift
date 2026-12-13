@@ -27,8 +27,11 @@ final class CanvasView: UIView {
     private(set) var stickers: [StickerItem] = []
 
     private enum UndoAction {
-        case paint(PaintPatch?, glitter: [CGPoint])
+        /// A stroke or fill: old pixels, old glitter, and stickers the eraser took off (index, sticker).
+        case paint(PaintPatch?, glitter: [CGPoint], removed: [(Int, StickerItem)])
         case sticker
+        /// Clear all: everything as it was before.
+        case clear(PaintPatch?, glitter: [CGPoint], stickers: [StickerItem])
     }
     private var undoStack: [UndoAction] = []
     var canUndo: Bool { !undoStack.isEmpty }
@@ -42,6 +45,7 @@ final class CanvasView: UIView {
     private var paintNeedsRefresh = false
     private var strokeClip: (rect: CGRect, image: CGImage)?
     private var strokeArea: Int32 = 0
+    private var removedInStroke: [(Int, StickerItem)] = []
     private var displayLink: CADisplayLink?
 
     init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode) {
@@ -160,6 +164,12 @@ final class CanvasView: UIView {
         let p = canvasPoint(touch)
         if tool == .sticker {
             placeSticker(at: p)
+        } else if mode == .tapFill, tool == .eraser, let index = stickerIndex(at: p) {
+            // In tap fill the eraser takes off a sticker it taps, before it clears an area.
+            let item = removeSticker(at: index)
+            undoStack.append(.paint(nil, glitter: glitterPoints, removed: [(index, item)]))
+            trimUndo()
+            onChange?()
         } else if mode == .tapFill {
             fill(at: p)
         } else {
@@ -190,6 +200,7 @@ final class CanvasView: UIView {
             strokeClip = clip
         }
         surface.beginStroke()
+        removedInStroke = []
         lastPoint = p
         strokeDistance = 0
         nextGlitterAt = 0
@@ -218,8 +229,9 @@ final class CanvasView: UIView {
         strokeClip = nil
         strokeArea = 0
         stopEmitter()
-        undoStack.append(.paint(surface.patch(for: dirtyRect), glitter: glitterAtStart))
+        undoStack.append(.paint(surface.patch(for: dirtyRect), glitter: glitterAtStart, removed: removedInStroke))
         glitterAtStart = []
+        removedInStroke = []
         trimUndo()
         paintNeedsRefresh = true
         onChange?()
@@ -261,6 +273,7 @@ final class CanvasView: UIView {
             ctx.setBlendMode(.clear)
             strokeLine(ctx, a, b)
             eraseGlitter(near: a, b, radius: w / 2)
+            eraseStickers(near: a, b, radius: w / 2)
         case .sticker:
             break
         }
@@ -377,7 +390,7 @@ final class CanvasView: UIView {
             ctx.fill(r)
         }
         ctx.restoreGState()
-        undoStack.append(.paint(surface.patch(for: r), glitter: glitterBefore))
+        undoStack.append(.paint(surface.patch(for: r), glitter: glitterBefore, removed: []))
         trimUndo()
         refreshPaint()
         if tool != .eraser { burst(at: p) }
@@ -396,14 +409,56 @@ final class CanvasView: UIView {
         onChange?()
     }
 
-    private func addStickerLayer(_ item: StickerItem, animated: Bool) {
+    /// The top sticker under a point, if any.
+    private func stickerIndex(at p: CGPoint) -> Int? {
+        stickers.indices.last { i in
+            let s = stickers[i]
+            return hypot(p.x - CGFloat(s.x), p.y - CGFloat(s.y)) <= CGFloat(s.size) * 0.45
+        }
+    }
+
+    /// Takes a sticker off with a small shrink, and returns it for undo.
+    @discardableResult
+    private func removeSticker(at index: Int) -> StickerItem {
+        let item = stickers.remove(at: index)
+        guard let l = stickerLayer.sublayers?[index] else { return item }
+        l.removeFromSuperlayer()
+        container.addSublayer(l)
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { l.removeFromSuperlayer() }
+        CATransaction.setAnimationDuration(0.2)
+        l.opacity = 0
+        l.transform = CATransform3DMakeScale(0.2, 0.2, 1)
+        CATransaction.commit()
+        return item
+    }
+
+    private func eraseStickers(near a: CGPoint, _ b: CGPoint, radius: CGFloat) {
+        let dx = b.x - a.x, dy = b.y - a.y
+        let len2 = dx * dx + dy * dy
+        for i in stickers.indices.reversed() {
+            let s = stickers[i]
+            let p = CGPoint(x: s.x, y: s.y)
+            var t: CGFloat = 0
+            if len2 > 0 { t = min(max(((p.x - a.x) * dx + (p.y - a.y) * dy) / len2, 0), 1) }
+            if hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t)) <= CGFloat(s.size) * 0.4 + radius {
+                removedInStroke.append((i, removeSticker(at: i)))
+            }
+        }
+    }
+
+    private func addStickerLayer(_ item: StickerItem, animated: Bool, at index: Int? = nil) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let l = CALayer()
         l.contents = SparkleArt.emojiImage(item.emoji).cgImage
         l.bounds = CGRect(x: 0, y: 0, width: item.size, height: item.size)
         l.position = CGPoint(x: item.x, y: item.y)
-        stickerLayer.addSublayer(l)
+        if let index {
+            stickerLayer.insertSublayer(l, at: UInt32(index))
+        } else {
+            stickerLayer.addSublayer(l)
+        }
         CATransaction.commit()
         if animated {
             let pop = CASpringAnimation(keyPath: "transform.scale")
@@ -470,14 +525,43 @@ final class CanvasView: UIView {
     func undo() {
         guard let action = undoStack.popLast() else { return }
         switch action {
-        case .paint(let patch, let glitter):
+        case .paint(let patch, let glitter, let removed):
             if let patch { surface.restore(patch) }
             glitterPoints = glitter
+            // Put stickers back in reverse order of removal, so every index is right again.
+            for (index, item) in removed.reversed() {
+                stickers.insert(item, at: index)
+                addStickerLayer(item, animated: true, at: index)
+            }
             refreshPaint()
         case .sticker:
             _ = stickers.popLast()
             stickerLayer.sublayers?.last?.removeFromSuperlayer()
+        case .clear(let patch, let glitter, let saved):
+            if let patch { surface.restore(patch) }
+            glitterPoints = glitter
+            stickers = saved
+            for item in saved { addStickerLayer(item, animated: true) }
+            refreshPaint()
         }
+        onChange?()
+    }
+
+    /// Empties the page: paint, glitter and stickers. Undo brings it all back.
+    func clearAll() {
+        guard lastPoint == nil else { return }
+        surface.beginStroke()
+        let patch = surface.patch(for: surface.bounds)
+        undoStack.append(.clear(patch, glitter: glitterPoints, stickers: stickers))
+        let ctx = surface.context
+        ctx.saveGState()
+        ctx.setBlendMode(.clear)
+        ctx.fill(surface.bounds)
+        ctx.restoreGState()
+        glitterPoints = []
+        for i in stickers.indices.reversed() { removeSticker(at: i) }
+        trimUndo()
+        refreshPaint()
         onChange?()
     }
 
@@ -486,7 +570,10 @@ final class CanvasView: UIView {
         var total = 0
         var keepFrom = 0
         for (i, action) in undoStack.enumerated().reversed() {
-            if case .paint(let patch, _) = action { total += patch?.bytes.count ?? 0 }
+            switch action {
+            case .paint(let patch, _, _), .clear(let patch, _, _): total += patch?.bytes.count ?? 0
+            case .sticker: break
+            }
             if total > 150_000_000 || undoStack.count - i > 50 {
                 keepFrom = i + 1
                 break

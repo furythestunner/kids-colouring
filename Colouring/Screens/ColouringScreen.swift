@@ -62,6 +62,9 @@ struct ColouringBoard: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                     .padding(.trailing, 110)
             }
+            if controller.askClear {
+                clearCheck
+            }
             if controller.showStickers {
                 stickerPanel
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -70,6 +73,25 @@ struct ColouringBoard: View {
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showColours)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showStickers)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.askClear)
+    }
+
+    /// Clear all asks first, with icons only: red bin = yes, grey cross = no.
+    private var clearCheck: some View {
+        ZStack {
+            Color.black.opacity(0.3)
+                .ignoresSafeArea()
+                .onTapGesture { controller.askClear = false }
+            HStack(spacing: 40) {
+                RoundIconButton(symbol: "xmark", size: 120, fill: .gray) { controller.askClear = false }
+                    .accessibilityIdentifier("clear-no")
+                RoundIconButton(symbol: "trash.fill", size: 120, fill: .red) { controller.clearAll() }
+                    .accessibilityIdentifier("clear-yes")
+            }
+            .padding(36)
+            .background(RoundedRectangle(cornerRadius: 40).fill(Color.white))
+            .transition(.scale(scale: 0.7).combined(with: .opacity))
+        }
     }
 
     // MARK: Left: tools
@@ -129,6 +151,12 @@ struct ColouringBoard: View {
         VStack(spacing: 18) {
             RoundIconButton(symbol: "chevron.backward") { router.back() }
                 .accessibilityIdentifier("back")
+            RoundIconButton(symbol: "trash.fill", size: 60, fill: Color(red: 0.95, green: 0.45, blue: 0.45)) {
+                controller.closePanels()
+                controller.askClear = true
+            }
+            .padding(.top, 10)
+            .accessibilityIdentifier("clear")
             Spacer(minLength: 0)
             Button { controller.toggleColours() } label: {
                 Circle()

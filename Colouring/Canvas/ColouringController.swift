@@ -10,6 +10,7 @@ final class ColouringController: ObservableObject {
     @Published var showStickers = false
     @Published private(set) var sticker: String = Stickers.all[0]
     @Published private(set) var canUndo = false
+    @Published var askClear = false
 
     let canvas: CanvasView
     let mode: GameMode
@@ -85,6 +86,11 @@ final class ColouringController: ObservableObject {
     }
 
     func undo() { canvas.undo() }
+
+    func clearAll() {
+        askClear = false
+        canvas.clearAll()
+    }
 
     private func changed() {
         hasChanges = true
