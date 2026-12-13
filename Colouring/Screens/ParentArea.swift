@@ -72,6 +72,8 @@ struct ParentSettings: View {
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var sync: ThemeSync
     @AppStorage("dots.count") private var dotsCount = 10
+    @StateObject private var update = UpdateCheck()
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
@@ -105,9 +107,37 @@ struct ParentSettings: View {
                 }
                 Section("Alkalmazás") {
                     LabeledContent("Verzió", value: Self.versionText)
+                    switch update.state {
+                    case .idle, .checking:
+                        HStack {
+                            Text("Új verzió keresése…").foregroundStyle(.secondary)
+                            Spacer()
+                            ProgressView()
+                        }
+                    case .upToDate:
+                        Label("Ez a legújabb verzió.", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    case .available(let latest):
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label("Új verzió: \(latest.version) (\(latest.build))", systemImage: "arrow.down.circle.fill")
+                                .foregroundStyle(.orange)
+                                .font(.headline)
+                            if !latest.notes.isEmpty {
+                                Text(latest.notes).foregroundStyle(.secondary)
+                            }
+                            Text("Az AltStore-ban: My Apps, majd Update a Színező mellett. A PC legyen bekapcsolva, és fusson az AltServer.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        Button("AltStore megnyitása") { openURL(UpdateCheck.altStore) }
+                            .accessibilityIdentifier("open-altstore")
+                    case .failed:
+                        Button("Nem sikerült ellenőrizni. Újra") { update.run() }
+                    }
                 }
             }
             .navigationTitle("Szülői beállítások")
+            .task { update.run() }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Kész") { onClose() }
