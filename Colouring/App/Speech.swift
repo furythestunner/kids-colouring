@@ -11,10 +11,7 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
 
     /// The speaker button on the drawing screen: numbers and colour names while drawing ("voice.drawing").
     /// Learning screens (tracing, word card) do not use it.
-    static var drawingOn: Bool {
-        get { UserDefaults.standard.object(forKey: "voice.drawing") as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: "voice.drawing") }
-    }
+    static var drawingOn: Bool { UserDefaults.standard.object(forKey: "voice.drawing") as? Bool ?? true }
 
     private let synth = AVSpeechSynthesizer()
     private let voice: AVSpeechSynthesisVoice?

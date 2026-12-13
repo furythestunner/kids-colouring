@@ -832,18 +832,29 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             return
         }
         rubberBand.path = nil
-        let step = 0.85
-        for k in 0..<count {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7 + step * Double(k)) { [weak self] in
-                guard let self, self.dotsActive, k < self.dotLayers.count else { return }
-                self.hop(self.dotLayers[k], by: 1.7)
-                Speech.say(Speech.word(for: k + 1), interrupt: false)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in self?.countDot(0) }
+    }
+
+    /// One dot of the recount: it hops and its number is said; the next one waits for the word to end.
+    private func countDot(_ k: Int) {
+        guard dotsActive else { return }
+        guard k < dots.count, k < dotLayers.count else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                guard let self, self.dotsActive else { return }
+                self.finishDots(animated: true)
             }
+            return
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9 + step * Double(count)) { [weak self] in
-            guard let self, self.dotsActive else { return }
-            self.finishDots(animated: true)
+        hop(dotLayers[k], by: 1.7)
+        var moved = false
+        let next = { [weak self] in
+            guard !moved else { return }
+            moved = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self?.countDot(k + 1) }
         }
+        Speech.say(Speech.word(for: k + 1), interrupt: false) { next() }
+        // Safety: if the voice never reports back, the count still goes on.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { next() }
     }
 
     private func hop(_ layer: CALayer, by scale: CGFloat) {
