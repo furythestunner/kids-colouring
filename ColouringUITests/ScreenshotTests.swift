@@ -7,6 +7,7 @@ final class ScreenshotTests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = true
+        XCUIDevice.shared.orientation = .landscapeLeft
         app = XCUIApplication()
         app.launch()
     }
@@ -24,22 +25,27 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         shot("03-empty-canvas")
 
-        draw(canvas, tool: "tool-crayon", from: (0.15, 0.25), to: (0.55, 0.30))
-        draw(canvas, tool: "tool-marker", from: (0.15, 0.40), to: (0.55, 0.45))
-        draw(canvas, tool: "tool-pencil", from: (0.15, 0.55), to: (0.55, 0.60))
+        draw(canvas, tool: "tool-crayon", from: (0.08, 0.12), to: (0.50, 0.16))
+        draw(canvas, tool: "tool-crayon", from: (0.08, 0.15), to: (0.50, 0.19))
+        draw(canvas, tool: "tool-marker", from: (0.08, 0.30), to: (0.50, 0.34))
+        draw(canvas, tool: "tool-pencil", from: (0.08, 0.45), to: (0.50, 0.49))
 
         app.buttons["colour-button"].tap()
         shot("04-colour-panel")
         app.buttons["swatch-13"].tap()
 
-        draw(canvas, tool: "tool-glitter", from: (0.15, 0.70), to: (0.60, 0.75))
-        draw(canvas, tool: "tool-rainbow", from: (0.60, 0.20), to: (0.85, 0.80))
-        draw(canvas, tool: "tool-eraser", from: (0.30, 0.20), to: (0.32, 0.80))
+        draw(canvas, tool: "tool-glitter", from: (0.08, 0.62), to: (0.50, 0.66))
+        draw(canvas, tool: "tool-glitter", from: (0.08, 0.66), to: (0.50, 0.70))
+        draw(canvas, tool: "tool-rainbow", from: (0.60, 0.10), to: (0.90, 0.90))
+        draw(canvas, tool: "tool-eraser", from: (0.30, 0.05), to: (0.32, 0.95))
 
         app.buttons["tool-sticker"].tap()
         shot("05-sticker-panel")
         app.buttons["sticker-3"].tap()
-        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.30)).tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.78, dy: 0.25)).tap()
+        app.buttons["tool-sticker"].tap()
+        app.buttons["sticker-0"].tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.20, dy: 0.85)).tap()
         sleep(1)
         shot("06-all-tools")
 

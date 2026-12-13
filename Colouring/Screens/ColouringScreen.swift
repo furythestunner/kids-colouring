@@ -164,6 +164,7 @@ struct ColouringBoard: View {
                 .accessibilityIdentifier("swatch-\(i)")
             }
         }
+        .fixedSize()
         .padding(22)
         .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color.white))
         .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
@@ -184,6 +185,7 @@ struct ColouringBoard: View {
                 .accessibilityIdentifier("sticker-\(i)")
             }
         }
+        .fixedSize()
         .padding(20)
         .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color.white))
         .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
