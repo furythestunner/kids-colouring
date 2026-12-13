@@ -340,11 +340,12 @@ final class CanvasView: UIView {
         let ctx = surface.context
         ctx.saveGState()
         ctx.clip(to: r, mask: clip.image)
+        // A new fill covers the old one, so old sparkles in this area go too.
+        glitterPoints.removeAll { map.label(at: $0) == area }
         switch tool {
         case .eraser:
             ctx.setBlendMode(.clear)
             ctx.fill(r)
-            glitterPoints.removeAll { map.label(at: $0) == area }
         case .rainbow:
             let colors = stride(from: 0.0, through: 0.85, by: 0.85 / 6).map {
                 UIColor(hue: $0, saturation: 0.85, brightness: 0.97, alpha: 1).cgColor
