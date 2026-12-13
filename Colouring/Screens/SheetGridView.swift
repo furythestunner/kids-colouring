@@ -26,7 +26,7 @@ struct SheetGridView: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 24) {
                     // Identifiers count across the whole folder: "sheet-0" is the folder's first picture.
-                    ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                    ForEach(Array(items.enumerated()), id: \.element.key) { index, item in
                         Button { Sound.tap.play(); open(theme: item.theme, sheet: item.sheet) } label: {
                             ThumbView(url: item.theme.url(for: item.sheet.thumb))
                                 .aspectRatio(4 / 3, contentMode: .fit)
@@ -55,8 +55,9 @@ struct SheetGridView: View {
     }
 
     /// The folder's pictures, theme after theme in library order.
-    private var items: [(theme: Theme, sheet: SheetInfo)] {
-        library.themes.filter { $0.group == group }.flatMap { theme in theme.sheets.map { (theme, $0) } }
+    private var items: [(theme: Theme, sheet: SheetInfo, key: String)] {
+        library.themes.filter { $0.group == group }
+            .flatMap { theme in theme.sheets.map { (theme, $0, theme.id + "/" + $0.id) } }
     }
 
     private func open(theme: Theme, sheet: SheetInfo) {
