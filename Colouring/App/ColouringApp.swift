@@ -39,6 +39,10 @@ struct RootView: View {
                         GalleryView()
                     case .colouring(let ref):
                         ColouringScreen(ref: ref)
+                    case .pixelList:
+                        PixelListView()
+                    case .pixel(let id):
+                        PixelGameView(pictureID: id)
                     }
                 }
         }

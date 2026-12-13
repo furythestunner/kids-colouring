@@ -19,6 +19,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
 - Colours: one colour button opens 24 swatches.
 - Also: undo, eraser, gallery (autosave), save to Photos, sounds. Parent lock: easy sum.
+- Green check ("Kész") under the bin: saves and plays a random party (runner, parade, jumper, balloons,
+  fireworks), emoji animals drawn in code. The picture stays open.
+- Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).
+  Tap or swipe the matching squares; a wrong shape only wiggles. 12 original pictures, progress kept.
 
 ## Themes
 - About 20 sheets per theme. First: Elsa, Cars, Bluey, Paw Patrol, Winnie the Pooh, Mickey & Minnie,

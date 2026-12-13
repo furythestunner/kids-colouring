@@ -70,6 +70,10 @@ struct ColouringBoard: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     .padding(.leading, 110)
             }
+            if let party = controller.celebration {
+                CelebrationOverlay(party: party) { controller.endCelebration(party.id) }
+                    .id(party.id)
+            }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showColours)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showStickers)
@@ -197,6 +201,12 @@ struct ColouringBoard: View {
                 }
                 .accessibilityIdentifier("clear")
                 Caption(text: "Mind törlése")
+                RoundIconButton(symbol: "checkmark", size: 60, fill: Color(red: 0.25, green: 0.72, blue: 0.35)) {
+                    controller.finish()
+                }
+                .accessibilityIdentifier("done")
+                .padding(.top, 10)
+                Caption(text: "Kész")
             }
             .padding(.top, 6)
             .opacity(controller.dotsActive ? 0 : 1)

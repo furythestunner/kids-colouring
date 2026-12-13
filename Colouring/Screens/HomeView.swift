@@ -23,6 +23,26 @@ struct HomeView: View {
                     .accessibilityIdentifier("theme-\(theme.id)")
                 }
 
+                Button { Sound.tap.play(); router.go(.pixelList) } label: {
+                    ZStack {
+                        Color(red: 0.70, green: 0.90, blue: 0.75)
+                        if let heart = PixelLibrary.all.first {
+                            PixelThumb(picture: heart, filled: Array(repeating: true, count: heart.cells.count))
+                                .padding(30)
+                        }
+                        Image(systemName: "square.grid.3x3.fill")
+                            .font(.system(size: 50, weight: .bold))
+                            .foregroundStyle(.white)
+                            .shadow(radius: 4)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                            .padding(18)
+                    }
+                    .aspectRatio(4 / 3, contentMode: .fit)
+                    .card()
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityIdentifier("pixel")
+
                 Button { Sound.tap.play(); router.go(.gallery) } label: {
                     ZStack {
                         Color(red: 0.55, green: 0.80, blue: 1.0)

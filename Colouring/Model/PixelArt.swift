@@ -1,0 +1,218 @@
+import SwiftUI
+
+/// The pixel game: each square shows a shape, each shape belongs to one colour.
+/// The child picks a colour and taps the squares with its shape; at the end a pixel picture appears.
+/// Pictures are original, drawn here as text: "." is an empty square, "a" to "d" are the colours in order.
+struct PixelPicture: Identifiable {
+    let id: String
+    let colours: [UInt32]
+    let rows: [String]
+
+    var width: Int { rows.map(\.count).max() ?? 0 }
+    var height: Int { rows.count }
+
+    /// Colour slot of every square, row by row; nil for an empty square.
+    var cells: [Int?] {
+        rows.flatMap { row -> [Int?] in
+            let chars = Array(row)
+            return (0..<width).map { col in
+                guard col < chars.count, let ascii = chars[col].asciiValue, chars[col] != "." else { return nil }
+                let slot = Int(ascii) - 97 // "a" = 0
+                return slot >= 0 && slot < colours.count ? slot : nil
+            }
+        }
+    }
+
+    func colour(_ slot: Int) -> Color { Color(uiColor: UIColor(hex: colours[slot])) }
+}
+
+/// The shape that marks a colour: slot 0 circle, 1 star, 2 square, 3 heart.
+enum PixelShape {
+    static func symbol(_ slot: Int, filled: Bool) -> String {
+        let names = ["circle", "star", "square", "heart"]
+        let name = names[slot % names.count]
+        return filled ? name + ".fill" : name
+    }
+}
+
+enum PixelLibrary {
+    private static let red: UInt32 = 0xE53935
+    private static let pink: UInt32 = 0xF48FB1
+    private static let rose: UInt32 = 0xEC407A
+    private static let black: UInt32 = 0x212121
+    private static let yellow: UInt32 = 0xFDD835
+    private static let orange: UInt32 = 0xFB8C00
+    private static let green: UInt32 = 0x43A047
+    private static let blue: UInt32 = 0x1E88E5
+
+    /// Easiest first: one or two colours, then three, then four.
+    static let all: [PixelPicture] = [
+        PixelPicture(id: "heart", colours: [red, pink], rows: [
+            "..........",
+            ".aaa..aaa.",
+            "abbaaaaaaa",
+            "abaaaaaaaa",
+            "aaaaaaaaaa",
+            ".aaaaaaaa.",
+            "..aaaaaa..",
+            "...aaaa...",
+            "....aa....",
+            "..........",
+        ]),
+        PixelPicture(id: "ladybird", colours: [red, black], rows: [
+            "...b..b...",
+            "....bb....",
+            "...bbbb...",
+            ".aaabbaaa.",
+            "aaaabbaaaa",
+            "abaabbaaba",
+            "aaaabbaaaa",
+            ".baabbaab.",
+            "..aabbaa..",
+            "...abba...",
+        ]),
+        PixelPicture(id: "chick", colours: [yellow, orange, black], rows: [
+            "....aa....",
+            "...aaaa...",
+            "..aaaaaa..",
+            "..acaaca..",
+            "..aabbaa..",
+            ".aaaaaaaa.",
+            "aaaaaaaaaa",
+            ".aaaaaaaa.",
+            "..aaaaaa..",
+            "...b..b...",
+        ]),
+        PixelPicture(id: "icecream", colours: [pink, 0xE0AC69, red], rows: [
+            "....cc....",
+            "...aaaa...",
+            "..aaaaaa..",
+            ".aaaaaaaa.",
+            ".aaaaaaaa.",
+            ".bbbbbbbb.",
+            "..bbbbbb..",
+            "..bbbbbb..",
+            "...bbbb...",
+            "....bb....",
+        ]),
+        PixelPicture(id: "mushroom", colours: [red, 0xE0AC69, yellow], rows: [
+            "...aaaa...",
+            "..aacaaa..",
+            ".acaaaaca.",
+            "aaaaacaaaa",
+            "acaaaaaaca",
+            "aaaaaaaaaa",
+            "...bbbb...",
+            "...bbbb...",
+            "...bbbb...",
+            "..bbbbbb..",
+        ]),
+        PixelPicture(id: "fish", colours: [orange, blue, black], rows: [
+            "........b.",
+            "....aaa...",
+            "...abaaa..",
+            "b.aabaaaa.",
+            "bbaabaacaa",
+            "bbaabaaaaa",
+            "b.aabaaaa.",
+            "...abaaa..",
+            "....aaa...",
+            "..........",
+        ]),
+        PixelPicture(id: "cat", colours: [0xFFB74D, pink, black], rows: [
+            ".a......a.",
+            ".aa....aa.",
+            ".abaaaaba.",
+            ".aaaaaaaa.",
+            "aacaaaacaa",
+            "aacaaaacaa",
+            "aaaabbaaaa",
+            "caaaaaaaac",
+            ".aaaccaaa.",
+            "..aaaaaa..",
+        ]),
+        PixelPicture(id: "pig", colours: [pink, rose, black], rows: [
+            ".bb....bb.",
+            ".bbaaaabb.",
+            ".aaaaaaaa.",
+            "aacaaaacaa",
+            "aaaaaaaaaa",
+            "aabbbbbbaa",
+            "aabcbbcbaa",
+            "aabbbbbbaa",
+            ".aaaaaaaa.",
+            "..aaaaaa..",
+        ]),
+        PixelPicture(id: "bunny", colours: [0x9E9E9E, pink, black], rows: [
+            ".aa....aa.",
+            ".ab....ba.",
+            ".ab....ba.",
+            ".aa....aa.",
+            ".aaaaaaaa.",
+            "aacaaaacaa",
+            "aaaaaaaaaa",
+            "aaaabbaaaa",
+            ".aaaccaaa.",
+            "..aaaaaa..",
+        ]),
+        PixelPicture(id: "frog", colours: [green, pink, black], rows: [
+            ".aaa..aaa.",
+            ".aca..aca.",
+            ".aaaaaaaa.",
+            "aaaaaaaaaa",
+            "aaaaaaaaaa",
+            "abaaaaaaba",
+            "aacaaaacaa",
+            ".aaccccaa.",
+            "..aaaaaa..",
+            ".aa....aa.",
+        ]),
+        PixelPicture(id: "butterfly", colours: [0x8E24AA, rose, black], rows: [
+            "...c..c...",
+            "aa..cc..aa",
+            "aaa.cc.aaa",
+            "abaaccaaba",
+            "aaaaccaaaa",
+            ".aaaccaaa.",
+            "..bbccbb..",
+            ".bbbccbbb.",
+            ".babccbab.",
+            "..b.cc.b..",
+        ]),
+        PixelPicture(id: "owl", colours: [0x8D6E63, yellow, orange, black], rows: [
+            ".a......a.",
+            ".aa....aa.",
+            ".aaaaaaaa.",
+            "abbaaaabba",
+            "abdbaabdba",
+            "abbaccabba",
+            "aaaaccaaaa",
+            ".aaaaaaaa.",
+            ".aaaaaaaa.",
+            "..c....c..",
+        ]),
+    ]
+
+    static func picture(id: String) -> PixelPicture? { all.first { $0.id == id } }
+}
+
+/// Which squares are coloured in, per picture, kept between visits.
+enum PixelProgress {
+    private static func key(_ id: String) -> String { "pixel.progress.\(id)" }
+
+    static func load(_ picture: PixelPicture) -> [Bool] {
+        let count = picture.width * picture.height
+        let saved = UserDefaults.standard.string(forKey: key(picture.id)) ?? ""
+        let flags = saved.map { $0 == "1" }
+        return flags.count == count ? flags : Array(repeating: false, count: count)
+    }
+
+    static func save(_ picture: PixelPicture, filled: [Bool]) {
+        UserDefaults.standard.set(String(filled.map { $0 ? "1" : "0" }), forKey: key(picture.id))
+    }
+
+    static func isDone(_ picture: PixelPicture) -> Bool {
+        let filled = load(picture)
+        return zip(picture.cells, filled).allSatisfy { cell, done in cell == nil || done }
+    }
+}

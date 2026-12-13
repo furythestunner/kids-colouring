@@ -11,6 +11,8 @@ final class ColouringController: ObservableObject {
     @Published private(set) var sticker: String = Stickers.all[0]
     @Published private(set) var canUndo = false
     @Published var askClear = false
+    /// The party after the green "done" button; nil when none is playing.
+    @Published private(set) var celebration: Celebration?
     @Published private(set) var zoomed = false
     /// True while the dots are not joined yet: the tools stay hidden.
     @Published private(set) var dotsActive = false
@@ -125,6 +127,18 @@ final class ColouringController: ObservableObject {
         Sound.clear.play()
         askClear = false
         canvas.clearAll()
+    }
+
+    /// Green check: the picture is done. Saves it and starts a random party; the picture stays open.
+    func finish() {
+        closePanels()
+        saveNow()
+        celebration = Celebration.random()
+        Sound.fanfare.play()
+    }
+
+    func endCelebration(_ id: UUID) {
+        if celebration?.id == id { celebration = nil }
     }
 
     private func changed() {

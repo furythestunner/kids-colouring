@@ -9,6 +9,8 @@ enum Route: Hashable {
     case theme(String)
     case gallery
     case colouring(ColouringRef)
+    case pixelList
+    case pixel(String)
 }
 
 final class Router: ObservableObject {

@@ -96,6 +96,12 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         shot("07g-zoom-reset")
 
+        // Green check: a party plays over the picture, then the picture stays open.
+        app.buttons["done"].tap()
+        sleep(1)
+        shot("07h-celebration")
+        sleep(5)
+
         app.buttons["back"].firstMatch.tap()
         app.buttons["back"].firstMatch.tap()
         sleep(3)
@@ -195,6 +201,45 @@ final class ScreenshotTests: XCTestCase {
         app.alerts.buttons["Törlés"].tap()
         sleep(2)
         shot("29-gallery-after")
+    }
+
+    /// Pixel game: the heart. Swipe every row with the first colour, then again with the second.
+    func testPixel() {
+        let card = app.buttons["pixel"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "no pixel card")
+        card.tap()
+        shot("31-pixel-list")
+        app.buttons["pixel-0"].tap()
+        let grid = app.descendants(matching: .any)["pixel-grid"]
+        XCTAssertTrue(grid.waitForExistence(timeout: 5), "no pixel grid")
+        shot("32-pixel-start")
+        // A wrong shape only wiggles: row 2, column 1 is the second colour.
+        grid.coordinate(withNormalizedOffset: cell(1, 2)).tap()
+        for pass in 0..<2 {
+            for row in 0..<10 {
+                let start = grid.coordinate(withNormalizedOffset: cell(0, row))
+                let end = grid.coordinate(withNormalizedOffset: cell(9, row))
+                start.press(forDuration: 0.05, thenDragTo: end, withVelocity: 250, thenHoldForDuration: 0.05)
+                if pass == 0 && row == 4 { shot("33-pixel-halfway") }
+            }
+            sleep(1)
+            if pass == 0 { shot("34-pixel-first-colour") }
+        }
+        shot("35-pixel-party")
+        sleep(5)
+        shot("36-pixel-done")
+        app.buttons["back"].firstMatch.tap()
+        sleep(1)
+        shot("37-pixel-list-after")
+        // Start again, so the next run begins from an empty heart.
+        app.buttons["pixel-0"].tap()
+        app.buttons["pixel-clear"].tap()
+        app.buttons["pixel-clear-yes"].tap()
+    }
+
+    /// Centre of a square in the 10 x 10 pixel grid, as a share of the grid view.
+    private func cell(_ col: Int, _ row: Int) -> CGVector {
+        CGVector(dx: 0.065 + CGFloat(col) * 0.0967, dy: 0.065 + CGFloat(row) * 0.0967)
     }
 
     private func openSheet(mode: String) -> XCUIElement {
