@@ -12,6 +12,8 @@ final class ColouringController: ObservableObject {
     @Published private(set) var canUndo = false
     @Published var askClear = false
     @Published private(set) var zoomed = false
+    /// True while the dots are not joined yet: the tools stay hidden.
+    @Published private(set) var dotsActive = false
 
     let canvas: CanvasView
     let mode: GameMode
@@ -36,11 +38,16 @@ final class ColouringController: ObservableObject {
             meta = found
             paint = store.loadPaint(id)
         }
+        // A new dot picture starts with the game; a saved one is already joined.
+        var dotCount = 0
+        if case .new = ref, meta.mode == .dots {
+            dotCount = min(max(UserDefaults.standard.object(forKey: "dots.count") as? Int ?? 10, 5), 20)
+        }
         guard let theme = library.theme(id: meta.themeID),
               let sheet = theme.sheet(id: meta.sheetID),
               let line = UIImage(contentsOfFile: theme.url(for: sheet.image).path)?.cgImage,
               let canvas = CanvasView(lineArt: line, paint: paint, glitter: meta.glitter, stickers: meta.stickers,
-                                      mode: meta.mode)
+                                      mode: meta.mode, dotCount: dotCount)
         else { return nil }
 
         self.meta = meta
@@ -55,6 +62,8 @@ final class ColouringController: ObservableObject {
         canvas.stickerEmoji = sticker
         canvas.onChange = { [weak self] in self?.changed() }
         canvas.onZoomChange = { [weak self] in self?.zoomed = $0 }
+        dotsActive = canvas.dotsActive
+        canvas.onDotsFinished = { [weak self] in self?.dotsActive = false }
     }
 
     private func toolChanged() {

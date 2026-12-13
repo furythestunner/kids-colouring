@@ -54,6 +54,16 @@ final class ArtworkStore: ObservableObject {
         UIImage(contentsOfFile: paintURL(id).path)?.cgImage
     }
 
+    /// Deletes pictures for good. Runs on the save queue, so a save still in progress finishes first.
+    func delete(_ ids: Set<UUID>) {
+        artworks.removeAll { ids.contains($0.id) }
+        queue.async { [weak self] in
+            guard let self else { return }
+            for id in ids { try? FileManager.default.removeItem(at: self.folder(id)) }
+            DispatchQueue.main.async { self.reload() }
+        }
+    }
+
     /// Writes the files on a background queue, then refreshes the list.
     func save(meta: ArtworkMeta, paint: CGImage, lineArt: CGImage) {
         queue.async { [weak self] in

@@ -57,7 +57,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     var onZoomChange: ((Bool) -> Void)?
     private var displayLink: CADisplayLink?
 
-    init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode) {
+    init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode,
+          dotCount: Int = 0) {
         guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
         self.surface = surface
         self.mode = mode
@@ -93,10 +94,19 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         accessibilityIdentifier = "canvas"
         accessibilityTraits = .allowsDirectInteraction
 
-        if mode == .tapFill || mode == .assisted {
+        if dotCount > 0 {
+            // The picture stays hidden until the last dot: that is the surprise.
+            dotsActive = true
+            lineArtLayer.opacity = 0
+        }
+        if mode != .free {
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 let map = RegionMap.build(lineArt: lineArt)
-                DispatchQueue.main.async { self?.regions = map }
+                let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: 130) ?? [] : []
+                DispatchQueue.main.async {
+                    self?.regions = map
+                    if dotCount > 0 { self?.startDots(dots) }
+                }
             }
         }
     }
@@ -250,7 +260,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         guard let touch = touches.first else { return }
         strokeTouch = touch
         let p = canvasPoint(touch)
-        if tool == .sticker || mode == .tapFill {
+        if dotsActive {
+            dotTouch(p)
+        } else if tool == .sticker || mode == .tapFill {
             pendingTap = p // done when the finger lifts, so a pinch never fills or places a sticker
         } else {
             beginStroke(at: p)
@@ -258,6 +270,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if dotsActive, let touch = strokeTouch, touches.contains(touch) {
+            dotTouch(canvasPoint(touch))
+            return
+        }
         guard let touch = strokeTouch, touches.contains(touch), lastPoint != nil else { return }
         let all = event?.coalescedTouches(for: touch) ?? [touch]
         for t in all { continueStroke(to: canvasPoint(t)) }
@@ -267,6 +283,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = strokeTouch, touches.contains(touch) else { return }
         strokeTouch = nil
+        rubberBand.path = nil
+        if dotsActive { return }
         if let p = pendingTap {
             pendingTap = nil
             tap(at: p)
@@ -276,6 +294,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        rubberBand.path = nil
         cancelStroke()
         pendingTap = nil
         strokeTouch = nil
@@ -467,6 +486,176 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         }
     }
 
+    // MARK: Dot game
+
+    private let dotsLayer = CALayer()
+    private let dotLines = CAShapeLayer()
+    private let rubberBand = CAShapeLayer()
+    private var dots: [CGPoint] = []
+    private var dotLayers: [CALayer] = []
+    private var reached = 0
+    /// True while the dots are not all joined yet. Drawing tools wait until then.
+    private(set) var dotsActive = false
+    var onDotsFinished: (() -> Void)?
+    private let dotRadius: CGFloat = 46
+    private let dotHitRadius: CGFloat = 110
+    private static let dotPurple = UIColor(red: 0.55, green: 0.25, blue: 0.85, alpha: 1)
+
+    private func startDots(_ points: [CGPoint]) {
+        guard points.count >= 3 else {
+            finishDots(animated: false) // no usable outline: straight to colouring
+            return
+        }
+        dots = points
+        dotsLayer.frame = CGRect(origin: .zero, size: canvasSize)
+        container.insertSublayer(dotsLayer, below: emitter)
+        for shape in [dotLines, rubberBand] {
+            shape.frame = dotsLayer.bounds
+            shape.fillColor = nil
+            shape.lineCap = .round
+            shape.lineJoin = .round
+            dotsLayer.addSublayer(shape)
+        }
+        dotLines.strokeColor = Self.dotPurple.cgColor
+        dotLines.lineWidth = 16
+        rubberBand.strokeColor = Self.dotPurple.withAlphaComponent(0.45).cgColor
+        rubberBand.lineWidth = 12
+        rubberBand.lineDashPattern = [26, 20]
+        let font = UIFont.systemFont(ofSize: 44, weight: .heavy)
+        for (i, p) in points.enumerated() {
+            let d = CALayer()
+            d.bounds = CGRect(x: 0, y: 0, width: dotRadius * 2, height: dotRadius * 2)
+            d.position = p
+            d.cornerRadius = dotRadius
+            d.borderWidth = 7
+            d.borderColor = Self.dotPurple.cgColor
+            d.backgroundColor = UIColor.white.cgColor
+            let t = CATextLayer()
+            t.string = "\(i + 1)"
+            t.font = font
+            t.fontSize = 44
+            t.alignmentMode = .center
+            t.foregroundColor = UIColor.black.cgColor
+            t.contentsScale = 2
+            t.frame = CGRect(x: 0, y: dotRadius - 28, width: dotRadius * 2, height: 56)
+            d.addSublayer(t)
+            dotsLayer.addSublayer(d)
+            dotLayers.append(d)
+        }
+        updateDotStyles()
+        // For UI tests: dot positions as fractions of the sheet, "x,y;x,y;..."
+        accessibilityValue = points.map {
+            String(format: "%.4f,%.4f", $0.x / canvasSize.width, $0.y / canvasSize.height)
+        }.joined(separator: ";")
+    }
+
+    /// Joined dots turn green, the next one is orange and pulses, the rest stay white.
+    private func updateDotStyles() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (i, d) in dotLayers.enumerated() {
+            let text = d.sublayers?.first as? CATextLayer
+            d.removeAnimation(forKey: "pulse")
+            if i < reached {
+                d.backgroundColor = UIColor(red: 0.30, green: 0.75, blue: 0.40, alpha: 1).cgColor
+                text?.foregroundColor = UIColor.white.cgColor
+            } else if i == reached {
+                d.backgroundColor = UIColor.orange.cgColor
+                text?.foregroundColor = UIColor.white.cgColor
+                let pulse = CABasicAnimation(keyPath: "transform.scale")
+                pulse.fromValue = 1
+                pulse.toValue = 1.25
+                pulse.duration = 0.55
+                pulse.autoreverses = true
+                pulse.repeatCount = .infinity
+                d.add(pulse, forKey: "pulse")
+            } else {
+                d.backgroundColor = UIColor.white.cgColor
+                text?.foregroundColor = UIColor.black.cgColor
+            }
+        }
+        CATransaction.commit()
+    }
+
+    /// A finger on the sheet: reaching the next dot joins it; a dashed line follows the finger.
+    private func dotTouch(_ p: CGPoint) {
+        guard dotsActive, reached < dots.count else { return }
+        let target = dots[reached]
+        if hypot(p.x - target.x, p.y - target.y) <= dotHitRadius {
+            joinNextDot()
+        }
+        guard dotsActive, reached > 0 else {
+            rubberBand.path = nil
+            return
+        }
+        let path = UIBezierPath()
+        path.move(to: dots[reached - 1])
+        path.addLine(to: p)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        rubberBand.path = path.cgPath
+        CATransaction.commit()
+    }
+
+    private func joinNextDot() {
+        let i = reached
+        let path = dotLines.path.map { UIBezierPath(cgPath: $0) } ?? UIBezierPath()
+        if i > 0 {
+            path.move(to: dots[i - 1])
+            path.addLine(to: dots[i])
+        }
+        reached += 1
+        if reached == dots.count {
+            // The last dot closes the shape back to dot 1.
+            path.move(to: dots[i])
+            path.addLine(to: dots[0])
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        dotLines.path = path.cgPath
+        CATransaction.commit()
+        let pop = CASpringAnimation(keyPath: "transform.scale")
+        pop.fromValue = 1.6
+        pop.toValue = 1
+        pop.damping = 8
+        pop.duration = pop.settlingDuration
+        dotLayers[i].add(pop, forKey: "pop")
+        updateDotStyles()
+        burst(at: dots[i], rainbow: true)
+        if reached == dots.count { finishDots(animated: true) }
+    }
+
+    /// All dots joined: the picture fades in with sparkles, and the tools come out for colouring.
+    private func finishDots(animated: Bool) {
+        dotsActive = false
+        accessibilityValue = nil
+        rubberBand.path = nil
+        CATransaction.begin()
+        if animated {
+            CATransaction.setAnimationDuration(1.2)
+        } else {
+            CATransaction.setDisableActions(true)
+        }
+        lineArtLayer.opacity = 1
+        dotsLayer.opacity = 0
+        CATransaction.commit()
+        let layer = dotsLayer
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { layer.removeFromSuperlayer() }
+        if animated {
+            let spots = [CGPoint(x: 0.5, y: 0.5), CGPoint(x: 0.25, y: 0.3), CGPoint(x: 0.75, y: 0.3),
+                         CGPoint(x: 0.3, y: 0.75), CGPoint(x: 0.7, y: 0.75)]
+            for (k, s) in spots.enumerated() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 * Double(k)) { [weak self] in
+                    guard let self else { return }
+                    self.burst(at: CGPoint(x: s.x * self.canvasSize.width, y: s.y * self.canvasSize.height),
+                               rainbow: true)
+                }
+            }
+            onChange?() // the finished picture goes to the gallery
+        }
+        onDotsFinished?()
+    }
+
     // MARK: Tap fill
 
     private func fill(at p: CGPoint) {
@@ -599,7 +788,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     // MARK: Sparkle bursts
 
-    private func makeCell() -> CAEmitterCell {
+    private func makeCell(rainbow: Bool = false) -> CAEmitterCell {
         let c = CAEmitterCell()
         c.contents = SparkleArt.star
         c.birthRate = 40
@@ -613,7 +802,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         c.scaleSpeed = -0.5
         c.alphaSpeed = -1.0
         c.spinRange = 6
-        if tool == .rainbow || tool == .sticker {
+        if rainbow || tool == .rainbow || tool == .sticker {
             c.color = UIColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1).cgColor
             c.redRange = 1
             c.greenRange = 1
@@ -624,10 +813,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         return c
     }
 
-    private func startEmitter(at p: CGPoint) {
+    private func startEmitter(at p: CGPoint, rainbow: Bool = false) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        emitter.emitterCells = [makeCell()]
+        emitter.emitterCells = [makeCell(rainbow: rainbow)]
         emitter.emitterPosition = p
         emitter.birthRate = 1
         CATransaction.commit()
@@ -637,8 +826,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         emitter.birthRate = 0
     }
 
-    private func burst(at p: CGPoint) {
-        startEmitter(at: p)
+    private func burst(at p: CGPoint, rainbow: Bool = false) {
+        startEmitter(at: p, rainbow: rainbow)
         emitter.birthRate = 3
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in
             guard let self, self.lastPoint == nil else { return }

@@ -69,8 +69,13 @@ struct ModePicker: View {
             Color.black.opacity(0.3).ignoresSafeArea().onTapGesture(perform: onClose)
             HStack(spacing: 28) {
                 ForEach(GameMode.available, id: \.self) { mode in
-                    RoundIconButton(symbol: mode.symbol, size: 130, fill: .purple) { onPick(mode) }
-                        .accessibilityIdentifier("mode-\(mode.rawValue)")
+                    VStack(spacing: 8) {
+                        RoundIconButton(symbol: mode.symbol, size: 130, fill: .purple) { onPick(mode) }
+                            .accessibilityIdentifier("mode-\(mode.rawValue)")
+                        Text(mode.label)
+                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                            .foregroundStyle(Color(white: 0.35))
+                    }
                 }
             }
             .padding(36)

@@ -17,6 +17,19 @@ enum Tool: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Short Hungarian label under the icon, for the parent.
+    var label: String {
+        switch self {
+        case .pencil: return "Ceruza"
+        case .crayon: return "Zsírkréta"
+        case .marker: return "Filc"
+        case .glitter: return "Csillám"
+        case .rainbow: return "Szivárvány"
+        case .eraser: return "Radír"
+        case .sticker: return "Matrica"
+        }
+    }
+
     /// Line width in canvas pixels (the canvas is about 2048 px wide).
     var width: CGFloat {
         switch self {
@@ -48,7 +61,17 @@ enum GameMode: String, Codable, CaseIterable, Hashable {
     case free, tapFill, assisted, dots
 
     /// Modes built so far. The mode picker appears once there is more than one.
-    static let available: [GameMode] = [.tapFill, .assisted, .free]
+    static let available: [GameMode] = [.tapFill, .assisted, .dots, .free]
+
+    /// Short Hungarian label under the mode button, for the parent.
+    var label: String {
+        switch self {
+        case .free: return "Szabad rajz"
+        case .tapFill: return "Kitöltés"
+        case .assisted: return "Vonalon belül"
+        case .dots: return "Pontösszekötő"
+        }
+    }
 
     /// The tool a new picture starts with.
     var startTool: Tool { self == .tapFill ? .marker : .crayon }

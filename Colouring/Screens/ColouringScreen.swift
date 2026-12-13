@@ -98,28 +98,35 @@ struct ColouringBoard: View {
     // MARK: Left: tools
 
     private var toolRail: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 6) {
             ForEach(Tool.tools(for: controller.mode)) { tool in
                 toolButton(tool)
             }
             Spacer(minLength: 0)
         }
         .frame(width: 84)
+        .opacity(controller.dotsActive ? 0 : 1)
+        .allowsHitTesting(!controller.dotsActive)
+        .animation(.easeInOut(duration: 0.4), value: controller.dotsActive)
     }
 
     private func toolButton(_ tool: Tool) -> some View {
         let selected = controller.tool == tool
         return Button { controller.tool = tool } label: {
-            ZStack {
-                Circle()
-                    .fill(Color.white)
-                    .shadow(color: .black.opacity(selected ? 0.25 : 0.12), radius: selected ? 6 : 2, y: 2)
-                toolIcon(tool)
+            VStack(spacing: 2) {
+                ZStack {
+                    Circle()
+                        .fill(Color.white)
+                        .shadow(color: .black.opacity(selected ? 0.25 : 0.12), radius: selected ? 6 : 2, y: 2)
+                    toolIcon(tool)
+                }
+                .frame(width: 64, height: 64)
+                .overlay(Circle().stroke(selected ? Color.orange : Color.clear, lineWidth: 5))
+                .scaleEffect(selected ? 1.08 : 1)
+                .animation(.spring(response: 0.25), value: selected)
+                .padding(.top, 4)
+                Caption(text: tool.label)
             }
-            .frame(width: 70, height: 70)
-            .overlay(Circle().stroke(selected ? Color.orange : Color.clear, lineWidth: 5))
-            .scaleEffect(selected ? 1.1 : 1)
-            .animation(.spring(response: 0.25), value: selected)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("tool-\(tool.rawValue)")
@@ -152,35 +159,54 @@ struct ColouringBoard: View {
         VStack(spacing: 18) {
             RoundIconButton(symbol: "chevron.backward") { router.back() }
                 .accessibilityIdentifier("back")
-            RoundIconButton(symbol: "trash.fill", size: 60, fill: Color(red: 0.95, green: 0.45, blue: 0.45)) {
-                controller.closePanels()
-                controller.askClear = true
+            VStack(spacing: 2) {
+                RoundIconButton(symbol: "trash.fill", size: 60, fill: Color(red: 0.95, green: 0.45, blue: 0.45)) {
+                    controller.closePanels()
+                    controller.askClear = true
+                }
+                .accessibilityIdentifier("clear")
+                Caption(text: "Mind törlése")
             }
-            .padding(.top, 10)
-            .accessibilityIdentifier("clear")
+            .padding(.top, 6)
+            .opacity(controller.dotsActive ? 0 : 1)
+            .allowsHitTesting(!controller.dotsActive)
             Spacer(minLength: 0)
             if controller.zoomed {
-                RoundIconButton(symbol: "arrow.down.right.and.arrow.up.left", size: 64, fill: .purple) {
-                    controller.resetZoom()
+                VStack(spacing: 2) {
+                    RoundIconButton(symbol: "arrow.down.right.and.arrow.up.left", size: 64, fill: .purple) {
+                        controller.resetZoom()
+                    }
+                    .accessibilityIdentifier("zoom-reset")
+                    Caption(text: "Kicsinyítés")
                 }
                 .transition(.scale.combined(with: .opacity))
-                .accessibilityIdentifier("zoom-reset")
             }
-            Button { controller.toggleColours() } label: {
-                Circle()
-                    .fill(controller.colour)
-                    .frame(width: 78, height: 78)
-                    .overlay(Circle().stroke(Color.white, lineWidth: 6))
-                    .shadow(color: .black.opacity(0.25), radius: 5, y: 3)
+            Group {
+                VStack(spacing: 2) {
+                    Button { controller.toggleColours() } label: {
+                        Circle()
+                            .fill(controller.colour)
+                            .frame(width: 78, height: 78)
+                            .overlay(Circle().stroke(Color.white, lineWidth: 6))
+                            .shadow(color: .black.opacity(0.25), radius: 5, y: 3)
+                    }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityIdentifier("colour-button")
+                    Caption(text: "Szín")
+                }
+                VStack(spacing: 2) {
+                    RoundIconButton(symbol: "arrow.uturn.backward", fill: .blue) { controller.undo() }
+                        .opacity(controller.canUndo ? 1 : 0.4)
+                        .disabled(!controller.canUndo)
+                        .accessibilityIdentifier("undo")
+                    Caption(text: "Visszavonás")
+                }
             }
-            .buttonStyle(PressableStyle())
-            .accessibilityIdentifier("colour-button")
-            RoundIconButton(symbol: "arrow.uturn.backward", fill: .blue) { controller.undo() }
-                .opacity(controller.canUndo ? 1 : 0.4)
-                .disabled(!controller.canUndo)
-                .accessibilityIdentifier("undo")
+            .opacity(controller.dotsActive ? 0 : 1)
+            .allowsHitTesting(!controller.dotsActive)
         }
         .frame(width: 84)
+        .animation(.easeInOut(duration: 0.4), value: controller.dotsActive)
     }
 
     // MARK: Panels

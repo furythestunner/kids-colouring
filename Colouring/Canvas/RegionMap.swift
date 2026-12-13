@@ -199,6 +199,146 @@ final class RegionMap {
         return (rect, image)
     }
 
+    // MARK: Dot game
+
+    /// Dots for the dot game: corners of the outer edge of the biggest drawn shape,
+    /// starting at its top and going clockwise. Empty if the sheet has no usable shape.
+    func outlineDots(count: Int, minGap: CGFloat) -> [CGPoint] {
+        let w = width, h = height, n = w * h
+        guard count >= 3 else { return [] }
+
+        // 1. Background: the most common area number along the sheet border.
+        var tally: [Int32: Int] = [:]
+        for x in stride(from: 0, to: w, by: 8) {
+            tally[labels[x], default: 0] += 1
+            tally[labels[(h - 1) * w + x], default: 0] += 1
+        }
+        for y in stride(from: 0, to: h, by: 8) {
+            tally[labels[y * w], default: 0] += 1
+            tally[labels[y * w + w - 1], default: 0] += 1
+        }
+        guard let bg = tally.max(by: { $0.value < $1.value })?.key else { return [] }
+
+        // 2. The biggest piece of drawing (everything that is not background).
+        var piece = [Int32](repeating: 0, count: n)
+        var best: Int32 = 0, bestSize = 0, next: Int32 = 0
+        var stack: [Int32] = []
+        labels.withUnsafeBufferPointer { lb in
+            piece.withUnsafeMutableBufferPointer { pc in
+                for start in 0..<n where lb[start] != bg && pc[start] == 0 {
+                    next += 1
+                    var size = 0
+                    pc[start] = next
+                    stack.append(Int32(start))
+                    while let top = stack.popLast() {
+                        let i = Int(top)
+                        size += 1
+                        let x = i % w
+                        if x > 0, lb[i - 1] != bg, pc[i - 1] == 0 { pc[i - 1] = next; stack.append(Int32(i - 1)) }
+                        if x < w - 1, lb[i + 1] != bg, pc[i + 1] == 0 { pc[i + 1] = next; stack.append(Int32(i + 1)) }
+                        if i >= w, lb[i - w] != bg, pc[i - w] == 0 { pc[i - w] = next; stack.append(Int32(i - w)) }
+                        if i < n - w, lb[i + w] != bg, pc[i + w] == 0 { pc[i + w] = next; stack.append(Int32(i + w)) }
+                    }
+                    if size > bestSize { bestSize = size; best = next }
+                }
+            }
+        }
+        guard best != 0, bestSize > 2000 else { return [] }
+
+        // 3. Walk around its outer edge (Moore neighbour tracing), clockwise from the top.
+        func isIn(_ x: Int, _ y: Int) -> Bool { x >= 0 && y >= 0 && x < w && y < h && piece[y * w + x] == best }
+        guard let first = piece.firstIndex(of: best) else { return [] }
+        let dirs: [(Int, Int)] = [(-1, 0), (-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1)]
+        let sx = first % w, sy = first / w
+        var cx = sx, cy = sy, back = 0, steps = 0
+        var edge: [CGPoint] = [CGPoint(x: cx, y: cy)]
+        repeat {
+            var moved = false
+            for k in 1...8 {
+                let d = (back + k) % 8
+                let nx = cx + dirs[d].0, ny = cy + dirs[d].1
+                guard isIn(nx, ny) else { continue }
+                let pd = (back + k - 1) % 8
+                let px = cx + dirs[pd].0, py = cy + dirs[pd].1
+                cx = nx
+                cy = ny
+                back = dirs.firstIndex { $0.0 == px - cx && $0.1 == py - cy } ?? 0
+                edge.append(CGPoint(x: cx, y: cy))
+                moved = true
+                break
+            }
+            steps += 1
+            if !moved { break }
+        } while !(cx == sx && cy == sy) && steps < 4 * n
+        if edge.count > 1, edge.last == edge.first { edge.removeLast() }
+        guard edge.count > count * 4 else { return [] }
+
+        // 4. Keep the corners: simplify the edge until about `count` points are left.
+        func distance(_ p: CGPoint, _ a: CGPoint, _ b: CGPoint) -> CGFloat {
+            let dx = b.x - a.x, dy = b.y - a.y
+            let len2 = dx * dx + dy * dy
+            guard len2 > 0 else { return hypot(p.x - a.x, p.y - a.y) }
+            let t = min(max(((p.x - a.x) * dx + (p.y - a.y) * dy) / len2, 0), 1)
+            return hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t))
+        }
+        let ring = edge + [edge[0]]
+        let far = (1..<edge.count).max { hypot(edge[$0].x - edge[0].x, edge[$0].y - edge[0].y)
+                                        < hypot(edge[$1].x - edge[0].x, edge[$1].y - edge[0].y) } ?? edge.count / 2
+        func simplify(_ eps: CGFloat) -> [Int] {
+            var keep = [Bool](repeating: false, count: ring.count)
+            keep[0] = true
+            keep[far] = true
+            var ranges = [(0, far), (far, ring.count - 1)]
+            while let (a, b) = ranges.popLast() {
+                guard b - a > 1 else { continue }
+                var worst = 0.0 as CGFloat, at = -1
+                for i in (a + 1)..<b {
+                    let d = distance(ring[i], ring[a], ring[b])
+                    if d > worst { worst = d; at = i }
+                }
+                if at >= 0, worst > eps {
+                    keep[at] = true
+                    ranges.append((a, at))
+                    ranges.append((at, b))
+                }
+            }
+            return (0..<edge.count).filter { keep[$0] }
+        }
+        var lo: CGFloat = 0.5, hi: CGFloat = 600
+        for _ in 0..<24 {
+            let mid = (lo + hi) / 2
+            if simplify(mid).count > count { lo = mid } else { hi = mid }
+        }
+        var picked = simplify(hi)
+
+        // 5. Dots must not touch: drop ones too close to the one before.
+        var spaced: [Int] = []
+        for i in picked {
+            if let last = spaced.last, hypot(edge[i].x - edge[last].x, edge[i].y - edge[last].y) < minGap { continue }
+            spaced.append(i)
+        }
+        if spaced.count > 1, let last = spaced.last,
+           hypot(edge[last].x - edge[0].x, edge[last].y - edge[0].y) < minGap { spaced.removeLast() }
+        picked = spaced
+
+        // 6. Too few: add dots in the middle of the longest stretches of edge.
+        while picked.count < count {
+            var longest = 0, at = -1
+            for k in picked.indices {
+                let a = picked[k], b = k + 1 < picked.count ? picked[k + 1] : picked[0] + edge.count
+                if b - a > longest { longest = b - a; at = k }
+            }
+            guard at >= 0 else { break }
+            let mid = (picked[at] + longest / 2) % edge.count
+            let a = edge[picked[at]], m = edge[mid]
+            let b = edge[at + 1 < picked.count ? picked[at + 1] : picked[0]]
+            if hypot(m.x - a.x, m.y - a.y) < minGap || hypot(m.x - b.x, m.y - b.y) < minGap { break }
+            picked.insert(mid, at: at + 1)
+            if mid < picked[at] { picked.sort() }
+        }
+        return picked.count >= 3 ? picked.map { edge[$0] } : []
+    }
+
     /// Random points inside one area, for glitter twinkles.
     func randomPoints(in label: Int32, count: Int) -> [CGPoint] {
         let rect = bounds(of: label)

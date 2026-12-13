@@ -71,6 +71,7 @@ struct ParentSettings: View {
     let onClose: () -> Void
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var sync: ThemeSync
+    @AppStorage("dots.count") private var dotsCount = 10
 
     var body: some View {
         NavigationStack {
@@ -93,6 +94,9 @@ struct ParentSettings: View {
                     if sync.hasToken {
                         Button("Kulcs törlése", role: .destructive) { sync.removeToken() }
                     }
+                }
+                Section("Pontösszekötő") {
+                    Stepper("Pontok száma: \(dotsCount)", value: $dotsCount, in: 5...20)
                 }
                 Section("Témák a készüléken") {
                     ForEach(library.themes) { theme in

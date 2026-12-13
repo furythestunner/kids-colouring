@@ -146,6 +146,47 @@ final class ScreenshotTests: XCTestCase {
         shot("22-assisted")
     }
 
+    /// Dot game on the first sheet: join every dot, then colour the picture.
+    func testDots() {
+        let canvas = openSheet(mode: "mode-dots")
+        let value = canvas.value as? String ?? ""
+        let dots = value.split(separator: ";").compactMap { pair -> CGVector? in
+            let c = pair.split(separator: ",")
+            guard c.count == 2, let x = Double(c[0]), let y = Double(c[1]) else { return nil }
+            return CGVector(dx: x, dy: y)
+        }
+        XCTAssertGreaterThanOrEqual(dots.count, 5, "no dots: \(value)")
+        shot("23-dots-start")
+        for (i, d) in dots.enumerated() {
+            canvas.coordinate(withNormalizedOffset: d).tap()
+            if i == dots.count / 2 { shot("24-dots-halfway") }
+        }
+        sleep(2)
+        shot("25-dots-done")
+        draw(canvas, tool: "tool-crayon", from: (0.40, 0.45), to: (0.60, 0.50))
+        sleep(1)
+        shot("26-dots-colour")
+
+        // Gallery: select two pictures and delete them.
+        app.buttons["back"].firstMatch.tap()
+        app.buttons["back"].firstMatch.tap()
+        sleep(2)
+        app.buttons["gallery"].tap()
+        let select = app.buttons["select"]
+        XCTAssertTrue(select.waitForExistence(timeout: 5), "no select button")
+        select.tap()
+        app.buttons["art-0"].tap()
+        if app.buttons["art-1"].exists { app.buttons["art-1"].tap() }
+        sleep(1)
+        shot("27-gallery-select")
+        app.buttons["delete-selected"].tap()
+        sleep(1)
+        shot("28-gallery-delete-ask")
+        app.alerts.buttons["Törlés"].tap()
+        sleep(2)
+        shot("29-gallery-after")
+    }
+
     private func openSheet(mode: String) -> XCUIElement {
         let theme = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'theme-'")).firstMatch
         XCTAssertTrue(theme.waitForExistence(timeout: 10), "no theme card")

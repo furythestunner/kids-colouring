@@ -9,6 +9,18 @@ struct AppBackground: View {
     }
 }
 
+/// Small grey label under a button, for the parent. The child goes by the icons.
+struct Caption: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.system(size: 12, weight: .semibold, design: .rounded))
+            .foregroundStyle(Color(white: 0.35))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+}
+
 struct PressableStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
