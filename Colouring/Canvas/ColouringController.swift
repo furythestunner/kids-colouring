@@ -131,7 +131,7 @@ final class ColouringController: ObservableObject {
         canvas.clearAll()
     }
 
-    /// Green check: the picture is done. Saves it and starts a random party; the picture stays open.
+    /// Green check: the picture is done. Saves it and starts a random party; after it the picture closes.
     func finish() {
         closePanels()
         saveNow()
@@ -139,8 +139,12 @@ final class ColouringController: ObservableObject {
         Sound.fanfare.play()
     }
 
-    func endCelebration(_ id: UUID) {
-        if celebration?.id == id { celebration = nil }
+    /// Ends the party once (a tap and the timer may both ask). True when this call ended it.
+    @discardableResult
+    func endCelebration(_ id: UUID) -> Bool {
+        guard celebration?.id == id else { return false }
+        celebration = nil
+        return true
     }
 
     private func changed() {

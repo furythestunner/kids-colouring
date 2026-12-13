@@ -11,6 +11,26 @@ struct ThemeManifest: Codable {
     let name: String
     let cover: String
     let sheets: [SheetInfo]
+    /// Optional: "basic" or "characters". Missing: worked out from the id (see ThemeGroup).
+    let group: String?
+}
+
+/// Where a theme sits on the home screen.
+enum ThemeGroup {
+    /// Simple shapes and animals drawn for the app.
+    case basic
+    /// Cartoon and film characters, downloaded.
+    case characters
+
+    private static let basicIDs: Set<String> = ["starter", "allatok", "jarmuvek", "mesevilag", "tenger"]
+
+    init(manifest: ThemeManifest) {
+        switch manifest.group {
+        case "basic": self = .basic
+        case "characters": self = .characters
+        default: self = Self.basicIDs.contains(manifest.id) ? .basic : .characters
+        }
+    }
 }
 
 struct Theme: Identifiable, Hashable {
@@ -19,6 +39,7 @@ struct Theme: Identifiable, Hashable {
     let folder: URL
     let cover: String
     let sheets: [SheetInfo]
+    let group: ThemeGroup
 
     func url(for file: String) -> URL { folder.appendingPathComponent(file) }
     func sheet(id: String) -> SheetInfo? { sheets.first { $0.id == id } }
@@ -56,7 +77,8 @@ final class ThemeLibrary: ObservableObject {
                       !manifest.sheets.isEmpty,
                       !found.contains(where: { $0.id == manifest.id }) else { continue }
                 found.append(Theme(id: manifest.id, name: manifest.name, folder: folder,
-                                   cover: manifest.cover, sheets: manifest.sheets))
+                                   cover: manifest.cover, sheets: manifest.sheets,
+                                   group: ThemeGroup(manifest: manifest)))
             }
         }
         themes = found
