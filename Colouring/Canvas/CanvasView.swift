@@ -4,6 +4,8 @@ import UIKit
 /// All layers live in `container`, which uses canvas pixels and is scaled to fit the view.
 final class CanvasView: UIView, UIGestureRecognizerDelegate {
     var tool: Tool = .crayon
+    /// Brush size chosen by the child (1 = the tool's normal width).
+    var widthScale: CGFloat = 1
     var color: UIColor = Palette.uiColors[0]
     var stickerEmoji: String = Stickers.all[0]
     var onChange: (() -> Void)?
@@ -102,7 +104,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         if mode != .free {
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 let map = RegionMap.build(lineArt: lineArt)
-                let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: 130) ?? [] : []
+                let gap = min(130, Self.dotRadius(for: dotCount) * 2.8)
+                let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: gap) ?? [] : []
                 DispatchQueue.main.async {
                     self?.regions = map
                     if dotCount > 0 { self?.startDots(dots) }
@@ -390,7 +393,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     private func drawSegment(from a: CGPoint, to b: CGPoint) {
         let ctx = surface.context
-        let w = tool.width
+        let w = tool.width * widthScale
         let len = hypot(b.x - a.x, b.y - a.y)
         let box = CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(b.x - a.x), height: abs(b.y - a.y))
             .insetBy(dx: -w, dy: -w)
@@ -503,8 +506,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// True while the dots are not all joined yet. Drawing tools wait until then.
     private(set) var dotsActive = false
     var onDotsFinished: (() -> Void)?
-    private let dotRadius: CGFloat = 46
-    private let dotHitRadius: CGFloat = 110
+    private var dotRadius: CGFloat = 46
+    private var dotHitRadius: CGFloat = 110
+
+    /// Dots get smaller when there are many, so they do not overlap.
+    static func dotRadius(for count: Int) -> CGFloat {
+        count <= 20 ? 46 : max(30, 46 * (20 / CGFloat(count)).squareRoot())
+    }
     private static let dotPurple = UIColor(red: 0.55, green: 0.25, blue: 0.85, alpha: 1)
 
     private func startDots(_ points: [CGPoint]) {
@@ -513,6 +521,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             return
         }
         dots = points
+        dotRadius = Self.dotRadius(for: points.count)
+        dotHitRadius = dotRadius * 2.4
         dotsLayer.frame = CGRect(origin: .zero, size: canvasSize)
         container.insertSublayer(dotsLayer, below: emitter)
         for shape in [dotLines, rubberBand] {
@@ -527,7 +537,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         rubberBand.strokeColor = Self.dotPurple.withAlphaComponent(0.45).cgColor
         rubberBand.lineWidth = 12
         rubberBand.lineDashPattern = [26, 20]
-        let font = UIFont.systemFont(ofSize: 44, weight: .heavy)
+        let fontSize = (dotRadius * 0.95).rounded()
+        let font = UIFont.systemFont(ofSize: fontSize, weight: .heavy)
         for (i, p) in points.enumerated() {
             let d = CALayer()
             d.bounds = CGRect(x: 0, y: 0, width: dotRadius * 2, height: dotRadius * 2)
@@ -539,15 +550,17 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             let t = CATextLayer()
             t.string = "\(i + 1)"
             t.font = font
-            t.fontSize = 44
+            t.fontSize = fontSize
             t.alignmentMode = .center
             t.foregroundColor = UIColor.black.cgColor
             t.contentsScale = 2
-            t.frame = CGRect(x: 0, y: dotRadius - 28, width: dotRadius * 2, height: 56)
+            t.frame = CGRect(x: 0, y: dotRadius - fontSize * 0.64, width: dotRadius * 2, height: fontSize * 1.28)
             d.addSublayer(t)
             dotsLayer.addSublayer(d)
             dotLayers.append(d)
         }
+        // Dot 1 is the start: it is already joined, the first dot to find is 2.
+        reached = 1
         updateDotStyles()
         // For UI tests: dot positions as fractions of the sheet, "x,y;x,y;..."
         accessibilityValue = points.map {
@@ -628,7 +641,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         dotLayers[i].add(pop, forKey: "pop")
         updateDotStyles()
         burst(at: dots[i], rainbow: true)
-        Sound.dot(i)
+        Sound.dot(i % 20)
         if reached == dots.count { finishDots(animated: true) }
     }
 

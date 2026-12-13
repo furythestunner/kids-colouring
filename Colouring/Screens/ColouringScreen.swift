@@ -102,12 +102,43 @@ struct ColouringBoard: View {
             ForEach(Tool.tools(for: controller.mode)) { tool in
                 toolButton(tool)
             }
+            if controller.mode != .tapFill {
+                sizeButton
+            }
             Spacer(minLength: 0)
         }
         .frame(width: 84)
         .opacity(controller.dotsActive ? 0 : 1)
         .allowsHitTesting(!controller.dotsActive)
         .animation(.easeInOut(duration: 0.4), value: controller.dotsActive)
+    }
+
+    /// One button: each tap makes the line thinner or thicker (thin, medium, thick, then thin again).
+    private var sizeButton: some View {
+        Button { controller.nextBrushSize() } label: {
+            VStack(spacing: 2) {
+                ZStack {
+                    Capsule()
+                        .fill(Color.white)
+                        .shadow(color: .black.opacity(0.12), radius: 2, y: 2)
+                    HStack(spacing: 5) {
+                        ForEach(BrushSize.allCases, id: \.rawValue) { size in
+                            Circle()
+                                .fill(size == controller.brushSize ? controller.colour : Color.gray.opacity(0.3))
+                                .frame(width: size.dot * 0.62, height: size.dot * 0.62)
+                        }
+                    }
+                }
+                .frame(width: 72, height: 44)
+                .padding(.top, 6)
+                Caption(text: controller.brushSize.label)
+            }
+        }
+        .buttonStyle(.plain)
+        .opacity(controller.tool.hasSize ? 1 : 0.35)
+        .disabled(!controller.tool.hasSize)
+        .animation(.spring(response: 0.25), value: controller.brushSize)
+        .accessibilityIdentifier("brush-size")
     }
 
     private func toolButton(_ tool: Tool) -> some View {

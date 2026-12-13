@@ -14,6 +14,13 @@ final class ColouringController: ObservableObject {
     @Published private(set) var zoomed = false
     /// True while the dots are not joined yet: the tools stay hidden.
     @Published private(set) var dotsActive = false
+    @Published var brushSize: BrushSize =
+        BrushSize(rawValue: UserDefaults.standard.object(forKey: "brush.size") as? Int ?? 1) ?? .medium {
+        didSet {
+            canvas.widthScale = brushSize.scale
+            UserDefaults.standard.set(brushSize.rawValue, forKey: "brush.size")
+        }
+    }
 
     let canvas: CanvasView
     let mode: GameMode
@@ -41,7 +48,7 @@ final class ColouringController: ObservableObject {
         // A new dot picture starts with the game; a saved one is already joined.
         var dotCount = 0
         if case .new = ref, meta.mode == .dots {
-            dotCount = min(max(UserDefaults.standard.object(forKey: "dots.count") as? Int ?? 10, 5), 20)
+            dotCount = min(max(UserDefaults.standard.object(forKey: "dots.count") as? Int ?? 10, 5), 40)
         }
         guard let theme = library.theme(id: meta.themeID),
               let sheet = theme.sheet(id: meta.sheetID),
@@ -59,6 +66,7 @@ final class ColouringController: ObservableObject {
         lastColourTool = tool
         canvas.tool = tool
         canvas.color = Palette.uiColors[colourIndex]
+        canvas.widthScale = brushSize.scale
         canvas.stickerEmoji = sticker
         canvas.onChange = { [weak self] in self?.changed() }
         canvas.onZoomChange = { [weak self] in self?.zoomed = $0 }
@@ -72,6 +80,11 @@ final class ColouringController: ObservableObject {
         if tool.usesColour { lastColourTool = tool }
         showStickers = tool == .sticker
         showColours = false
+    }
+
+    func nextBrushSize() {
+        Sound.tap.play()
+        brushSize = brushSize.next
     }
 
     func toggleColours() {

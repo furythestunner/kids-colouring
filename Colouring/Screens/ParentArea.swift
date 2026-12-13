@@ -105,7 +105,7 @@ struct ParentSettings: View {
                         .foregroundStyle(.secondary)
                 }
                 Section("Pontösszekötő") {
-                    Stepper("Pontok száma: \(dotsCount)", value: $dotsCount, in: 5...20)
+                    Stepper("Pontok száma: \(dotsCount)", value: $dotsCount, in: 5...40)
                 }
                 Section("Témák a készüléken") {
                     ForEach(library.themes) { theme in

@@ -43,6 +43,9 @@ enum Tool: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Tools that draw strokes, so the brush size matters.
+    var hasSize: Bool { self != .sticker }
+
     /// The tool rail for a mode. Tap fill has no pencil: a thin pencil fill looks like the marker.
     static func tools(for mode: GameMode) -> [Tool] {
         mode == .tapFill ? [.marker, .crayon, .glitter, .rainbow, .eraser, .sticker] : allCases
@@ -92,4 +95,36 @@ enum Stickers {
         "🐶", "🐱", "🐰", "🐞", "🐠", "🌻",
         "🍦", "🍭", "🎈", "👑", "☀️", "🚗",
     ]
+}
+
+/// Brush size, chosen by the child: scales every drawing tool's width.
+enum BrushSize: Int, CaseIterable {
+    case small, medium, large
+
+    var scale: CGFloat {
+        switch self {
+        case .small: return 0.45
+        case .medium: return 1
+        case .large: return 1.9
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .small: return "Vékony"
+        case .medium: return "Közepes"
+        case .large: return "Vastag"
+        }
+    }
+
+    /// Diameter of the dot on the size button, in points.
+    var dot: CGFloat {
+        switch self {
+        case .small: return 8
+        case .medium: return 18
+        case .large: return 32
+        }
+    }
+
+    var next: BrushSize { BrushSize(rawValue: (rawValue + 1) % BrushSize.allCases.count) ?? .medium }
 }

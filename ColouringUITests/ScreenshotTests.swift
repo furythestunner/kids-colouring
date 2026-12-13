@@ -33,6 +33,12 @@ final class ScreenshotTests: XCTestCase {
         draw(canvas, tool: "tool-crayon", from: (0.08, 0.15), to: (0.50, 0.19))
         draw(canvas, tool: "tool-marker", from: (0.08, 0.30), to: (0.50, 0.34))
         draw(canvas, tool: "tool-pencil", from: (0.08, 0.45), to: (0.50, 0.49))
+        app.buttons["brush-size"].tap() // medium -> thick
+        draw(canvas, tool: "tool-marker", from: (0.55, 0.40), to: (0.58, 0.95))
+        app.buttons["brush-size"].tap() // thick -> thin
+        draw(canvas, tool: "tool-marker", from: (0.62, 0.40), to: (0.65, 0.95))
+        app.buttons["brush-size"].tap() // back to medium
+        shot("03b-brush-sizes")
 
         app.buttons["colour-button"].tap()
         shot("04-colour-panel")
