@@ -133,8 +133,11 @@ private struct PixelBoard: View {
     /// True from the moment a pinch starts until every finger is lifted: no colouring then.
     @State private var moving = false
     @State private var moveStart: CGPoint?
-    /// The shift when the pinch began: the zoom grows from between the fingers.
+    /// The shift and the finger point when the pinch began: the zoom grows from between the fingers.
     @State private var pinchShift: CGSize?
+    @State private var pinchPoint: CGPoint?
+    /// How far two fingers moved since they came down.
+    @State private var dragDelta: CGSize = .zero
 
     private let cells: [Int?]
     private let gap: CGFloat = 3
@@ -225,9 +228,8 @@ private struct PixelBoard: View {
                         // Two fingers down: the grid follows them.
                         if moveStart == nil { moveStart = value.location; baseShift = shift }
                         if let start = moveStart {
-                            shift = clampShift(CGSize(width: baseShift.width + value.location.x - start.x,
-                                                      height: baseShift.height + value.location.y - start.y),
-                                               zoom: zoom, size: CGSize(width: gridW, height: gridH))
+                            dragDelta = CGSize(width: value.location.x - start.x, height: value.location.y - start.y)
+                            updateShift(size: CGSize(width: gridW, height: gridH))
                         }
                         return
                     }
@@ -242,6 +244,7 @@ private struct PixelBoard: View {
                     lastCell = nil
                     moving = false
                     moveStart = nil
+                    dragDelta = .zero
                     baseShift = shift
                 }
                 .simultaneously(with: MagnifyGesture()
@@ -249,20 +252,16 @@ private struct PixelBoard: View {
                         guard !finished else { return }
                         moving = true
                         lastCell = nil
-                        if pinchShift == nil { pinchShift = shift }
-                        let start = pinchShift ?? shift
-                        let newZoom = min(4, max(1, baseZoom * value.magnification))
-                        // Keep the point between the fingers in place while the grid grows.
-                        let px = value.startLocation.x - gridW / 2, py = value.startLocation.y - gridH / 2
-                        let k = newZoom / baseZoom
-                        zoom = newZoom
-                        shift = clampShift(CGSize(width: px - (px - start.width) * k,
-                                                  height: py - (py - start.height) * k),
-                                           zoom: newZoom, size: CGSize(width: gridW, height: gridH))
+                        if pinchShift == nil { pinchShift = shift; pinchPoint = value.startLocation }
+                        zoom = min(4, max(1, baseZoom * value.magnification))
+                        updateShift(size: CGSize(width: gridW, height: gridH))
                     }
                     .onEnded { _ in
                         pinchShift = nil
+                        pinchPoint = nil
                         moveStart = nil
+                        dragDelta = .zero
+                        baseShift = shift
                         baseZoom = zoom
                         if zoom < 1.05 { resetZoom() }
                     })
@@ -275,6 +274,18 @@ private struct PixelBoard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("pixel-grid")
         .accessibilityValue(zoom > 1.01 ? "zoomed" : "")
+    }
+
+    /// One place sets the shift: the zoom around the pinch point, plus how far the fingers moved.
+    private func updateShift(size: CGSize) {
+        var s = pinchShift ?? baseShift
+        if let p = pinchPoint {
+            let px = p.x - size.width / 2, py = p.y - size.height / 2
+            let k = zoom / baseZoom
+            s = CGSize(width: px - (px - s.width) * k, height: py - (py - s.height) * k)
+        }
+        shift = clampShift(CGSize(width: s.width + dragDelta.width, height: s.height + dragDelta.height),
+                           zoom: zoom, size: size)
     }
 
     /// The zoomed grid may move only as far as its own edge.
