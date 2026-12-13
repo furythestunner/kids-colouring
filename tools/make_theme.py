@@ -29,6 +29,14 @@ def load_pages(path: Path):
             for page in doc:
                 pix = page.get_pixmap(dpi=200, alpha=False)
                 yield Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    elif path.suffix.lower() == ".svg":
+        import fitz  # PyMuPDF renders SVG too
+
+        with fitz.open(path) as doc:
+            page = doc[0]
+            zoom = 2200 / max(page.rect.width, page.rect.height)
+            pix = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
+            yield Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
     elif path.suffix.lower() in IMAGE_EXT:
         with Image.open(path) as img:
             img.load()
