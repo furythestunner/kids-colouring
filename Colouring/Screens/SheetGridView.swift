@@ -1,12 +1,13 @@
 import SwiftUI
 import UIKit
 
-/// The pictures of one theme. Tapping a picture opens it (mode picker once there are more modes).
+/// Every picture of one home folder, theme after theme. Tapping a picture opens it
+/// (mode picker once there are more modes).
 struct SheetGridView: View {
-    let themeID: String
+    let group: ThemeGroup
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var router: Router
-    @State private var pickingFor: SheetInfo?
+    @State private var pickingFor: (theme: Theme, sheet: SheetInfo)?
     /// True when the open sheet is simple enough for the part game (the fifth icon).
     @State private var partsOK = false
 
@@ -22,48 +23,52 @@ struct SheetGridView: View {
             .padding(.horizontal, 28)
             .padding(.top, 20)
 
-            if let theme = library.theme(id: themeID) {
-                ScrollView {
-                    LazyVGrid(columns: columns, spacing: 24) {
-                        ForEach(Array(theme.sheets.enumerated()), id: \.element.id) { index, sheet in
-                            Button { Sound.tap.play(); open(theme: theme, sheet: sheet) } label: {
-                                ThumbView(url: theme.url(for: sheet.thumb))
-                                    .aspectRatio(4 / 3, contentMode: .fit)
-                                    .card()
-                            }
-                            .buttonStyle(PressableStyle())
-                            .accessibilityIdentifier("sheet-\(index)")
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 24) {
+                    // Identifiers count across the whole folder: "sheet-0" is the folder's first picture.
+                    ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                        Button { Sound.tap.play(); open(theme: item.theme, sheet: item.sheet) } label: {
+                            ThumbView(url: item.theme.url(for: item.sheet.thumb))
+                                .aspectRatio(4 / 3, contentMode: .fit)
+                                .card()
                         }
+                        .buttonStyle(PressableStyle())
+                        .accessibilityIdentifier("sheet-\(index)")
                     }
-                    .padding(28)
                 }
+                .padding(28)
             }
         }
         .background(AppBackground())
         .toolbar(.hidden, for: .navigationBar)
         .overlay {
-            if let sheet = pickingFor, let theme = library.theme(id: themeID) {
+            if let pick = pickingFor {
                 ModePicker(
                     modes: GameMode.available + (partsOK ? [.parts] : []),
                     onPick: { mode in
                         pickingFor = nil
-                        router.go(.colouring(.new(themeID: theme.id, sheetID: sheet.id, mode: mode)))
+                        router.go(.colouring(.new(themeID: pick.theme.id, sheetID: pick.sheet.id, mode: mode)))
                     },
                     onClose: { pickingFor = nil })
             }
         }
     }
 
+    /// The folder's pictures, theme after theme in library order.
+    private var items: [(theme: Theme, sheet: SheetInfo)] {
+        library.themes.filter { $0.group == group }.flatMap { theme in theme.sheets.map { (theme, $0) } }
+    }
+
     private func open(theme: Theme, sheet: SheetInfo) {
         if GameMode.available.count == 1 {
             router.go(.colouring(.new(themeID: theme.id, sheetID: sheet.id, mode: GameMode.available[0])))
         } else {
-            pickingFor = sheet
+            pickingFor = (theme, sheet)
             partsOK = PartsCheck.cached(theme: theme.id, sheet: sheet.id) ?? false
             let url = theme.url(for: sheet.image)
             Task {
                 let ok = await PartsCheck.run(theme: theme.id, sheet: sheet.id, url: url)
-                if pickingFor?.id == sheet.id {
+                if pickingFor?.sheet.id == sheet.id && pickingFor?.theme.id == theme.id {
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { partsOK = ok }
                 }
             }

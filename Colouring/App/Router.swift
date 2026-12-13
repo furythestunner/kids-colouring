@@ -6,7 +6,8 @@ enum ColouringRef: Hashable {
 }
 
 enum Route: Hashable {
-    case theme(String)
+    /// A home folder: every sheet of every theme in the group.
+    case folder(ThemeGroup)
     case gallery
     case colouring(ColouringRef)
     case pixelList
