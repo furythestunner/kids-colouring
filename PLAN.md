@@ -18,12 +18,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   tap fill, colour by number, assisted colouring (paint stays in the area first touched), trace the picture
   (the lines show faint grey with darker dots; the child goes over them, the rainbow pen first), free colouring.
   Very tiny areas (under about 32 x 32 px, like the gaps in a jewel) join their neighbours, so a finger can colour them.
-- Game picker: each game is a card with a small example picture (the same star, coloured the way that game works) and its name.
+- Game picker: each game is a card with a small example picture (the same star, coloured the way that game works) and its name. On a portrait iPad the cards wrap into two rows so none runs off the screen.
 - Colour by number: numbered colours replace the colour button. With a colour map (theme.json "colours"), numbers
   follow the character's real colours (up to 8), every tappable area has a number (smaller badges for small
   areas), very tiny areas fill by themselves at the end, and a number whose areas are all done leaves the column.
   Without a map, numbers go round by area size as before: big closed areas get a digit 1 to 3, 4 or 5 (more
-  areas, more numbers). A wrong number wiggles and the voice says the right one. While numbers are left, only
+  areas, more numbers; thin areas like ear rings and slivers get a small badge, up to 40 areas). A wrong number wiggles and the voice says the right one. While numbers are left, only
   open numbered areas take paint (done areas and areas without a number stay as they are). When all are coloured:
   fanfare, then the normal tools.
 - Tools: pencil, crayon, marker, brush (covering paint with bristle lines), roller (wide flat band),
@@ -32,7 +32,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   bucket (one tap fills an area, also in free colouring), eraser, stickers. The drawing modes show the 12 tools
   in two columns; the stamp brush and the stickers share a row, the bucket and the eraser are last. The tools are
   drawn as real objects (own art, in the current colour) standing in the pockets of a canvas pouch; the chosen
-  tool is pulled up and its pocket has an orange seam. Tap fill also has the pattern tool (stripes, dots,
+  tool is pulled up and an orange rounded frame surrounds its icon and name. On a portrait iPad the board is full width: slim button row on top, tools in one row at the bottom, colour bottom left, undo bottom right. Tap fill also has the pattern tool (stripes, dots,
   checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
   button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).
   Mirror drawing menu (Tükörrajz folder in the drawing group): X2, X4 and X6 cards with an example picture each;
@@ -62,12 +62,15 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   Directions follow Balázs's sketch (2026-12-14): O (and Q, Ó, Ö, Ő) and 0 go clockwise from the top; 8 starts top right;
   5 is the down stroke and belly first, then the top bar; M and N start at the bottom.
   A digit then asks to count that many things (each tap says the next number); a letter shows its word and
-  picture, and opens a matching colouring sheet if there is one.
+  picture, and opens a matching colouring sheet if there is one. The counted things shrink to fit, so five in a row
+  stay inside a narrow portrait iPad.
 - No sticker book (removed 2026-12-14: no unlock progress). Finished digits and letters keep a tick in their list.
 - Blank paper: white, black, blue, pink or yellow paper for free drawing. Scratch picture: rub off a night
   sky with a thin scratch (it takes a while) to find a character sheet (Disney, Bluey etc.; simple sheets
   only when no character theme is downloaded) in rainbow colours. It counts as found when 90% of the sky is
-  gone; the next sheet appears already covered.
+  gone; the next sheet appears already covered. The board keeps the sheet's own proportions (no stretching) and
+  uses the full width; the back and next buttons sit in a row above it. Pixel and tracing games also keep
+  the back button (and tracing its again/next buttons) in a row above the board.
 - Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
   left-handed layout (tools on the right), reset of the traced numbers and letters (their stickers go too).
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).
@@ -92,7 +95,14 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   themes itself on Wi-Fi.
 - Colour maps: tools/colour_map.py finds the same areas as the app on each sheet (`areas`, a numbered picture)
   and writes each sheet's real character colours into theme.json (`apply`, from tools/colour-maps/<theme>.json).
-  Done for Jégvarázs, Hercegnők and Bluey. The app uses them for colour by number.
+  Done for Jégvarázs, Hercegnők and Bluey. The simple themes (Állatok, Tenger, Járművek, Mesevilág) are drawn in
+  tools/draw_themes.py (closed shapes filled white, so overlaps hide lines); tools/colour_simple.py gives each shape
+  a real colour and writes the sheets and colour maps in one go. The app uses them for colour by number.
+- Sheet quality tool: `tools/sheet_quality.py check|fix --theme <theme folder> --out <folder>` checks every sheet of a
+  theme with fixed rules (no AI, no tokens) and writes `report.md`, `report.json` and `contact.png`. It finds and
+  removes logos, captions and specks, fills tiny holes, closes small line gaps (fill leaks), refits canvas and margin,
+  evens out line width, and flags missing colour maps, too many areas, file and thumbnail problems. `fix --titles` also
+  removes big title lettering. Self-test: `tools/test_sheet_quality.py`. Run it on every new sheet before publishing.
 
 ## Odd cases
 - Download fails: keep current themes, retry next open, no message to the child.

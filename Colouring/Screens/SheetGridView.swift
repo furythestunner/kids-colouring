@@ -149,34 +149,53 @@ struct ModePicker: View {
     var body: some View {
         ZStack {
             Color.black.opacity(0.3).ignoresSafeArea().onTapGesture(perform: onClose)
-            HStack(spacing: modes.count > 6 ? 14 : modes.count > 4 ? 20 : 28) {
-                ForEach(modes, id: \.self) { mode in
-                    let side: CGFloat = modes.count > 6 ? 112 : modes.count > 4 ? 124 : 140
-                    let accent = mode == .parts ? Color(red: 0.25, green: 0.6, blue: 0.95) : Color.purple
-                    Button { Sound.tap.play(); onPick(mode) } label: {
-                        VStack(spacing: 8) {
-                            // A small example picture of what the game does (Balázs, 2026-12-14).
-                            ModePreview(mode: mode)
-                                .padding(12)
-                                .frame(width: side, height: side)
-                                .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color(white: 0.97)))
-                                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(accent, lineWidth: 4))
-                            Text(mode.label)
-                                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                                .foregroundStyle(Color(white: 0.35))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                                .frame(width: side)
+            GeometryReader { geo in
+                let spacing: CGFloat = 14
+                // Room for the cards: screen width minus the outer margin and the white panel's padding.
+                let avail = geo.size.width - 2 * 24 - 2 * 36
+                let n = modes.count
+                // One row when the cards stay at least 100 wide, otherwise two rows (portrait iPad).
+                let oneRow = (avail - spacing * CGFloat(n - 1)) / CGFloat(n) >= 100
+                let perRow = oneRow ? n : (n + 1) / 2
+                let side = min(140, (avail - spacing * CGFloat(perRow - 1)) / CGFloat(perRow))
+                let rows = oneRow ? [modes] : [Array(modes.prefix(perRow)), Array(modes.dropFirst(perRow))]
+                VStack(spacing: 20) {
+                    ForEach(0..<rows.count, id: \.self) { r in
+                        HStack(spacing: spacing) {
+                            ForEach(rows[r], id: \.self) { mode in
+                                card(mode, side: side)
+                            }
                         }
                     }
-                    .buttonStyle(PressableStyle())
-                    .accessibilityIdentifier("mode-\(mode.rawValue)")
-                    .transition(.scale.combined(with: .opacity))
                 }
+                .padding(36)
+                .background(RoundedRectangle(cornerRadius: 40).fill(Color.white))
+                .frame(width: geo.size.width, height: geo.size.height)
             }
-            .padding(36)
-            .background(RoundedRectangle(cornerRadius: 40).fill(Color.white))
         }
+    }
+
+    private func card(_ mode: GameMode, side: CGFloat) -> some View {
+        let accent = mode == .parts ? Color(red: 0.25, green: 0.6, blue: 0.95) : Color.purple
+        return Button { Sound.tap.play(); onPick(mode) } label: {
+            VStack(spacing: 8) {
+                // A small example picture of what the game does (Balázs, 2026-12-14).
+                ModePreview(mode: mode)
+                    .padding(12)
+                    .frame(width: side, height: side)
+                    .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color(white: 0.97)))
+                    .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(accent, lineWidth: 4))
+                Text(mode.label)
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color(white: 0.35))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: side)
+            }
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityIdentifier("mode-\(mode.rawValue)")
+        .transition(.scale.combined(with: .opacity))
     }
 }
 

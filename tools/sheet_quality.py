@@ -1,0 +1,524 @@
+"""Quality check and cleanup for colouring sheets. No AI at run time: fixed rules, same answer every run.
+
+Run on a theme folder (the one with theme.json), for a new theme or an existing one:
+  uv run --with pillow --with numpy --with scipy python -I tools/sheet_quality.py check --theme <theme folder> --out <report folder>
+  uv run --with pillow --with numpy --with scipy python -I tools/sheet_quality.py fix   --theme <theme folder> --out <new folder>
+
+check: changes nothing. Writes report.md, report.json and contact.png (every sheet, status colour on top,
+  red boxes where something needs a look) into --out.
+fix:   writes a fixed copy of the theme to <new folder>/<theme id>/ (sheets, thumbnails, theme.json) plus the
+  same report. The source folder is never changed. Copy the result back yourself after a look at contact.png.
+
+Per sheet the status is PASS (nothing found), FIXED (changes made; in check: FIXABLE) or LOOK (a human decides).
+
+What it does (numbers are at 2048 x 1536; the limits scale with the sheet):
+  canvas   2048x1536 or 1536x2048, ink inside a 60 px margin, figure not off-centre; fix = refit (never enlarges).
+  ink      pure black, no grey haze; faint watermarks (pale marks) are removed.
+  text     rows of letter-sized marks (logos, (c) marks, captions, website names) outside the figure or in the
+           outer band are removed; inside the figure: LOOK. Big title lettering (a name over the picture, letters over 3.5% of the page height, in the outer 30%) is
+           found and shown in red; fix removes it only with --titles. Marks touching the canvas edge are kept.
+  specks   marks under 40 px are removed.
+  busy     holes under 150 px are filled with ink; many tiny areas or too many areas in total: LOOK.
+  leaks    a gap of 3 to 6 px in a line that opens a new area is closed (fill would leak through it).
+  lines    stroke width against the median of the theme; further than 25% away is thickened or thinned.
+  colours  every tappable area has a colour in theme.json "colours" (colour by number); a missing or partial map:
+           LOOK, with the numbered areas picture from tools/colour_map.py as the next step. Colour points are
+           moved along with a refit. Areas too small for a number badge: LOOK.
+  files    thumbnail is 480 px, sheet file under 1.5 MB, ids are <theme>-NN and match the file names.
+Not possible on a flat picture: lines that overlap behind a shape. That is fixed in the SVG source
+(tools/draw_themes.py hides them); a downloaded sheet has no shapes to hide behind.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage
+
+
+LONG, SHORT = 2048, 1536
+MARGIN = 60
+EIGHT = np.ones((3, 3), bool)
+FOUR = ndimage.generate_binary_structure(2, 1)
+
+SPECK_PX = 40
+HOLE_FILL_PX = 150
+APP_MERGE_DIV = 3000          # the app joins areas under (w*h)/3000 px (RegionMap.swift)
+MAX_AREAS = 60                # more tappable areas than this is a lot for a 3 to 5 year old
+MIN_AREAS = 2
+BADGE_RADIUS = 18             # an area needs room for a number badge this big (px at 2048)
+MAX_SHEET_BYTES = 1_500_000
+THUMB_LONG = 480
+LINE_TOLERANCE = 0.25
+EDGE_BAND = 0.08
+TITLE_ZONE = 0.30             # title lettering sits in the outer 30% of the page
+MAX_REMOVED = 0.30            # text removal that would take more than 30% of the ink is not done
+
+
+# ---------- small helpers ----------
+
+def scale_of(size) -> float:
+    return max(size) / LONG
+
+
+def disk(r: int) -> np.ndarray:
+    y, x = np.ogrid[-r:r + 1, -r:r + 1]
+    return x * x + y * y <= r * r
+
+
+def regions(ink: np.ndarray):
+    """Open areas the way the app sees them (walls = ink widened by 1 px, 4-connected)."""
+    wide = ndimage.binary_dilation(ink, structure=EIGHT)
+    labels, count = ndimage.label(~wide, structure=FOUR)
+    return labels, count, wide
+
+
+def big_regions(ink: np.ndarray, min_px: int) -> int:
+    labels, count, _ = regions(ink)
+    sizes = np.bincount(labels.ravel(), minlength=count + 1)[1:]
+    return int((sizes >= min_px).sum())
+
+
+def line_width(ink: np.ndarray) -> float:
+    """Average stroke width: 2 x area / perimeter."""
+    if not ink.any():
+        return 0.0
+    edge = ink & ~ndimage.binary_erosion(ink, structure=FOUR)
+    return 2.0 * ink.sum() / max(1, edge.sum())
+
+
+def components(ink: np.ndarray):
+    labels, count = ndimage.label(ink, structure=EIGHT)
+    boxes = ndimage.find_objects(labels)
+    areas = np.bincount(labels.ravel(), minlength=count + 1)
+    items = []
+    for i, sl in enumerate(boxes, start=1):
+        y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
+        items.append({"id": i, "box": (x0, y0, x1, y1), "area": int(areas[i]), "h": y1 - y0, "w": x1 - x0})
+    return labels, items
+
+
+def text_rows(items, size, max_frac=0.06, min_marks=3, vertical=False, min_frac=0.0):
+    """Groups of letter-sized marks on one line (or one column, vertical=True).
+    Marks that touch the canvas edge are a cut figure, not text."""
+    w, h = size
+    s = scale_of(size)
+    if vertical:  # work on a turned copy, turn the boxes back at the end
+        items = [dict(c, box=(c["box"][1], c["box"][0], c["box"][3], c["box"][2]), h=c["w"], w=c["h"]) for c in items]
+        w, h = h, w
+    cands = [c for c in items
+             if max(8 * s, min_frac * h) <= c["h"] <= max_frac * h and c["w"] <= max_frac * 1.4 * w and c["area"] >= SPECK_PX * s * s
+             and c["box"][0] > 2 and c["box"][1] > 2 and c["box"][2] < w - 2 and c["box"][3] < h - 2]
+    cands.sort(key=lambda c: c["box"][1] + c["h"] / 2)
+    rows, row = [], []
+    for c in cands:
+        cy = c["box"][1] + c["h"] / 2
+        if row and cy - np.mean([k["box"][1] + k["h"] / 2 for k in row]) > 0.7 * np.median([k["h"] for k in row]):
+            rows.append(row)
+            row = []
+        row.append(c)
+    if row:
+        rows.append(row)
+    clusters = []
+    for r in rows:
+        r.sort(key=lambda c: c["box"][0])
+        med = np.median([c["h"] for c in r])
+        cur = []
+        for c in r:
+            if cur and c["box"][0] - cur[-1]["box"][2] > 2.5 * med:
+                clusters.append(cur)
+                cur = []
+            if not cur or 0.5 <= c["h"] / med <= 1.8:
+                cur.append(c)
+        clusters.append(cur)
+    clusters = [c for c in clusters if len(c) >= min_marks]
+    if vertical:
+        clusters = [[dict(c, box=(c["box"][1], c["box"][0], c["box"][3], c["box"][2])) for c in cl] for cl in clusters]
+    return clusters
+
+
+def box_of(cluster):
+    return (min(c["box"][0] for c in cluster), min(c["box"][1] for c in cluster),
+            max(c["box"][2] for c in cluster), max(c["box"][3] for c in cluster))
+
+
+def inside(box, others) -> bool:
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    return any(o[0] < cx < o[2] and o[1] < cy < o[3] for o in others)
+
+
+def in_band(box, size) -> bool:
+    w, h = size
+    return (box[1] > (1 - EDGE_BAND) * h or box[3] < EDGE_BAND * h or
+            box[0] > (1 - EDGE_BAND) * w or box[2] < EDGE_BAND * w)
+
+
+# ---------- the checks and fixes on one sheet ----------
+
+def erase(a: np.ndarray, ink: np.ndarray, mask: np.ndarray):
+    """Removes the marked ink pieces, with their soft edge pixels."""
+    gone = ndimage.binary_dilation(mask, structure=EIGHT, iterations=2) & (a < 200) | mask
+    a[gone] = 0
+    ink[gone] = False
+
+
+def process(img: Image.Image, target_line: float, fix: bool, colours: list | None, titles_fix: bool = False):
+    """target_line is the stroke width in px at 2048. Returns (new image, notes, looks, boxes, transform, meta). notes = fixed items, looks = needs a human."""
+    notes, looks, boxes = [], [], []
+    a = np.array(img.convert("RGBA").split()[3])
+    rgb = np.array(img.convert("RGBA"))[..., :3]
+    size = img.size
+    w, h = size
+    s = scale_of(size)
+
+    if rgb[a > 128].size and rgb[a > 128].max() > 40:
+        notes.append("ink was not black")
+
+    # faint watermarks: pale marks that are not part of the line art
+    solid = a > 128
+    faint = (a > 20) & (a <= 128)
+    near = ndimage.binary_dilation(solid, structure=EIGHT, iterations=2)
+    lab, n = ndimage.label(faint & ~near, structure=EIGHT)
+    if n:
+        sizes = np.bincount(lab.ravel(), minlength=n + 1)
+        bad = np.where(sizes >= 300 * s * s)[0]
+        bad = bad[bad != 0]
+        if len(bad):
+            mask = np.isin(lab, bad)
+            a[mask] = 0
+            notes.append(f"{len(bad)} faint watermark piece(s) " + ("removed" if fix else "found"))
+
+    ink = a > 128
+    _, items = components(ink)
+    if not items:
+        return img, notes, ["empty sheet"], boxes, None, {"areas": 0, "colours": 0}
+    biggest = max(c["area"] for c in items)
+    bigs = [c["box"] for c in items if c["area"] >= 0.05 * biggest]
+
+    # text and watermarks
+    a_before, ink_before = a.copy(), ink.copy()
+    lab_c0, _ = components(ink)
+    for cl in text_rows(items, size):
+        b = box_of(cl)
+        if inside(b, bigs) and not in_band(b, size):
+            if len(cl) >= 5:
+                looks.append(f"{len(cl)} letter-like marks inside the figure")
+                boxes.append(b)
+        else:
+            if fix:
+                erase(a, ink, np.isin(lab_c0, [c["id"] for c in cl]))
+            notes.append(f"text or watermark removed ({len(cl)} marks)" if fix else f"text or watermark found ({len(cl)} marks)")
+            boxes.append(b)
+
+    # title lettering (big letters in a row or a column): found always, removed only with --titles
+    lab_t, items_t = components(ink)
+    titles = text_rows(items_t, size, max_frac=0.14, min_marks=4, min_frac=0.035) + text_rows(
+        items_t, size, max_frac=0.14, min_marks=4, vertical=True, min_frac=0.035)
+    seen = set()
+    for cl in titles:
+        ids = {c["id"] for c in cl}
+        b = box_of(cl)
+        in_top = b[3] < TITLE_ZONE * h or b[1] > (1 - TITLE_ZONE) * h
+        in_side = b[2] < TITLE_ZONE * w or b[0] > (1 - TITLE_ZONE) * w
+        if ids & seen or not (in_top or in_side):  # face parts and buttons sit in the middle, titles at the edge zones
+            continue
+        seen |= ids
+        boxes.append(b)
+        if titles_fix and fix:
+            erase(a, ink, np.isin(lab_t, list(ids)))
+            notes.append(f"title lettering removed ({len(cl)} letters): check the contact sheet")
+        else:
+            looks.append(f"title lettering ({len(cl)} letters): run fix with --titles to remove")
+
+    if fix and ink_before.sum() and (ink_before.sum() - ink.sum()) > MAX_REMOVED * ink_before.sum():
+        a, ink = a_before, ink_before
+        notes = [n for n in notes if "removed" not in n or "faint" in n]
+        looks.append("text removal would delete more than 30% of the ink: not done, look at the red boxes")
+
+    # specks
+    lab_c, items = components(ink)
+    specks = [c for c in items if c["area"] < SPECK_PX * s * s]
+    if specks:
+        erase(a, ink, np.isin(lab_c, [c["id"] for c in specks]))
+        notes.append(f"{len(specks)} speck(s) removed" if fix else f"{len(specks)} speck(s) found")
+
+    # tiny holes ("too busy") and leaks
+    labels, count, _ = regions(ink)
+    sizes = np.bincount(labels.ravel(), minlength=count + 1)
+    border = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+    holes = [i for i in range(1, count + 1) if sizes[i] < HOLE_FILL_PX * s * s and i not in border]
+    if holes:
+        fill = ndimage.binary_dilation(np.isin(labels, holes), structure=EIGHT, iterations=2)
+        ink |= fill
+        a[fill] = 255
+        notes.append(f"{len(holes)} tiny hole(s) filled" if fix else f"{len(holes)} tiny hole(s) found")
+    min_tap = max(1, (w * h) // APP_MERGE_DIV)
+    closed = ndimage.binary_closing(ink, structure=disk(max(2, round(3 * s))))
+    if big_regions(closed, min_tap) > big_regions(ink, min_tap):
+        add = closed & ~ink
+        ink |= add
+        a[add] = 255
+        notes.append("line gap(s) closed (fill would leak)" if fix else "line gap(s) found (fill would leak)")
+
+    # frame left on the sheet
+    long_rows = (ink.sum(axis=1) > 0.55 * w).sum()
+    long_cols = (ink.sum(axis=0) > 0.55 * h).sum()
+    if long_rows >= 2 and long_cols >= 2:
+        looks.append("a page frame line may be left on the sheet")
+
+    # canvas: size, margin, centre
+    ys, xs = np.where(ink)
+    transform = None
+    want = (LONG, SHORT) if w >= h else (SHORT, LONG)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    m = MARGIN * s
+    off_centre = abs((x0 + x1) / 2 - w / 2) > 0.03 * w or abs((y0 + y1) / 2 - h / 2) > 0.03 * h
+    problems = []
+    if size != want:
+        problems.append(f"size {w}x{h}, want {want[0]}x{want[1]}")
+    if min(x0, y0, w - x1, h - y1) < m * 0.9:
+        problems.append("figure too near the edge")
+    if off_centre:
+        problems.append("figure off-centre")
+    out_a = a
+    if problems:
+        cw, ch = x1 - x0, y1 - y0
+        scale = min((want[0] - 2 * MARGIN) / cw, (want[1] - 2 * MARGIN) / ch)
+        if size == want:
+            scale = min(scale, 1.0)
+        if fix:
+            crop = Image.fromarray(a).crop((x0, y0, x1, y1))
+            crop = crop.resize((max(1, round(cw * scale)), max(1, round(ch * scale))), Image.LANCZOS)
+            canvas = Image.new("L", want, 0)
+            ox, oy = (want[0] - crop.width) // 2, (want[1] - crop.height) // 2
+            canvas.paste(crop, (ox, oy))
+            out_a = np.array(canvas)
+            transform = (x0, y0, scale, ox, oy, want)
+            ink = out_a > 128
+            size = want
+            w, h = size
+            s = scale_of(size)
+            notes.append("canvas refitted (" + ", ".join(problems) + ")")
+        else:
+            notes.append("canvas problem (" + ", ".join(problems) + ")")
+
+    # line thickness against the theme
+    width = line_width(ink)
+    target_line = target_line * scale_of(size)
+    if target_line and width and abs(width / target_line - 1) > LINE_TOLERANCE:
+        if fix:
+            steps = max(1, round(abs(target_line - width) / 2))
+            for _ in range(steps):
+                if width < target_line:
+                    out_a = ndimage.grey_dilation(out_a, footprint=disk(1))
+                else:
+                    out_a = ndimage.grey_erosion(out_a, footprint=disk(1))
+            notes.append(f"lines {width:.1f} px -> {line_width(out_a > 128):.1f} px (theme {target_line:.1f} px)")
+        else:
+            notes.append(f"lines {width:.1f} px, theme {target_line:.1f} px")
+        ink = out_a > 128
+
+    # busy and tap size, on the final picture
+    labels, count, _ = regions(ink)
+    sizes = np.bincount(labels.ravel(), minlength=count + 1)
+    border = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+    min_tap = max(1, (w * h) // APP_MERGE_DIV)
+    tappable = [i for i in range(1, count + 1) if sizes[i] >= min_tap and i not in border]
+    small = [i for i in range(1, count + 1) if HOLE_FILL_PX * s * s <= sizes[i] < min_tap and i not in border]
+    if len(tappable) > MAX_AREAS:
+        looks.append(f"{len(tappable)} areas: busy for a young child (limit {MAX_AREAS})")
+    if len(tappable) < MIN_AREAS:
+        looks.append("fewer than 2 tappable areas")
+    if small:
+        notes.append(f"{len(small)} small area(s) join a neighbour in the app (info)")
+
+    # colour map
+    meta = {"areas": len(tappable)}
+    use = remap(colours, transform, img.size, size) if colours else colours
+    if fix and use:
+        on_ink = [c for c in use if ink[min(h - 1, int(c["at"][1] * h)), min(w - 1, int(c["at"][0] * w))]]
+        use = [c for c in use if c not in on_ink]
+        if on_ink:
+            notes.append(f"{len(on_ink)} colour point(s) dropped (their area is now ink)")
+    c_looks, c_infos = colour_looks(labels, tappable, use, size, s)
+    looks += c_looks
+    notes += [i + " (info)" for i in c_infos]
+    meta["colours"] = len(use or [])
+    meta["kept"] = use
+
+    rgba = np.zeros((h, w, 4), np.uint8)
+    rgba[..., 3] = out_a
+    return Image.fromarray(rgba, "RGBA"), notes, looks, boxes, transform, meta
+
+
+def colour_looks(labels, tappable, colours, size, s):
+    w, h = size
+    out, infos = [], []
+    if not colours:
+        return ["no colour map yet: run tools/colour_map.py areas, then apply"], infos
+    covered, on_line = set(), 0
+    dist = ndimage.distance_transform_edt(labels > 0)
+    for c in colours:
+        fx, fy = c["at"]
+        px, py = fx * w, fy * h
+        if not (0 <= int(px) < w and 0 <= int(py) < h):
+            continue
+        lab = labels[int(py), int(px)]
+        if lab == 0:
+            on_line += 1
+        else:
+            covered.add(int(lab))
+    missing = [i for i in tappable if i not in covered]
+    if missing:
+        out.append(f"{len(missing)} of {len(tappable)} areas have no colour")
+    if on_line:
+        out.append(f"{on_line} colour point(s) sit on a line")
+    if tappable:
+        radius = ndimage.maximum(dist, labels, tappable)
+        tight = sum(1 for r in radius if r < BADGE_RADIUS * s)
+        if tight:  # the app draws smaller badges there and fills tiny areas itself
+            infos.append(f"{tight} area(s) get a small number badge")
+        if len({c["hex"] for c in colours}) > 8:
+            infos.append(f"{len({c['hex'] for c in colours})} distinct colours (the app numbers 8)")
+    return out, infos
+
+
+# ---------- theme level ----------
+
+def remap(colours, transform, old_size, new_size):
+    if not colours or transform is None:
+        return colours
+    x0, y0, scale, ox, oy, _ = transform
+    out = []
+    for c in colours:
+        px, py = c["at"][0] * old_size[0], c["at"][1] * old_size[1]
+        nx, ny = (px - x0) * scale + ox, (py - y0) * scale + oy
+        out.append({"at": [round(nx / new_size[0], 4), round(ny / new_size[1], 4)], "hex": c["hex"]})
+    return out
+
+
+def file_checks(theme_id, sheet, folder):
+    looks = []
+    img_path = folder / sheet["image"]
+    if img_path.stat().st_size > MAX_SHEET_BYTES:
+        looks.append(f"sheet file is {img_path.stat().st_size / 1e6:.1f} MB (limit {MAX_SHEET_BYTES / 1e6:.1f})")
+    thumb = folder / sheet.get("thumb", "")
+    if not sheet.get("thumb") or not thumb.exists():
+        looks.append("thumbnail missing")
+    else:
+        with Image.open(thumb) as t:
+            if max(t.size) != THUMB_LONG:
+                looks.append(f"thumbnail is {max(t.size)} px (want {THUMB_LONG})")
+    import re
+    if not re.fullmatch(re.escape(theme_id) + r"-\d\d", sheet["id"]) or sheet["image"] != sheet["id"] + ".png":
+        looks.append(f"id or file name does not follow {theme_id}-NN")
+    return looks
+
+
+def make_thumb(sheet: Image.Image) -> Image.Image:
+    t = Image.new("RGB", sheet.size, "white")
+    t.paste(sheet, mask=sheet.split()[3])
+    t.thumbnail((THUMB_LONG, THUMB_LONG), Image.LANCZOS)
+    return t
+
+
+def font(size):
+    for n in ("DejaVuSans.ttf", "arial.ttf"):
+        try:
+            return ImageFont.truetype(n, size)
+        except OSError:
+            pass
+    return ImageFont.load_default()
+
+
+def contact_sheet(results, path: Path):
+    cols = 4
+    cw, ch, bar = 300, 400, 26
+    rows = (len(results) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * cw, rows * (ch + bar)), "white")
+    d = ImageDraw.Draw(sheet)
+    f = font(15)
+    colour = {"PASS": (60, 160, 80), "FIXED": (230, 160, 30), "FIXABLE": (230, 160, 30), "LOOK": (200, 50, 50)}
+    for k, r in enumerate(results):
+        x, y = (k % cols) * cw, (k // cols) * (ch + bar)
+        d.rectangle([x, y, x + cw - 1, y + bar - 1], fill=colour[r["status"]])
+        d.text((x + 6, y + 4), f"{r['id']}  {r['status']}", fill="white", font=f)
+        img = r["image"]
+        scale = min((cw - 8) / img.width, (ch - 8) / img.height)
+        small = img.resize((max(1, int(img.width * scale)), max(1, int(img.height * scale))), Image.LANCZOS)
+        flat = Image.new("RGB", small.size, "white")
+        flat.paste(small, mask=small.split()[3])
+        dd = ImageDraw.Draw(flat)
+        for b in r["boxes"]:
+            dd.rectangle([b[0] * scale, b[1] * scale, b[2] * scale, b[3] * scale], outline=(220, 0, 0), width=3)
+        sheet.paste(flat, (x + (cw - flat.width) // 2, y + bar + (ch - flat.height) // 2))
+        d.rectangle([x, y, x + cw - 1, y + ch + bar - 1], outline=(200, 200, 200))
+    sheet.save(path)
+
+
+def run(args):
+    folder = Path(args.theme)
+    data = json.loads((folder / "theme.json").read_text(encoding="utf-8"))
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    fix = args.cmd == "fix"
+    theme_out = out / data["id"]
+    if fix:
+        theme_out.mkdir(parents=True, exist_ok=True)
+
+    sheets = data["sheets"]
+    imgs = {s["id"]: Image.open(folder / s["image"]).convert("RGBA") for s in sheets}
+    widths = []
+    for s in sheets:
+        a = np.array(imgs[s["id"]].split()[3]) > 128
+        widths.append(line_width(a) * LONG / max(imgs[s["id"]].size))
+    target = args.line or float(np.median([x for x in widths if x] or [0]))
+
+    results = []
+    for s in sheets:
+        img = imgs[s["id"]]
+        res = process(img, target, fix, s.get("colours"), args.titles)
+        new, notes, looks, boxes, transform, meta = res
+        looks = looks + file_checks(data["id"], s, folder)
+        changes = any("(info)" not in n for n in notes)
+        status = "LOOK" if looks else (("FIXED" if fix else "FIXABLE") if changes else "PASS")
+        results.append({"id": s["id"], "status": status, "fixed": notes, "look": looks,
+                        "boxes": boxes, "image": new, "meta": {k: v for k, v in meta.items() if k != "kept"}})
+        if fix:
+            new.save(theme_out / s["image"])
+            make_thumb(new).save(theme_out / s["thumb"])
+            if s.get("colours"):
+                s["colours"] = meta["kept"]
+            print(f"{s['id']}: {status}")
+    if fix:
+        (theme_out / "theme.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    contact_sheet(results, out / "contact.png")
+    lines = [f"# Sheet quality: {data['id']} ({'fix' if fix else 'check'})", "",
+             f"Line width target: {target:.1f} px. Sheets: {len(results)}. "
+             + ", ".join(f"{k} {sum(r['status'] == k for r in results)}" for k in ("PASS", "FIXED", "FIXABLE", "LOOK")), ""]
+    for r in results:
+        lines.append(f"- **{r['id']}** {r['status']} ({r['meta'].get('areas', '?')} areas, {r['meta'].get('colours', 0)} colours)")
+        lines += [f"  - {'fixed' if fix else 'fixable'}: {n}" for n in r["fixed"]] + [f"  - look: {n}" for n in r["look"]]
+    (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "report.json").write_text(json.dumps(
+        [{k: v for k, v in r.items() if k not in ("image", "boxes")} for r in results], indent=2, ensure_ascii=False),
+        encoding="utf-8")
+    print("\n".join(lines))
+    return 0
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("cmd", choices=["check", "fix"])
+    p.add_argument("--theme", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--titles", action="store_true", help="fix: also remove big title lettering (check the contact sheet)")
+    p.add_argument("--line", type=float, default=0, help="line width in px at 2048; default: median of the theme")
+    return run(p.parse_args())
+
+
+if __name__ == "__main__":
+    sys.exit(main())

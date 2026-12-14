@@ -96,23 +96,9 @@ struct TraceView: View {
     var body: some View {
         ZStack {
             AppBackground()
-            HStack(spacing: 20) {
-                VStack(spacing: 20) {
-                    RoundIconButton(symbol: "speaker.wave.2.fill", size: 64, fill: .blue) { sayIt() }
-                        .accessibilityIdentifier("say-again")
-                    Spacer()
-                }
-                .frame(width: 84)
-
-                if traced {
-                    reward
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .transition(.scale(scale: 0.8).combined(with: .opacity))
-                } else {
-                    GeometryReader { geo in board(in: geo.size) }
-                }
-
-                VStack(alignment: .trailing, spacing: 20) {
+            VStack(spacing: 16) {
+                // Buttons above the board, so the board uses the full width.
+                HStack(spacing: 20) {
                     RoundIconButton(symbol: "chevron.backward") { router.back() }
                         .accessibilityIdentifier("back")
                     Spacer()
@@ -127,7 +113,24 @@ struct TraceView: View {
                         }
                     }
                 }
-                .frame(width: 100)
+                .frame(height: 90)
+
+                HStack(spacing: 20) {
+                    VStack(spacing: 20) {
+                        RoundIconButton(symbol: "speaker.wave.2.fill", size: 64, fill: .blue) { sayIt() }
+                            .accessibilityIdentifier("say-again")
+                        Spacer()
+                    }
+                    .frame(width: 84)
+
+                    if traced {
+                        reward
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .transition(.scale(scale: 0.8).combined(with: .opacity))
+                    } else {
+                        GeometryReader { geo in board(in: geo.size) }
+                    }
+                }
             }
             .padding(20)
 
@@ -326,34 +329,41 @@ struct TraceView: View {
 
     /// Count the things: each tap says the next number, the thing hops and shows it.
     private func counting(_ n: Int) -> some View {
-        VStack(spacing: 24) {
-            Text(text)
-                .font(.system(size: 110, weight: .heavy, design: .rounded))
-                .foregroundStyle(Self.rainbow[n % Self.rainbow.count])
-            let columns = Array(repeating: GridItem(.fixed(120), spacing: 18), count: min(n, 5))
-            LazyVGrid(columns: columns, spacing: 18) {
-                ForEach(0..<things.count, id: \.self) { i in
-                    Button { countTap(i, of: n) } label: {
-                        ZStack(alignment: .topTrailing) {
-                            Text(things[i])
-                                .font(.system(size: 80))
-                                .frame(width: 120, height: 120)
-                                .background(Circle().fill(Color.white))
-                                .scaleEffect((hops[i] ?? 0) > 0 ? 1.0 : 0.92)
-                            if let order = hops[i] {
-                                Text("\(order)")
-                                    .font(.system(size: 30, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 46, height: 46)
-                                    .background(Circle().fill(Color(red: 0.25, green: 0.72, blue: 0.35)))
-                                    .transition(.scale)
+        GeometryReader { geo in
+            let cols = min(n, 5)
+            let gap: CGFloat = 18
+            // The things shrink to fit the width: five in a row must not push the buttons off a portrait iPad.
+            let cell = max(40, min(120, (geo.size.width - gap * CGFloat(cols - 1)) / CGFloat(cols)))
+            VStack(spacing: 24) {
+                Text(text)
+                    .font(.system(size: 110, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Self.rainbow[n % Self.rainbow.count])
+                let columns = Array(repeating: GridItem(.fixed(cell), spacing: gap), count: cols)
+                LazyVGrid(columns: columns, spacing: gap) {
+                    ForEach(0..<things.count, id: \.self) { i in
+                        Button { countTap(i, of: n) } label: {
+                            ZStack(alignment: .topTrailing) {
+                                Text(things[i])
+                                    .font(.system(size: cell * 0.67))
+                                    .frame(width: cell, height: cell)
+                                    .background(Circle().fill(Color.white))
+                                    .scaleEffect((hops[i] ?? 0) > 0 ? 1.0 : 0.92)
+                                if let order = hops[i] {
+                                    Text("\(order)")
+                                        .font(.system(size: 30, weight: .heavy, design: .rounded))
+                                        .foregroundStyle(.white)
+                                        .frame(width: 46, height: 46)
+                                        .background(Circle().fill(Color(red: 0.25, green: 0.72, blue: 0.35)))
+                                        .transition(.scale)
+                                }
                             }
                         }
+                        .buttonStyle(PressableStyle())
+                        .accessibilityIdentifier("count-\(i)")
                     }
-                    .buttonStyle(PressableStyle())
-                    .accessibilityIdentifier("count-\(i)")
                 }
             }
+            .frame(width: geo.size.width, height: geo.size.height)
         }
     }
 
