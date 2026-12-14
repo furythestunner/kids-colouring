@@ -21,7 +21,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Game picker: each game is a card with a small example picture (the same star, coloured the way that game works) and its name. On a portrait iPad the cards wrap into two rows so none runs off the screen.
 - Colour by number: numbered colours replace the colour button. With a colour map (theme.json "colours"), numbers
   follow the character's real colours (up to 8), every tappable area has a number (smaller badges for small
-  areas), very tiny areas fill by themselves at the end, and a number whose areas are all done leaves the column.
+  areas), very tiny areas fill by themselves at the end, a big area the map does not name (not the paper) takes the colour of the nearest named point, and a number whose areas are all done leaves the column.
   Without a map, numbers go round by area size as before: big closed areas get a digit 1 to 3, 4 or 5 (more
   areas, more numbers; thin areas like ear rings and slivers get a small badge, up to 40 areas). A wrong number wiggles and the voice says the right one. While numbers are left, only
   open numbered areas take paint (done areas and areas without a number stay as they are). When all are coloured:
