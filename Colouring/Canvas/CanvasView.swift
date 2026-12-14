@@ -72,6 +72,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var mirrorClip: (rect: CGRect, image: CGImage)?
     private var mirrorArea: Int32 = 0
     private var nextStampAt: CGFloat = 0
+    private var stampIndex = 0
     /// When the finger last touched the sheet, for the "stuck?" hint.
     private var lastTouch = CACurrentMediaTime() { didSet { hintShown = false } }
     private var hintShown = false
@@ -425,6 +426,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         strokeDistance = 0
         nextGlitterAt = 0
         nextStampAt = 0
+        stampIndex = 0
         dirtyRect = .null
         glitterAtStart = glitterPoints
         strokePath = CGMutablePath()
@@ -526,19 +528,52 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         ctx.restoreGState()
     }
 
-    /// Stamp brush: the chosen sticker, small, again and again along the stroke, as paint.
+    /// Stamp brush: a garland. A soft ribbon follows the finger; the chosen sticker and its family
+    /// (stars, hearts, flowers...) take turns along it in a big, small, medium, small rhythm, on alternate
+    /// sides of the ribbon, like leaves on a vine.
     private func stampAlong(_ a: CGPoint, _ b: CGPoint, _ len: CGFloat) {
-        let size = 90 * widthScale
-        let gap = size * 1.15
-        let image = SparkleArt.emojiImage(stickerEmoji).cgImage
+        let family = StampFamilies.family(for: stickerEmoji)
+        let base = 96 * widthScale
+        // The ribbon under the stickers.
+        if len > 0 {
+            ribbon(a, b, width: 7 * widthScale, colour: family.ribbon, clip: strokeClip)
+            if strokeMirrored { ribbon(mirrored(a), mirrored(b), width: 7 * widthScale, colour: family.ribbon, clip: mirrorClip) }
+        }
+        let dx = b.x - a.x, dy = b.y - a.y
+        let dir = len > 0 ? CGPoint(x: dx / len, y: dy / len) : CGPoint(x: 1, y: 0)
+        let side = CGPoint(x: -dir.y, y: dir.x)
+        let rhythm: [CGFloat] = [1.0, 0.55, 0.8, 0.55]
         while nextStampAt <= strokeDistance + len {
             let t = len > 0 ? min(max((nextStampAt - strokeDistance) / len, 0), 1) : 0
-            let p = CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
-            let turn = CGFloat.random(in: -0.35...0.35)
+            let k = stampIndex
+            let size = base * rhythm[k % rhythm.count]
+            let emoji = k % 4 == 0 ? stickerEmoji : family.items[(k / 2) % family.items.count]
+            let lean: CGFloat = k % 4 == 0 ? 0 : (k % 2 == 0 ? 1 : -1) * base * 0.32
+            let p = CGPoint(x: a.x + dx * t + side.x * lean, y: a.y + dy * t + side.y * lean)
+            let turn = CGFloat.random(in: -0.25...0.25)
+            let image = SparkleArt.emojiImage(emoji).cgImage
             stamp(image, at: p, size: size, turn: turn, clip: strokeClip)
             if strokeMirrored { stamp(image, at: mirrored(p), size: size, turn: -turn, clip: mirrorClip) }
-            nextStampAt += gap
+            stampIndex += 1
+            let next = base * rhythm[stampIndex % rhythm.count]
+            nextStampAt += (size + next) * 0.42
         }
+    }
+
+    private func ribbon(_ a: CGPoint, _ b: CGPoint, width: CGFloat, colour: UIColor,
+                        clip: (rect: CGRect, image: CGImage)?) {
+        let ctx = surface.context
+        dirtyRect = dirtyRect.union(Self.segmentBox(a, b, width))
+        ctx.saveGState()
+        if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
+        ctx.setBlendMode(.destinationOver) // under what is already painted: the ribbon never covers a sticker
+        ctx.setLineWidth(width)
+        ctx.setLineCap(.round)
+        ctx.setStrokeColor(colour.cgColor)
+        ctx.move(to: a)
+        ctx.addLine(to: b)
+        ctx.strokePath()
+        ctx.restoreGState()
     }
 
     private func stamp(_ image: CGImage?, at p: CGPoint, size: CGFloat, turn: CGFloat,
