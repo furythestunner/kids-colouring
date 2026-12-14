@@ -64,6 +64,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - A starter theme of original line art is built in (works offline on first open). Character sheets: the
   user downloads them into inbox/<theme>/, tools/make_theme.py cleans them. Themes live in a private repo; the app downloads new
   themes itself on Wi-Fi.
+- Colour maps: tools/colour_map.py finds the same areas as the app on each sheet (`areas`, a numbered picture)
+  and writes each sheet's real character colours into theme.json (`apply`, from tools/colour-maps/<theme>.json).
+  Done for Jégvarázs, Hercegnők and Bluey. The app uses them for colour by number in a later change (#8).
 
 ## Odd cases
 - Download fails: keep current themes, retry next open, no message to the child.
