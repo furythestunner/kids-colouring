@@ -14,8 +14,8 @@ enum Tool: String, CaseIterable, Identifiable {
         case .crayon: return "scribble.variable"
         case .marker: return "highlighter"
         case .brush: return "paintbrush.pointed.fill"
-        case .roller: return "paintbrush.fill" // drawn by hand in the tool rail
-        case .spray: return "aqi.medium" // drawn by hand in the tool rail
+        case .roller: return "paintbrush.fill"
+        case .spray: return "aqi.medium"
         case .glitter: return "sparkles"
         case .rainbow: return "rainbow"
         case .stamp: return "pawprint.fill"

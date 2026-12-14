@@ -121,17 +121,22 @@ struct ColouringBoard: View {
 
     private var toolRail: some View {
         VStack(spacing: 1) {
-            if twoColumns {
-                LazyVGrid(columns: [GridItem(.fixed(72), spacing: 4), GridItem(.fixed(72), spacing: 4)], spacing: 1) {
+            // The tools stand in a canvas pouch (#26).
+            VStack(spacing: 1) {
+                if twoColumns {
+                    LazyVGrid(columns: [GridItem(.fixed(72), spacing: 4), GridItem(.fixed(72), spacing: 4)], spacing: 1) {
+                        ForEach(Tool.tools(for: controller.mode)) { tool in
+                            toolButton(tool)
+                        }
+                    }
+                } else {
                     ForEach(Tool.tools(for: controller.mode)) { tool in
                         toolButton(tool)
                     }
                 }
-            } else {
-                ForEach(Tool.tools(for: controller.mode)) { tool in
-                    toolButton(tool)
-                }
             }
+            .padding(.vertical, 6)
+            .background(ToolPouch().padding(.horizontal, twoColumns ? -2 : 2))
             if !controller.mode.fillsByTap {
                 sizeButton
             }
@@ -205,15 +210,18 @@ struct ColouringBoard: View {
         let selected = controller.tool == tool
         return Button { controller.select(tool) } label: {
             VStack(spacing: 2) {
-                ZStack {
-                    Circle()
-                        .fill(Color.white)
-                        .shadow(color: .black.opacity(selected ? 0.25 : 0.12), radius: selected ? 6 : 2, y: 2)
-                    toolIcon(tool)
+                // The tool stands in its pocket; the chosen one is pulled up (#26). Same height as the old
+                // round buttons, so the rail still fits the iPad 6th generation.
+                ZStack(alignment: .bottom) {
+                    ToolArt(tool: tool, colour: controller.colour, sticker: controller.sticker,
+                            patternIndex: controller.patternIndex)
+                        .frame(width: 32, height: 46)
+                        .shadow(color: .black.opacity(selected ? 0.3 : 0.12), radius: selected ? 4 : 1.5, y: 2)
+                        .offset(y: selected ? -9 : -1)
+                    ToolPocket(selected: selected)
+                        .frame(width: 60, height: 15)
                 }
-                .frame(width: 50, height: 50)
-                .overlay(Circle().stroke(selected ? Color.orange : Color.clear, lineWidth: 5))
-                .scaleEffect(selected ? 1.12 : 1)
+                .frame(width: 66, height: 50, alignment: .bottom)
                 .animation(.spring(response: 0.25), value: selected)
                 .padding(.top, 4)
                 Caption(text: tool.label)
@@ -221,62 +229,6 @@ struct ColouringBoard: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("tool-\(tool.rawValue)")
-    }
-
-    @ViewBuilder
-    private func toolIcon(_ tool: Tool) -> some View {
-        switch tool {
-        case .rainbow:
-            Image(systemName: tool.symbol)
-                .symbolRenderingMode(.multicolor)
-                .font(.system(size: 26, weight: .bold))
-        case .eraser:
-            Image(systemName: tool.symbol)
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(Color(red: 1.0, green: 0.55, blue: 0.65))
-        case .sticker:
-            Text(controller.sticker).font(.system(size: 32))
-        case .stamp:
-            ZStack(alignment: .bottomTrailing) {
-                Image(systemName: tool.symbol)
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(Color(white: 0.55))
-                    .frame(width: 50, height: 50)
-                Text(controller.sticker).font(.system(size: 20)).offset(x: -4, y: -4)
-            }
-        case .roller:
-            // A paint roller: the coloured roll on top, the handle going down.
-            VStack(spacing: 0) {
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(controller.colour)
-                    .frame(width: 30, height: 13)
-                    .shadow(color: .black.opacity(0.35), radius: 0.5)
-                Rectangle().fill(Color(white: 0.55)).frame(width: 3, height: 8)
-                Capsule().fill(Color(white: 0.4)).frame(width: 7, height: 10)
-            }
-        case .spray:
-            // A cloud of paint dots, thick in the middle.
-            ZStack {
-                ForEach(0..<14, id: \.self) { k in
-                    let angle = Double(k) * 2.4
-                    let d = Double(k % 4 + 1) * 3.4
-                    Circle()
-                        .fill(controller.colour)
-                        .frame(width: k < 4 ? 7 : 4.5, height: k < 4 ? 7 : 4.5)
-                        .offset(x: cos(angle) * d, y: sin(angle) * d)
-                }
-            }
-            .shadow(color: .black.opacity(0.35), radius: 0.5)
-        case .pattern:
-            PatternSwatch(index: controller.patternIndex, colour: controller.colour)
-                .frame(width: 32, height: 32)
-                .clipShape(Circle())
-        default:
-            Image(systemName: tool.symbol)
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(controller.colour)
-                .shadow(color: .black.opacity(0.35), radius: 0.5)
-        }
     }
 
     // MARK: Right: back, colour, undo
