@@ -43,7 +43,7 @@ struct ColouringBoard: View {
     @EnvironmentObject private var router: Router
     /// Left-handed: the tools go to the right side, the colour and undo to the left.
     @AppStorage("hand.left") private var leftHanded = false
-    @AppStorage("voice.drawing") private var drawingVoice = true
+    @AppStorage("audio.on") private var drawingVoice = true
 
     /// Where the tool panel opens: next to the tool rail.
     private var toolSide: Alignment { leftHanded ? .trailing : .leading }
@@ -333,12 +333,14 @@ struct ColouringBoard: View {
             .accessibilityIdentifier("back")
     }
 
-    /// Speaker: numbers and colour names aloud while drawing, on or off with one tap.
+    /// Speaker: master switch for music, effects and voice, on or off with one tap (saved).
     private var speakerButton: some View {
         Button {
+            if drawingVoice { Sound.tap.play() }
             drawingVoice.toggle()
             if !drawingVoice { Speech.stop() }
-            Sound.tap.play()
+            Music.settingsChanged()
+            if drawingVoice { Sound.tap.play() }
         } label: {
             Image(systemName: drawingVoice ? "speaker.wave.2.fill" : "speaker.slash.fill")
                 .font(.system(size: 20, weight: .bold))

@@ -39,11 +39,13 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   a card opens white paper with that mirror already on.
 - Voice (iPad's Hungarian voice, parent switch): says each dot's number, counts all dots again at the end
   (up to 15), colour names, pixel marks, numbers, letters and words. While drawing it never cuts a number
-  off, at most one waits, and the same word is not repeated within 2 s; a speaker button under "back" turns
-  the drawing voice off. Stuck for 12 s: the next dot or number hops once, silently.
-- Background music: 3 original cheerful songs (tools/make_music.py: a repeating melody, bouncy bass, plucks,
-  shaker), quiet, quieter while the voice speaks; parent
-  switch and volume. The silent switch mutes all sound.
+  off, at most one waits, and the same word is not repeated within 2 s; the speaker button under "back" is the master
+  switch: it mutes music, effect sounds and voice together, and the setting is saved. Stuck for 12 s: the next dot or number hops once, silently.
+- Background music: 4 original songs of 1 to 1.5 min (tools/make_music.py: four sections A, B, A', C with a
+  music box tune, soft pad, rolling chords, bass, reverb; AAC files in Colouring/Sounds/). They play one after
+  another, so nothing loops audibly. Quiet, quieter while the voice speaks; parent switch and volume. The silent
+  switch mutes all sound. Licence: all music is synthesised by the script from scratch, no samples, no
+  third-party tunes; free for any use in this app.
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
 - Colours: one colour button opens 24 swatches in rainbow rows of 6 (bright, light, dark, browns and greys).
 - The back button is always top right (left-handed mode: top left on the colouring screen, with the colours).

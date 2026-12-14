@@ -1,212 +1,235 @@
-"""Makes the app's background music from scratch (pure synthesis, original tunes, no copyright).
+"""Makes the app's background music from scratch: original songs, pure synthesis, no copyright, no samples.
 
-Run: uv run --with numpy python -I tools/make_music.py
-Writes 16-bit mono WAV loops into Colouring/Sounds/ (music1.wav ... music3.wav).
+Run: uv run --with numpy python -I tools/make_music.py      (needs ffmpeg on the PATH)
+Writes AAC files (about 1 MB each) into Colouring/Sounds/: music1.m4a ... music4.m4a.
 
-Each tune is a little song: a catchy 2-bar melody (eighth notes, pentatonic, so every note fits every
-chord) that comes back in an A A' B A form, a bouncy bass (root and fifth), off-beat chord plucks and
-a soft shaker. The melodies come from fixed random seeds, so a re-run makes the same files. Each loop
-is a whole number of bars; the tail of the last notes wraps to the start, so the loop has no gap.
+Each song is 32 bars in four sections: A (the tune), B (a new, higher tune), A' (the tune again, with
+a little change and a counter-line) and C (a calm ending that slows into the next song). Under the
+tune play a music box lead, a soft pad, a rolling broken-chord accompaniment and a warm bass.
+A light reverb gives it room. The melodies are built, not random: every phrase has a
+call and an answer, strong beats sit on chord tones, and the steps in between are small. The
+random seeds only choose between good options, so a re-run makes the same files.
+The songs are not gap-looped: the app plays them one after another, so the music does not repeat
+for several minutes.
 """
+import subprocess
+import tempfile
 import wave
 from pathlib import Path
 
 import numpy as np
 
-RATE = 22050  # half rate: soft music needs no high notes, and the files stay small
+RATE = 32000
 OUT = Path(__file__).resolve().parent.parent / "Colouring" / "Sounds"
-
-
-def tone(freq, seconds, decay, partials):
-    x = np.arange(int(RATE * seconds)) / RATE
-    out = np.zeros_like(x)
-    for mult, amp, extra_decay in partials:
-        out += amp * np.sin(2 * np.pi * freq * mult * x) * np.exp(-x * extra_decay)
-    attack = np.clip(x / 0.006, 0, 1)
-    return out * attack * np.exp(-x * decay)
-
-
-def music_box(freq, seconds=1.6):
-    return tone(freq, seconds, 2.2, [(1, 1.0, 0), (2, 0.35, 3), (4.2, 0.12, 9)])
-
-
-def marimba(freq, seconds=1.2):
-    return tone(freq, seconds, 3.5, [(1, 1.0, 0), (4, 0.22, 14), (10, 0.05, 30)])
-
-
-def soft_bass(freq, seconds=2.4):
-    return tone(freq, seconds, 1.2, [(1, 1.0, 0), (2, 0.25, 2)])
-
-
-def pad(freqs, seconds):
-    """A quiet held chord with a slow swell, under the melody."""
-    x = np.arange(int(RATE * seconds)) / RATE
-    swell = np.sin(np.pi * np.clip(x / seconds, 0, 1)) ** 1.5
-    out = sum(np.sin(2 * np.pi * f * x) + 0.2 * np.sin(2 * np.pi * f * 2 * x) for f in freqs)
-    return out * swell / len(freqs)
+MAJOR = [0, 2, 4, 5, 7, 9, 11]
 
 
 def hz(midi):
     return 440.0 * 2 ** ((midi - 69) / 12)
 
 
-# Chords as semitones above the key's root: I, vi, IV, V and I, IV, ii, V.
-CHORDS = {
-    "I": [0, 4, 7], "ii": [2, 5, 9], "IV": [5, 9, 12], "V": [7, 11, 14], "vi": [9, 12, 16],
-}
-PENTATONIC = [0, 2, 4, 7, 9]
+def env(n, attack=0.008):
+    x = np.arange(n) / RATE
+    return np.clip(x / attack, 0, 1), x
 
 
-def tune(name, root, bpm, progression, voice, seed, bars_per_chord=1, beats=4, peak=0.5):
-    rng = np.random.default_rng(seed)
-    beat = 60.0 / bpm
-    bars = len(progression) * bars_per_chord
-    length = int(RATE * beat * beats * bars)
-    out = np.zeros(length + RATE * 4)
-
-    def put(start_s, samples, gain):
-        i = int(start_s * RATE)
-        out[i:i + len(samples)] += samples * gain
-
-    # Melody notes: pentatonic over two octaves, small steps, chord tones on the first beat.
-    scale = [root + 12 + o * 12 + p for o in range(2) for p in PENTATONIC]
-    pos = len(scale) // 2
-    rhythm_bank = [[1, 1, 1, 1], [2, 1, 1], [1, 1, 2], [2, 2], [1.5, 0.5, 2], [3, 1], [1, 0.5, 0.5, 2]]
-    motif = [rhythm_bank[i] for i in rng.integers(0, len(rhythm_bank), 2)]
-    for bar in range(bars):
-        chord = CHORDS[progression[bar // bars_per_chord]]
-        bar_start = bar * beats * beat
-        # Bass on beat 1 and a quiet chord pad for the bar.
-        put(bar_start, soft_bass(hz(root - 12 + chord[0])), 0.55)
-        if bar % bars_per_chord == 0:
-            put(bar_start, pad([hz(root + c) for c in chord], beat * beats * bars_per_chord), 0.10)
-        # Melody: the two motifs take turns, so the tune repeats a little and feels like a song.
-        rhythm = motif[bar % 2] if bar % 4 != 3 else [2, 2]
-        t = 0.0
-        for k, dur in enumerate(rhythm):
-            if k == 0:
-                targets = [i for i, m in enumerate(scale) if (m - root) % 12 in [c % 12 for c in chord]]
-                pos = min(targets, key=lambda i: abs(i - pos))
-            else:
-                pos = int(np.clip(pos + rng.choice([-2, -1, -1, 1, 1, 2, 0]), 0, len(scale) - 1))
-            if bar == bars - 1 and k == len(rhythm) - 1:
-                pos = min((i for i, m in enumerate(scale) if (m - root) % 12 == 0), key=lambda i: abs(i - pos))
-            put(bar_start + t * beat, voice(hz(scale[pos])), 0.32 if k == 0 else 0.26)
-            t += dur
-
-    # Wrap the tail into the start, so the loop joins without a gap.
-    tail = out[length:]
-    out = out[:length]
-    out[:len(tail)] += tail[:length]
-    out = out / (np.max(np.abs(out)) or 1) * peak
-    data = (out * 32767).astype("<i2").tobytes()
-    OUT.mkdir(parents=True, exist_ok=True)
-    with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(RATE)
-        w.writeframes(data)
-    print(f"{name}.wav  {length / RATE:.1f} s")
+def bell(midi, seconds=2.0):
+    """Music box: a clear tone with a quiet metallic overtone that dies fast."""
+    n = int(RATE * seconds)
+    a, x = env(n, 0.004)
+    f = hz(midi)
+    s = (np.sin(2 * np.pi * f * x) * np.exp(-x * 2.4)
+         + 0.30 * np.sin(2 * np.pi * f * 2 * x) * np.exp(-x * 4.0)
+         + 0.10 * np.sin(2 * np.pi * f * 5.4 * x) * np.exp(-x * 14))
+    return s * a
 
 
-def pluck(freq, seconds=0.5):
-    """A short bright chord pluck, for the off-beats."""
-    return tone(freq, seconds, 9.0, [(1, 1.0, 0), (2, 0.3, 6), (3, 0.12, 12)])
+def keys(midi, seconds=1.2):
+    """Soft electric-piano-like pluck for the broken chords."""
+    n = int(RATE * seconds)
+    a, x = env(n, 0.006)
+    f = hz(midi)
+    s = (np.sin(2 * np.pi * f * x) * np.exp(-x * 3.2)
+         + 0.35 * np.sin(2 * np.pi * f * 2 * x) * np.exp(-x * 6)
+         + 0.08 * np.sin(2 * np.pi * f * 3 * x) * np.exp(-x * 9))
+    return s * a
 
 
-def shaker(seconds=0.08, seed=0):
-    rng = np.random.default_rng(seed)
+def bass(midi, seconds=1.6):
+    n = int(RATE * seconds)
+    a, x = env(n, 0.012)
+    f = hz(midi)
+    return (np.sin(2 * np.pi * f * x) + 0.22 * np.sin(2 * np.pi * f * 2 * x)) * np.exp(-x * 1.8) * a
+
+
+def pad(midis, seconds):
     n = int(RATE * seconds)
     x = np.arange(n) / RATE
-    noise = rng.standard_normal(n)
-    noise = np.diff(noise, prepend=0)  # brighter: keep the hiss, drop the rumble
-    return noise * np.exp(-x * 60)
+    swell = np.clip(x / 0.5, 0, 1) * np.clip((seconds - x) / 0.6, 0, 1)
+    s = sum(np.sin(2 * np.pi * hz(m) * x) + 0.15 * np.sin(2 * np.pi * hz(m) * 2.003 * x) for m in midis)
+    return s * swell / len(midis)
 
 
-def make_motif(rng, scale_len):
-    """A 2-bar melody: 16 eighth-note steps; None is a rest, a number is a step in the scale."""
-    patterns = [
-        [1, 0, 1, 1, 1, 0, 1, 0], [1, 1, 1, 0, 1, 0, 1, 1], [1, 0, 1, 0, 1, 1, 1, 0],
-        [1, 1, 0, 1, 1, 0, 1, 0], [1, 0, 0, 1, 1, 1, 1, 0],
-    ]
-    rhythm = patterns[rng.integers(len(patterns))] + [1, 0, 1, 1, 1, 0, 0, 0]
-    pos = scale_len // 2
+def reverb(mono, seed):
+    """Stereo room: two different decaying-noise impulse responses, mixed under the dry sound."""
+    rng = np.random.default_rng(seed)
+    n = int(RATE * 1.6)
+    t = np.arange(n) / RATE
+    channels = []
+    for _ in range(2):
+        ir = rng.standard_normal(n) * np.exp(-t * 3.2)
+        ir[: int(RATE * 0.015)] = 0
+        size = 1 << int(np.ceil(np.log2(len(mono) + n)))
+        wet = np.fft.irfft(np.fft.rfft(mono, size) * np.fft.rfft(ir, size), size)[: len(mono)]
+        channels.append(wet / (np.max(np.abs(wet)) or 1))
+    wet = np.stack(channels, axis=1)
+    dry = np.stack([mono, mono], axis=1)
+    return dry * 0.8 + wet * np.max(np.abs(mono)) * 0.35
+
+
+# Chords of the major key: semitones above the root, and the scale degree (0 to 6) of the chord root.
+CHORDS = {
+    "I": ([0, 4, 7], 0), "ii": ([2, 5, 9], 1), "iii": ([4, 7, 11], 2), "IV": ([5, 9, 12], 3),
+    "V": ([7, 11, 14], 4), "vi": ([9, 12, 16], 5),
+}
+
+# Rhythm bank for one bar of 4 beats, in beats. Each bar of a phrase picks one; the answer reuses it.
+RHYTHMS = [
+    [1, 1, 1, 1], [1.5, 0.5, 1, 1], [1, 1, 2], [0.5, 0.5, 1, 1, 1], [1, 0.5, 0.5, 1, 1],
+    [2, 1, 1], [1.5, 0.5, 2], [1, 1, 0.5, 0.5, 1],
+]
+WALTZ = [[1, 1, 1], [2, 1], [1, 2], [1.5, 0.5, 1], [1, 0.5, 0.5, 1]]
+
+
+def phrase(rng, chords, rhythms, beats, start_deg, end_deg, high, low):
+    """One melodic phrase over `chords` (one chord per bar). Returns (beat offset, degree, length) notes.
+
+    The first bar states a motif; later bars repeat its rhythm and lean up or down, so the ear hears
+    a tune. Strong beats take a chord tone, the notes between move by small steps, and the last
+    note lands on `end_deg`."""
     notes = []
-    for hit in rhythm:
-        if not hit:
-            notes.append(None)
-            continue
-        pos = int(np.clip(pos + rng.choice([-2, -1, 1, 1, 2, 3, -3]), 1, scale_len - 2))
-        notes.append(pos)
+    deg = start_deg
+    motif = rhythms[int(rng.integers(len(rhythms)))]
+    for bar, chord in enumerate(chords):
+        last = bar == len(chords) - 1
+        tones = [d for d in range(low, high + 1) if MAJOR[d % 7] in {c % 12 for c in CHORDS[chord][0]}]
+        direction = int(rng.choice([-1, 1])) if bar else 1
+        t = 0.0
+        for k, dur in enumerate(motif):
+            if k == 0:
+                deg = min(tones, key=lambda d: (abs(d - (deg + direction)), abs(d - deg)))
+            elif k == len(motif) - 1 and last:
+                deg = end_deg
+            else:
+                deg = int(np.clip(deg + int(rng.choice([-1, 1, 1, -1, 2, -2, 0])), low, high))
+            notes.append((bar * beats + t, deg, dur))
+            t += dur
     return notes
 
 
-def song(name, root, bpm, progression, lead, seed, peak=0.55):
-    """progression: one chord per bar, 16 bars, played as A (bars 1-4) A' (5-8) B (9-12) A (13-16)."""
+def song(name, key, bpm, sections, seed, waltz=False):
+    """sections: four lists of 8 chord names (A, B, A', C). Builds, mixes and encodes one song."""
     rng = np.random.default_rng(seed)
+    beats = 3 if waltz else 4
     beat = 60.0 / bpm
-    eighth = beat / 2
+    progression = [c for sec in sections for c in sec]
     bars = len(progression)
-    length = int(RATE * beat * 4 * bars)
-    out = np.zeros(length + RATE * 4)
+    length = int(RATE * beat * beats * bars)
+    out = np.zeros(length + RATE * 5)
+    bank = WALTZ if waltz else RHYTHMS
 
-    def put(start_s, samples, gain):
-        i = int(start_s * RATE)
-        out[i:i + len(samples)] += samples * gain
+    def deg_midi(d):
+        return key + MAJOR[d % 7] + 12 * (d // 7)
 
-    scale = [root + o * 12 + p for o in range(2) for p in PENTATONIC] + [root + 24]
-    a = make_motif(rng, len(scale))
-    b = make_motif(rng, len(scale))
-    a_end = a[:12] + [a[11] and max(1, a[11] - 1), None, 0, None]   # A' ends on the low root
-    parts = [a, a_end, b, a]
-    shake = shaker(seed=seed)
+    def put(t, samples, gain):
+        i = int(t * RATE)
+        out[i:i + len(samples)] += samples[: len(out) - i] * gain
 
-    for bar in range(bars):
-        chord = CHORDS[progression[bar]]
-        t0 = bar * 4 * beat
-        # Bouncy bass: root on 1, fifth on 3.
-        put(t0, soft_bass(hz(root - 12 + chord[0]), 1.0), 0.5)
-        put(t0 + 2 * beat, soft_bass(hz(root - 12 + chord[0] + 7), 1.0), 0.38)
-        # Chord plucks on the off-beats ("and" of each beat).
-        for k in range(4):
-            for c in chord:
-                put(t0 + k * beat + eighth, pluck(hz(root + c)), 0.07)
-        # Shaker on every eighth, a little louder on the off-beats.
-        for k in range(8):
-            put(t0 + k * eighth, shake, 0.05 if k % 2 else 0.025)
-        # Melody: which 2-bar phrase, and which half of it.
-        phrase = parts[(bar // 4) % 4]
-        half = phrase[(bar % 2) * 8:(bar % 2) * 8 + 8]
-        for k, step in enumerate(half):
-            if step is None:
-                continue
-            note = scale[step]
-            # On beat 1, nudge to the nearest chord tone so the melody sits on the harmony.
-            if k == 0:
-                tones = [i for i, m in enumerate(scale) if (m - root) % 12 in [c % 12 for c in chord]]
-                note = scale[min(tones, key=lambda i: abs(i - step))]
-            put(t0 + k * eighth, lead(hz(note + 12)), 0.30 if k % 2 == 0 else 0.24)
+    # ---- Melody. Degree 7 is the root one octave up. Section A sits low, B high, C low and calm.
+    def make_tune(chords, start, end, low, high):
+        """8 bars: four 2-bar phrases (call, answer, call, answer); the last one ends on `end`."""
+        notes = []
+        for part in range(4):
+            bars_chords = chords[part * 2:(part + 1) * 2]
+            p_end = end if part == 3 else int(rng.choice([2, 4, 5])) + (7 if low >= 7 else 0)
+            for off, d, dur in phrase(rng, bars_chords, bank, beats, start, p_end, high, low):
+                notes.append((part * 2 * beats + off, d, dur))
+            start = p_end
+        return notes
 
+    a_tune = make_tune(sections[0], 4, 7, 4, 10)
+    b_tune = make_tune(sections[1], 9, 7, 7, 12)
+    c_tune = make_tune(sections[3], 7, 7, 4, 9)
+    # A' repeats A, with the last two bars of each half changed a little, so it is the same song, not a copy.
+    a2_tune = [(t, d + (1 if (t // beats) % 4 >= 2 and rng.random() < 0.5 else 0), dur) for t, d, dur in a_tune]
+    tunes = [a_tune, b_tune, a2_tune, c_tune]
+
+    for s, tune in enumerate(tunes):
+        for t, d, dur in tune:
+            when = (s * 8) * beats * beat + t * beat
+            gain = 0.34 if s != 3 else 0.28
+            put(when, bell(deg_midi(d) + 12, 2.2 if dur >= 2 else 1.4), gain)
+
+    # ---- Accompaniment.
+    for bar, chord_name in enumerate(progression):
+        sec = bar // 8
+        chord, root_deg = CHORDS[chord_name]
+        t0 = bar * beats * beat
+        calm = sec == 3
+        r = key + MAJOR[root_deg]
+        # Bass: root on 1, root or fifth later.
+        put(t0, bass(r - 24), 0.5 * (0.8 if calm else 1))
+        if not waltz:
+            put(t0 + 2 * beat, bass(r - 24 + (7 if (bar % 2) else 0)), 0.34 * (0.8 if calm else 1))
+        # Pad holds the chord for the bar.
+        put(t0, pad([key + c - 12 for c in chord], beat * beats), 0.10 if calm else 0.07)
+        # Rolling broken chord, eighth notes: low-mid-high-mid.
+        shape = [chord[0], chord[1], chord[2], chord[1]]
+        steps = 6 if waltz else 8
+        for k in range(steps):
+            note = key + shape[k % 4] - (12 if k % 4 == 0 else 0)
+            gain = 0.085 if not calm else 0.055
+            put(t0 + k * beat / 2, keys(note), gain * (1.3 if k % 2 == 0 else 1))
+    # ---- Counter-line in A': a soft held note one octave below the tune's end of each 4-bar phrase.
+    for bar in range(16, 24, 4):
+        put(bar * beats * beat, pad([key + 7 - 12, key + 12 - 12], beat * beats * 4), 0.08)
+
+    # ---- Mix down: wrap the tail, add reverb, fade the end, normalise.
     tail = out[length:]
-    out = out[:length]
-    out[:len(tail)] += tail[:length]
-    out = out / (np.max(np.abs(out)) or 1) * peak
-    data = (out * 32767).astype("<i2").tobytes()
+    mono = out[:length]
+    mono = np.concatenate([mono, np.zeros(RATE * 3)])
+    mono[length:length + len(tail[: RATE * 3])] += tail[: RATE * 3]
+    stereo = reverb(mono, seed)
+    fade = np.ones(len(stereo))
+    fade[-RATE * 2:] = np.linspace(1, 0, RATE * 2)
+    fade[: int(RATE * 0.05)] = np.linspace(0, 1, int(RATE * 0.05))
+    stereo = stereo * fade[:, None]
+    stereo = stereo / np.max(np.abs(stereo)) * 0.6
+    pcm = (stereo * 32767).astype("<i2")
+
     OUT.mkdir(parents=True, exist_ok=True)
-    with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(RATE)
-        w.writeframes(data)
-    print(f"{name}.wav  {length / RATE:.1f} s")
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = Path(tmp) / f"{name}.wav"
+        with wave.open(str(wav), "wb") as w:
+            w.setnchannels(2)
+            w.setsampwidth(2)
+            w.setframerate(RATE)
+            w.writeframes(pcm.tobytes())
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-c:a", "aac", "-b:a", "72k",
+                        str(OUT / f"{name}.m4a")], check=True)
+    print(f"{name}.m4a  {len(stereo) / RATE:.0f} s, {bars} bars, {bpm} bpm")
 
 
-def bright_box(freq, seconds=0.9):
-    """Music box and marimba together: a clear, cheerful lead."""
-    return 0.65 * music_box(freq, seconds) + 0.5 * marimba(freq, seconds)
+def sections(*rows):
+    return [r.split() for r in rows]
 
 
-# Three cheerful songs of about 35 to 40 seconds. Keys: C, F and G major (MIDI 60, 65, 67).
-song("music1", 60, 108, ["I", "vi", "IV", "V"] * 2 + ["IV", "I", "ii", "V"] + ["I", "vi", "IV", "V"], bright_box, seed=5)
-song("music2", 65, 116, ["I", "IV", "V", "I"] * 2 + ["vi", "IV", "ii", "V"] + ["I", "IV", "V", "I"], marimba, seed=8)
-song("music3", 67, 100, ["I", "V", "vi", "IV"] * 2 + ["IV", "V", "I", "vi"] + ["I", "V", "IV", "I"], bright_box, seed=17)
+# Four songs, each four sections of 8 bars. Keys: C, G (waltz), F and D major (MIDI 60, 67, 65, 62).
+song("music1", 60, 104, sections(
+    "I V vi iii IV I IV V", "vi IV I V vi IV V V", "I V vi iii IV I IV V", "IV I IV I ii V I I"), seed=11)
+song("music2", 67, 104, sections(
+    "I vi IV V I vi ii V", "IV V iii vi IV V I I", "I vi IV V I vi ii V", "IV I IV V I I V I"), seed=23, waltz=True)
+song("music3", 65, 92, sections(
+    "I IV I V I IV V I", "vi V IV I vi V IV V", "I IV I V I IV V I", "ii V I vi IV V I I"), seed=37)
+song("music4", 62, 112, sections(
+    "I iii IV V I iii IV V", "vi IV I V vi IV ii V", "I iii IV V I iii IV V", "IV V I I IV V I I"), seed=49)

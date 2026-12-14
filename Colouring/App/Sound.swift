@@ -6,7 +6,7 @@ import AVFoundation
 enum Sound: String {
     case tap, colour, undo, fill, erase, clear, twinkle, sticker, pop, fanfare
 
-    static var isOn: Bool { UserDefaults.standard.object(forKey: "sound.on") as? Bool ?? true }
+    static var isOn: Bool { AudioMaster.isOn && (UserDefaults.standard.object(forKey: "sound.on") as? Bool ?? true) }
 
     func play() { SoundBank.shared.play(rawValue) }
 
@@ -43,4 +43,9 @@ final class SoundBank {
         p.currentTime = 0
         p.play()
     }
+}
+
+/// The speaker button's master switch ("audio.on", saved): off mutes music, effects and voice.
+enum AudioMaster {
+    static var isOn: Bool { UserDefaults.standard.object(forKey: "audio.on") as? Bool ?? true }
 }
