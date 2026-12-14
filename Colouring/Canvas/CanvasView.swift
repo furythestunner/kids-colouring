@@ -547,14 +547,17 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             for t in copies {
                 boxes.append(Self.segmentBox(a.applying(t), b.applying(t), w))
             }
+            let whole = strokePath.boundingBoxOfPath.insetBy(dx: -w, dy: -w)
             // Each box on its own (the two halves can be far apart): restore it, then redraw both halves in it.
             for box in boxes {
                 let r = box.insetBy(dx: -2, dy: -2).integral.intersection(CGRect(origin: .zero, size: canvasSize))
                 guard !r.isNull else { continue }
                 dirtyRect = dirtyRect.union(r)
                 surface.restoreSnapshot(r)
-                strokeWhole(clip: strokeClip, in: r, width: w, transform: nil)
-                for (k, t) in copies.enumerated() {
+                // Only the copies whose stroke so far reaches this box: X6 would otherwise redraw 36 paths.
+                // (The restore wipes this box, so every copy that passes through it is drawn again.)
+                if whole.intersects(r) { strokeWhole(clip: strokeClip, in: r, width: w, transform: nil) }
+                for (k, t) in copies.enumerated() where whole.applying(t).intersects(r) {
                     strokeWhole(clip: k == 0 ? mirrorClip : nil, in: r, width: w, transform: t)
                 }
             }
