@@ -32,3 +32,6 @@ Facts that can go stale end in `(check by YYYY-MM-DD)`.
 
 - Ask for an issue's go-ahead in the chat, never "set it to Ready on GitHub": the chat answer is the hand-out
   (Balázs, 2026-12-13, kids-colouring #7; first correction, a hook candidate).
+- `review-guard.mjs` counts a `gh pr create` that a hook blocked as a real pull request, so it clears the review
+  done just before it. Fix in the master copy: skip tool calls whose result is a hook denial (2026-12-14,
+  kids-colouring #28).
