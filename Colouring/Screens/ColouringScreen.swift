@@ -83,10 +83,11 @@ struct ColouringBoard: View {
                 portraitLayout()
             } else {
                 HStack(spacing: 14) {
-                    if leftHanded { rightRail } else { toolRail }
+                    // While the tools are hidden (numbers, dot games) their rail takes no room: the sheet grows.
+                    if leftHanded { rightRail } else if !hideTools { toolRail }
                     CanvasHost(canvas: controller.canvas)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    if leftHanded { toolRail } else { rightRail }
+                    if leftHanded { if !hideTools { toolRail } } else { rightRail }
                 }
                 .padding(14)
             }
@@ -458,10 +459,11 @@ struct ColouringBoard: View {
                     Text("\(n)")
                         .font(.system(size: many ? 30 : 36, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.35), radius: 1)
+                        .shadow(color: .black.opacity(0.6), radius: 1.5)
                         .frame(width: size, height: size)
                         .background(Circle().fill(controller.numberColours.indices.contains(n - 1)
                                                   ? controller.numberColours[n - 1] : Color.gray))
+                        .overlay(Circle().stroke(Color.black.opacity(0.3), lineWidth: 3)) // light colours keep their edge
                         .overlay(Circle().stroke(Color.orange, lineWidth: n == controller.numberPick ? 6 : 0).padding(-6))
                         .scaleEffect(n == controller.numberPick ? 1.08 : 1)
                 }
