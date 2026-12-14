@@ -1,0 +1,88 @@
+name: Publish release
+
+# Publishes a finished build to the AltStore feed (furythestunner/kids-colouring-releases).
+# Automatic: after "Build iPad app" ends green on main (build and the full screenshot tour passed).
+# By hand: Actions > Publish release > Run workflow, with the run id of a green build on main.
+# Needs the secret RELEASES_TOKEN (a token that can push to the releases repo). See INSTALL.md.
+
+on:
+  workflow_run:
+    workflows: ["Build iPad app"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of the build to publish (the number in the URL of the build run)"
+        type: string
+        required: true
+      notes:
+        description: "Release notes (empty: the pull request title)"
+        type: string
+        default: ""
+
+# One release at a time; a newer one waits, never cancels.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+      GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+    steps:
+      - name: Check the token
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Secret RELEASES_TOKEN is missing. Add it: repo Settings > Secrets and variables > Actions > New repository secret."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Build number and notes
+        id: info
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NOTES_IN: ${{ inputs.notes }}
+        run: |
+          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          [ "$(jq -r .head_branch <<<"$RUN")" = "main" ] || { echo "::error::Run $RUN_ID is not a main build."; exit 1; }
+          # The repo is public: only a push build of this repo may release (never a fork or pull request run).
+          [ "$(jq -r .event <<<"$RUN")" != "pull_request" ] && [ "$(jq -r .head_repository.full_name <<<"$RUN")" = "$GITHUB_REPOSITORY" ] || { echo "::error::Run $RUN_ID is not a push build of this repo."; exit 1; }
+          [ "$(jq -r .conclusion <<<"$RUN")" = "success" ] || { echo "::error::Run $RUN_ID is not green."; exit 1; }
+          echo "number=$(jq -r .run_number <<<"$RUN")" >> "$GITHUB_OUTPUT"
+          SHA=$(jq -r .head_sha <<<"$RUN")
+          NOTES="$NOTES_IN"
+          [ -n "$NOTES" ] || NOTES=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" --jq '.[0].title // empty' || true)
+          echo "notes<<EOF" >> "$GITHUB_OUTPUT"; echo "$NOTES" >> "$GITHUB_OUTPUT"; echo "EOF" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Colouring-${{ steps.info.outputs.number }}
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+          path: dist
+
+      - name: Clone the releases repo
+        run: |
+          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/furythestunner/kids-colouring-releases.git" "$RUNNER_TEMP/releases"
+          git -C "$RUNNER_TEMP/releases" config user.name "github-actions"
+          git -C "$RUNNER_TEMP/releases" config user.email "github-actions@users.noreply.github.com"
+
+      - name: Publish (the script refuses private themes and duplicate builds)
+        env:
+          RELEASES_CLONE: ${{ runner.temp }}/releases
+          NOTES: ${{ steps.info.outputs.notes }}
+        run: |
+          python3 -I tools/publish_release.py --ipa "dist/Colouring-${{ steps.info.outputs.number }}.ipa" \
+            --notes "${NOTES:-Build ${{ steps.info.outputs.number }}}" --skip-existing
