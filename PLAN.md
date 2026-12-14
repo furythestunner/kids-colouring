@@ -59,6 +59,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   Jégvarázs) and one folder per other theme (Bluey); a theme folder opens its own sheets. The brand comes from
   theme.json "family" or a built-in list.
 - Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow).
+  Directions follow Balázs's sketch (2026-12-14): O (and Q, Ó, Ö, Ő) and 0 go clockwise from the top; 8 starts top right;
+  5 is the down stroke and belly first, then the top bar; M and N start at the bottom.
   A digit then asks to count that many things (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one.
 - No sticker book (removed 2026-12-14: no unlock progress). Finished digits and letters keep a tick in their list.
