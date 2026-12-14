@@ -71,10 +71,10 @@ enum Tool: String, CaseIterable, Identifiable {
 }
 
 enum GameMode: String, Codable, CaseIterable, Hashable {
-    case free, tapFill, assisted, dots, parts, numbers
+    case free, tapFill, assisted, dots, parts, numbers, trace
 
     /// Modes for every sheet. The part game is added only on simple sheets (see PartsCheck).
-    static let available: [GameMode] = [.tapFill, .numbers, .assisted, .dots, .free]
+    static let available: [GameMode] = [.tapFill, .numbers, .assisted, .dots, .trace, .free]
 
     /// Modes where a tap fills a whole area (no strokes).
     var fillsByTap: Bool { self == .tapFill || self == .numbers }
@@ -88,11 +88,12 @@ enum GameMode: String, Codable, CaseIterable, Hashable {
         case .dots: return "Pontösszekötő"
         case .parts: return "Részenként"
         case .numbers: return "Számos színező"
+        case .trace: return "Átrajzolás"
         }
     }
 
     /// The tool a new picture starts with.
-    var startTool: Tool { fillsByTap ? .marker : .crayon }
+    var startTool: Tool { fillsByTap ? .marker : self == .trace ? .rainbow : .crayon }
 
     var symbol: String {
         switch self {
@@ -102,6 +103,7 @@ enum GameMode: String, Codable, CaseIterable, Hashable {
         case .dots: return "point.3.connected.trianglepath.dotted"
         case .parts: return "plus.magnifyingglass"
         case .numbers: return "number.circle.fill"
+        case .trace: return "pencil.and.outline"
         }
     }
 }

@@ -39,6 +39,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private let paperLayer = CALayer()
     private let paintLayer = CALayer()
     private let lineArtLayer = CALayer()
+    /// Trace the picture: a second copy of the line art, cut into dots, over the faint lines.
+    private let traceDotsLayer = CALayer()
     private let stickerLayer = CALayer()
     private let twinkles = TwinkleField()
     private let emitter = CAEmitterLayer()
@@ -173,6 +175,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         paintLayer.contentsGravity = .resize
         lineArtLayer.contentsGravity = .resize
         lineArtLayer.contents = lineArt
+        if mode == .trace { setupTraceDots(lineArt: lineArt, bounds: bounds) }
         // Mirror drawing: a dashed line down the middle shows where the halves meet.
         let middle = UIBezierPath()
         middle.move(to: CGPoint(x: bounds.midX, y: 0))
@@ -188,6 +191,27 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         emitter.renderMode = .unordered
         emitter.birthRate = 0
         layer.addSublayer(container)
+    }
+
+    /// Trace the picture: the lines show faint grey, and darker dots sit along them, for the child to go over.
+    /// The dots come from a grid of round holes; the faint line under them keeps every line visible.
+    private func setupTraceDots(lineArt: CGImage, bounds: CGRect) {
+        lineArtLayer.opacity = 0.22
+        traceDotsLayer.frame = bounds
+        traceDotsLayer.contentsGravity = .resize
+        traceDotsLayer.contents = lineArt
+        traceDotsLayer.opacity = 0.55
+        let spacing: CGFloat = 26, radius: CGFloat = 9
+        let tile = UIGraphicsImageRenderer(size: CGSize(width: spacing, height: spacing)).image { ctx in
+            UIColor.black.setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: spacing / 2 - radius, y: spacing / 2 - radius,
+                                                 width: radius * 2, height: radius * 2))
+        }
+        let mask = CALayer()
+        mask.frame = bounds
+        mask.backgroundColor = UIColor(patternImage: tile).cgColor
+        traceDotsLayer.mask = mask
+        container.insertSublayer(traceDotsLayer, above: lineArtLayer)
     }
 
     override func layoutSubviews() {

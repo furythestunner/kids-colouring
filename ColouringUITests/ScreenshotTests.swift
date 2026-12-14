@@ -168,6 +168,16 @@ final class ScreenshotTests: XCTestCase {
         shot("22-assisted")
     }
 
+    /// Trace the picture: faint lines with dots, the rainbow pen goes over part of them.
+    func testTracePicture() {
+        let canvas = openSheet(mode: "mode-trace")
+        shot("23-trace-empty")
+        draw(canvas, tool: "tool-rainbow", from: (0.30, 0.30), to: (0.70, 0.35))
+        draw(canvas, tool: "tool-rainbow", from: (0.70, 0.35), to: (0.60, 0.80))
+        sleep(1)
+        shot("23b-trace-drawn")
+    }
+
     /// Dot game on the first sheet: join every dot, then colour the picture.
     func testDots() {
         let canvas = openSheet(mode: "mode-dots")
