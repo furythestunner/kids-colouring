@@ -85,7 +85,7 @@ final class ColouringController: ObservableObject {
             lineImage = BlankPaper.lineArt
         } else if let theme = library.theme(id: meta.themeID), let sheet = theme.sheet(id: meta.sheetID) {
             lineImage = UIImage(contentsOfFile: theme.url(for: sheet.image).path)?.cgImage
-            if numbersGame { colourMap = sheet.colours }
+            colourMap = sheet.colours // numbers game and the hair join (RegionMap.sameColourShare)
         } else {
             lineImage = nil
         }

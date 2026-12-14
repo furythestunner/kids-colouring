@@ -140,7 +140,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         if numbersGame { numbersActive = true }
         do { // every mode: the paint bucket fills areas in free colouring too
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                let map = RegionMap.build(lineArt: lineArt)
+                let map = RegionMap.build(lineArt: lineArt, sameColour: colourMap)
                 let gap = min(130, Self.dotRadius(for: dotCount) * 2.8)
                 let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: gap) ?? [] : []
                 let outlines = partsGame ? map?.bodyParts().outlines ?? [] : []
