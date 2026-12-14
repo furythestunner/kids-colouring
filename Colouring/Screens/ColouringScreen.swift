@@ -214,7 +214,6 @@ struct ColouringBoard: View {
                 .frame(width: 50, height: 50)
                 .overlay(Circle().stroke(selected ? Color.orange : Color.clear, lineWidth: 5))
                 .scaleEffect(selected ? 1.12 : 1)
-                // The chosen tool sticks out towards the sheet, like a crayon pulled from the box.
                 .animation(.spring(response: 0.25), value: selected)
                 .padding(.top, 4)
                 Caption(text: tool.label)
