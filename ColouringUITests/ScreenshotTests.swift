@@ -347,6 +347,12 @@ final class ScreenshotTests: XCTestCase {
         trace(board, halfwayShot: "53-trace-3-halfway")
         sleep(2)
         shot("54-count-start")
+        // Nothing may sit half off the screen (the counting row once pushed the corner buttons out on a portrait iPad).
+        let screen = app.windows.firstMatch.frame
+        for id in ["count-0", "count-2", "back"] {
+            let f = app.buttons[id].firstMatch.frame
+            XCTAssertTrue(screen.insetBy(dx: 4, dy: 4).contains(f), "\(id) is off the screen: \(f) in \(screen)")
+        }
         for i in 0..<3 {
             app.buttons["count-\(i)"].tap()
             pause(0.5)
