@@ -1,0 +1,239 @@
+"""Completes the colour map of every sheet of a theme, with fixed rules (no AI, same answer every run).
+
+  uv run --with pillow --with numpy --with scipy python -I tools/sheet_colours.py --theme <theme folder> --out <new folder>
+
+Writes a copy of the theme to <new folder>/<theme id>/ and <new folder>/colours.png (every sheet painted with its
+colour map, so a human sees at once whether the colours are right).
+
+Per sheet:
+  - Sheet with a colour map: every area without a colour (not the paper) takes the colour of the nearest named
+    area. The app does the same at run time for big areas; this makes it complete in the file, for every size.
+  - Sheet without a colour map and a subject in SUBJECTS (the word after the number in the id, e.g. hazi-01-kutya):
+    body colour for big areas, accent colour for small areas that touch the paper (ears, hooves, beak),
+    spot colour for medium areas inside the body (spots, patches), near black for tiny areas inside the body
+    (eyes, nostrils). A subject that is not listed: LOOK, a human gives the colours.
+  - A colour point that sits on a line is moved to the area's best spot.
+The sheet's barrier file is respected (same areas as the app).
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import colour_map as cm  # noqa: E402
+import sheet_quality as sq  # noqa: E402
+
+DARK = "3B2F2F"
+# subject: (body, accent, spot). accent = ears, hooves, beak, comb; spot = patches inside the body.
+SUBJECTS = {
+    "kutya": ("C98B4F", "8A5A2B", "8A5A2B"), "cica": ("E8A04A", "C9792B", "C9792B"),
+    "nyuszi": ("D9D2C7", "F2A7B8", "F2A7B8"), "malac": ("F4B6C2", "E58CA0", "E58CA0"),
+    "tehen": ("F2EFE9", "3B2F2F", "3B2F2F"), "lo": ("A8643A", "3B2F2F", "5C3A21"),
+    "birka": ("F2EFE9", "6E5A4A", "6E5A4A"), "barany": ("F2EFE9", "6E5A4A", "6E5A4A"),
+    "kecske": ("E9E1D3", "8A7A66", "8A7A66"), "kacsa": ("F6D84A", "F28C28", "F6D84A"),
+    "tyuk": ("C9783A", "E53935", "E8B06A"), "kakas": ("C9783A", "E53935", "2E7D6B"),
+    "szamar": ("9A9A9A", "6B6B6B", "6B6B6B"), "pulyka": ("8A5A2B", "E53935", "D9A441"),
+    "horcsog": ("E3B06A", "F2A7B8", "F2EFE9"), "tengerimalac": ("C98B4F", "F2A7B8", "F2EFE9"),
+    "csibe": ("F6D84A", "F28C28", "F6D84A"), "poni": ("C98B4F", "3B2F2F", "F2EFE9"),
+    "aranyhal": ("CDE8F5", "F28C28", "F28C28"),
+    "elefant": ("9AA5B1", "7C8794", "F2A7B8"), "oroszlan": ("E3A93C", "A8641F", "A8641F"),
+    "zsiraf": ("F2C94C", "A8641F", "A8641F"), "majom": ("A8703F", "E3B58A", "E3B58A"),
+    "medve": ("8A5A2B", "5C3A21", "E3B58A"), "zebra": ("F2EFE9", "3B3B3B", "3B3B3B"),
+    "vizilo": ("8E7FA8", "6F6288", "F2A7B8"), "orrszarvu": ("9AA5B1", "7C8794", "7C8794"),
+    "tigris": ("F28C28", "3B2F2F", "3B2F2F"), "farkas": ("8F9AA6", "5E6A76", "F2EFE9"),
+    "szarvas": ("B07A45", "6B4A2B", "F2EFE9"), "koala": ("A9B2BC", "6B7480", "6B7480"),
+    "kenguru": ("C98B4F", "8A5A2B", "E3B58A"), "bagoly": ("A8703F", "F2A42E", "E3B58A"),
+    "teve": ("D9B26A", "A8803F", "A8803F"), "mosomedve": ("9A9A9A", "3B2F2F", "3B2F2F"),
+    "beka": ("6FBF4A", "3F8F2A", "F6D84A"),
+}
+TINY_ENCLOSED = 0.004   # share of the sheet: smaller and inside the body = eye or nostril
+BIG = 0.012             # share of the sheet: bigger = body
+
+
+def subject_of(sheet_id: str):
+    parts = sheet_id.split("-")
+    return parts[2] if len(parts) > 2 else None
+
+
+def barrier_of(folder: Path, sheet: dict):
+    return cm.load_barrier(folder, sheet)
+
+
+def neighbours(labels: np.ndarray, background: int):
+    """label -> set of touching labels (through the walls, 3 px reach)."""
+    near = {}
+    for dx, dy in ((3, 0), (0, 3), (3, 3), (3, -3)):
+        a = labels[max(0, -dy):labels.shape[0] - max(0, dy), :labels.shape[1] - dx]
+        b = labels[max(0, dy):, dx:][:a.shape[0]]
+        m = (a != b) & (a != 0) & (b != 0)
+        for p, q in set(zip(a[m].tolist(), b[m].tolist())):
+            near.setdefault(p, set()).add(q)
+            near.setdefault(q, set()).add(p)
+    return near
+
+
+def subject_map(r: dict, palette) -> dict:
+    body, accent, spot = palette
+    total = r["width"] * r["height"]
+    bg = r["background"]
+    near = neighbours(r["labels"], bg)
+    out = {}
+    for i, a in r["areas"].items():
+        if i == bg:
+            continue
+        share = a["pixels"] / total
+        touches_bg = bg in near.get(i, set())
+        if share >= BIG:
+            out[i] = body
+        elif touches_bg:
+            out[i] = accent
+        elif share < TINY_ENCLOSED:
+            out[i] = DARK
+        else:
+            out[i] = spot
+    return out
+
+
+def complete(r: dict, named: dict) -> dict:
+    """Every area without a colour takes the colour of the nearest named area (by sample point)."""
+    bg = r["background"]
+    pts = [(r["areas"][i]["px"], h) for i, h in named.items() if i in r["areas"] and i != bg]
+    out = dict(named)
+    if not pts:
+        return out
+    for i, a in r["areas"].items():
+        if i == bg or i in out:
+            continue
+        x, y = a["px"]
+        out[i] = min(pts, key=lambda p: (p[0][0] - x) ** 2 + (p[0][1] - y) ** 2)[1]
+    return out
+
+
+def existing_named(r: dict, colours: list) -> dict:
+    """Existing colour points -> label (a point on a line is looked up in its neighbourhood)."""
+    w, h = r["width"], r["height"]
+    named = {}
+    for c in colours or []:
+        x, y = int(c["at"][0] * w), int(c["at"][1] * h)
+        x, y = min(max(x, 0), w - 1), min(max(y, 0), h - 1)
+        lab = int(r["labels"][y, x])
+        if lab == 0:
+            win = r["labels"][max(0, y - 6):y + 7, max(0, x - 6):x + 7]
+            vals = win[win != 0]
+            lab = int(np.bincount(vals).argmax()) if vals.size else 0
+        if lab and lab != r["background"]:
+            named.setdefault(lab, c["hex"].upper())
+    return named
+
+
+def paint(r: dict, art: Image.Image, colours: dict) -> Image.Image:
+    table = np.full((int(r["labels"].max()) + 1, 3), 255, np.uint8)
+    for k, v in colours.items():
+        table[k] = tuple(int(v[j:j + 2], 16) for j in (0, 2, 4))
+    img = Image.fromarray(table[r["labels"]], "RGB").convert("RGBA")
+    img.alpha_composite(art)
+    return img.convert("RGB")
+
+
+def process_sheet(folder: Path, sheet: dict):
+    art = cm.load_art(folder / sheet["image"])
+    r = cm.compute(art, barrier_of(folder, sheet))
+    named = existing_named(r, sheet.get("colours"))
+    look = None
+    if not named:
+        sub = subject_of(sheet["id"])
+        if sub in SUBJECTS:
+            named = subject_map(r, SUBJECTS[sub])
+        else:
+            look = f"no colour map and subject '{sub}' is not in SUBJECTS: add its colours"
+    full = complete(r, named) if named else {}
+    added = len(full) - len(existing_named(r, sheet.get("colours")))
+    points = [{"at": r["areas"][i]["at"], "hex": h} for i, h in sorted(full.items())] if full else sheet.get("colours", [])
+    if full:
+        points = align_to_checker(folder, sheet, art, r, full, points)
+    sheet["colours"] = points
+    return art, r, full, added, look
+
+
+def align_to_checker(folder, sheet, art, r, full, points):
+    """The quality check counts areas a little differently from the app (it has no growth step). Make both agree:
+    a point on a line moves into the nearest open area, and every area the check counts gets a point."""
+    w, h = r["width"], r["height"]
+    ink = np.array(art.split()[3]) > 128
+    if sheet.get("barrier"):
+        ink = ink | (np.array(Image.open(folder / sheet["barrier"]).convert("L")) < 128)
+    labels, count, _ = sq.regions(ink)
+    out, covered = [], set()
+    for pt in points:
+        x = min(w - 1, max(0, int(pt["at"][0] * w)))
+        y = min(h - 1, max(0, int(pt["at"][1] * h)))
+        if labels[y, x] == 0:
+            win = labels[max(0, y - 8):y + 9, max(0, x - 8):x + 9]
+            ys, xs = np.nonzero(win)
+            if len(ys):
+                k = int(np.argmin((ys - min(y, 8)) ** 2 + (xs - min(x, 8)) ** 2))
+                y, x = max(0, y - 8) + int(ys[k]), max(0, x - 8) + int(xs[k])
+        lab = int(labels[y, x])
+        if lab:
+            covered.add(lab)
+        out.append({"at": [round((x + 0.5) / w, 4), round((y + 0.5) / h, 4)], "hex": pt["hex"]})
+    sizes = np.bincount(labels.ravel(), minlength=count + 1)
+    border = set(np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]])).tolist())
+    min_tap = max(1, (w * h) // sq.APP_MERGE_DIV)
+    todo = [i for i in range(1, count + 1) if sizes[i] >= min_tap and i not in border and i not in covered]
+    if todo:
+        dist = ndimage.distance_transform_edt(labels > 0)
+        spots = ndimage.maximum_position(dist, labels, todo)
+        for i, (y, x) in zip(todo, spots):
+            nearest = min(out, key=lambda c: (c["at"][0] * w - x) ** 2 + (c["at"][1] * h - y) ** 2)
+            out.append({"at": [round((x + 0.5) / w, 4), round((y + 0.5) / h, 4)], "hex": nearest["hex"]})
+    return out
+
+
+def run(args):
+    folder = Path(args.theme)
+    data = json.loads((folder / "theme.json").read_text(encoding="utf-8"))
+    out = Path(args.out)
+    tout = out / data["id"]
+    tout.mkdir(parents=True, exist_ok=True)
+    for f in folder.iterdir():
+        if f.is_file() and f.name != "theme.json":
+            (tout / f.name).write_bytes(f.read_bytes())
+    tiles, report = [], []
+    for sh in data["sheets"]:
+        art, r, full, added, look = process_sheet(folder, sh)
+        tiles.append((sh["id"], paint(r, art, full), look))
+        report.append(f"{sh['id']}: {len(full)} colours, {added} added" + (f", LOOK: {look}" if look else ""))
+        print(report[-1])
+    (tout / "theme.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    cols = 4
+    tw = 360
+    th = int(tw * max(i.height / i.width for _, i, _ in tiles))
+    rows = -(-len(tiles) // cols)
+    sheet = Image.new("RGB", (cols * tw, rows * (th + 20)), "white")
+    d = ImageDraw.Draw(sheet)
+    for n, (sid, img, look) in enumerate(tiles):
+        img = img.copy()
+        img.thumbnail((tw, th))
+        x, y = (n % cols) * tw, (n // cols) * (th + 20)
+        d.rectangle([x, y, x + tw, y + 18], fill=(200, 50, 50) if look else (40, 120, 60))
+        d.text((x + 4, y + 3), sid, fill="white")
+        sheet.paste(img, (x, y + 20))
+    sheet.save(out / "colours.png")
+    return 0
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--theme", required=True)
+    p.add_argument("--out", required=True)
+    return run(p.parse_args())
+
+
+if __name__ == "__main__":
+    sys.exit(main())

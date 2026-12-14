@@ -12,15 +12,16 @@ fix:   writes a fixed copy of the theme to <new folder>/<theme id>/ (sheets, thu
 Per sheet the status is PASS (nothing found), FIXED (changes made; in check: FIXABLE) or LOOK (a human decides).
 
 What it does (numbers are at 2048 x 1536; the limits scale with the sheet):
-  canvas   2048x1536 or 1536x2048, ink inside a 60 px margin, figure not off-centre; fix = refit (never enlarges).
+  canvas   2048x1536 or 1536x2048, ink inside a 60 px margin, figure not off-centre, not too small (under 60% of the free area: enlarged, at most 2.5x); fix = refit.
   ink      pure black, no grey haze; faint watermarks (pale marks) are removed.
+  bars     a solid black rectangle (footer strip, caption box) is removed.
   text     rows of letter-sized marks (logos, (c) marks, captions, website names) outside the figure or in the
            outer band are removed; inside the figure: LOOK. Big title lettering (a name over the picture, letters over 3.5% of the page height, in the outer 30%) is
            found and shown in red; fix removes it only with --titles. Marks touching the canvas edge are kept.
   specks   marks under 40 px are removed.
-  busy     holes under 150 px are filled with ink; many tiny areas or too many areas in total: LOOK.
+  busy     pinholes under 25 px are filled with ink (bigger holes are eyes and shine: kept); many tiny areas or too many areas in total: LOOK.
   leaks    a gap of 3 to 6 px in a line that opens a new area is closed (fill would leak through it).
-  lines    stroke width against the median of the theme; further than 25% away is thickened or thinned.
+  lines    stroke width against the median of the theme; further than 25% away is thinned; a line under 45% of it is thickened by one step.
   colours  every tappable area has a colour in theme.json "colours" (colour by number); a missing or partial map:
            LOOK, with the numbered areas picture from tools/colour_map.py as the next step. Colour points are
            moved along with a refit. Areas too small for a number badge: LOOK.
@@ -47,7 +48,7 @@ EIGHT = np.ones((3, 3), bool)
 FOUR = ndimage.generate_binary_structure(2, 1)
 
 SPECK_PX = 40
-HOLE_FILL_PX = 150
+HOLE_FILL_PX = 25             # only pinholes: bigger holes are eyes, irises, shine; the app joins tiny areas by itself
 APP_MERGE_DIV = 3000          # the app joins areas under (w*h)/3000 px (RegionMap.swift)
 MAX_AREAS = 60                # more tappable areas than this is a lot for a 3 to 5 year old
 MIN_AREAS = 2
@@ -55,8 +56,11 @@ BADGE_RADIUS = 18             # an area needs room for a number badge this big (
 MAX_SHEET_BYTES = 1_500_000
 THUMB_LONG = 480
 LINE_TOLERANCE = 0.25
+THIN_BELOW = 0.45             # a line under 45% of the theme's is thickened (one step); thicker pens turn detail into blobs
 EDGE_BAND = 0.08
 TITLE_ZONE = 0.30             # title lettering sits in the outer 30% of the page
+SMALL_FIGURE = 0.60          # a figure under 60% of the free width and height is enlarged
+MAX_ENLARGE = 2.5
 MAX_REMOVED = 0.30            # text removal that would take more than 30% of the ink is not done
 
 
@@ -89,7 +93,17 @@ def line_width(ink: np.ndarray) -> float:
     if not ink.any():
         return 0.0
     edge = ink & ~ndimage.binary_erosion(ink, structure=FOUR)
-    return 2.0 * ink.sum() / max(1, edge.sum())
+    first = 2.0 * ink.sum() / max(1, edge.sum())
+    # Solid areas (a black bar, big fills) would make every line look thick: measure the strokes only.
+    r = max(4, int(round(2.5 * first)))
+    core = ndimage.distance_transform_edt(ink) > r          # opening by a disk, done with distance maps (fast)
+    if core.any():
+        thick = ndimage.distance_transform_edt(~core) <= r + 1
+        strokes = ink & ~thick
+        if strokes.sum() > 0.2 * ink.sum():
+            e2 = strokes & ~ndimage.binary_erosion(strokes, structure=FOUR)
+            return 2.0 * strokes.sum() / max(1, e2.sum())
+    return first
 
 
 def components(ink: np.ndarray):
@@ -265,6 +279,18 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
             a[mask] = 0
             notes.append(f"{len(bad)} faint watermark piece(s) " + ("removed" if fix else "found"))
 
+    # solid black bars (a footer strip or caption box left from the source page): a flat rectangle, no drawing
+    ink = a > 128
+    lab_b, items_b = components(ink)
+    bars = [c for c in items_b if c["area"] > 0.004 * w * h and c["area"] / max(1, c["w"] * c["h"]) > 0.95
+            and max(c["w"], c["h"]) > 3 * min(c["w"], c["h"])]
+    if bars:
+        mask = np.isin(lab_b, [c["id"] for c in bars])
+        if fix:
+            a[mask] = 0
+        notes.append(f"{len(bars)} solid bar(s) " + ("removed" if fix else "found"))
+        boxes += [c["box"] for c in bars]
+
     ink = a > 128
     _, items = components(ink)
     if not items:
@@ -369,12 +395,16 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
         problems.append("figure too near the edge")
     if off_centre:
         problems.append("figure off-centre")
+    too_small = (x1 - x0) < SMALL_FIGURE * (w - 2 * m) and (y1 - y0) < SMALL_FIGURE * (h - 2 * m)
+    if too_small:
+        problems.append("figure too small")
     out_a = a
     if problems:
         cw, ch = x1 - x0, y1 - y0
         scale = min((want[0] - 2 * MARGIN) / cw, (want[1] - 2 * MARGIN) / ch)
-        if size == want:
+        if size == want and not too_small:
             scale = min(scale, 1.0)
+        scale = min(scale, MAX_ENLARGE)
         if fix:
             crop = Image.fromarray(a).crop((x0, y0, x1, y1))
             crop = crop.resize((max(1, round(cw * scale)), max(1, round(ch * scale))), Image.LANCZOS)
@@ -399,9 +429,9 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
     # line thickness against the theme
     width = line_width(ink)
     target_line = target_line * scale_of(size)
-    if target_line and width and abs(width / target_line - 1) > LINE_TOLERANCE:
+    if target_line and width and (width > target_line * (1 + LINE_TOLERANCE) or width < target_line * THIN_BELOW):
         if fix:
-            steps = max(1, round(abs(target_line - width) / 2))
+            steps = 1  # one step either way: a thick pen turns eyes into blobs, a thin one erases fine lines
             for _ in range(steps):
                 if width < target_line:
                     out_a = ndimage.grey_dilation(out_a, footprint=disk(1))
@@ -516,8 +546,8 @@ def file_checks(theme_id, sheet, folder):
             if max(t.size) != THUMB_LONG:
                 looks.append(f"thumbnail is {max(t.size)} px (want {THUMB_LONG})")
     import re
-    if not re.fullmatch(re.escape(theme_id) + r"-\d\d", sheet["id"]) or sheet["image"] != sheet["id"] + ".png":
-        looks.append(f"id or file name does not follow {theme_id}-NN")
+    if not re.fullmatch(re.escape(theme_id) + r"-\d\d(-[a-z0-9]+)?", sheet["id"]) or sheet["image"] != sheet["id"] + ".png":
+        looks.append(f"id or file name does not follow {theme_id}-NN or {theme_id}-NN-name")
     return looks
 
 
