@@ -380,7 +380,7 @@ final class ScreenshotTests: XCTestCase {
     /// Colour by number on the sun, then the green check: the word card, then the party.
     func testNumbersAndWord() {
         let canvas = openSheet(mode: "mode-numbers")
-        let value = canvas.value as? String ?? ""
+        let value = waitForNumbers(canvas)
         let targets = value.split(separator: ";").compactMap { item -> (Int, CGVector)? in
             let parts = item.split(separator: "@")
             guard parts.count == 2, let n = Int(parts[0]) else { return nil }
@@ -410,6 +410,35 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["word-letter-0"].tap()
         sleep(3)
         shot("65-word-party")
+    }
+
+    /// Colour by number on the starter cat (many small parts): every part gets a number, and all of them can be coloured.
+    func testNumbersAllParts() {
+        openMenu("menu-drawing")
+        app.buttons["folder-basic"].tap()
+        app.buttons["sheet-6"].tap()
+        let pick = app.buttons["mode-numbers"]
+        XCTAssertTrue(pick.waitForExistence(timeout: 15), "no numbers icon")
+        pick.tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
+        let value = waitForNumbers(canvas)
+        let targets = value.split(separator: ";").compactMap { item -> (Int, CGVector)? in
+            let parts = item.split(separator: "@")
+            guard parts.count == 2, let n = Int(parts[0]) else { return nil }
+            let c = parts[1].split(separator: ",")
+            guard c.count == 2, let x = Double(c[0]), let y = Double(c[1]) else { return nil }
+            return (n, CGVector(dx: x, dy: y))
+        }
+        XCTAssertGreaterThanOrEqual(targets.count, 6, "too few numbered parts: \(value)")
+        shot("66-numbers-all-parts-start")
+        for t in targets {
+            app.buttons["number-\(t.0)"].tap()
+            canvas.coordinate(withNormalizedOffset: t.1).tap()
+        }
+        sleep(2)
+        shot("67-numbers-all-parts-done")
+        XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 5), "game did not finish")
     }
 
     /// The mirror drawing menu: three cards; X6 opens white paper with the kaleidoscope already on (#27).
@@ -544,6 +573,15 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         sleep(4) // the area map is built in the background
         return canvas
+    }
+
+    /// The number badges appear when the area map is ready (slow in a debug build): wait up to 30 s.
+    private func waitForNumbers(_ canvas: XCUIElement) -> String {
+        for _ in 0..<30 {
+            if let v = canvas.value as? String, !v.isEmpty { return v }
+            sleep(1)
+        }
+        return canvas.value as? String ?? ""
     }
 
     private func pickColour(_ i: Int) {
