@@ -41,7 +41,8 @@ prints this file. Update it in the same commit when a skill is added, renamed or
   free Gemini app, plus two ready follow-up lines. Also for turning a Revit or Enscape view into a rendered image.
 
 - `/wake-pc`: wakes your PC from the phone (Home Assistant sends Wake-on-LAN), waits until Windows and Claude run,
-  then goes on there with Remote Control. Claude uses it by itself when a task needs your PC; needs a one-time setup.
+  then goes on there with Remote Control and tells PC sessions that stopped (usage limit) to continue. Claude uses it
+  by itself when a task needs your PC; needs a one-time setup.
 
 ## Hooks (run by themselves)
 

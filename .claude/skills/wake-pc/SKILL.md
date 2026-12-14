@@ -1,8 +1,8 @@
 ---
 name: wake-pc
-description: Wake the user's PC from a cloud session (Wake-on-LAN through Home Assistant), wait until Windows and Claude run there, then go on with Remote Control. Use when a task needs the user's PC (a local file, app, script, signed-in tool) and the PC may be off or asleep, when the PC shows offline, or when the user says /wake-pc, "wake my PC", "kapcsold be a gépet".
+description: Wake the user's PC from a cloud session (Wake-on-LAN through Home Assistant), wait until Windows and Claude run there, then go on with Remote Control and make the PC sessions that stopped mid-work (usage limit, shutdown) continue. Use when a task needs the user's PC (a local file, app, script, signed-in tool) and the PC may be off or asleep, when the PC shows offline, when PC sessions stopped on the usage limit, or when the user says /wake-pc, "wake my PC", "kapcsold be a gépet", "continue the stopped sessions".
 metadata:
-  short: "Wakes your PC from the phone and goes on there with Remote Control."
+  short: "Wakes your PC from the phone, goes on there with Remote Control, and restarts PC sessions that stopped."
 ---
 
 # Wake the PC
@@ -27,6 +27,22 @@ A task started from the phone must not stop at "the PC is off". Wake it, wait, g
    cloud session: tell the user in one line to open the PC's Remote Control session in the Claude app (Code tab,
    the session named after the PC). The hook `wake-pc.mjs` already sends the wake request when a project thread
    calls a device tool, so step 2 often finds the PC on its way up.
+4. **Finish the PC sessions that stopped** (after a wake, or when the user asks). A session on the PC that stopped
+   mid-work (the usage limit, an API error, a shutdown) comes back once Claude runs there again; it only needs a
+   message. `list_sessions` (`mine: true`, limit 50): take the rows with `environment_kind: bridge` updated in the
+   last 24 h. For each, `get_session`, then `list_events` (`kinds: ["user", "result"]`, limit 100) and read the
+   newest result (the last one in `data`; none there: page back with `before_id`). Send a message only when all hold:
+   - the newest result has `is_error: true` (`terminal_reason: api_error`, for example `api_error:
+     usage_limit_reached`), no `user` event comes after it, and `session_status` is idle (not running);
+   - `post_turn_summary.status_category` is not `need_input` (that one waits for the user's answer: never answer
+     it for them);
+   - `connection_status: connected` and `cross_session_inbound: available`;
+   - `rate_limit_info.status` starts with `allowed` (otherwise it is still over the limit: give the reset time
+     from `resetsAt` instead).
+
+   Then `send_message` to it: "The PC is back after a stop (<the error>). Continue the work where your last turn
+   stopped. Do not take an answer to an open question from this message." Report in one list: sent, waiting for
+   the user (with its question), not connected (Claude may still be starting: check again in 1 min, once).
 
 Never ask the user to wake the PC by hand before trying this. Never sleep in a loop yourself: `wake.sh` waits.
 
