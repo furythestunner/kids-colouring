@@ -441,7 +441,27 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 5), "game did not finish")
     }
 
-    /// The mirror drawing menu: three cards; X6 opens white paper with the kaleidoscope already on (#27).
+    /// Hearts on the sheet cards, the favourites row, and the mosaic sheets in the simple-pictures folder.
+    func testFavourites() {
+        openMenu("menu-drawing")
+        let folder = app.buttons["folder-basic"]
+        XCTAssertTrue(folder.waitForExistence(timeout: 10), "no folder card")
+        folder.tap()
+        let heart = app.buttons["heart-1"]
+        XCTAssertTrue(heart.waitForExistence(timeout: 10), "no heart")
+        heart.tap()
+        app.buttons["heart-3"].tap()
+        XCTAssertTrue(app.buttons["fav-sheet-1"].waitForExistence(timeout: 5), "no favourites row")
+        shot("70-favourites")
+        app.buttons["fav-heart-0"].tap() // empties the first favourite
+        XCTAssertFalse(app.buttons["fav-sheet-1"].waitForExistence(timeout: 2), "heart did not empty")
+        shot("70b-favourite-removed")
+        // A mosaic sheet: the folder lists the 12 starter sheets first.
+        let mosaic = app.buttons["sheet-12"]
+        scrollTo(mosaic, in: app)
+        shot("70c-mosaic-sheets")
+    }
+
     /// Portrait iPad: the board is as wide as the screen, tools in one row at the bottom.
     func testPortraitBoard() {
         XCUIDevice.shared.orientation = .portrait
@@ -455,6 +475,7 @@ final class ScreenshotTests: XCTestCase {
         _ = canvas
     }
 
+    /// The mirror drawing menu: three cards; X6 opens white paper with the kaleidoscope already on (#27).
     func testMirrorMenu() {
         openMenu("menu-drawing")
         let menu = app.buttons["mirror-menu"]

@@ -20,6 +20,7 @@ struct SheetGridView: View {
 
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var favourites: Favourites
     @State private var pickingFor: (theme: Theme, sheet: SheetInfo)?
     /// True when the open sheet is simple enough for the part game (the fifth icon).
     @State private var partsOK = false
@@ -37,16 +38,26 @@ struct SheetGridView: View {
             .padding(.top, 20)
 
             ScrollView {
-                LazyVGrid(columns: columns, spacing: 24) {
-                    // Identifiers count across the whole folder: "sheet-0" is the folder's first picture.
-                    ForEach(Array(items.enumerated()), id: \.element.key) { index, item in
-                        Button { Sound.tap.play(); open(theme: item.theme, sheet: item.sheet) } label: {
-                            ThumbView(url: item.theme.url(for: item.sheet.thumb))
-                                .aspectRatio(4 / 3, contentMode: .fit)
-                                .card()
+                VStack(alignment: .leading, spacing: 24) {
+                    // Favourites row first: the hearted sheets of this folder (row ids "fav-sheet-n").
+                    if !favouriteItems.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 24) {
+                                ForEach(Array(favouriteItems.enumerated()), id: \.element.key) { index, item in
+                                    sheetCard(item, id: "fav-sheet-\(index)", heartID: "fav-heart-\(index)")
+                                        .frame(width: 230)
+                                }
+                            }
+                            .padding(.vertical, 8)
                         }
-                        .buttonStyle(PressableStyle())
-                        .accessibilityIdentifier("sheet-\(index)")
+                        .accessibilityIdentifier("favourites-row")
+                        Divider().overlay(Color.white).padding(.vertical, 4)
+                    }
+                    LazyVGrid(columns: columns, spacing: 24) {
+                        // Identifiers count across the whole folder: "sheet-0" is the folder's first picture.
+                        ForEach(Array(items.enumerated()), id: \.element.key) { index, item in
+                            sheetCard(item, id: "sheet-\(index)", heartID: "heart-\(index)")
+                        }
                     }
                 }
                 .padding(28)
@@ -74,6 +85,42 @@ struct SheetGridView: View {
             return theme.group == group
         }
             .flatMap { theme in theme.sheets.map { (theme, $0, theme.id + "/" + $0.id) } }
+    }
+
+    private var favouriteItems: [(theme: Theme, sheet: SheetInfo, key: String)] {
+        items.filter { favourites.contains(theme: $0.theme.id, sheet: $0.sheet.id) }
+    }
+
+    /// One picture card with its heart in the top right corner. The heart is a big target for a small finger.
+    private func sheetCard(_ item: (theme: Theme, sheet: SheetInfo, key: String), id: String, heartID: String) -> some View {
+        let isFavourite = favourites.contains(theme: item.theme.id, sheet: item.sheet.id)
+        return ZStack(alignment: .topTrailing) {
+            Button { Sound.tap.play(); open(theme: item.theme, sheet: item.sheet) } label: {
+                ThumbView(url: item.theme.url(for: item.sheet.thumb))
+                    .aspectRatio(4 / 3, contentMode: .fit)
+                    .card()
+            }
+            .buttonStyle(PressableStyle())
+            .accessibilityIdentifier(id)
+
+            Button {
+                Sound.tap.play()
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
+                    favourites.toggle(theme: item.theme.id, sheet: item.sheet.id)
+                }
+            } label: {
+                Image(systemName: isFavourite ? "heart.fill" : "heart")
+                    .font(.system(size: 26, weight: .bold))
+                    .foregroundStyle(isFavourite ? Color.red : Color(white: 0.45))
+                    .frame(width: 56, height: 56)
+                    .background(Circle().fill(Color.white.opacity(0.92)))
+                    .shadow(color: .black.opacity(0.18), radius: 3, y: 2)
+                    .scaleEffect(isFavourite ? 1.08 : 1)
+            }
+            .buttonStyle(PressableStyle())
+            .padding(10)
+            .accessibilityIdentifier(heartID)
+        }
     }
 
     private func open(theme: Theme, sheet: SheetInfo) {

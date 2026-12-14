@@ -82,6 +82,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   sheet into its closed areas, zooms to one part at a time (highest big part first, then its neighbours),
   and each part gets its own dots 1..n; the joined line follows the outline, so it curves.
 
+- Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
+  folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
+- Mosaic sheets: tools/mosaic.py adds wavy lines across every sheet of a theme, so tap fill gets many small areas.
+  The built-in "Mozaik" theme (basic folder) is the starter sheets made this way. The same tool can make a pack from a downloaded theme.
+
 ## Themes
 - About 20 sheets per theme. First: Elsa, Cars, Bluey, Paw Patrol, Winnie the Pooh, Mickey & Minnie,
   Disney Princesses, Toy Story, Lion King.
