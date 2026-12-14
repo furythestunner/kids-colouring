@@ -104,16 +104,26 @@ struct ModePicker: View {
             Color.black.opacity(0.3).ignoresSafeArea().onTapGesture(perform: onClose)
             HStack(spacing: modes.count > 6 ? 14 : modes.count > 4 ? 20 : 28) {
                 ForEach(modes, id: \.self) { mode in
-                    VStack(spacing: 8) {
-                        RoundIconButton(symbol: mode.symbol, size: modes.count > 6 ? 100 : modes.count > 4 ? 110 : 130,
-                                        fill: mode == .parts ? Color(red: 0.25, green: 0.6, blue: 0.95) : .purple) {
-                            onPick(mode)
+                    let side: CGFloat = modes.count > 6 ? 112 : modes.count > 4 ? 124 : 140
+                    let accent = mode == .parts ? Color(red: 0.25, green: 0.6, blue: 0.95) : Color.purple
+                    Button { Sound.tap.play(); onPick(mode) } label: {
+                        VStack(spacing: 8) {
+                            // A small example picture of what the game does (Balázs, 2026-12-14).
+                            ModePreview(mode: mode)
+                                .padding(12)
+                                .frame(width: side, height: side)
+                                .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color(white: 0.97)))
+                                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(accent, lineWidth: 4))
+                            Text(mode.label)
+                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                .foregroundStyle(Color(white: 0.35))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .frame(width: side)
                         }
-                            .accessibilityIdentifier("mode-\(mode.rawValue)")
-                        Text(mode.label)
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Color(white: 0.35))
                     }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityIdentifier("mode-\(mode.rawValue)")
                     .transition(.scale.combined(with: .opacity))
                 }
             }
