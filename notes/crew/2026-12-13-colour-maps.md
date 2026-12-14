@@ -59,7 +59,7 @@ Done when:
 - Report the run time of `areas` for the 13 sheets.
 Report: use your report format.
 
-Status: in PR (tool); colour maps written by the orchestrator next
+Status: in PR (tool + 35 colour maps)
 
 ## Crew log
 
@@ -67,3 +67,6 @@ Status: in PR (tool); colour maps written by the orchestrator next
 - Implementer runs: 1 (tools/colour_map.py, 211 lines). Fence: clean.
 - Reviewer: skipped; one new 211-line PC tool, read in full by the orchestrator. Accepted as is.
 - Scope slips: none. Wrong scout findings: none.
+- After the tool: the orchestrator wrote the colour maps for 35 sheets (tools/colour-maps/*.json), checked each
+  theme on a copy with `apply` previews, then wrote them into themes-private (not published).
+- Files beyond the brief, by the orchestrator: tools/colour-maps/*.json, PLAN.md (one line).
