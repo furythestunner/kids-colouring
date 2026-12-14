@@ -17,9 +17,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Game types: dot connect (dots made from each sheet's outline, default 1-10, parent can raise to 20),
   tap fill, colour by number, assisted colouring (paint stays in the area first touched), free colouring.
   Very tiny areas (under about 32 x 32 px, like the gaps in a jewel) join their neighbours, so a finger can colour them.
-- Colour by number: big closed areas get a digit 1 to 3, 4 or 5 (more areas, more numbers); five numbered
-  colours replace the colour button. A wrong number wiggles and the voice says the right one. When all are
-  coloured: fanfare, then the normal tools.
+- Colour by number: numbered colours replace the colour button. With a colour map (theme.json "colours"), numbers
+  follow the character's real colours (up to 8), every tappable area has a number (smaller badges for small
+  areas), very tiny areas fill by themselves at the end, and a number whose areas are all done leaves the column.
+  Without a map, numbers go round by area size as before: big closed areas get a digit 1 to 3, 4 or 5 (more
+  areas, more numbers). A wrong number wiggles and the voice says the right one. When all are coloured:
+  fanfare, then the normal tools.
 - Tools: pencil, crayon, marker, brush (covering paint with bristle lines), roller (wide flat band),
   spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (a garland: a
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
@@ -74,7 +77,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   themes itself on Wi-Fi.
 - Colour maps: tools/colour_map.py finds the same areas as the app on each sheet (`areas`, a numbered picture)
   and writes each sheet's real character colours into theme.json (`apply`, from tools/colour-maps/<theme>.json).
-  Done for Jégvarázs, Hercegnők and Bluey. The app uses them for colour by number in a later change (#8).
+  Done for Jégvarázs, Hercegnők and Bluey. The app uses them for colour by number.
 
 ## Odd cases
 - Download fails: keep current themes, retry next open, no message to the child.

@@ -19,6 +19,9 @@ final class ColouringController: ObservableObject {
     /// True while numbered areas are left (colour by number): numbers replace the colours.
     @Published private(set) var numbersActive = false
     @Published private(set) var numberPick = 1
+    /// The colour of each number (index n - 1) and the numbers that still have an area to colour.
+    @Published private(set) var numberColours: [Color] = NumberPalette.colors
+    @Published private(set) var numbersLeft: [Int] = []
     /// Mirror drawing: 1 = off, 2, 4 or 6 copies. Blank paper goes up to 6, a sheet only to 2.
     @Published private(set) var mirrorFold = 1
     /// The mirror folds the button steps through: off, X2, X4, X6 on blank paper; off, X2 on a sheet.
@@ -43,7 +46,10 @@ final class ColouringController: ObservableObject {
     private var saveTask: Task<Void, Never>?
     private var lastColourTool: Tool = .crayon
 
-    var colour: Color { numbersActive ? NumberPalette.colors[numberPick - 1] : Palette.colors[colourIndex] }
+    var colour: Color {
+        if numbersActive, numberColours.indices.contains(numberPick - 1) { return numberColours[numberPick - 1] }
+        return Palette.colors[colourIndex]
+    }
     private var wordShown = false
 
     init?(ref: ColouringRef, library: ThemeLibrary, store: ArtworkStore) {
@@ -68,6 +74,7 @@ final class ColouringController: ObservableObject {
         var numbersGame = false
         if case .new = ref, meta.mode == .numbers { numbersGame = true }
         var paper = UIColor.white
+        var colourMap: [MapColour]?
         let lineImage: CGImage?
         if let blank = BlankPaper.paper(themeID: meta.themeID, sheetID: meta.sheetID) {
             // Blank paper: no line art, the paper has a colour.
@@ -76,13 +83,14 @@ final class ColouringController: ObservableObject {
             lineImage = BlankPaper.lineArt
         } else if let theme = library.theme(id: meta.themeID), let sheet = theme.sheet(id: meta.sheetID) {
             lineImage = UIImage(contentsOfFile: theme.url(for: sheet.image).path)?.cgImage
+            if numbersGame { colourMap = sheet.colours }
         } else {
             lineImage = nil
         }
         guard let line = lineImage,
               let canvas = CanvasView(lineArt: line, paint: paint, glitter: meta.glitter, stickers: meta.stickers,
                                       mode: meta.mode, dotCount: dotCount, partsGame: partsGame,
-                                      numbersGame: numbersGame, paper: paper)
+                                      numbersGame: numbersGame, paper: paper, colourMap: colourMap)
         else { return nil }
 
         self.meta = meta
@@ -103,9 +111,10 @@ final class ColouringController: ObservableObject {
         canvas.onDotsFinished = { [weak self] in self?.dotsActive = false }
         numbersActive = canvas.numbersActive
         canvas.onNumbersFinished = { [weak self] in self?.numbersFinished() }
+        canvas.onNumbersChanged = { [weak self] in self?.numbersChanged() }
         if numbersActive {
             canvas.numberPick = numberPick
-            canvas.color = NumberPalette.uiColors[numberPick - 1]
+            canvas.color = canvas.numberColors[numberPick - 1]
         }
     }
 
@@ -141,7 +150,21 @@ final class ColouringController: ObservableObject {
         Speech.cueNumber(n)
         numberPick = n
         canvas.numberPick = n
-        canvas.color = NumberPalette.uiColors[n - 1]
+        if canvas.numberColors.indices.contains(n - 1) { canvas.color = canvas.numberColors[n - 1] }
+    }
+
+    /// The canvas placed its badges, or a number has no area left: update the column.
+    /// A used-up pick moves to the next higher number left, else the lowest left (no voice).
+    private func numbersChanged() {
+        numberColours = canvas.numberColors.map { Color(uiColor: $0) }
+        let left = canvas.numbersLeft
+        numbersLeft = left
+        guard numbersActive, !left.isEmpty else { return }
+        if !left.contains(numberPick) {
+            numberPick = left.first(where: { $0 > numberPick }) ?? left[0]
+        }
+        canvas.numberPick = numberPick
+        if canvas.numberColors.indices.contains(numberPick - 1) { canvas.color = canvas.numberColors[numberPick - 1] }
     }
 
     /// All numbered areas are coloured: back to the normal colours and tools.

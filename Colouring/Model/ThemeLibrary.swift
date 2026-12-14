@@ -1,9 +1,18 @@
 import UIKit
 
+/// One point of a sheet's colour map: `at` is (fx, fy) as fractions of the sheet (y from the top),
+/// `hex` is the character's real colour there (RRGGBB, no "#").
+struct MapColour: Codable, Hashable {
+    let at: [Double]
+    let hex: String
+}
+
 struct SheetInfo: Codable, Hashable, Identifiable {
     let id: String
     let image: String
     let thumb: String
+    /// Optional colour map for colour by number. Missing in older packs and built-in themes.
+    let colours: [MapColour]?
 }
 
 struct ThemeManifest: Codable {

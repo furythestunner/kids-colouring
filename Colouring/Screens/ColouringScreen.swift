@@ -367,25 +367,30 @@ struct ColouringBoard: View {
         .animation(.easeInOut(duration: 0.4), value: hideTools)
     }
 
-    /// Colour by number: five big numbered colours instead of the colour button.
+    /// Colour by number: the numbers that still have an area, each in its colour. A used-up number leaves.
     private var numberColumn: some View {
-        VStack(spacing: 12) {
-            ForEach(1...NumberPalette.hex.count, id: \.self) { n in
+        let many = controller.numbersLeft.count > 5
+        let size: CGFloat = many ? 56 : 70
+        return VStack(spacing: many ? 8 : 12) {
+            ForEach(controller.numbersLeft, id: \.self) { n in
                 Button { controller.pickNumber(n) } label: {
                     Text("\(n)")
-                        .font(.system(size: 36, weight: .heavy, design: .rounded))
+                        .font(.system(size: many ? 30 : 36, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.35), radius: 1)
-                        .frame(width: 70, height: 70)
-                        .background(Circle().fill(NumberPalette.colors[n - 1]))
+                        .frame(width: size, height: size)
+                        .background(Circle().fill(controller.numberColours.indices.contains(n - 1)
+                                                  ? controller.numberColours[n - 1] : Color.gray))
                         .overlay(Circle().stroke(Color.orange, lineWidth: n == controller.numberPick ? 6 : 0).padding(-6))
                         .scaleEffect(n == controller.numberPick ? 1.08 : 1)
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityIdentifier("number-\(n)")
+                .transition(.scale.combined(with: .opacity))
             }
         }
         .animation(.spring(response: 0.25), value: controller.numberPick)
+        .animation(.easeInOut(duration: 0.3), value: controller.numbersLeft)
     }
 
     // MARK: Panels
