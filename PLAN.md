@@ -25,7 +25,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   Without a map, numbers go round by area size as before: big closed areas get a digit 1 to 3, 4 or 5 (more
   areas, more numbers; thin areas like ear rings and slivers get a small badge, up to 40 areas). A wrong number wiggles and the voice says the right one. While numbers are left, only
   open numbered areas take paint (done areas and areas without a number stay as they are). When all are coloured:
-  fanfare, then the normal tools.
+  fanfare, then the normal tools. The picked number's open areas stay bright and everything else (paper, done areas, other numbers) is greyed out; the other digits fade (veil in `CanvasView.updateNumberFocus`, `RegionMap.veilImage`).
 - Tools: pencil, crayon, marker, brush (covering paint with bristle lines), roller (wide flat band),
   spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (a garland: a
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint

@@ -260,6 +260,43 @@ final class RegionMap {
                       width: Int(maxX[l] - minX[l]) + 1, height: Int(maxY[l] - minY[l]) + 1)
     }
 
+    /// A grey veil over the whole sheet with holes where `open` areas are (colour by number: only the
+    /// areas of the picked number stay bright). Half size, to be quick; the layer scales it up.
+    /// Memory row 0 is the top, so it can be a layer's contents. Safe to call off the main thread.
+    func veilImage(open: Set<Int32>, grey: UInt8 = 120, alpha: UInt8 = 150) -> CGImage? {
+        let n = width * height
+        guard n > 0, labels.count == n else { return nil }
+        let w = width / 2, h = height / 2
+        guard w > 0, h > 0 else { return nil }
+        let count = pixelCount.count
+        var isOpen = [Bool](repeating: false, count: max(count, 1))
+        for l in open where Int(l) >= 0 && Int(l) < count { isOpen[Int(l)] = true }
+        // Premultiplied grey: each channel is grey * alpha / 255.
+        let g = UInt8(UInt16(grey) * UInt16(alpha) / 255)
+        let veil = UInt32(g) | UInt32(g) << 8 | UInt32(g) << 16 | UInt32(alpha) << 24
+        var pixels = [UInt32](repeating: 0, count: w * h)
+        let width = self.width
+        labels.withUnsafeBufferPointer { lb in
+            isOpen.withUnsafeBufferPointer { open in
+                pixels.withUnsafeMutableBufferPointer { out in
+                    for y in 0..<h {
+                        let src = y * 2 * width, dst = y * w
+                        for x in 0..<w {
+                            let l = Int(lb[src + x * 2])
+                            if l < 0 || l >= open.count || !open[l] { out[dst + x] = veil }
+                        }
+                    }
+                }
+            }
+        }
+        let data = pixels.withUnsafeBufferPointer { Data(buffer: $0) }
+        guard let provider = CGDataProvider(data: data as CFData) else { return nil }
+        return CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
+                       space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                       provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+    }
+
     /// A clip mask of one area for the paint context. The paint context is flipped,
     /// so mask row k holds canvas row (maxY - k).
     func mask(for label: Int32) -> (rect: CGRect, image: CGImage)? {
