@@ -187,7 +187,10 @@ def cmd_apply(args):
             hexv = hexv.lstrip("#").upper()
             colours.append({"at": r["areas"][label]["at"], "hex": hexv})
             fills[label] = tuple(int(hexv[k:k + 2], 16) for k in (0, 2, 4))
-        sheet["colours"] = colours
+        if colours:
+            sheet["colours"] = colours
+        else:
+            sheet.pop("colours", None)  # no usable label: the app keeps today's numbers
         finish(lut(r["labels"], fills), art, out / f"{sheet['id']}-coloured.png")
         print(f"{sheet['id']}: {len(colours)} colours")
     theme.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
