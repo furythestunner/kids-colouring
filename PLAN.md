@@ -31,7 +31,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
   bucket (one tap fills an area, also in free colouring), eraser, stickers. The drawing modes show the 12 tools
   in two columns; the stamp brush and the stickers share a row, the bucket and the eraser are last. The tools are
-  drawn as real objects (own art, in the current colour) standing in the pockets of a canvas pouch; the chosen
+  drawn as real objects (own art, in the current colour) standing in a canvas pouch (no pocket strip in front); the chosen
   tool is pulled up and an orange rounded frame surrounds its icon and name. On a portrait iPad the board is full width: slim button row on top, tools in one row at the bottom, colour bottom left, undo bottom right. Tap fill also has the pattern tool (stripes, dots,
   checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
   button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).
@@ -100,7 +100,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   a real colour and writes the sheets and colour maps in one go. The app uses them for colour by number.
 - Sheet quality tool: `tools/sheet_quality.py check|fix --theme <theme folder> --out <folder>` checks every sheet of a
   theme with fixed rules (no AI, no tokens) and writes `report.md`, `report.json` and `contact.png`. It finds and
-  removes logos, captions and specks, fills tiny holes, closes small line gaps (fill leaks), refits canvas and margin,
+  removes logos, captions and specks, fills tiny holes, closes small line gaps (fill leaks), closes lines that run off the cut edge of a cropped sheet with a straight line (a skirt or hand open to the paper; `edges` runs only this step on a clean theme, for downloaded sheets, not drawn ones), refits canvas and margin,
   evens out line width, and flags missing colour maps, too many areas, file and thumbnail problems. `fix --titles` also
   removes big title lettering. Self-test: `tools/test_sheet_quality.py`. Run it on every new sheet before publishing.
 

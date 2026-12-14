@@ -338,7 +338,6 @@ struct ToolArt: View {
 enum Pouch {
     static let canvas = Color(red: 0.93, green: 0.86, blue: 0.72)
     static let canvasDark = Color(red: 0.87, green: 0.78, blue: 0.62)
-    static let pocket = Color(red: 0.84, green: 0.73, blue: 0.55)
     static let stitch = Color(red: 0.55, green: 0.40, blue: 0.25).opacity(0.7)
 }
 
@@ -353,22 +352,6 @@ struct ToolPouch: View {
                     .padding(6)
             )
             .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
-    }
-}
-
-/// The front of one pocket: it covers the lower part of its tool. The chosen tool is marked by `ToolSelectionFrame` around its whole cell.
-struct ToolPocket: View {
-    let selected: Bool
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 7, style: .continuous)
-            .fill(Pouch.pocket)
-            .overlay(
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .stroke(Pouch.stitch, style: StrokeStyle(lineWidth: 1.4, dash: [4, 3]))
-                    .padding(3)
-            )
-            .shadow(color: .black.opacity(0.18), radius: 1.5, y: -1)
     }
 }
 
