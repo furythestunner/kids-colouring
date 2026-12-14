@@ -489,12 +489,16 @@ final class ScreenshotTests: XCTestCase {
                 return CGVector(dx: x, dy: y)
             }
             guard points.count >= 2 else { break }
+            // Absolute screen points, so a stroke that ends early cannot fail on the vanished board.
+            let f = board.frame
+            func at(_ p: CGVector) -> XCUICoordinate {
+                app.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(CGVector(dx: f.minX + p.dx * f.width, dy: f.minY + p.dy * f.height))
+            }
             var i = 0
             while i + 1 < points.count {
-                guard board.exists else { break } // the stroke can finish early and swap the board for the reward
                 let j = min(i + 2, points.count - 1)
-                board.coordinate(withNormalizedOffset: points[i])
-                    .press(forDuration: 0.02, thenDragTo: board.coordinate(withNormalizedOffset: points[j]))
+                at(points[i]).press(forDuration: 0.02, thenDragTo: at(points[j]))
                 i = j
             }
             if stroke == 0 { shot(halfwayShot) }
