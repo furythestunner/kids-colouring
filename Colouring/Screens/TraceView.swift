@@ -96,23 +96,9 @@ struct TraceView: View {
     var body: some View {
         ZStack {
             AppBackground()
-            HStack(spacing: 20) {
-                VStack(spacing: 20) {
-                    RoundIconButton(symbol: "speaker.wave.2.fill", size: 64, fill: .blue) { sayIt() }
-                        .accessibilityIdentifier("say-again")
-                    Spacer()
-                }
-                .frame(width: 84)
-
-                if traced {
-                    reward
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .transition(.scale(scale: 0.8).combined(with: .opacity))
-                } else {
-                    GeometryReader { geo in board(in: geo.size) }
-                }
-
-                VStack(alignment: .trailing, spacing: 20) {
+            VStack(spacing: 16) {
+                // Buttons above the board, so the board uses the full width.
+                HStack(spacing: 20) {
                     RoundIconButton(symbol: "chevron.backward") { router.back() }
                         .accessibilityIdentifier("back")
                     Spacer()
@@ -127,7 +113,24 @@ struct TraceView: View {
                         }
                     }
                 }
-                .frame(width: 100)
+                .frame(height: 90)
+
+                HStack(spacing: 20) {
+                    VStack(spacing: 20) {
+                        RoundIconButton(symbol: "speaker.wave.2.fill", size: 64, fill: .blue) { sayIt() }
+                            .accessibilityIdentifier("say-again")
+                        Spacer()
+                    }
+                    .frame(width: 84)
+
+                    if traced {
+                        reward
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .transition(.scale(scale: 0.8).combined(with: .opacity))
+                    } else {
+                        GeometryReader { geo in board(in: geo.size) }
+                    }
+                }
             }
             .padding(20)
 
