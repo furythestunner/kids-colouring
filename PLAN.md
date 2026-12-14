@@ -31,7 +31,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
   bucket (one tap fills an area, also in free colouring), eraser, stickers. The drawing modes show the 12 tools
   in two columns; the stamp brush and the stickers share a row, the bucket and the eraser are last. The tools are
-  drawn as real objects (own art, in the current colour) standing in the pockets of a canvas pouch; the chosen
+  drawn as real objects (own art, in the current colour) standing on a canvas pouch (no pocket strip under them); the chosen
   tool is pulled up and an orange rounded frame surrounds its icon and name. On a portrait iPad the board is full width: slim button row on top, tools in one row at the bottom, colour bottom left, undo bottom right. Tap fill also has the pattern tool (stripes, dots,
   checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
   button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).

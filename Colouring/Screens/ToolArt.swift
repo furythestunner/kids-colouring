@@ -356,22 +356,6 @@ struct ToolPouch: View {
     }
 }
 
-/// The front of one pocket: it covers the lower part of its tool. The chosen tool is marked by `ToolSelectionFrame` around its whole cell.
-struct ToolPocket: View {
-    let selected: Bool
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 7, style: .continuous)
-            .fill(Pouch.pocket)
-            .overlay(
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .stroke(Pouch.stitch, style: StrokeStyle(lineWidth: 1.4, dash: [4, 3]))
-                    .padding(3)
-            )
-            .shadow(color: .black.opacity(0.18), radius: 1.5, y: -1)
-    }
-}
-
 /// Orange rounded frame with a light fill around the chosen tool (icon and name). It draws outside the cell's
 /// layout (negative padding), so the cell size does not change and nothing shifts.
 struct ToolSelectionFrame: View {
