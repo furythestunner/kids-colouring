@@ -25,7 +25,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
   bucket (one tap fills an area, also in free colouring), eraser, stickers. The drawing modes show the 12 tools
   in two columns; the stamp brush and the stickers share a row, the bucket and the eraser are last. Tap fill also has the pattern tool (stripes, dots,
-  checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half.
+  checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
+  button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).
 - Voice (iPad's Hungarian voice, parent switch): says each dot's number, counts all dots again at the end
   (up to 15), colour names, pixel marks, numbers, letters and words. While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; a speaker button under "back" turns
