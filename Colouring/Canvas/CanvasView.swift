@@ -1352,15 +1352,27 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private let numbersLayer = CALayer()
     /// Grey veil over everything except the open areas of the picked number (Balázs, 2026-12-14).
     private let veilLayer = CALayer()
+    private var veilGeneration = 0
 
     /// Brightens the areas of the picked number and greys out the rest; other numbers' digits fade.
     private func updateNumberFocus() {
         guard numbersActive, let map = regions, !numberTargets.isEmpty else { return }
         let open = Set(numberTargets.filter { $0.number == numberPick }.map(\.label))
-        let image = map.veilImage(open: open)
+        veilGeneration += 1
+        let generation = veilGeneration
+        // Off the main thread: the finger must never wait for the veil.
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let image = map.veilImage(open: open)
+            DispatchQueue.main.async {
+                guard let self, self.veilGeneration == generation, self.numbersActive else { return }
+                CATransaction.begin()
+                CATransaction.setAnimationDuration(0.2)
+                self.veilLayer.contents = image
+                CATransaction.commit()
+            }
+        }
         CATransaction.begin()
         CATransaction.setAnimationDuration(0.25)
-        veilLayer.contents = image
         for t in numberTargets { t.layer.opacity = t.number == numberPick ? 1 : 0.35 }
         CATransaction.commit()
     }

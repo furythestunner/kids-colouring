@@ -261,26 +261,37 @@ final class RegionMap {
     }
 
     /// A grey veil over the whole sheet with holes where `open` areas are (colour by number: only the
-    /// areas of the picked number stay bright). Memory row 0 is the top, so it can be a layer's contents.
+    /// areas of the picked number stay bright). Half size, to be quick; the layer scales it up.
+    /// Memory row 0 is the top, so it can be a layer's contents. Safe to call off the main thread.
     func veilImage(open: Set<Int32>, grey: UInt8 = 120, alpha: UInt8 = 150) -> CGImage? {
         let n = width * height
         guard n > 0, labels.count == n else { return nil }
+        let w = width / 2, h = height / 2
+        guard w > 0, h > 0 else { return nil }
+        let count = pixelCount.count
+        var isOpen = [Bool](repeating: false, count: max(count, 1))
+        for l in open where Int(l) >= 0 && Int(l) < count { isOpen[Int(l)] = true }
         // Premultiplied grey: each channel is grey * alpha / 255.
         let g = UInt8(UInt16(grey) * UInt16(alpha) / 255)
-        var isOpen = [Bool](repeating: false, count: max(pixelCount.count, 1))
-        for l in open where Int(l) >= 0 && Int(l) < isOpen.count { isOpen[Int(l)] = true }
-        var data = Data(count: n * 4)
-        data.withUnsafeMutableBytes { raw in
-            guard let dst = raw.bindMemory(to: UInt8.self).baseAddress else { return }
-            labels.withUnsafeBufferPointer { lb in
-                for i in 0..<n where !isOpen[Int(lb[i])] {
-                    let o = i * 4
-                    dst[o] = g; dst[o + 1] = g; dst[o + 2] = g; dst[o + 3] = alpha
+        let veil = UInt32(g) | UInt32(g) << 8 | UInt32(g) << 16 | UInt32(alpha) << 24
+        var pixels = [UInt32](repeating: 0, count: w * h)
+        let width = self.width
+        labels.withUnsafeBufferPointer { lb in
+            isOpen.withUnsafeBufferPointer { open in
+                pixels.withUnsafeMutableBufferPointer { out in
+                    for y in 0..<h {
+                        let src = y * 2 * width, dst = y * w
+                        for x in 0..<w {
+                            let l = Int(lb[src + x * 2])
+                            if l < 0 || l >= open.count || !open[l] { out[dst + x] = veil }
+                        }
+                    }
                 }
             }
         }
+        let data = pixels.withUnsafeBufferPointer { Data(buffer: $0) }
         guard let provider = CGDataProvider(data: data as CFData) else { return nil }
-        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+        return CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
                        space: CGColorSpace(name: CGColorSpace.sRGB)!,
                        bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
                        provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
