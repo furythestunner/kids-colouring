@@ -209,7 +209,7 @@ struct ThemeDownloader {
 
         let manifestData = try await fetch("themes/\(entry.id)/theme.json")
         let manifest = try JSONDecoder().decode(ThemeManifest.self, from: manifestData)
-        var files = Set(manifest.sheets.flatMap { [$0.image, $0.thumb] })
+        var files = Set(manifest.sheets.flatMap { [$0.image, $0.thumb] + ($0.barrier.map { [$0] } ?? []) })
         if !manifest.cover.isEmpty { files.insert(manifest.cover) }
         for name in files.sorted() {
             guard !name.contains("/"), !name.contains(".."), !name.isEmpty else { throw SyncError.badFileName(name) }

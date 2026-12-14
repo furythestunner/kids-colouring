@@ -95,7 +95,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode,
           dotCount: Int = 0, partsGame: Bool = false, numbersGame: Bool = false, paper: UIColor = .white,
-          colourMap: [MapColour]? = nil) {
+          colourMap: [MapColour]? = nil, barrier: CGImage? = nil) {
         guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
         self.surface = surface
         self.mode = mode
@@ -140,7 +140,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         if numbersGame { numbersActive = true }
         do { // every mode: the paint bucket fills areas in free colouring too
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                let map = RegionMap.build(lineArt: lineArt, sameColour: colourMap)
+                let map = RegionMap.build(lineArt: lineArt, barrier: barrier, sameColour: colourMap)
                 let gap = min(130, Self.dotRadius(for: dotCount) * 2.8)
                 let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: gap) ?? [] : []
                 let outlines = partsGame ? map?.bodyParts().outlines ?? [] : []

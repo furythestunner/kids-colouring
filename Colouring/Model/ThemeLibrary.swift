@@ -13,6 +13,9 @@ struct SheetInfo: Codable, Hashable, Identifiable {
     let thumb: String
     /// Optional colour map for colour by number. Missing in older packs and built-in themes.
     let colours: [MapColour]?
+    /// Optional fill barrier, a picture the size of the sheet: black pixels stop the fill like a drawn line
+    /// but are never shown (closes open outlines). Missing: only the drawn lines stop the fill.
+    let barrier: String?
 }
 
 struct ThemeManifest: Codable {
