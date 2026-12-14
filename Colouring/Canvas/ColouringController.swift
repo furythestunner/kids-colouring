@@ -22,7 +22,10 @@ final class ColouringController: ObservableObject {
     /// The colour of each number (index n - 1) and the numbers that still have an area to colour.
     @Published private(set) var numberColours: [Color] = NumberPalette.colors
     @Published private(set) var numbersLeft: [Int] = []
-    @Published private(set) var mirror = false
+    /// Mirror drawing: 1 = off, 2, 4 or 6 copies. Blank paper goes up to 6, a sheet only to 2.
+    @Published private(set) var mirrorFold = 1
+    /// The mirror folds the button steps through: off, X2, X4, X6 on blank paper; off, X2 on a sheet.
+    let mirrorSteps: [Int]
     @Published private(set) var patternIndex = 0
     /// The word card after the green check (pictures with a known word); nil when none shows.
     @Published private(set) var wordCard: Word?
@@ -91,6 +94,7 @@ final class ColouringController: ObservableObject {
         else { return nil }
 
         self.meta = meta
+        self.mirrorSteps = meta.paper != nil && meta.mode == .free ? [1, 2, 4, 6] : [1, 2]
         self.lineArt = line
         self.store = store
         self.canvas = canvas
@@ -135,8 +139,9 @@ final class ColouringController: ObservableObject {
 
     func toggleMirror() {
         Sound.tap.play()
-        mirror.toggle()
-        canvas.mirror = mirror
+        let i = mirrorSteps.firstIndex(of: mirrorFold) ?? 0
+        mirrorFold = mirrorSteps[(i + 1) % mirrorSteps.count]
+        canvas.mirrorFold = mirrorFold
     }
 
     /// Colour by number: the child picks a number; the voice says it.

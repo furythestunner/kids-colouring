@@ -146,18 +146,27 @@ struct ColouringBoard: View {
     /// The dot games and colour by number hide the tools until they are done.
     private var hideTools: Bool { controller.dotsActive || controller.numbersActive }
 
-    /// Mirror drawing on or off: the other half of the sheet copies every stroke.
+    /// Mirror drawing: each tap goes to the next fold. A sheet: off, X2. Blank paper: off, X2, X4, X6.
+    /// X2 shows the left-right arrows, X4 a cross of four squares, X6 a snowflake.
     private var mirrorButton: some View {
-        Button { controller.toggleMirror() } label: {
+        let fold = controller.mirrorFold
+        let on = fold > 1
+        let symbol: String
+        switch fold {
+        case 4: symbol = "square.grid.2x2.fill"
+        case 6: symbol = "snowflake"
+        default: symbol = "arrow.left.and.right.righttriangle.left.righttriangle.right.fill"
+        }
+        return Button { controller.toggleMirror() } label: {
             VStack(spacing: 2) {
-                Image(systemName: "arrow.left.and.right.righttriangle.left.righttriangle.right.fill")
+                Image(systemName: symbol)
                     .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(controller.mirror ? Color.white : Color.purple)
+                    .foregroundStyle(on ? Color.white : Color.purple)
                     .frame(width: 56, height: 46)
-                    .background(Capsule().fill(controller.mirror ? Color.purple : Color.white))
+                    .background(Capsule().fill(on ? Color.purple : Color.white))
                     .shadow(color: .black.opacity(0.12), radius: 2, y: 2)
                     .padding(.top, 6)
-                Caption(text: "Tükör")
+                Caption(text: fold > 2 ? "Tükör ×\(fold)" : "Tükör")
             }
         }
         .buttonStyle(.plain)
