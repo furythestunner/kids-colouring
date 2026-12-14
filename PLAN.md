@@ -93,6 +93,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   removes logos, captions and specks, fills tiny holes, closes small line gaps (fill leaks), refits canvas and margin,
   evens out line width, and flags missing colour maps, too many areas, file and thumbnail problems. `fix --titles` also
   removes big title lettering. Self-test: `tools/test_sheet_quality.py`. Run it on every new sheet before publishing.
+  Done for Jégvarázs, Hercegnők and Bluey. The simple themes (Állatok, Tenger, Járművek, Mesevilág) are drawn in
+  tools/draw_themes.py (closed shapes filled white, so overlaps hide lines); tools/colour_simple.py gives each shape
+  a real colour and writes the sheets and colour maps in one go. The app uses them for colour by number.
 
 ## Odd cases
 - Download fails: keep current themes, retry next open, no message to the child.

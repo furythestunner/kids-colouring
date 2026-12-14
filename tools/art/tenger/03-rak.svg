@@ -2,16 +2,16 @@
 <g fill="none" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
   <path d="M 458.0 330.0 L 448.0 262.0"/>
   <path d="M 566.0 330.0 L 576.0 262.0"/>
-  <circle cx="446" cy="240" r="24"/>
-  <circle cx="578" cy="240" r="24"/>
+  <circle cx="446" cy="240" r="24" fill="#fff"/>
+  <circle cx="578" cy="240" r="24" fill="#fff"/>
   <circle cx="450" cy="244" r="9" fill="#000" stroke="none"/>
   <circle cx="574" cy="244" r="9" fill="#000" stroke="none"/>
-  <ellipse cx="512" cy="430" rx="172" ry="112"/>
+  <ellipse cx="512" cy="430" rx="172" ry="112" fill="#fff"/>
   <path d="M 472 450 Q 512 478 552 450"/>
   <path d="M 360 380 C 320 350 296 330 280 312"/>
   <path d="M 664 380 C 704 350 728 330 744 312"/>
-  <circle cx="252" cy="270" r="58"/>
-  <circle cx="772" cy="270" r="58"/>
+  <circle cx="252" cy="270" r="58" fill="#fff"/>
+  <circle cx="772" cy="270" r="58" fill="#fff"/>
   <path d="M 204.0 236.0 L 254.0 270.0 L 198.0 290.0"/>
   <path d="M 820.0 236.0 L 770.0 270.0 L 826.0 290.0"/>
   <path d="M 362 440 L 300 470 L 286 520"/>
