@@ -1,3 +1,4 @@
+import UIKit
 import CoreGraphics
 
 enum Tool: String, CaseIterable, Identifiable {
@@ -125,6 +126,41 @@ enum Stickers {
         "🐶", "🐱", "🐰", "🐞", "🐠", "🌻",
         "🍦", "🍭", "🎈", "👑", "☀️", "🚗",
     ]
+}
+
+/// The stamp brush's families: each sticker brings friends that take turns with it along the garland,
+/// and a soft ribbon colour.
+enum StampFamilies {
+    struct Family {
+        let items: [String]
+        let ribbon: UIColor
+    }
+
+    static func family(for emoji: String) -> Family {
+        let f: ([String], UInt32)
+        switch emoji {
+        case "⭐️": f = (["✨", "🌟", "💫"], 0xFFE082)
+        case "❤️": f = (["💖", "💗", "💕"], 0xF8BBD0)
+        case "🌸": f = (["🌼", "🌷", "🌺"], 0xA5D6A7)
+        case "🦋": f = (["🌸", "🌿", "🌼"], 0xA5D6A7)
+        case "🌈": f = (["☁️", "⭐️", "☁️"], 0xB3E5FC)
+        case "🦄": f = (["✨", "🌈", "💖"], 0xE1BEE7)
+        case "🐶": f = (["🦴", "🐾", "🦴"], 0xD7CCC8)
+        case "🐱": f = (["🐾", "🧶", "🐾"], 0xD7CCC8)
+        case "🐰": f = (["🥕", "🐾", "🌱"], 0xC5E1A5)
+        case "🐞": f = (["🍀", "🌿", "🍀"], 0xA5D6A7)
+        case "🐠": f = (["🫧", "🐟", "🫧"], 0x81D4FA)
+        case "🌻": f = (["🌼", "🌿", "🐝"], 0xA5D6A7)
+        case "🍦": f = (["🍓", "🍒", "🍫"], 0xFFCCBC)
+        case "🍭": f = (["🍬", "🍫", "🍬"], 0xF8BBD0)
+        case "🎈": f = (["🎉", "🎈", "🎊"], 0xCFD8DC)
+        case "👑": f = (["💎", "✨", "💎"], 0xFFE082)
+        case "☀️": f = (["☁️", "🌈", "☁️"], 0xFFF59D)
+        case "🚗": f = (["🚕", "🚙", "🚌"], 0xB0BEC5)
+        default: f = (["✨"], 0xE0E0E0)
+        }
+        return Family(items: f.0, ribbon: UIColor(hex: f.1))
+    }
 }
 
 /// Brush size, chosen by the child: scales every drawing tool's width.

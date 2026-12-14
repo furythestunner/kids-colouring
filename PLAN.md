@@ -21,9 +21,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   colours replace the colour button. A wrong number wiggles and the voice says the right one. When all are
   coloured: fanfare, then the normal tools.
 - Tools: pencil, crayon, marker, brush (covering paint with bristle lines), roller (wide flat band),
-  spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (the chosen
-  sticker, small, again and again along the stroke), paint bucket (one tap fills an area, also in free
-  colouring), eraser, stickers. The drawing modes show the 12 tools in two columns. Tap fill also has the pattern tool (stripes, dots,
+  spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (a garland: a
+  soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
+  bucket (one tap fills an area, also in free colouring), eraser, stickers. The drawing modes show the 12 tools
+  in two columns. Tap fill also has the pattern tool (stripes, dots,
   checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
   button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).
 - Voice (iPad's Hungarian voice, parent switch): says each dot's number, counts all dots again at the end
@@ -35,7 +36,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   switch and volume. The silent switch mutes all sound.
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
 - Colours: one colour button opens 24 swatches in rainbow rows of 6 (bright, light, dark, browns and greys).
-- Also: undo, eraser, gallery (autosave), save to Photos, sounds. Parent lock: easy sum.
+- Also: undo, eraser, gallery (autosave), save to Photos, sounds. The gear opens the parent area straight away (no unlock sum, 2026-12-14).
 - Green check ("Kész") under the bin: saves and plays a random party (runner, parade, jumper, balloons,
   fireworks), emoji animals drawn in code. After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
