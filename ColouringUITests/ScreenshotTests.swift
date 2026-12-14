@@ -453,6 +453,49 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 5), "game did not finish")
     }
 
+    /// Colour by number: after one number is done and another is picked, the veil follows the new number
+    /// (only its open areas are light) and the finished areas keep their colour.
+    func testNumbersVeilSwitch() {
+        openMenu("menu-drawing")
+        app.buttons["folder-basic"].tap()
+        app.buttons["sheet-6"].tap()
+        let pick = app.buttons["mode-numbers"]
+        XCTAssertTrue(pick.waitForExistence(timeout: 15), "no numbers icon")
+        pick.tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
+        let value = waitForNumbers(canvas)
+        let targets = value.split(separator: ";").compactMap { item -> (Int, CGVector)? in
+            let parts = item.split(separator: "@")
+            guard parts.count == 2, let n = Int(parts[0]) else { return nil }
+            let c = parts[1].split(separator: ",")
+            guard c.count == 2, let x = Double(c[0]), let y = Double(c[1]) else { return nil }
+            return (n, CGVector(dx: x, dy: y))
+        }
+        let numbers = Array(Set(targets.map(\.0))).sorted()
+        XCTAssertGreaterThanOrEqual(numbers.count, 2, "need two numbers: \(value)")
+        func veil(_ pick: Int, open: Int, done: Int, _ why: String) {
+            let want = "veil pick=\(pick) open=\(open) done=\(done)"
+            let ok = (0..<10).contains { _ in
+                if canvas.label == want { return true }
+                sleep(1)
+                return false
+            }
+            XCTAssertTrue(ok, "\(why): wanted '\(want)', got '\(canvas.label)'")
+        }
+        let first = numbers[0], second = numbers[1]
+        let firstAreas = targets.filter { $0.0 == first }
+        let secondAreas = targets.filter { $0.0 == second }
+        app.buttons["number-\(first)"].tap()
+        veil(first, open: firstAreas.count, done: 0, "start")
+        shot("68-veil-first")
+        for t in firstAreas { canvas.coordinate(withNormalizedOffset: t.1).tap() }
+        // The pick moves on by itself or by the child: either way the veil must follow the new number.
+        app.buttons["number-\(second)"].tap()
+        veil(second, open: secondAreas.count, done: firstAreas.count, "after switching")
+        shot("69-veil-second")
+    }
+
     /// Hearts on the sheet cards, the favourites row, and the mosaic sheets in the simple-pictures folder.
     func testFavourites() {
         openMenu("menu-drawing")

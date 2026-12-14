@@ -27,7 +27,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     var patternIndex = 0
     /// Colour by number: the number (1 to 5) the child has picked.
     var numberPick = 1 {
-        didSet { if numberPick != oldValue { updateNumberFocus() } }
+        didSet { updateNumberFocus() }
     }
     private let paperColor: UIColor
     private let mirrorLine = CAShapeLayer()
@@ -1353,21 +1353,27 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// Grey veil over everything except the open areas of the picked number (Balázs, 2026-12-14).
     private let veilLayer = CALayer()
     private var veilGeneration = 0
+    /// Every numbered area of the game; the ones no longer in `numberTargets` are done.
+    private var numberedLabels = Set<Int32>()
 
     /// Brightens the areas of the picked number and greys out the rest; other numbers' digits fade.
     private func updateNumberFocus() {
         guard numbersActive, let map = regions, !numberTargets.isEmpty else { return }
         let open = Set(numberTargets.filter { $0.number == numberPick }.map(\.label))
+        // Done areas show their colour: only open areas of other numbers, the paper and tiny parts are veiled.
+        let done = numberedLabels.subtracting(numberTargets.map(\.label))
+        let clear = open.union(done)
         veilGeneration += 1
         let generation = veilGeneration
         // Off the main thread: the finger must never wait for the veil.
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let image = map.veilImage(open: open)
+            let image = map.veilImage(open: clear)
             DispatchQueue.main.async {
                 guard let self, self.veilGeneration == generation, self.numbersActive else { return }
                 CATransaction.begin()
                 CATransaction.setAnimationDuration(0.2)
                 self.veilLayer.contents = image
+                self.accessibilityLabel = "veil pick=\(self.numberPick) open=\(open.count) done=\(done.count)"
                 CATransaction.commit()
             }
         }
@@ -1457,6 +1463,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         }
         numberColors = plan.colors
         autoFillAreas = plan.autoFill
+        numberedLabels = Set(plan.badges.map(\.spot.label))
         numbersLayer.frame = CGRect(origin: .zero, size: canvasSize)
         veilLayer.frame = CGRect(origin: .zero, size: canvasSize)
         veilLayer.contentsGravity = .resize
