@@ -184,6 +184,18 @@ final class ScreenshotTests: XCTestCase {
         shot("22-assisted")
     }
 
+    /// A sheet's invisible barrier: the fill stops at it, the drawing shows no line there.
+    func testBarrier() {
+        app.terminate()
+        app.launchArguments = ["-test.barrier", "YES"]
+        app.launch()
+        let canvas = openSheet(mode: "mode-tapFill")
+        pickColour(7)
+        tap(canvas, (0.04, 0.20))
+        pause(0.5)
+        shot("21b-barrier")
+    }
+
     /// Trace the picture: faint lines with dots, the rainbow pen goes over part of them.
     func testTracePicture() {
         let canvas = openSheet(mode: "mode-trace")

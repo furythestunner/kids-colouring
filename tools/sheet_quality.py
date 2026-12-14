@@ -239,7 +239,7 @@ def tappable_count(ink: np.ndarray, min_tap: int) -> int:
 
 
 def process(img: Image.Image, target_line: float, fix: bool, colours: list | None, titles_fix: bool = False,
-            max_removed: float = MAX_REMOVED, erase_boxes: list | None = None):
+            max_removed: float = MAX_REMOVED, erase_boxes: list | None = None, barrier=None):
     """target_line is the stroke width in px at 2048. Returns (new image, notes, looks, boxes, transform, meta). notes = fixed items, looks = needs a human."""
     notes, looks, boxes = [], [], []
     a = np.array(img.convert("RGBA").split()[3])
@@ -383,6 +383,11 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
             canvas.paste(crop, (ox, oy))
             out_a = np.array(canvas)
             transform = (x0, y0, scale, ox, oy, want)
+            if barrier is not None:  # the barrier moves with the drawing
+                moved = Image.new("L", want, 0)
+                part = Image.fromarray(barrier.astype(np.uint8) * 255).crop((x0, y0, x1, y1))
+                moved.paste(part.resize(crop.size, Image.LANCZOS), (ox, oy))
+                barrier = np.array(moved) > 128
             ink = out_a > 128
             size = want
             w, h = size
@@ -408,12 +413,12 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
         ink = out_a > 128
 
     # lines that run off the cut edge of the picture: close them, or the fill leaks into the paper
+    if barrier is not None:
+        ink = ink | barrier
     added, nclosed = cut_edges(ink, max(2, round(line_width(ink))), max(1, (w * h) // APP_MERGE_DIV))
     if nclosed:
         ink = ink | added
-        out_a = out_a.copy()
-        out_a[added] = 255
-        notes.append(f"{nclosed} cut edge(s) closed with a line (fill would leak)" if fix
+        notes.append(f"{nclosed} cut edge(s) closed in the barrier (fill would leak)" if fix
                      else f"{nclosed} cut edge(s) found (fill would leak)")
 
     # busy and tap size, on the final picture
@@ -443,6 +448,9 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
     notes += [i + " (info)" for i in c_infos]
     meta["colours"] = len(use or [])
     meta["kept"] = use
+    if barrier is not None:
+        added = added | barrier
+    meta["barrier"] = added if added.any() else None
 
     rgba = np.zeros((h, w, 4), np.uint8)
     rgba[..., 3] = out_a
@@ -576,18 +584,21 @@ def run(args):
     for s in sheets:
         img = imgs[s["id"]]
         res = process(img, target, fix, s.get("colours"), args.titles, args.max_removed,
-                      args.erase.get(s["id"]))
+                      args.erase.get(s["id"]),
+                      np.array(Image.open(folder / s["barrier"]).convert("L")) < 128 if s.get("barrier") else None)
         new, notes, looks, boxes, transform, meta = res
         looks = looks + file_checks(data["id"], s, folder)
         changes = any("(info)" not in n for n in notes)
         status = "LOOK" if looks else (("FIXED" if fix else "FIXABLE") if changes else "PASS")
         results.append({"id": s["id"], "status": status, "fixed": notes, "look": looks,
-                        "boxes": boxes, "image": new, "meta": {k: v for k, v in meta.items() if k != "kept"}})
+                        "boxes": boxes, "image": new, "meta": {k: v for k, v in meta.items() if k not in ("kept", "barrier")}})
         if fix:
             new.save(theme_out / s["image"])
             make_thumb(new).save(theme_out / s["thumb"])
             if s.get("colours"):
                 s["colours"] = meta["kept"]
+            if meta["barrier"] is not None:
+                s["barrier"] = save_barrier(theme_out, s["id"], meta["barrier"])
             print(f"{s['id']}: {status}")
     if fix:
         (theme_out / "theme.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -607,9 +618,16 @@ def run(args):
     return 0
 
 
+def save_barrier(folder: Path, sheet_id: str, mask) -> str:
+    """The sheet's invisible fill barrier: white, black where the fill must stop. The app never shows it."""
+    name = f"{sheet_id}-barrier.png"
+    Image.fromarray(np.where(mask, 0, 255).astype(np.uint8)).save(folder / name, optimize=True)
+    return name
+
+
 def close_edges(args):
     """Only the cut-edge step, on sheets that are already clean: writes a copy of the theme with the
-    closing lines added and nothing else changed. Colour points that land on a new line are dropped."""
+    closing lines in an invisible barrier file (the drawing is not changed). Colour points that land on a new line are dropped."""
     folder = Path(args.theme)
     data = json.loads((folder / "theme.json").read_text(encoding="utf-8"))
     out = Path(args.out)
@@ -624,15 +642,16 @@ def close_edges(args):
         w, h = img.size
         arr = np.array(img)
         ink = arr[..., 3] > 128
+        if sh.get("barrier"):
+            ink = ink | (np.array(Image.open(folder / sh["barrier"]).convert("L")) < 128)
         added, n = cut_edges(ink, max(2, round(line_width(ink))), max(1, (w * h) // APP_MERGE_DIV))
         print(f"{sh['id']}: {n} cut edge(s) closed")
         if not n:
             continue
         changed += 1
-        arr[added] = (0, 0, 0, 255)
-        new = Image.fromarray(arr, "RGBA")
-        new.save(theme_out / sh["image"])
-        make_thumb(new).save(theme_out / sh["thumb"])
+        if sh.get("barrier"):
+            added = added | (np.array(Image.open(folder / sh["barrier"]).convert("L")) < 128)
+        sh["barrier"] = save_barrier(theme_out, sh["id"], added)
         if sh.get("colours"):
             sh["colours"] = [c for c in sh["colours"]
                              if not added[min(h - 1, int(c["at"][1] * h)), min(w - 1, int(c["at"][0] * w))]]

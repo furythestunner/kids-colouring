@@ -96,6 +96,9 @@ def main():
         thumb.thumbnail((THUMB, THUMB))
         thumb.convert("RGB").save(dst / f"{sid}-thumb.png")
         entry = {"id": sid, "image": f"{sid}.png", "thumb": f"{sid}-thumb.png"}
+        if s.get("barrier"):
+            (dst / f"{sid}-barrier.png").write_bytes((a.src / s["barrier"]).read_bytes())
+            entry["barrier"] = f"{sid}-barrier.png"
         # Colour maps do not carry over: the new small areas have no character colours.
         sheets.append(entry)
         print("made", sid)

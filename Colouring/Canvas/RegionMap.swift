@@ -32,7 +32,8 @@ final class RegionMap {
 
     /// Slow (a few hundred ms on the iPad): call off the main thread.
     /// `sameColour`: the sheet's colour map (points as fractions of the sheet); nil or empty joins nothing.
-    static func build(lineArt: CGImage, reach: Int = 8, sameColour: [MapColour]? = nil) -> RegionMap? {
+    static func build(lineArt: CGImage, reach: Int = 8, barrier: CGImage? = nil,
+                      sameColour: [MapColour]? = nil) -> RegionMap? {
         let w = lineArt.width, h = lineArt.height, n = w * h
         guard w > 2, h > 2 else { return nil }
 
@@ -45,6 +46,11 @@ final class RegionMap {
             ctx.setFillColor(gray: 1, alpha: 1)
             ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
             ctx.draw(lineArt, in: CGRect(x: 0, y: 0, width: w, height: h))
+            // The sheet's invisible barrier counts as a line for the areas only.
+            if let barrier {
+                ctx.setBlendMode(.darken)
+                ctx.draw(barrier, in: CGRect(x: 0, y: 0, width: w, height: h))
+            }
             return true
         }
         guard drawn else { return nil }
@@ -229,6 +235,20 @@ final class RegionMap {
         guard joined else { return }
         for i in 0..<n where labels[i] != 0 { labels[i] = Int32(root(Int(labels[i]))) }
     }
+
+#if DEBUG
+    /// UI tests (-test.barrier YES): white, with one black line across the middle of the sheet.
+    static func testBarrier(width: Int, height: Int) -> CGImage? {
+        guard let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceGray(),
+                                  bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
+        ctx.setFillColor(gray: 1, alpha: 1)
+        ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        ctx.setFillColor(gray: 0, alpha: 1)
+        ctx.fill(CGRect(x: 0, y: height / 2 - 4, width: width, height: 8))
+        return ctx.makeImage()
+    }
+#endif
 
     func label(at p: CGPoint) -> Int32 {
         let x = Int(p.x), y = Int(p.y)

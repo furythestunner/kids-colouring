@@ -85,6 +85,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
+- Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop
+  the fill like drawn lines, but the child never sees them (closes open outlines). Sheets without one work as before.
 - Hair in one tap: on character sheets, touching areas that the sheet's colour map gives the same colour (locks of
   hair, braid pieces) join into one area when each is under 3% of the sheet (`RegionMap.joinSameColour`). Lines stay drawn.
 - Mosaic sheets: tools/mosaic.py adds wavy lines across every sheet of a theme, so tap fill gets many small areas.
@@ -103,7 +105,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   a real colour and writes the sheets and colour maps in one go. The app uses them for colour by number.
 - Sheet quality tool: `tools/sheet_quality.py check|fix --theme <theme folder> --out <folder>` checks every sheet of a
   theme with fixed rules (no AI, no tokens) and writes `report.md`, `report.json` and `contact.png`. It finds and
-  removes logos, captions and specks, fills tiny holes, closes small line gaps (fill leaks), closes lines that run off the cut edge of a cropped sheet with a straight line (a skirt or hand open to the paper; `edges` runs only this step on a clean theme, for downloaded sheets, not drawn ones), refits canvas and margin,
+  removes logos, captions and specks, fills tiny holes, closes small line gaps (fill leaks), closes lines that run off the cut edge of a cropped sheet with a straight line in the sheet's barrier file (a skirt or hand open to the paper; `edges` runs only this step on a clean theme, for downloaded sheets, not drawn ones), refits canvas and margin,
   evens out line width, and flags missing colour maps, too many areas, file and thumbnail problems. `fix --titles` also
   removes big title lettering. Self-test: `tools/test_sheet_quality.py`. Run it on every new sheet before publishing.
 - Gemini sheet generator: `tools/gen_sheets.py --id <id> --name <name> --prompts <file> --work <folder>` makes kid-style line art

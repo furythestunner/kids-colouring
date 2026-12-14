@@ -32,13 +32,20 @@ def load_art(path: Path) -> Image.Image:
     return Image.open(path).convert("RGBA")
 
 
-def compute(art: Image.Image) -> dict:
+def load_barrier(folder: Path, sheet: dict):
+    """The sheet's invisible fill barrier (black stops the fill), if it has one."""
+    return Image.open(folder / sheet["barrier"]).convert("L") if sheet.get("barrier") else None
+
+
+def compute(art: Image.Image, barrier: Image.Image | None = None) -> dict:
     """Labels as the app builds them (RegionMap.build), plus a sample point per area."""
     w, h = art.size
     n = w * h
     paper = Image.new("RGBA", art.size, (255, 255, 255, 255))
     grey = np.asarray(Image.alpha_composite(paper, art).convert("L"))
     wall = grey < 160
+    if barrier is not None:
+        wall = wall | (np.asarray(barrier) < 160)
     wide = ndimage.binary_dilation(wall, structure=np.ones((3, 3), bool))
     labels, count = ndimage.label(~wide, structure=FOUR)
     labels = labels.astype(np.int32)
@@ -142,7 +149,7 @@ def cmd_areas(args):
     f = font(22)
     for sheet in data["sheets"]:
         art = load_art(theme.parent / sheet["image"])
-        r = compute(art)
+        r = compute(art, load_barrier(theme.parent, sheet))
         bg = r["background"]
         info = {
             "width": r["width"],
@@ -174,7 +181,7 @@ def cmd_apply(args):
         if sheet["id"] not in maps:
             continue
         art = load_art(theme.parent / sheet["image"])
-        r = compute(art)
+        r = compute(art, load_barrier(theme.parent, sheet))
         colours, fills = [], {}
         for key, hexv in maps[sheet["id"]].items():
             try:
