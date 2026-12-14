@@ -82,7 +82,9 @@ def inside_frame(alpha: Image.Image) -> Image.Image:
 
 def drop_edge_bits(alpha: Image.Image, max_share: float = 0.03) -> Image.Image:
     """Removes small ink pieces cut by the frame crop (e.g. the bottom of a logo).
-    Only pieces touching the edge and smaller than max_share of the page go."""
+    Only pieces touching the edge whose bounding box is smaller than max_share of the page area go.
+    The box is measured, not the ink pixels: line art is sparse, so a whole figure can have few
+    ink pixels but a big box (issue #6)."""
     from collections import deque
 
     import numpy as np
@@ -99,16 +101,17 @@ def drop_edge_bits(alpha: Image.Image, max_share: float = 0.03) -> Image.Image:
             continue
         piece, queue = [], deque([(sy, sx)])
         seen[sy, sx] = True
+        y0 = y1 = sy
+        x0 = x1 = sx
         while queue:
             y, x = queue.popleft()
             piece.append((y, x))
-            if len(piece) > limit:
-                break
+            y0, y1, x0, x1 = min(y0, y), max(y1, y), min(x0, x), max(x1, x)
             for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
                 if 0 <= ny < h and 0 <= nx < w and ink[ny, nx] and not seen[ny, nx]:
                     seen[ny, nx] = True
                     queue.append((ny, nx))
-        if len(piece) <= limit:
+        if (y1 - y0 + 1) * (x1 - x0 + 1) <= limit:
             ys, xs = zip(*piece)
             a[list(ys), list(xs)] = 0
     return Image.fromarray(a)
