@@ -43,6 +43,8 @@ struct RootView: View {
                     switch route {
                     case .folder(let group):
                         SheetGridView(group: group)
+                    case .menu(let section):
+                        HomeView(section: section)
                     case .gallery:
                         GalleryView()
                     case .colouring(let ref):

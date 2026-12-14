@@ -9,9 +9,16 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
 
     static var isOn: Bool { UserDefaults.standard.object(forKey: "voice.on") as? Bool ?? true }
 
+    /// The speaker button on the drawing screen: numbers and colour names while drawing ("voice.drawing").
+    /// Learning screens (tracing, word card) do not use it.
+    static var drawingOn: Bool { UserDefaults.standard.object(forKey: "voice.drawing") as? Bool ?? true }
+
     private let synth = AVSpeechSynthesizer()
     private let voice: AVSpeechSynthesisVoice?
     private var done: [ObjectIdentifier: () -> Void] = [:]
+    private var waiting = 0          // texts queued or being said
+    private var lastCue = ""         // the last drawing cue and when it was said
+    private var lastCueAt = Date.distantPast
 
     private override init() {
         _ = SoundBank.shared // sets up the ambient audio session first
@@ -32,16 +39,31 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
 
     static func stop() { shared.synth.stopSpeaking(at: .immediate) }
 
+    /// A number or name while drawing: never cuts off the one being said, at most one waits in line,
+    /// and the same text is not said again within 2 seconds. Off when the drawing speaker is off.
+    static func cue(_ text: String) {
+        guard drawingOn else { return }
+        let s = shared
+        if text == s.lastCue, Date().timeIntervalSince(s.lastCueAt) < 2 { return }
+        guard s.waiting < 2 else { return }
+        s.lastCue = text
+        s.lastCueAt = Date()
+        s.speak(text, interrupt: false, then: nil)
+    }
+
+    static func cueNumber(_ n: Int) { cue(word(for: n)) }
+
     private func speak(_ text: String, interrupt: Bool, then: (() -> Void)?) {
         guard Self.isOn, !text.isEmpty else {
             then?()
             return
         }
         if interrupt, synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
+        waiting += 1
         let u = AVSpeechUtterance(string: text)
         u.voice = voice
         u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.85 // a little slower, for a small child
-        u.pitchMultiplier = 1.12
+        u.pitchMultiplier = 1.0 // a raised pitch made the voice sound more robotic
         u.volume = 1
         if let then { done[ObjectIdentifier(u)] = then }
         Music.duck(true)
@@ -56,6 +78,7 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             let then = self.done.removeValue(forKey: key)
+            self.waiting = max(0, self.waiting - 1)
             if !self.synth.isSpeaking { Music.duck(false) }
             then?()
         }
