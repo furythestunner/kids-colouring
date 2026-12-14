@@ -10,9 +10,9 @@ struct PixelListView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
+                Spacer()
                 RoundIconButton(symbol: "chevron.backward") { router.back() }
                     .accessibilityIdentifier("back")
-                Spacer()
             }
             .padding(.horizontal, 28)
             .padding(.top, 20)
@@ -161,8 +161,6 @@ private struct PixelBoard: View {
         ZStack {
             HStack(spacing: 20) {
                 VStack {
-                    RoundIconButton(symbol: "chevron.backward") { router.back() }
-                        .accessibilityIdentifier("back")
                     if zoom > 1.01 {
                         RoundIconButton(symbol: "arrow.down.right.and.arrow.up.left", size: 64,
                                         fill: Color(red: 0.35, green: 0.6, blue: 0.95)) { resetZoom() }
@@ -183,8 +181,12 @@ private struct PixelBoard: View {
                         .frame(width: geo.size.width, height: geo.size.height)
                 }
 
-                slotRail
-                    .frame(width: picture.colours.count > 6 ? 176 : 120)
+                VStack(alignment: .trailing) {
+                    RoundIconButton(symbol: "chevron.backward") { router.back() }
+                        .accessibilityIdentifier("back")
+                    slotRail
+                }
+                .frame(width: picture.colours.count > 6 ? 176 : 120)
             }
             .padding(20)
 

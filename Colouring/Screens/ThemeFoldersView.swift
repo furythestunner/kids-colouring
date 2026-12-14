@@ -59,10 +59,11 @@ struct ThemeFoldersView: View {
             .padding(.bottom, 40)
         }
         .background(AppBackground())
-        .overlay(alignment: .topLeading) {
+        .overlay(alignment: .topTrailing) {
             RoundIconButton(symbol: "chevron.backward") { router.back() }
                 .accessibilityIdentifier("back")
-                .padding(16)
+                .padding(.horizontal, 28)
+                .padding(.top, 20)
         }
         .toolbar(.hidden, for: .navigationBar)
     }

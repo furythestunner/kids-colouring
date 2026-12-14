@@ -2,7 +2,9 @@ import UIKit
 import CoreGraphics
 
 enum Tool: String, CaseIterable, Identifiable {
-    case pencil, crayon, marker, brush, roller, spray, glitter, rainbow, stamp, bucket, pattern, eraser, sticker
+    // The order is the rail order (two columns, row by row): stamp brush and stickers share a row,
+    // bucket and eraser come last (Balázs, 2026-12-14: the eraser sat between stickers and stamp).
+    case pencil, crayon, marker, brush, roller, spray, glitter, rainbow, stamp, sticker, bucket, pattern, eraser
 
     var id: String { rawValue }
 

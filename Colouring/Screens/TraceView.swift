@@ -11,9 +11,9 @@ struct LearnListView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
+                Spacer()
                 RoundIconButton(symbol: "chevron.backward") { router.back() }
                     .accessibilityIdentifier("back")
-                Spacer()
             }
             .padding(.horizontal, 28)
             .padding(.top, 20)
@@ -98,8 +98,6 @@ struct TraceView: View {
             AppBackground()
             HStack(spacing: 20) {
                 VStack(spacing: 20) {
-                    RoundIconButton(symbol: "chevron.backward") { router.back() }
-                        .accessibilityIdentifier("back")
                     RoundIconButton(symbol: "speaker.wave.2.fill", size: 64, fill: .blue) { sayIt() }
                         .accessibilityIdentifier("say-again")
                     Spacer()
@@ -114,7 +112,9 @@ struct TraceView: View {
                     GeometryReader { geo in board(in: geo.size) }
                 }
 
-                VStack(spacing: 20) {
+                VStack(alignment: .trailing, spacing: 20) {
+                    RoundIconButton(symbol: "chevron.backward") { router.back() }
+                        .accessibilityIdentifier("back")
                     Spacer()
                     if rewardDone {
                         RoundIconButton(symbol: "arrow.counterclockwise", size: 72, fill: .orange) { restart() }

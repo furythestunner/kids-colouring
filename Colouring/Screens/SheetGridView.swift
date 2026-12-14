@@ -29,9 +29,9 @@ struct SheetGridView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
+                Spacer()
                 RoundIconButton(symbol: "chevron.backward") { router.back() }
                     .accessibilityIdentifier("back")
-                Spacer()
             }
             .padding(.horizontal, 28)
             .padding(.top, 20)
