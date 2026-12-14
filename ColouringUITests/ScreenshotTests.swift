@@ -413,6 +413,19 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// The mirror drawing menu: three cards; X6 opens white paper with the kaleidoscope already on (#27).
+    /// Portrait iPad: the board is as wide as the screen, tools in one row at the bottom.
+    func testPortraitBoard() {
+        XCUIDevice.shared.orientation = .portrait
+        let canvas = openSheet(mode: "mode-free")
+        XCTAssertTrue(app.buttons["tool-eraser"].isHittable, "tool row cut off")
+        XCTAssertTrue(app.buttons["colour-button"].isHittable, "colour button cut off")
+        shot("70-portrait-board")
+        app.buttons["colour-button"].tap()
+        shot("70b-portrait-colours")
+        app.buttons["swatch-4"].tap()
+        _ = canvas
+    }
+
     func testMirrorMenu() {
         openMenu("menu-drawing")
         let menu = app.buttons["mirror-menu"]
