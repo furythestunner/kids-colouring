@@ -1452,10 +1452,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
 
     /// A tap on a numbered area with the wrong number: the digit wiggles and the voice says it.
+    /// While numbers are left, only open numbered areas take paint: a done area or an area without a number
+    /// (the paper, open hair lines) stays as it is (Balázs, 2026-12-14).
     /// Returns false when the fill may go on.
     private func numberCheck(area: Int32) -> Bool {
-        guard numbersActive, tool != .eraser,
-              let target = numberTargets.first(where: { $0.label == area }) else { return false }
+        guard numbersActive, tool != .eraser else { return false }
+        guard let target = numberTargets.first(where: { $0.label == area }) else { return true }
         guard target.number != numberPick else { return false }
         let wiggle = CAKeyframeAnimation(keyPath: "transform.rotation.z")
         wiggle.values = [0, 0.25, -0.25, 0.18, -0.18, 0]

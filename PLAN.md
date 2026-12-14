@@ -22,7 +22,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   follow the character's real colours (up to 8), every tappable area has a number (smaller badges for small
   areas), very tiny areas fill by themselves at the end, and a number whose areas are all done leaves the column.
   Without a map, numbers go round by area size as before: big closed areas get a digit 1 to 3, 4 or 5 (more
-  areas, more numbers). A wrong number wiggles and the voice says the right one. When all are coloured:
+  areas, more numbers). A wrong number wiggles and the voice says the right one. While numbers are left, only
+  open numbered areas take paint (done areas and areas without a number stay as they are). When all are coloured:
   fanfare, then the normal tools.
 - Tools: pencil, crayon, marker, brush (covering paint with bristle lines), roller (wide flat band),
   spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (a garland: a
