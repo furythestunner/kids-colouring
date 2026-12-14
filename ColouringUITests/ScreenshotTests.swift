@@ -55,7 +55,7 @@ final class ScreenshotTests: XCTestCase {
         draw(canvas, tool: "tool-spray", from: (0.55, 0.08), to: (0.58, 0.35))
         app.buttons["tool-bucket"].tap()
         tap(canvas, (0.5, 0.5))
-        sleep(1)
+        pause(0.5)
         shot("04b-roller-spray-bucket")
         app.buttons["undo"].tap()
 
@@ -71,11 +71,11 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["tool-sticker"].tap()
         app.buttons["sticker-0"].tap()
         canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.20, dy: 0.85)).tap()
-        sleep(1)
+        pause(0.5)
         shot("06-all-tools")
 
         app.buttons["undo"].tap()
-        sleep(1)
+        pause(0.5)
         shot("07-after-undo")
 
         // The eraser takes the butterfly sticker off; clear all asks, empties, and undo brings it back.
@@ -83,28 +83,28 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["sticker-3"].tap()
         canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.20, dy: 0.85)).tap()
         draw(canvas, tool: "tool-eraser", from: (0.70, 0.25), to: (0.86, 0.25))
-        sleep(1)
+        pause(0.5)
         shot("07b-sticker-erased")
         app.buttons["clear"].tap()
-        sleep(1)
+        pause(0.5)
         shot("07c-clear-check")
         app.buttons["clear-yes"].tap()
-        sleep(1)
+        pause(0.5)
         shot("07d-cleared")
         app.buttons["undo"].tap()
-        sleep(1)
+        pause(0.5)
         shot("07e-clear-undone")
 
         // Pinch zoom, draw a little while zoomed, then the zoom-out button.
         canvas.pinch(withScale: 2.5, velocity: 2)
-        sleep(1)
+        pause(0.5)
         draw(canvas, tool: "tool-pencil", from: (0.46, 0.50), to: (0.54, 0.52))
-        sleep(1)
+        pause(0.5)
         shot("07f-zoomed")
         let reset = app.buttons["zoom-reset"]
         XCTAssertTrue(reset.waitForExistence(timeout: 3), "no zoom-out button")
         reset.tap()
-        sleep(1)
+        pause(0.5)
         shot("07g-zoom-reset")
 
         // Green check: the word card (the sun is "NAP"), then a party, then the picture closes.
@@ -124,7 +124,7 @@ final class ScreenshotTests: XCTestCase {
         shot("08-home-after")
         scrollTo(app.buttons["gallery"], in: app)
         app.buttons["gallery"].tap()
-        sleep(1)
+        pause(0.5)
         shot("09-gallery")
 
         let art = app.buttons["art-0"]
@@ -136,7 +136,7 @@ final class ScreenshotTests: XCTestCase {
         }
         app.buttons["back"].firstMatch.tap()
         app.buttons["back"].firstMatch.tap() // drawing menu, then the first level with the parent button
-        sleep(1)
+        pause(0.5)
 
         // Parent area: solve the sum shown on screen.
         app.buttons["parent"].tap()
@@ -147,10 +147,10 @@ final class ScreenshotTests: XCTestCase {
         if parts.count >= 2, let a = Int(parts[0]), let b = Int(parts[1]) {
             for digit in String(a + b) { app.buttons["key-\(digit)"].tap() }
             app.buttons["key-OK"].tap()
-            sleep(1)
+            pause(0.5)
             shot("12-parent-settings")
             app.swipeUp()
-            sleep(1)
+            pause(0.5)
             shot("12b-parent-settings-lower")
         }
     }
@@ -169,7 +169,7 @@ final class ScreenshotTests: XCTestCase {
         tap(fill, (0.14, 0.84))
         app.buttons["tool-rainbow"].tap()
         tap(fill, (0.50, 0.12))
-        sleep(1)
+        pause(0.5)
         shot("21-tap-fill")
         app.buttons["back"].firstMatch.tap()
         app.buttons["back"].firstMatch.tap()
@@ -180,7 +180,7 @@ final class ScreenshotTests: XCTestCase {
         draw(assisted, tool: "tool-marker", from: (0.03, 0.10), to: (0.95, 0.92))
         pickColour(14)
         draw(assisted, tool: "tool-glitter", from: (0.45, 0.40), to: (0.05, 0.60))
-        sleep(1)
+        pause(0.5)
         shot("22-assisted")
     }
 
@@ -190,14 +190,19 @@ final class ScreenshotTests: XCTestCase {
         shot("23-trace-empty")
         draw(canvas, tool: "tool-rainbow", from: (0.30, 0.30), to: (0.70, 0.35))
         draw(canvas, tool: "tool-rainbow", from: (0.70, 0.35), to: (0.60, 0.80))
-        sleep(1)
+        pause(0.5)
         shot("23b-trace-drawn")
     }
 
     /// Dot game on the first sheet: join every dot, then colour the picture.
     func testDots() {
         let canvas = openSheet(mode: "mode-dots")
-        let value = canvas.value as? String ?? ""
+        // Wait for the dots to appear instead of a fixed pause.
+        var value = canvas.value as? String ?? ""
+        for _ in 0..<20 where value.isEmpty {
+            pause(0.5)
+            value = canvas.value as? String ?? ""
+        }
         let dots = value.split(separator: ";").compactMap { pair -> CGVector? in
             let c = pair.split(separator: ",")
             guard c.count == 2, let x = Double(c[0]), let y = Double(c[1]) else { return nil }
@@ -212,7 +217,7 @@ final class ScreenshotTests: XCTestCase {
         sleep(9) // the voice counts the dots again before the picture comes
         shot("25-dots-done")
         draw(canvas, tool: "tool-crayon", from: (0.40, 0.45), to: (0.60, 0.50))
-        sleep(1)
+        pause(0.5)
         shot("26-dots-colour")
 
         // Gallery: select two pictures and delete them.
@@ -226,10 +231,10 @@ final class ScreenshotTests: XCTestCase {
         select.tap()
         app.buttons["art-0"].tap()
         if app.buttons["art-1"].exists { app.buttons["art-1"].tap() }
-        sleep(1)
+        pause(0.5)
         shot("27-gallery-select")
         app.buttons["delete-selected"].tap()
-        sleep(1)
+        pause(0.5)
         shot("28-gallery-delete-ask")
         app.alerts.buttons["Törlés"].tap()
         sleep(2)
@@ -292,14 +297,14 @@ final class ScreenshotTests: XCTestCase {
                 start.press(forDuration: 0.05, thenDragTo: end, withVelocity: 250, thenHoldForDuration: 0.05)
                 if pass == 0 && row == 4 { shot("33-pixel-halfway") }
             }
-            sleep(1)
+            pause(0.5)
             if pass == 0 { shot("34-pixel-first-colour") }
         }
         shot("35-pixel-party")
         sleep(5)
         shot("36-pixel-done")
         app.buttons["back"].firstMatch.tap()
-        sleep(1)
+        pause(0.5)
         shot("37-pixel-list-after")
         // Start again, so the next run begins from an empty heart.
         app.buttons["pixel-0"].tap()
@@ -308,22 +313,22 @@ final class ScreenshotTests: XCTestCase {
 
         // A shaded picture: 12 colours in two columns, the grid follows the butterfly's outline.
         app.buttons["back"].firstMatch.tap()
-        sleep(1)
+        pause(0.5)
         shot("38-pixel-list-groups")
         scrollTo(app.buttons["pixel-19"], in: app)
         app.buttons["pixel-19"].tap()
-        sleep(1)
+        pause(0.5)
         shot("39-pixel-12-colours")
 
         // Pinch zoom on the big grid; the reset button brings it back.
         let big = app.descendants(matching: .any)["pixel-grid"]
         big.pinch(withScale: 2.5, velocity: 1)
-        sleep(1)
+        pause(0.5)
         shot("39b-pixel-zoomed")
         let reset = app.buttons["pixel-zoom-reset"]
         XCTAssertTrue(reset.waitForExistence(timeout: 3), "no zoom reset button")
         reset.tap()
-        sleep(1)
+        pause(0.5)
         shot("39c-pixel-zoom-reset")
     }
 
@@ -344,7 +349,7 @@ final class ScreenshotTests: XCTestCase {
         shot("54-count-start")
         for i in 0..<3 {
             app.buttons["count-\(i)"].tap()
-            sleep(1)
+            pause(0.5)
         }
         shot("55-count-done")
         sleep(6)
@@ -414,7 +419,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         draw(canvas, tool: "tool-marker", from: (0.52, 0.42), to: (0.62, 0.20))
         draw(canvas, tool: "tool-glitter", from: (0.55, 0.30), to: (0.70, 0.38))
-        sleep(1)
+        pause(0.5)
         shot("69b-mirror-x6")
     }
 
@@ -435,7 +440,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["sticker-1"].tap()
         let a = canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.10, dy: 0.50))
         a.press(forDuration: 0.05, thenDragTo: canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.42, dy: 0.55)))
-        sleep(1)
+        pause(0.5)
         shot("67-paper-mirror")
         // Blank paper goes on to X4, then X6: a kaleidoscope of six copies round the middle.
         app.buttons["mirror"].tap()
@@ -443,10 +448,10 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["mirror"].tap()
         draw(canvas, tool: "tool-marker", from: (0.52, 0.42), to: (0.62, 0.30))
         draw(canvas, tool: "tool-spray", from: (0.56, 0.48), to: (0.66, 0.44))
-        sleep(1)
+        pause(0.5)
         shot("67b-paper-kaleidoscope")
         app.buttons["back"].firstMatch.tap()
-        sleep(1)
+        pause(0.5)
 
         let scratch = app.buttons["scratch"]
         scrollTo(scratch, in: app)
@@ -470,7 +475,7 @@ final class ScreenshotTests: XCTestCase {
         let menu = app.buttons[id]
         XCTAssertTrue(menu.waitForExistence(timeout: 10), "no \(id) folder")
         menu.tap()
-        sleep(1)
+        pause(0.5)
     }
 
     /// Follows the trace board's current stroke, piece by piece, until no stroke is left.
@@ -484,15 +489,20 @@ final class ScreenshotTests: XCTestCase {
                 return CGVector(dx: x, dy: y)
             }
             guard points.count >= 2 else { break }
+            // Absolute screen points, so a stroke that ends early cannot fail on the vanished board.
+            let f = board.frame
+            func at(_ p: CGVector) -> XCUICoordinate {
+                app.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(CGVector(dx: f.minX + p.dx * f.width, dy: f.minY + p.dy * f.height))
+            }
             var i = 0
             while i + 1 < points.count {
                 let j = min(i + 2, points.count - 1)
-                board.coordinate(withNormalizedOffset: points[i])
-                    .press(forDuration: 0.02, thenDragTo: board.coordinate(withNormalizedOffset: points[j]))
+                at(points[i]).press(forDuration: 0.02, thenDragTo: at(points[j]))
                 i = j
             }
             if stroke == 0 { shot(halfwayShot) }
-            sleep(1) // the last stroke swaps the board for the reward; let that finish before looking again
+            pause(0.5) // the last stroke swaps the board for the reward; let that finish before looking again
         }
     }
 
@@ -527,10 +537,17 @@ final class ScreenshotTests: XCTestCase {
     }
 
     private func draw(_ canvas: XCUIElement, tool: String, from a: (CGFloat, CGFloat), to b: (CGFloat, CGFloat)) {
-        app.buttons[tool].tap()
+        let button = app.buttons[tool]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "no \(tool) button")
+        button.tap()
         let start = canvas.coordinate(withNormalizedOffset: CGVector(dx: a.0, dy: a.1))
         let end = canvas.coordinate(withNormalizedOffset: CGVector(dx: b.0, dy: b.1))
         start.press(forDuration: 0.05, thenDragTo: end)
+    }
+
+    /// Short settle time before a screenshot (the old one-second waits were longer than the animations).
+    private func pause(_ seconds: TimeInterval) {
+        Thread.sleep(forTimeInterval: seconds)
     }
 
     private func shot(_ name: String) {
