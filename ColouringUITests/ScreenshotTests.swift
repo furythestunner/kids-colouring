@@ -454,11 +454,12 @@ final class ScreenshotTests: XCTestCase {
         let board = app.descendants(matching: .any)["scratch-board"]
         XCTAssertTrue(board.waitForExistence(timeout: 5), "no scratch board")
         shot("68-scratch-start")
-        for row in 0..<12 {
-            let y = 0.04 + Double(row) * 0.085
-            board.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: y))
-                .press(forDuration: 0.02, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: y)))
-            if row == 4 { shot("69-scratch-halfway") }
+        // Rows close enough to clear almost all of the cover: the picture counts as found only at 90%.
+        for row in 0..<24 {
+            let y = 0.01 + Double(row) * 0.043
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: y))
+                .press(forDuration: 0.02, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 1.0, dy: y)))
+            if row == 8 { shot("69-scratch-halfway") }
         }
         sleep(2)
         shot("70-scratch-done")

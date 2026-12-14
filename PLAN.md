@@ -65,7 +65,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   picture, and opens a matching colouring sheet if there is one.
 - No sticker book (removed 2026-12-14: no unlock progress). Finished digits and letters keep a tick in their list.
 - Blank paper: white, black, blue, pink or yellow paper for free drawing. Scratch picture: rub off a night
-  sky with a thin scratch (it takes a while) to find a simple sheet in rainbow colours.
+  sky with a thin scratch (it takes a while) to find a character sheet (Disney, Bluey etc.; simple sheets
+  only when no character theme is downloaded) in rainbow colours. It counts as found when 90% of the sky is
+  gone; the next sheet appears already covered.
 - Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
   left-handed layout (tools on the right), reset of the traced numbers and letters (their stickers go too).
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).

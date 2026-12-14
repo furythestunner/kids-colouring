@@ -170,6 +170,8 @@ struct ScratchView: View {
                         party = Celebration.random()
                     }
                     .id(round)
+                    // A new sheet replaces the old one at once: no fade, so no picture shows before its cover.
+                    .transition(.identity)
                     .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                     .accessibilityIdentifier("scratch-board")
                 } else {
@@ -202,15 +204,25 @@ struct ScratchView: View {
         .onAppear { if pick == nil { next() } }
     }
 
-    /// A random simple sheet, not the same as the last one.
+    /// A random character sheet (Disney, Bluey and the other downloaded themes), not the same as the last one.
+    /// The simple built-in pictures come only when no character theme is on the iPad yet.
     private func next() {
-        let all = library.themes.filter { $0.group == .basic }.flatMap { theme in theme.sheets.map { (theme, $0) } }
+        let characters = sheets(in: library.themes.filter { $0.group == .characters })
+        let all = characters.isEmpty ? sheets(in: library.themes) : characters
         let choices = all.filter { $0.1.id != pick?.sheet.id }
-        if let c = choices.randomElement() ?? all.randomElement() {
-            pick = (c.0, c.1)
+        var t = Transaction(animation: nil)
+        t.disablesAnimations = true
+        withTransaction(t) {
+            if let c = choices.randomElement() ?? all.randomElement() {
+                pick = (c.0, c.1)
+            }
+            revealed = false
+            round += 1
         }
-        revealed = false
-        round += 1
+    }
+
+    private func sheets(in themes: [Theme]) -> [(Theme, SheetInfo)] {
+        themes.flatMap { theme in theme.sheets.map { (theme, $0) } }
     }
 }
 
@@ -230,9 +242,10 @@ final class ScratchSurface: UIView {
     private let ctx: CGContext?
     private let size = CGSize(width: 1024, height: 768)
     private var last: CGPoint?
-    private var cleared = Set<Int>()
     private var done = false
-    private let grid = (cols: 32, rows: 24)
+    private var movesSinceCheck = 0
+    /// Share of the cover that must be gone before the picture counts as found.
+    private static let doneShare = 0.90
 
     init(lineArt: CGImage, onReveal: @escaping () -> Void) {
         self.onReveal = onReveal
@@ -247,6 +260,8 @@ final class ScratchSurface: UIView {
         cover.contentsGravity = .resizeAspect
         layer.addSublayer(picture)
         layer.addSublayer(cover)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
         if let ctx {
             // Top-left based, like the touches.
             ctx.translateBy(x: 0, y: size.height)
@@ -254,6 +269,9 @@ final class ScratchSurface: UIView {
             drawNightSky(ctx)
             cover.contents = ctx.makeImage()
         }
+        // The picture stays hidden until the cover sits on top of it (first layout).
+        picture.isHidden = true
+        CATransaction.commit()
         isAccessibilityElement = true
         accessibilityTraits = .allowsDirectInteraction
     }
@@ -266,6 +284,7 @@ final class ScratchSurface: UIView {
         CATransaction.setDisableActions(true)
         picture.frame = board
         cover.frame = board
+        picture.isHidden = board.isEmpty
         CATransaction.commit()
     }
 
@@ -298,8 +317,15 @@ final class ScratchSurface: UIView {
         last = p
     }
 
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { last = nil }
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { last = nil }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        last = nil
+        checkDone()
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        last = nil
+        checkDone()
+    }
 
     private func scratch(from a: CGPoint, to b: CGPoint) {
         guard let ctx else { return }
@@ -316,18 +342,26 @@ final class ScratchSurface: UIView {
         CATransaction.setDisableActions(true)
         cover.contents = ctx.makeImage()
         CATransaction.commit()
-        // Mark the grid cells the finger went over; most of them cleared shows the whole picture.
-        let cw = size.width / CGFloat(grid.cols), ch = size.height / CGFloat(grid.rows)
-        let steps = max(1, Int(hypot(b.x - a.x, b.y - a.y) / 10))
-        for k in 0...steps {
-            let t = CGFloat(k) / CGFloat(steps)
-            let x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t
-            let c0 = max(0, Int((x - radius) / cw)), c1 = min(grid.cols - 1, Int((x + radius) / cw))
-            let r0 = max(0, Int((y - radius) / ch)), r1 = min(grid.rows - 1, Int((y + radius) / ch))
-            guard c0 <= c1, r0 <= r1 else { continue }
-            for r in r0...r1 { for c in c0...c1 { cleared.insert(r * grid.cols + c) } }
+        movesSinceCheck += 1
+        if movesSinceCheck >= 15 { checkDone() }
+    }
+
+    /// Counts the cover pixels that are really gone (every 8th pixel each way) and shows the picture
+    /// when almost all of the night sky is scratched off.
+    private func checkDone() {
+        movesSinceCheck = 0
+        guard !done, let ctx, let data = ctx.data else { return }
+        let bytes = data.assumingMemoryBound(to: UInt8.self)
+        let row = ctx.bytesPerRow
+        let step = 8
+        var total = 0, clear = 0
+        for y in stride(from: step / 2, to: ctx.height, by: step) {
+            for x in stride(from: step / 2, to: ctx.width, by: step) {
+                total += 1
+                if bytes[y * row + x * 4 + 3] < 128 { clear += 1 }
+            }
         }
-        if cleared.count > grid.cols * grid.rows * 62 / 100 { reveal() }
+        if total > 0, Double(clear) / Double(total) >= Self.doneShare { reveal() }
     }
 
     private func reveal() {
