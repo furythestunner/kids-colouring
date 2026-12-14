@@ -306,16 +306,14 @@ struct ColouringBoard: View {
         let selected = controller.tool == tool
         return Button { controller.select(tool) } label: {
             VStack(spacing: 2) {
-                // The tool stands in its pocket; the chosen one is pulled up (#26). Same height as the old
+                // The chosen tool is pulled up (#26); no pocket strip under it. Same height as the old
                 // round buttons, so the rail still fits the iPad 6th generation.
                 ZStack(alignment: .bottom) {
                     ToolArt(tool: tool, colour: controller.colour, sticker: controller.sticker,
                             patternIndex: controller.patternIndex)
                         .frame(width: 32, height: 46)
                         .shadow(color: .black.opacity(selected ? 0.3 : 0.12), radius: selected ? 4 : 1.5, y: 2)
-                        .offset(y: selected ? -9 : -1)
-                    ToolPocket(selected: selected)
-                        .frame(width: compact ? 52 : 60, height: 15)
+                        .offset(y: selected ? -9 : 0)
                 }
                 .frame(width: compact ? 56 : 66, height: 50, alignment: .bottom)
                 .animation(.spring(response: 0.25), value: selected)
