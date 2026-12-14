@@ -11,6 +11,9 @@ Rulings on this project, with the date. A ruling that replaces an earlier one ed
 - 🟢 2026-12-13: The repo uses the shared workflow from furythestunner/workflows (full sync, like life-admin).
   Work branch `kids-test`; each feature on `kids-test-<topic>` with its own pull request to `main`.
 - 🟢 2026-12-13: Only kids-colouring joins the sync. kids-colouring-releases and kids-colouring-themes stay as they are.
+- 🟢 2026-12-14: Trace game directions follow Balázs's sketch: O (and Q, Ó, Ö, Ő) clockwise from the top, 8 starts
+  top right, 5 is the down stroke and belly first, then the top bar. M and N keep their bottom start (Balázs's
+  card answer). Why for M and N: not given yet, asked in the chat.
 - 🟢 2026-12-14: The parent area keeps its easy sum (replaced 2026-12-14: "no unlock sum" was a misunderstanding;
   Balázs disliked the sticker book's unlock progress, not the sum).
 - 🟢 2026-12-14: No sticker book: the screen and its home button go, and nothing is earned any more. The ticks
