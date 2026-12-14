@@ -1,0 +1,75 @@
+"""Quick self-test for sheet_quality.py: a made-up sheet with known faults.
+
+Run: uv run --with pillow --with numpy --with scipy python -I tools/test_sheet_quality.py
+"""
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sheet_quality as sq  # noqa: E402
+
+
+def font(size):
+    try:
+        return ImageFont.truetype("DejaVuSans.ttf", size)
+    except OSError:
+        return ImageFont.load_default(size)
+
+
+def fake_sheet() -> Image.Image:
+    """Landscape figure, wrong size (1000x700), near the edge, with text, specks, a pinhole and a line gap."""
+    im = Image.new("L", (1000, 700), 0)
+    d = ImageDraw.Draw(im)
+    d.ellipse([20, 40, 480, 520], outline=255, width=6)            # head: too near the edge
+    d.ellipse([520, 120, 900, 480], outline=255, width=6)           # body
+    d.line([480, 280, 520, 280], fill=255, width=6)
+    d.ellipse([200, 200, 250, 250], outline=255, width=5)           # eye
+    d.rectangle([300, 300, 308, 308], fill=255)                     # pinhole-sized blob
+    d.arc([560, 160, 860, 440], 0, 340, fill=255, width=6)          # inner shape 
+    d.line([600, 330, 600, 300, 680, 300, 680, 360, 600, 360, 600, 334], fill=255, width=4)  # box, 3 px gap
+    for x, y in ((700, 600), (730, 640), (60, 600)):
+        d.rectangle([x, y, x + 1, y + 1], fill=255)                 # specks
+    d.text((300, 610), "WWW.EXAMPLE.COM", fill=255, font=font(40))  # watermark under the figure
+    a = np.array(im)
+    rgba = np.zeros((700, 1000, 4), np.uint8)
+    rgba[..., 3] = a
+    return Image.fromarray(rgba, "RGBA")
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        theme = tmp / "t" / "demo"
+        theme.mkdir(parents=True)
+        sheet = fake_sheet()
+        sheet.save(theme / "demo-01.png")
+        sq.make_thumb(sheet).save(theme / "demo-01-thumb.png")
+        (theme / "theme.json").write_text(json.dumps({"id": "demo", "name": "Demo", "cover": "demo-01-thumb.png",
+            "sheets": [{"id": "demo-01", "image": "demo-01.png", "thumb": "demo-01-thumb.png"}]}))
+        for cmd in ("check", "fix"):
+            sys.argv = ["x", cmd, "--theme", str(theme), "--out", str(tmp / cmd), "--line", "12"]
+            assert sq.main() == 0
+        report = json.loads((tmp / "check" / "report.json").read_text())[0]
+        said = " ".join(report["fixed"] + report["look"])
+        for word in ("text or watermark", "speck", "canvas", "gap"):
+            assert word in said, (word, said)
+        fixed = Image.open(tmp / "fix" / "demo" / "demo-01.png")
+        assert fixed.size == (2048, 1536), fixed.size
+        a = np.array(fixed.split()[3]) > 128
+        ys, xs = np.where(a)
+        assert min(xs.min(), ys.min(), 2048 - xs.max(), 1536 - ys.max()) >= 55, "margin"
+        # the text is gone: nothing left in the bottom band below the figure's lowest circle
+        sys.argv = ["x", "check", "--theme", str(tmp / "fix" / "demo"), "--out", str(tmp / "again"), "--line", "12"]
+        sq.main()
+        second = json.loads((tmp / "again" / "report.json").read_text())[0]
+        assert not any("watermark" in n or "speck" in n or "canvas" in n for n in second["fixed"]), second
+        print("OK: self-test passed")
+
+
+if __name__ == "__main__":
+    main()

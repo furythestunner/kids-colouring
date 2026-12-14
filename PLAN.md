@@ -88,6 +88,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Colour maps: tools/colour_map.py finds the same areas as the app on each sheet (`areas`, a numbered picture)
   and writes each sheet's real character colours into theme.json (`apply`, from tools/colour-maps/<theme>.json).
   Done for Jégvarázs, Hercegnők and Bluey. The app uses them for colour by number.
+- Sheet quality tool: `tools/sheet_quality.py check|fix --theme <theme folder> --out <folder>` checks every sheet of a
+  theme with fixed rules (no AI, no tokens) and writes `report.md`, `report.json` and `contact.png`. It finds and
+  removes logos, captions and specks, fills tiny holes, closes small line gaps (fill leaks), refits canvas and margin,
+  evens out line width, and flags missing colour maps, too many areas, file and thumbnail problems. `fix --titles` also
+  removes big title lettering. Self-test: `tools/test_sheet_quality.py`. Run it on every new sheet before publishing.
 
 ## Odd cases
 - Download fails: keep current themes, retry next open, no message to the child.
