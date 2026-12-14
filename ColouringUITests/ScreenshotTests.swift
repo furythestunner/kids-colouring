@@ -419,6 +419,14 @@ final class ScreenshotTests: XCTestCase {
         a.press(forDuration: 0.05, thenDragTo: canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.42, dy: 0.55)))
         sleep(1)
         shot("67-paper-mirror")
+        // Blank paper goes on to X4, then X6: a kaleidoscope of six copies round the middle.
+        app.buttons["mirror"].tap()
+        draw(canvas, tool: "tool-brush", from: (0.55, 0.15), to: (0.70, 0.35))
+        app.buttons["mirror"].tap()
+        draw(canvas, tool: "tool-marker", from: (0.52, 0.42), to: (0.62, 0.30))
+        draw(canvas, tool: "tool-spray", from: (0.56, 0.48), to: (0.66, 0.44))
+        sleep(1)
+        shot("67b-paper-kaleidoscope")
         app.buttons["back"].firstMatch.tap()
         sleep(1)
 

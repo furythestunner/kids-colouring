@@ -26,7 +26,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
   bucket (one tap fills an area, also in free colouring), eraser, stickers. The drawing modes show the 12 tools
   in two columns. Tap fill also has the pattern tool (stripes, dots,
-  checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half.
+  checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
+  button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).
 - Voice (iPad's Hungarian voice, parent switch): says each dot's number, counts all dots again at the end
   (up to 15), colour names, pixel marks, numbers, letters and words. While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; a speaker button under "back" turns
@@ -43,7 +44,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   voice reads the word, the child taps the first letter, then the party.
 - Home screen: two big folders, Rajzolás (simple pictures, characters (themes not in the basic list, or
   theme.json "group"), blank paper, scratch picture, finished drawings) and Feladatok (numbers, letters,
-  pixel, sticker book). Each folder has a small title. A theme folder opens all its themes' sheets in one list.
+  pixel, sticker book). Each folder has a small title. The simple-pictures folder opens all its themes' sheets in
+  one list. The characters folder opens sub-folders, each with a small title: a "Disney" folder (Hercegnők,
+  Jégvarázs) and one folder per other theme (Bluey); a theme folder opens its own sheets. The brand comes from
+  theme.json "family" or a built-in list.
 - Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow).
   A digit then asks to count that many things (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one.

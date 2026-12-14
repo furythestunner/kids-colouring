@@ -13,6 +13,8 @@ struct ThemeManifest: Codable {
     let sheets: [SheetInfo]
     /// Optional: "basic" or "characters". Missing: worked out from the id (see ThemeGroup).
     let group: String?
+    /// Optional brand folder name for character themes (e.g. "Disney"). Missing: a built-in map, else none.
+    let family: String?
 }
 
 /// Where a theme sits on the home screen.
@@ -40,6 +42,14 @@ struct Theme: Identifiable, Hashable {
     let cover: String
     let sheets: [SheetInfo]
     let group: ThemeGroup
+    /// Brand folder inside the characters folder (e.g. "Disney"); nil: the theme has a folder of its own.
+    let family: String?
+
+    private static let builtInFamilies: [String: String] = ["hercegnok": "Disney", "jegvarazs": "Disney"]
+
+    static func familyName(for manifest: ThemeManifest) -> String? {
+        manifest.family ?? builtInFamilies[manifest.id]
+    }
 
     func url(for file: String) -> URL { folder.appendingPathComponent(file) }
     func sheet(id: String) -> SheetInfo? { sheets.first { $0.id == id } }
@@ -78,7 +88,8 @@ final class ThemeLibrary: ObservableObject {
                       !found.contains(where: { $0.id == manifest.id }) else { continue }
                 found.append(Theme(id: manifest.id, name: manifest.name, folder: folder,
                                    cover: manifest.cover, sheets: manifest.sheets,
-                                   group: ThemeGroup(manifest: manifest)))
+                                   group: ThemeGroup(manifest: manifest),
+                                   family: Theme.familyName(for: manifest)))
             }
         }
         themes = found

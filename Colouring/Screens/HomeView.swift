@@ -223,6 +223,29 @@ struct HomeView: View {
     /// A card with two paper edges behind it (so it reads as a pile), a small title under it.
     private func folder<Cover: View>(title: String, tint: Color, id: String, action: @escaping () -> Void,
                                      @ViewBuilder cover: () -> Cover) -> some View {
+        FolderCard(title: title, tint: tint, id: id, action: action, cover: cover)
+    }
+}
+
+/// A card with two paper edges behind it (so it reads as a pile), a small title under it.
+/// Shared by the home screen and the theme folders.
+struct FolderCard<Cover: View>: View {
+    let title: String
+    let tint: Color
+    let id: String
+    let action: () -> Void
+    let cover: Cover
+
+    init(title: String, tint: Color, id: String, action: @escaping () -> Void,
+         @ViewBuilder cover: () -> Cover) {
+        self.title = title
+        self.tint = tint
+        self.id = id
+        self.action = action
+        self.cover = cover()
+    }
+
+    var body: some View {
         Button { Sound.tap.play(); action() } label: {
             VStack(spacing: 12) {
                 ZStack {
@@ -236,7 +259,7 @@ struct HomeView: View {
                         .offset(x: 8, y: 4)
                     ZStack {
                         tint
-                        cover()
+                        cover
                     }
                     .card()
                 }
