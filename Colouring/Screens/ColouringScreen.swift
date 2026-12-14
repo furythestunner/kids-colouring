@@ -343,9 +343,10 @@ struct ColouringBoard: View {
         } label: {
             Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                 .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(muted ? Color.gray : Color.white)
+                .foregroundStyle(Color.white)
                 .frame(width: 48, height: 48)
-                .background(Circle().fill(muted ? Color.white : Color.blue))
+                .background(Circle().fill(muted ? Color(white: 0.62) : Color.blue))
+                .opacity(muted ? 0.85 : 1)
                 .shadow(color: .black.opacity(0.12), radius: 2, y: 2)
         }
         .buttonStyle(.plain)
