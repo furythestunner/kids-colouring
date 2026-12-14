@@ -40,7 +40,8 @@ class Sheet:
         self.raw(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/>')
 
     def path(self, d, fill=False):
-        self.raw(f'<path d="{d}"{self._fill(fill)}/>')
+        closed = fill or "Z" in d
+        self.raw(f'<path d="{d}"{self._fill(fill) if closed else ""}/>')
 
     def poly(self, pts, closed=True, fill=False):
         d = "M " + " L ".join(f(p) for p in pts) + (" Z" if closed else "")
@@ -97,7 +98,9 @@ class Sheet:
 
     @staticmethod
     def _fill(fill):
-        return ' fill="#000" stroke="none"' if fill else ""
+        # Closed shapes are filled white: a shape drawn later hides the lines of one drawn earlier,
+        # so overlaps never show. Draw back to front.
+        return ' fill="#000" stroke="none"' if fill else ' fill="#fff"'
 
     def svg(self):
         body = "\n  ".join(self.parts)
