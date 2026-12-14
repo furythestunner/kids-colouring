@@ -1362,7 +1362,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// area the map names. Without one, or when it gives fewer than 2 badges: the old round-robin.
     private static func numberPlan(map: RegionMap?, colourMap: [MapColour]?) -> NumberPlan {
         func plain() -> NumberPlan {
-            let spots = map?.numberSpots() ?? []
+            // Every area a finger can tap gets a number, thin ones too (ear rings, slivers between shapes).
+            let spots = map?.numberSpots(minRoom: 5, limit: 40, minPixels: 0) ?? []
             let kinds = spots.count <= 6 ? 3 : spots.count <= 12 ? 4 : 5
             let badges = spots.enumerated().map { (spot: $0.element, number: $0.offset % kinds + 1) }
             return NumberPlan(colors: NumberPalette.uiColors, badges: badges, autoFill: [], mapped: false)
@@ -1431,13 +1432,14 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         numbersLayer.frame = CGRect(origin: .zero, size: canvasSize)
         container.insertSublayer(numbersLayer, below: emitter)
         for (spot, number) in plan.badges {
-            let size = plan.mapped ? min(max(spot.room * 1.7, 22), 120) : min(max(spot.room * 1.3, 64), 150)
+            let size = plan.mapped || spot.room < 36
+                ? min(max(spot.room * 1.7, 24), 120) : min(max(spot.room * 1.3, 64), 150)
             let badge = CALayer()
             badge.bounds = CGRect(x: 0, y: 0, width: size, height: size)
             badge.position = spot.point
             badge.cornerRadius = size / 2
             badge.backgroundColor = UIColor.white.withAlphaComponent(0.9).cgColor
-            badge.borderWidth = plan.mapped ? max(2, size * 0.06) : max(4, size * 0.06)
+            badge.borderWidth = plan.mapped || size < 64 ? max(2, size * 0.06) : max(4, size * 0.06)
             badge.borderColor = plan.colors[number - 1].cgColor
             let t = CATextLayer()
             let fontSize = (size * 0.68).rounded()
