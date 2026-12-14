@@ -237,6 +237,22 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// Part game on the starter cat: it zooms to each part, and its dots join along the outline.
+    func testFavourites() {
+        openMenu("menu-drawing")
+        let theme = app.buttons["folder-basic"]
+        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
+        theme.tap()
+        let heart = app.buttons["heart-2"]
+        XCTAssertTrue(heart.waitForExistence(timeout: 10), "no heart on the third card")
+        shot("45-hearts-none")
+        heart.tap() // the third picture moves to the front
+        sleep(1)
+        shot("45b-hearts-first")
+        app.buttons["heart-0"].tap() // un-heart it again: leaves no state behind
+        sleep(1)
+        shot("45c-hearts-cleared")
+    }
+
     func testParts() {
         openMenu("menu-drawing")
         let theme = app.buttons["folder-basic"]

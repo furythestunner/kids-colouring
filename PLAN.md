@@ -58,6 +58,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   one list. The characters folder opens sub-folders, each with a small title: a "Disney" folder (Hercegnők,
   Jégvarázs) and one folder per other theme (Bluey); a theme folder opens its own sheets. The brand comes from
   theme.json "family" or a built-in list.
+- Favourites (Balázs, 2026-12-14): every sheet card has a heart in its corner. Tap it to mark a favourite (kept on the
+  iPad, `Favourites.swift`); hearted sheets move to the front of their list. Tap again to remove.
+- Mosaic theme ("Mozaik"): `tools/make_mosaic.py` copies sheets from other themes and draws curvy lines on the empty
+  page around the figure, so tap fill has many small areas. The figure stays as it is. Run it on built-in and downloaded
+  themes; the output pack goes to the private themes repo (`tools/publish_themes.py`), never to the public one.
 - Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow).
   Directions follow Balázs's sketch (2026-12-14): O (and Q, Ó, Ö, Ő) and 0 go clockwise from the top; 8 starts top right;
   5 is the down stroke and belly first, then the top bar; M and N start at the bottom.

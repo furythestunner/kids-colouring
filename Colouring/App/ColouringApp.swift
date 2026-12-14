@@ -6,6 +6,7 @@ struct ColouringApp: App {
     @StateObject private var store = ArtworkStore()
     @StateObject private var router = Router()
     @StateObject private var sync = ThemeSync()
+    @StateObject private var favourites = Favourites()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -15,6 +16,7 @@ struct ColouringApp: App {
                 .environmentObject(store)
                 .environmentObject(router)
                 .environmentObject(sync)
+                .environmentObject(favourites)
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         sync.run(library: library)

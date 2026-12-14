@@ -20,6 +20,7 @@ struct SheetGridView: View {
 
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var favourites: Favourites
     @State private var pickingFor: (theme: Theme, sheet: SheetInfo)?
     /// True when the open sheet is simple enough for the part game (the fifth icon).
     @State private var partsOK = false
@@ -40,13 +41,16 @@ struct SheetGridView: View {
                 LazyVGrid(columns: columns, spacing: 24) {
                     // Identifiers count across the whole folder: "sheet-0" is the folder's first picture.
                     ForEach(Array(items.enumerated()), id: \.element.key) { index, item in
-                        Button { Sound.tap.play(); open(theme: item.theme, sheet: item.sheet) } label: {
-                            ThumbView(url: item.theme.url(for: item.sheet.thumb))
-                                .aspectRatio(4 / 3, contentMode: .fit)
-                                .card()
+                        ZStack(alignment: .topTrailing) {
+                            Button { Sound.tap.play(); open(theme: item.theme, sheet: item.sheet) } label: {
+                                ThumbView(url: item.theme.url(for: item.sheet.thumb))
+                                    .aspectRatio(4 / 3, contentMode: .fit)
+                                    .card()
+                            }
+                            .buttonStyle(PressableStyle())
+                            .accessibilityIdentifier("sheet-\(index)")
+                            heart(for: item.key, index: index)
                         }
-                        .buttonStyle(PressableStyle())
-                        .accessibilityIdentifier("sheet-\(index)")
                     }
                 }
                 .padding(28)
@@ -69,11 +73,31 @@ struct SheetGridView: View {
 
     /// The folder's pictures, theme after theme in library order.
     private var items: [(theme: Theme, sheet: SheetInfo, key: String)] {
-        library.themes.filter { theme -> Bool in
+        let all = library.themes.filter { theme -> Bool in
             if let themeID { return theme.id == themeID }
             return theme.group == group
         }
             .flatMap { theme in theme.sheets.map { (theme, $0, theme.id + "/" + $0.id) } }
+        // Hearted pictures first, the rest keep their order.
+        return all.filter { favourites.contains($0.key) } + all.filter { !favourites.contains($0.key) }
+    }
+
+    /// The heart in the card's corner: tap to mark or unmark a favourite. Hearted pictures move to the front.
+    private func heart(for key: String, index: Int) -> some View {
+        let on = favourites.contains(key)
+        return Button {
+            Sound.tap.play()
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { favourites.toggle(key) }
+        } label: {
+            Image(systemName: on ? "heart.fill" : "heart")
+                .font(.system(size: 30, weight: .bold))
+                .foregroundStyle(on ? Color.red : Color(white: 0.55))
+                .frame(width: 64, height: 64)
+                .background(Circle().fill(Color.white.opacity(0.9)))
+                .padding(8)
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityIdentifier("heart-\(index)")
     }
 
     private func open(theme: Theme, sheet: SheetInfo) {
