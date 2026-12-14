@@ -271,13 +271,13 @@ final class RegionMap {
                 }
                 // Thin or curved areas (ear rings, slivers) can slip between the coarse samples: look closer.
                 if best == nil || best!.1 < minRoom {
-                    let probe = max(2, Int((box.width * box.height / 40000).squareRoot()))
+                    let probe = max(2, Int((box.width * box.height / 6000).squareRoot()))
                     var y = Int(box.minY)
                     while y <= Int(box.maxY) {
                         var x = Int(box.minX)
                         while x <= Int(box.maxX) {
                             if x >= 0, y >= 0, x < width, y < height, lb[y * width + x] == label {
-                                let room = CGFloat(clearance(lb, x: x, y: y, label: label, limit: 160))
+                                let room = CGFloat(clearance(lb, x: x, y: y, label: label, limit: 48))
                                 if room > (best?.1 ?? 0) { best = (CGPoint(x: x, y: y), room) }
                             }
                             x += probe

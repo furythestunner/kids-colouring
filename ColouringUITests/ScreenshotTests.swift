@@ -369,7 +369,7 @@ final class ScreenshotTests: XCTestCase {
     /// Colour by number on the sun, then the green check: the word card, then the party.
     func testNumbersAndWord() {
         let canvas = openSheet(mode: "mode-numbers")
-        let value = canvas.value as? String ?? ""
+        let value = waitForNumbers(canvas)
         let targets = value.split(separator: ";").compactMap { item -> (Int, CGVector)? in
             let parts = item.split(separator: "@")
             guard parts.count == 2, let n = Int(parts[0]) else { return nil }
@@ -411,8 +411,7 @@ final class ScreenshotTests: XCTestCase {
         pick.tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
-        sleep(5)
-        let value = canvas.value as? String ?? ""
+        let value = waitForNumbers(canvas)
         let targets = value.split(separator: ";").compactMap { item -> (Int, CGVector)? in
             let parts = item.split(separator: "@")
             guard parts.count == 2, let n = Int(parts[0]) else { return nil }
@@ -545,6 +544,15 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         sleep(4) // the area map is built in the background
         return canvas
+    }
+
+    /// The number badges appear when the area map is ready (slow in a debug build): wait up to 30 s.
+    private func waitForNumbers(_ canvas: XCUIElement) -> String {
+        for _ in 0..<30 {
+            if let v = canvas.value as? String, !v.isEmpty { return v }
+            sleep(1)
+        }
+        return canvas.value as? String ?? ""
     }
 
     private func pickColour(_ i: Int) {
