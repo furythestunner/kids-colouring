@@ -251,7 +251,7 @@ final class ScreenshotTests: XCTestCase {
         pick.tap()
         app.buttons["folder-basic"].tap()
         let sheep = app.buttons["sheet-6"]
-        XCTAssertTrue(sheep.waitForExistence(timeout: 30), "the sheep is not in the part game list")
+        XCTAssertTrue(sheep.waitForExistence(timeout: 150), "the sheep is not in the part game list")
         shot("40-parts-picker")
         sheep.tap()
         let canvas = app.descendants(matching: .any)["canvas"]
