@@ -59,6 +59,14 @@ CF_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}
 CF_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 
 
+# FLUX ignores "no detail" in long prompts and draws thin, busy lines; a short, blunt prompt works better.
+CF_STYLE = (
+    "Very simple colouring book page for a toddler: {idea}. Bold thick black outline, white background. "
+    "Only a few big closed shapes. No whiskers, no fur, no patterns, no stripes, no hatching, no small details. "
+    "No text, no letters, no shading, no grey, no colour. Whole subject centred, white margin."
+)
+
+
 def generate_cloudflare(idea: str, model: str, key: str) -> Image.Image:
     """Cloudflare Workers AI (free 10,000 neurons a day). The token is CLOUDFLARE_API_TOKEN, or the proxy adds it.
     The account id (not a secret) is CLOUDFLARE_ACCOUNT_ID. FLUX makes square pictures; the page shape is not set."""
@@ -66,7 +74,7 @@ def generate_cloudflare(idea: str, model: str, key: str) -> Image.Image:
     if not account:
         sys.exit("Set CLOUDFLARE_ACCOUNT_ID (the account id is not a secret).")
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
-    body = {"prompt": STYLE.format(idea=idea), "steps": 8}
+    body = {"prompt": CF_STYLE.format(idea=idea), "steps": 8}
     req = urllib.request.Request(CF_URL.format(account=account, model=model), data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", **({"Authorization": f"Bearer {token}"} if token else {})})
     last = None
