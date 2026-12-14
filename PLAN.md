@@ -103,6 +103,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   removes logos, captions and specks, fills tiny holes, closes small line gaps (fill leaks), closes lines that run off the cut edge of a cropped sheet with a straight line (a skirt or hand open to the paper; `edges` runs only this step on a clean theme, for downloaded sheets, not drawn ones), refits canvas and margin,
   evens out line width, and flags missing colour maps, too many areas, file and thumbnail problems. `fix --titles` also
   removes big title lettering. Self-test: `tools/test_sheet_quality.py`. Run it on every new sheet before publishing.
+- Gemini sheet generator: `tools/gen_sheets.py --id <id> --name <name> --prompts <file> --work <folder>` makes kid-style line art
+  from one idea per line (key in env `GEMINI_API_KEY`, never in git), builds a theme and runs the sheet quality tool; a
+  sheet that needs a look is generated again (3 tries). No colour map yet and nothing is published (issue #44).
 
 ## Odd cases
 - Download fails: keep current themes, retry next open, no message to the child.
