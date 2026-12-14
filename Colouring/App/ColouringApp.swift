@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct ColouringApp: App {
     @StateObject private var library = ThemeLibrary()
+    @StateObject private var favourites = Favourites()
     @StateObject private var store = ArtworkStore()
     @StateObject private var router = Router()
     @StateObject private var sync = ThemeSync()
@@ -12,6 +13,7 @@ struct ColouringApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(library)
+                .environmentObject(favourites)
                 .environmentObject(store)
                 .environmentObject(router)
                 .environmentObject(sync)
