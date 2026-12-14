@@ -1517,7 +1517,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             data.withUnsafeBytes { src in
                 for k in 0..<h {            // mask row k is canvas row (maxY - k): flip to top-down
                     let row = (h - 1 - k) * w
-                    for x in 0..<w where src[k * w + x] != 0 {
+                    for x in 0..<w where src.load(fromByteOffset: k * w + x, as: UInt8.self) != 0 {
                         let o = (row + x) * 4
                         dst[o] = pr; dst[o + 1] = pg; dst[o + 2] = pb; dst[o + 3] = 255
                     }
