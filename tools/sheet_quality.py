@@ -164,7 +164,8 @@ def erase(a: np.ndarray, ink: np.ndarray, mask: np.ndarray):
     ink[gone] = False
 
 
-def process(img: Image.Image, target_line: float, fix: bool, colours: list | None, titles_fix: bool = False):
+def process(img: Image.Image, target_line: float, fix: bool, colours: list | None, titles_fix: bool = False,
+            max_removed: float = MAX_REMOVED, erase_boxes: list | None = None):
     """target_line is the stroke width in px at 2048. Returns (new image, notes, looks, boxes, transform, meta). notes = fixed items, looks = needs a human."""
     notes, looks, boxes = [], [], []
     a = np.array(img.convert("RGBA").split()[3])
@@ -212,6 +213,18 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
             notes.append(f"text or watermark removed ({len(cl)} marks)" if fix else f"text or watermark found ({len(cl)} marks)")
             boxes.append(b)
 
+    # boxes the user marked by hand: small ink pieces whose centre is inside are removed
+    for (bx0, by0, bx1, by1, big) in (erase_boxes or []):
+        lab_e, items_e = components(ink)
+        hit = [c for c in items_e
+               if bx0 * w <= (c["box"][0] + c["box"][2]) / 2 <= bx1 * w
+               and by0 * h <= (c["box"][1] + c["box"][3]) / 2 <= by1 * h
+               and (big or (c["w"] < 0.2 * w and c["h"] < 0.2 * h))]
+        if hit and fix:
+            erase(a, ink, np.isin(lab_e, [c["id"] for c in hit]))
+        if hit:
+            notes.append(f"{len(hit)} mark(s) in a hand-marked box " + ("erased" if fix else "found"))
+
     # title lettering (big letters in a row or a column): found always, removed only with --titles
     lab_t, items_t = components(ink)
     titles = text_rows(items_t, size, max_frac=0.14, min_marks=4, min_frac=0.035) + text_rows(
@@ -232,7 +245,7 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
         else:
             looks.append(f"title lettering ({len(cl)} letters): run fix with --titles to remove")
 
-    if fix and ink_before.sum() and (ink_before.sum() - ink.sum()) > MAX_REMOVED * ink_before.sum():
+    if fix and ink_before.sum() and (ink_before.sum() - ink.sum()) > max_removed * ink_before.sum():
         a, ink = a_before, ink_before
         notes = [n for n in notes if "removed" not in n or "faint" in n]
         looks.append("text removal would delete more than 30% of the ink: not done, look at the red boxes")
@@ -479,7 +492,8 @@ def run(args):
     results = []
     for s in sheets:
         img = imgs[s["id"]]
-        res = process(img, target, fix, s.get("colours"), args.titles)
+        res = process(img, target, fix, s.get("colours"), args.titles, args.max_removed,
+                      args.erase.get(s["id"]))
         new, notes, looks, boxes, transform, meta = res
         looks = looks + file_checks(data["id"], s, folder)
         changes = any("(info)" not in n for n in notes)
@@ -516,8 +530,19 @@ def main():
     p.add_argument("--theme", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--titles", action="store_true", help="fix: also remove big title lettering (check the contact sheet)")
+    p.add_argument("--max-removed", type=float, default=MAX_REMOVED,
+                   help="fix: most ink share text removal may take (default 0.30); raise it for big titles")
+    p.add_argument("--erase", action="append", default=[], metavar="SHEET:X0,Y0,X1,Y1",
+                   help="fix: erase small ink pieces centred in a box (fractions 0 to 1 of the sheet); add ,all after the four numbers to erase big pieces too; repeatable")
     p.add_argument("--line", type=float, default=0, help="line width in px at 2048; default: median of the theme")
-    return run(p.parse_args())
+    args = p.parse_args()
+    boxes = {}
+    for item in args.erase:
+        sid, _, nums = item.partition(":")
+        parts = nums.split(",")
+        boxes.setdefault(sid, []).append(tuple(float(v) for v in parts[:4]) + (len(parts) > 4 and parts[4] == "all",))
+    args.erase = boxes
+    return run(args)
 
 
 if __name__ == "__main__":
