@@ -159,6 +159,14 @@ private struct PixelBoard: View {
 
     var body: some View {
         ZStack {
+            VStack(spacing: 16) {
+                // The back button sits above the board, in its own row.
+                HStack {
+                    RoundIconButton(symbol: "chevron.backward") { router.back() }
+                        .accessibilityIdentifier("back")
+                    Spacer()
+                }
+                .frame(height: 90)
             HStack(spacing: 20) {
                 VStack {
                     if zoom > 1.01 {
@@ -182,11 +190,10 @@ private struct PixelBoard: View {
                 }
 
                 VStack(alignment: .trailing) {
-                    RoundIconButton(symbol: "chevron.backward") { router.back() }
-                        .accessibilityIdentifier("back")
                     slotRail
                 }
                 .frame(width: picture.colours.count > 6 ? 176 : 120)
+            }
             }
             .padding(20)
 

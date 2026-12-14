@@ -161,7 +161,22 @@ struct ScratchView: View {
     var body: some View {
         ZStack {
             AppBackground()
-            HStack(spacing: 20) {
+            VStack(spacing: 16) {
+                // Buttons above the board, so the board uses the full width.
+                HStack {
+                    RoundIconButton(symbol: "chevron.backward") { router.back() }
+                        .accessibilityIdentifier("back")
+                    Spacer()
+                    if revealed {
+                        RoundIconButton(symbol: "arrow.right", size: 90, fill: Color(red: 0.25, green: 0.72, blue: 0.35)) {
+                            next()
+                        }
+                        .accessibilityIdentifier("scratch-next")
+                        .transition(.scale.combined(with: .opacity))
+                    }
+                }
+                .frame(height: 90)
+
                 if let pick, let line = UIImage(contentsOfFile: pick.theme.url(for: pick.sheet.image).path)?.cgImage {
                     ScratchHost(lineArt: line) {
                         revealed = true
@@ -177,20 +192,6 @@ struct ScratchView: View {
                 } else {
                     Spacer()
                 }
-
-                VStack(alignment: .trailing) {
-                    RoundIconButton(symbol: "chevron.backward") { router.back() }
-                        .accessibilityIdentifier("back")
-                    Spacer()
-                    if revealed {
-                        RoundIconButton(symbol: "arrow.right", size: 90, fill: Color(red: 0.25, green: 0.72, blue: 0.35)) {
-                            next()
-                        }
-                        .accessibilityIdentifier("scratch-next")
-                        .transition(.scale.combined(with: .opacity))
-                    }
-                }
-                .frame(width: 100)
             }
             .padding(20)
 
@@ -240,7 +241,8 @@ final class ScratchSurface: UIView {
     private let picture = CALayer()
     private let cover = CALayer()
     private let ctx: CGContext?
-    private let size = CGSize(width: 1024, height: 768)
+    /// The sheet's own proportions, 1024 wide: the picture is never stretched.
+    private let size: CGSize
     private var last: CGPoint?
     private var done = false
     private var movesSinceCheck = 0
@@ -249,7 +251,10 @@ final class ScratchSurface: UIView {
 
     init(lineArt: CGImage, onReveal: @escaping () -> Void) {
         self.onReveal = onReveal
-        ctx = CGContext(data: nil, width: 1024, height: 768, bitsPerComponent: 8, bytesPerRow: 1024 * 4,
+        let ratio = CGFloat(lineArt.height) / CGFloat(max(lineArt.width, 1))
+        let h = min(max((1024 * ratio).rounded(), 512), 1536)
+        size = CGSize(width: 1024, height: h)
+        ctx = CGContext(data: nil, width: 1024, height: Int(h), bitsPerComponent: 8, bytesPerRow: 1024 * 4,
                         space: CGColorSpace(name: CGColorSpace.sRGB)!,
                         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         super.init(frame: .zero)
@@ -288,7 +293,7 @@ final class ScratchSurface: UIView {
         CATransaction.commit()
     }
 
-    /// The 4:3 sheet, fitted into the view.
+    /// The sheet, fitted into the view.
     private var board: CGRect {
         let s = min(bounds.width / size.width, bounds.height / size.height)
         let w = size.width * s, h = size.height * s
