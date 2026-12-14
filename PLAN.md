@@ -13,12 +13,16 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Cost: 0 USD.
 
 ## App
-- Flow: theme, then picture, then one of 6 game icons (7 with the part game).
+- Flow: game first, then the picture (changed 2026-12-14, Balázs and his partner): the home screen shows one big card per game
+  (fill, colour by number, inside the lines, dot connect, trace, free drawing, part game), each with its example picture;
+  a card opens the picture folders for that game, then the sheets, and a tap on a sheet starts it (no second choice;
+  back goes up one level). Colour by number shows only sheets with a colour map (all sheets while no sheet in the library has one);
+  the part game shows only sheets simple enough for it (checked in the background, kept).
 - Game types: dot connect (dots made from each sheet's outline, default 1-10, parent can raise to 20),
   tap fill, colour by number, assisted colouring (paint stays in the area first touched), trace the picture
   (the lines show faint grey with darker dots; the child goes over them, the rainbow pen first), free colouring.
   Very tiny areas (under about 32 x 32 px, like the gaps in a jewel) join their neighbours, so a finger can colour them.
-- Game picker: each game is a card with a small example picture (the same star, coloured the way that game works) and its name. On a portrait iPad the cards wrap into two rows so none runs off the screen.
+- Game cards (home screen, was the in-sheet picker): each game is a card with a small example picture (the same star, coloured the way that game works) and its name. The grid wraps by screen width.
 - Colour by number: numbered colours replace the colour button. With a colour map (theme.json "colours"), numbers
   follow the character's real colours (up to 8), every tappable area has a number (smaller badges for small
   areas), very tiny areas fill by themselves at the end, a big area the map does not name (not the paper) takes the colour of the nearest named point, and a number whose areas are all done leaves the column.
@@ -53,12 +57,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   fireworks), emoji animals drawn in code. After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
-- Home screen: two big folders, Rajzolás (simple pictures, characters (themes not in the basic list, or
-  theme.json "group"), blank paper, mirror drawing, scratch picture, finished drawings) and Feladatok (numbers, letters,
-  pixel). Each folder has a small title. The simple-pictures folder opens all its themes' sheets in
-  one list. The characters folder opens sub-folders, each with a small title: a "Disney" folder (Hercegnők,
-  Jégvarázs) and one folder per other theme (Bluey); a theme folder opens its own sheets. The brand comes from
-  theme.json "family" or a built-in list.
+- Home screen: the game cards, then two folders: Rajzolás (blank paper, mirror drawing, scratch picture, finished
+  drawings) and Feladatok (numbers, letters, pixel). Each card has a small title. A game card opens "Egyszerű rajzok"
+  (all simple-pictures sheets in one list) and "Mesehősök" (a "Disney" folder (Hercegnők, Jégvarázs) and one folder per
+  other theme (Bluey); a theme folder opens its own sheets). Folders with no sheet for the game are hidden. The brand
+  comes from theme.json "family" or a built-in list. Files: `HomeView`, `ModeFoldersView` (in `ThemeFoldersView.swift`),
+  `SheetGridView`, `Router`.
 - Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow).
   Directions follow Balázs's sketch (2026-12-14): O (and Q, Ó, Ö, Ő) and 0 go clockwise from the top; 8 starts top right;
   5 is the down stroke and belly first, then the top bar; M and N start at the bottom.

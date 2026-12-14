@@ -5,6 +5,8 @@ import SwiftUI
 /// Each folder has a small title under it, like the home folders.
 struct ThemeFoldersView: View {
     let family: String?
+    /// The game picked on the home screen; folders without a sheet for it are hidden.
+    let mode: GameMode
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var router: Router
 
@@ -25,7 +27,7 @@ struct ThemeFoldersView: View {
 
     /// Character themes, in library order.
     private var characterThemes: [Theme] {
-        library.themes.filter { $0.group == .characters }
+        library.themes.filter { $0.group == .characters && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }
     }
 
     /// The folders to show, in the library order of each folder's first theme.
@@ -73,14 +75,71 @@ struct ThemeFoldersView: View {
         switch entry {
         case .brand(let name, let first):
             FolderCard(title: name, tint: tint, id: entry.id,
-                       action: { router.go(.family(name)) }) {
+                       action: { router.go(.family(name, mode)) }) {
                 ThumbView(url: first.url(for: first.cover))
                     .padding(14)
             }
         case .theme(let theme):
             FolderCard(title: theme.name, tint: tint, id: entry.id,
-                       action: { router.go(.theme(theme.id)) }) {
+                       action: { router.go(.theme(theme.id, mode)) }) {
                 ThumbView(url: theme.url(for: theme.cover))
+                    .padding(14)
+            }
+        }
+    }
+}
+
+/// Which sheets a game offers. Colour by number needs a colour map (the numbers follow the character's real
+/// colours); while no sheet in the library has a map yet (nothing downloaded), every sheet stays.
+/// The part game is checked per sheet in `SheetGridView`.
+enum SheetFilter {
+    static func shows(_ mode: GameMode, sheet: SheetInfo, library: ThemeLibrary) -> Bool {
+        guard mode == .numbers else { return true }
+        let anyMap = library.themes.contains { $0.sheets.contains { $0.colours?.isEmpty == false } }
+        return !anyMap || sheet.colours?.isEmpty == false
+    }
+
+    static func hasSheets(for mode: GameMode, theme: Theme, library: ThemeLibrary) -> Bool {
+        theme.sheets.contains { shows(mode, sheet: $0, library: library) }
+    }
+}
+
+/// After a game is picked on the home screen: the folders of pictures that game works on.
+/// Folders have a small title under them, like the home folders.
+struct ModeFoldersView: View {
+    let mode: GameMode
+    @EnvironmentObject private var library: ThemeLibrary
+    @EnvironmentObject private var router: Router
+
+    private let columns = [GridItem(.adaptive(minimum: 260), spacing: 36)]
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: columns, spacing: 36) {
+                folder(.basic, title: "Egyszerű rajzok", tint: Color(red: 1.0, green: 0.80, blue: 0.55))
+                folder(.characters, title: "Mesehősök", tint: Color(red: 0.82, green: 0.72, blue: 1.0))
+            }
+            .padding(.horizontal, 40)
+            .padding(.top, 100)
+            .padding(.bottom, 40)
+        }
+        .background(AppBackground())
+        .overlay(alignment: .topTrailing) {
+            RoundIconButton(symbol: "chevron.backward") { router.back() }
+                .accessibilityIdentifier("back")
+                .padding(.horizontal, 28)
+                .padding(.top, 20)
+        }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// A folder of themes; hidden when no theme in the group has a sheet for this game. The cover is the first theme's cover.
+    @ViewBuilder
+    private func folder(_ group: ThemeGroup, title: String, tint: Color) -> some View {
+        if let first = library.themes.first(where: { $0.group == group && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }) {
+            FolderCard(title: title, tint: tint, id: "folder-\(group.rawValue)",
+                       action: { router.go(.folder(group, mode)) }) {
+                ThumbView(url: first.url(for: first.cover))
                     .padding(14)
             }
         }

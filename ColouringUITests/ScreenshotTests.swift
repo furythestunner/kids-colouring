@@ -14,8 +14,10 @@ final class ScreenshotTests: XCTestCase {
 
     func testTour() {
         shot("01-home")
-        openMenu("menu-drawing")
-        shot("01b-drawing-menu")
+        let free = app.buttons["mode-free"]
+        XCTAssertTrue(free.waitForExistence(timeout: 5), "no game cards on the home screen")
+        free.tap()
+        shot("01b-mode-folders")
 
         let theme = app.buttons["folder-basic"]
         XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
@@ -23,10 +25,6 @@ final class ScreenshotTests: XCTestCase {
         shot("02-sheets")
 
         app.buttons["sheet-0"].tap()
-        let free = app.buttons["mode-free"]
-        XCTAssertTrue(free.waitForExistence(timeout: 5), "no mode picker")
-        shot("02b-mode-picker")
-        free.tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         shot("03-empty-canvas")
@@ -122,8 +120,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["back"].firstMatch.tap()
         sleep(3)
         shot("08-home-after")
-        scrollTo(app.buttons["gallery"], in: app)
-        app.buttons["gallery"].tap()
+        openGallery()
         pause(0.5)
         shot("09-gallery")
 
@@ -134,8 +131,7 @@ final class ScreenshotTests: XCTestCase {
             shot("10-reopened")
             app.buttons["back"].firstMatch.tap()
         }
-        app.buttons["back"].firstMatch.tap()
-        app.buttons["back"].firstMatch.tap() // drawing menu, then the first level with the parent button
+        goHome()
         pause(0.5)
 
         // Parent area: solve the sum shown on screen.
@@ -171,8 +167,6 @@ final class ScreenshotTests: XCTestCase {
         tap(fill, (0.50, 0.12))
         pause(0.5)
         shot("21-tap-fill")
-        app.buttons["back"].firstMatch.tap()
-        app.buttons["back"].firstMatch.tap()
 
         let assisted = openSheet(mode: "mode-assisted")
         draw(assisted, tool: "tool-crayon", from: (0.50, 0.45), to: (0.97, 0.50))
@@ -233,11 +227,8 @@ final class ScreenshotTests: XCTestCase {
         shot("26-dots-colour")
 
         // Gallery: select two pictures and delete them.
-        app.buttons["back"].firstMatch.tap()
-        app.buttons["back"].firstMatch.tap()
         sleep(2)
-        scrollTo(app.buttons["gallery"], in: app)
-        app.buttons["gallery"].tap()
+        openGallery()
         let select = app.buttons["select"]
         XCTAssertTrue(select.waitForExistence(timeout: 5), "no select button")
         select.tap()
@@ -255,15 +246,14 @@ final class ScreenshotTests: XCTestCase {
 
     /// Part game on the built-in sheet 7 (sheep): it zooms to each part, and its dots join along the outline.
     func testParts() {
-        openMenu("menu-drawing")
-        let theme = app.buttons["folder-basic"]
-        XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
-        theme.tap()
-        app.buttons["sheet-6"].tap()
         let pick = app.buttons["mode-parts"]
-        XCTAssertTrue(pick.waitForExistence(timeout: 15), "no part game icon on the cat")
-        shot("40-parts-picker")
+        XCTAssertTrue(pick.waitForExistence(timeout: 10), "no part game card")
         pick.tap()
+        app.buttons["folder-basic"].tap()
+        let sheep = app.buttons["sheet-6"]
+        XCTAssertTrue(sheep.waitForExistence(timeout: 30), "the sheep is not in the part game list")
+        shot("40-parts-picker")
+        sheep.tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         sleep(5)
@@ -426,12 +416,11 @@ final class ScreenshotTests: XCTestCase {
 
     /// Colour by number on the built-in sheet 7 (sheep) (many small parts): every part gets a number, and all of them can be coloured.
     func testNumbersAllParts() {
-        openMenu("menu-drawing")
+        let pick = app.buttons["mode-numbers"]
+        XCTAssertTrue(pick.waitForExistence(timeout: 10), "no numbers card")
+        pick.tap()
         app.buttons["folder-basic"].tap()
         app.buttons["sheet-6"].tap()
-        let pick = app.buttons["mode-numbers"]
-        XCTAssertTrue(pick.waitForExistence(timeout: 15), "no numbers icon")
-        pick.tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         let value = waitForNumbers(canvas)
@@ -456,12 +445,11 @@ final class ScreenshotTests: XCTestCase {
     /// Colour by number: after one number is done and another is picked, the veil follows the new number
     /// (only its open areas are light) and the finished areas keep their colour.
     func testNumbersVeilSwitch() {
-        openMenu("menu-drawing")
+        let pick = app.buttons["mode-numbers"]
+        XCTAssertTrue(pick.waitForExistence(timeout: 10), "no numbers card")
+        pick.tap()
         app.buttons["folder-basic"].tap()
         app.buttons["sheet-6"].tap()
-        let pick = app.buttons["mode-numbers"]
-        XCTAssertTrue(pick.waitForExistence(timeout: 15), "no numbers icon")
-        pick.tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         let value = waitForNumbers(canvas)
@@ -498,7 +486,7 @@ final class ScreenshotTests: XCTestCase {
 
     /// Hearts on the sheet cards, the favourites row, and the mosaic sheets in the simple-pictures folder.
     func testFavourites() {
-        openMenu("menu-drawing")
+        openMenu("mode-free")
         let folder = app.buttons["folder-basic"]
         XCTAssertTrue(folder.waitForExistence(timeout: 10), "no folder card")
         folder.tap()
@@ -594,6 +582,26 @@ final class ScreenshotTests: XCTestCase {
         shot("70-scratch-done")
     }
 
+    /// Presses back until the home screen shows (its drawing folder card is there).
+    private func goHome() {
+        var tries = 0
+        while !app.buttons["menu-drawing"].exists && tries < 6 {
+            let back = app.buttons["back"].firstMatch
+            if !back.waitForExistence(timeout: 3) { break }
+            back.tap()
+            pause(0.5)
+            tries += 1
+        }
+    }
+
+    /// Home, then the drawing folder, then the gallery card.
+    private func openGallery() {
+        goHome()
+        openMenu("menu-drawing")
+        scrollTo(app.buttons["gallery"], in: app)
+        app.buttons["gallery"].tap()
+    }
+
     /// Taps a first-level home folder (drawing or tasks).
     private func openMenu(_ id: String) {
         let menu = app.buttons[id]
@@ -636,15 +644,12 @@ final class ScreenshotTests: XCTestCase {
     }
 
     private func openSheet(mode: String) -> XCUIElement {
-        // From the first level, open the drawing group first (a second sheet starts in the drawing group).
-        if !app.buttons["folder-basic"].waitForExistence(timeout: 2) { openMenu("menu-drawing") }
+        goHome() // a second sheet starts from wherever the last one ended
+        openMenu(mode)
         let theme = app.buttons["folder-basic"]
         XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()
         app.buttons["sheet-0"].tap()
-        let pick = app.buttons[mode]
-        XCTAssertTrue(pick.waitForExistence(timeout: 5), "no \(mode)")
-        pick.tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         sleep(4) // the area map is built in the background

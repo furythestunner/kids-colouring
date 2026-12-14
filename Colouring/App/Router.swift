@@ -7,12 +7,14 @@ enum ColouringRef: Hashable {
 }
 
 enum Route: Hashable {
-    /// A home folder: every sheet of every theme in the group.
-    case folder(ThemeGroup)
+    /// A game was picked on the home screen: the folders (simple pictures, characters) for that game.
+    case modeHome(GameMode)
+    /// A home folder: every sheet of every theme in the group, for the picked game.
+    case folder(ThemeGroup, GameMode)
     /// The theme folders of one brand (e.g. "Disney") inside the characters folder.
-    case family(String)
+    case family(String, GameMode)
     /// One theme's sheets, by theme id.
-    case theme(String)
+    case theme(String, GameMode)
     case menu(HomeSection)
     case gallery
     case colouring(ColouringRef)
