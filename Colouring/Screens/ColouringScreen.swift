@@ -75,7 +75,7 @@ struct ColouringBoard: View {
             if controller.showStickers {
                 stickerPanel
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: toolSide)
-                    .padding(leftHanded ? .trailing : .leading, 110)
+                    .padding(leftHanded ? .trailing : .leading, railWidth + 26)
             }
             if let word = controller.wordCard {
                 WordCard(word: word) { controller.wordDone() }
@@ -115,17 +115,29 @@ struct ColouringBoard: View {
 
     // MARK: Left: tools
 
+    /// More than 9 tools do not fit one column on the iPad: then they sit in two columns, like a tool shelf.
+    private var twoColumns: Bool { Tool.tools(for: controller.mode).count > 9 }
+    private var railWidth: CGFloat { twoColumns ? 150 : 84 }
+
     private var toolRail: some View {
         VStack(spacing: 1) {
-            ForEach(Tool.tools(for: controller.mode)) { tool in
-                toolButton(tool)
+            if twoColumns {
+                LazyVGrid(columns: [GridItem(.fixed(72), spacing: 4), GridItem(.fixed(72), spacing: 4)], spacing: 1) {
+                    ForEach(Tool.tools(for: controller.mode)) { tool in
+                        toolButton(tool)
+                    }
+                }
+            } else {
+                ForEach(Tool.tools(for: controller.mode)) { tool in
+                    toolButton(tool)
+                }
             }
             if !controller.mode.fillsByTap {
                 sizeButton
             }
             Spacer(minLength: 0)
         }
-        .frame(width: 84)
+        .frame(width: railWidth)
         .opacity(hideTools ? 0 : 1)
         .allowsHitTesting(!hideTools)
         .animation(.easeInOut(duration: 0.4), value: hideTools)
@@ -193,7 +205,6 @@ struct ColouringBoard: View {
                 .frame(width: 50, height: 50)
                 .overlay(Circle().stroke(selected ? Color.orange : Color.clear, lineWidth: 5))
                 .scaleEffect(selected ? 1.12 : 1)
-                // The chosen tool sticks out towards the sheet, like a crayon pulled from the box.
                 .animation(.spring(response: 0.25), value: selected)
                 .padding(.top, 4)
                 Caption(text: tool.label)
@@ -224,6 +235,29 @@ struct ColouringBoard: View {
                     .frame(width: 50, height: 50)
                 Text(controller.sticker).font(.system(size: 20)).offset(x: -4, y: -4)
             }
+        case .roller:
+            // A paint roller: the coloured roll on top, the handle going down.
+            VStack(spacing: 0) {
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(controller.colour)
+                    .frame(width: 30, height: 13)
+                    .shadow(color: .black.opacity(0.35), radius: 0.5)
+                Rectangle().fill(Color(white: 0.55)).frame(width: 3, height: 8)
+                Capsule().fill(Color(white: 0.4)).frame(width: 7, height: 10)
+            }
+        case .spray:
+            // A cloud of paint dots, thick in the middle.
+            ZStack {
+                ForEach(0..<14, id: \.self) { k in
+                    let angle = Double(k) * 2.4
+                    let d = Double(k % 4 + 1) * 3.4
+                    Circle()
+                        .fill(controller.colour)
+                        .frame(width: k < 4 ? 7 : 4.5, height: k < 4 ? 7 : 4.5)
+                        .offset(x: cos(angle) * d, y: sin(angle) * d)
+                }
+            }
+            .shadow(color: .black.opacity(0.35), radius: 0.5)
         case .pattern:
             PatternSwatch(index: controller.patternIndex, colour: controller.colour)
                 .frame(width: 32, height: 32)
