@@ -24,7 +24,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (a garland: a
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
   bucket (one tap fills an area, also in free colouring), eraser, stickers. The drawing modes show the 12 tools
-  in two columns. Tap fill also has the pattern tool (stripes, dots,
+  in two columns; the stamp brush and the stickers share a row, the bucket and the eraser are last. Tap fill also has the pattern tool (stripes, dots,
   checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half.
 - Voice (iPad's Hungarian voice, parent switch): says each dot's number, counts all dots again at the end
   (up to 15), colour names, pixel marks, numbers, letters and words. While drawing it never cuts a number
@@ -35,6 +35,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   switch and volume. The silent switch mutes all sound.
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
 - Colours: one colour button opens 24 swatches in rainbow rows of 6 (bright, light, dark, browns and greys).
+- The back button is always top right (left-handed mode: top left on the colouring screen, with the colours).
 - Also: undo, eraser, gallery (autosave), save to Photos, sounds. The gear opens the parent area straight away (no unlock sum, 2026-12-14).
 - Green check ("Kész") under the bin: saves and plays a random party (runner, parade, jumper, balloons,
   fireworks), emoji animals drawn in code. After the party the picture closes (back to the sheets).

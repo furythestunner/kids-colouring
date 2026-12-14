@@ -14,8 +14,6 @@ struct GalleryView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 16) {
-                RoundIconButton(symbol: "chevron.backward") { router.back() }
-                    .accessibilityIdentifier("back")
                 Spacer()
                 if !store.artworks.isEmpty {
                     if selecting {
@@ -37,6 +35,8 @@ struct GalleryView: View {
                         .accessibilityIdentifier("select")
                     }
                 }
+                RoundIconButton(symbol: "chevron.backward") { router.back() }
+                    .accessibilityIdentifier("back")
             }
             .padding(.horizontal, 28)
             .padding(.top, 20)

@@ -160,8 +160,6 @@ struct StickerBookView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 20) {
-                RoundIconButton(symbol: "chevron.backward") { router.back() }
-                    .accessibilityIdentifier("back")
                 Spacer()
                 Button { Speech.number(count) } label: {
                     HStack(spacing: 10) {
@@ -175,6 +173,8 @@ struct StickerBookView: View {
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityIdentifier("book-total")
+                RoundIconButton(symbol: "chevron.backward") { router.back() }
+                    .accessibilityIdentifier("back")
             }
             .padding(.horizontal, 28)
             .padding(.top, 20)
@@ -246,13 +246,6 @@ struct ScratchView: View {
         ZStack {
             AppBackground()
             HStack(spacing: 20) {
-                VStack {
-                    RoundIconButton(symbol: "chevron.backward") { router.back() }
-                        .accessibilityIdentifier("back")
-                    Spacer()
-                }
-                .frame(width: 84)
-
                 if let pick, let line = UIImage(contentsOfFile: pick.theme.url(for: pick.sheet.image).path)?.cgImage {
                     ScratchHost(lineArt: line) {
                         revealed = true
@@ -267,7 +260,9 @@ struct ScratchView: View {
                     Spacer()
                 }
 
-                VStack {
+                VStack(alignment: .trailing) {
+                    RoundIconButton(symbol: "chevron.backward") { router.back() }
+                        .accessibilityIdentifier("back")
                     Spacer()
                     if revealed {
                         RoundIconButton(symbol: "arrow.right", size: 90, fill: Color(red: 0.25, green: 0.72, blue: 0.35)) {

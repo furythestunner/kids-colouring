@@ -616,8 +616,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private func ribbon(_ a: CGPoint, _ b: CGPoint, width: CGFloat, colour: UIColor,
                         clip: (rect: CGRect, image: CGImage)?) {
         let ctx = surface.context
-        dirtyRect = dirtyRect.union(Self.segmentBox(a, b, width))
+        let box = Self.segmentBox(a, b, width)
+        dirtyRect = dirtyRect.union(box)
         ctx.saveGState()
+        // The small box first: without it, Quartz works over the whole area under the mask (lag in big areas).
+        ctx.clip(to: box)
         if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
         ctx.setBlendMode(.destinationOver) // under what is already painted: the ribbon never covers a sticker
         ctx.setLineWidth(width)
@@ -633,8 +636,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                        clip: (rect: CGRect, image: CGImage)?) {
         guard let image else { return }
         let ctx = surface.context
-        dirtyRect = dirtyRect.union(CGRect(x: p.x - size, y: p.y - size, width: size * 2, height: size * 2))
+        let box = CGRect(x: p.x - size, y: p.y - size, width: size * 2, height: size * 2)
+        dirtyRect = dirtyRect.union(box)
         ctx.saveGState()
+        ctx.clip(to: box)
         if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
         // The paint context is upside down (canvas y goes down): turn the picture back up.
         ctx.translateBy(x: p.x, y: p.y)
@@ -652,22 +657,32 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         dirtyRect = dirtyRect.union(box)
 
         ctx.saveGState()
-        if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
+        // The small box first: without it, Quartz works over the whole area under the mask (lag in big areas).
+        ctx.clip(to: box)
+        // Crayon and roller make their own mask (area and paper grain in one): two image masks on top of
+        // each other made the crayon lag on sheets with big areas.
+        let grainy = tool == .crayon || tool == .roller
+        if let clip, !grainy { ctx.clip(to: clip.rect, mask: clip.image) }
         ctx.setLineWidth(w)
         ctx.setLineCap(.round)
         ctx.setLineJoin(.round)
         switch tool {
         case .crayon:
-            if let mask = grainMask(for: box) {
+            if let mask = grainMask(for: box, inside: clip) {
                 ctx.clip(to: mask.rect, mask: mask.image)
+            } else if let clip {
+                ctx.clip(to: clip.rect, mask: clip.image)
             }
             ctx.setStrokeColor(color.withAlphaComponent(0.85).cgColor)
             strokeLine(ctx, a, b)
         case .roller:
             // Covering paint in a wide, flat band, with the roller's light spongy speckle on top.
+            ctx.saveGState()
+            if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
             ctx.setStrokeColor(color.cgColor)
             strokeLine(ctx, a, b)
-            if let mask = grainMask(for: box) {
+            ctx.restoreGState()
+            if let mask = grainMask(for: box, inside: clip) {
                 ctx.clip(to: mask.rect, mask: mask.image)
                 ctx.setStrokeColor(UIColor(white: 1, alpha: 0.16).cgColor)
                 strokeLine(ctx, a, b)
@@ -748,6 +763,28 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         guard !r.isNull, r.width >= 1, r.height >= 1 else { return nil }
         let crop = CGRect(x: r.minX, y: canvasSize.height - r.maxY, width: r.width, height: r.height)
         guard let image = grain.cropping(to: crop) else { return nil }
+        return (r, image)
+    }
+
+    /// The grain crop for a box, kept to one area: a single small mask, so a stroke never clips with
+    /// two image masks at once. No area: the plain grain crop.
+    private func grainMask(for box: CGRect, inside area: (rect: CGRect, image: CGImage)?) -> (rect: CGRect, image: CGImage)? {
+        guard let area else { return grainMask(for: box) }
+        guard let grain = grainMask(for: box.integral.intersection(area.rect)) else { return nil }
+        let r = grain.rect
+        let w = Int(r.width), h = Int(r.height)
+        guard let small = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                    space: CGColorSpaceCreateDeviceGray(),
+                                    bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
+        // Black (no paint) outside the area.
+        small.setFillColor(gray: 0, alpha: 1)
+        small.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        // This context is canvas space moved by r's corner. Both masks keep canvas row (maxY - 1) in
+        // their first row, so they line up here as they do in the paint context.
+        small.clip(to: area.rect.offsetBy(dx: -r.minX, dy: -r.minY), mask: area.image)
+        small.interpolationQuality = .none
+        small.draw(grain.image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        guard let image = small.makeImage() else { return nil }
         return (r, image)
     }
 

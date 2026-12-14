@@ -87,11 +87,12 @@ struct HomeView: View {
             .padding(.bottom, 40)
         }
         .background(AppBackground())
-        .overlay(alignment: .topLeading) {
+        .overlay(alignment: .topTrailing) {
             if section != nil {
                 RoundIconButton(symbol: "chevron.backward") { router.back() }
                     .accessibilityIdentifier("back")
-                    .padding(16)
+                    .padding(.horizontal, 28)
+                    .padding(.top, 20)
             }
         }
         .overlay(alignment: .bottomTrailing) {
