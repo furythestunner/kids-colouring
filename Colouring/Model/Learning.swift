@@ -269,10 +269,10 @@ enum Glyphs {
     }
 }
 
-// MARK: Sticker book
+// MARK: Done list
 
-/// Every finished thing (picture, pixel picture, traced digit or letter, scratch picture) earns one
-/// sticker in the book, once. The book shows them in numbered slots, for counting.
+/// What the child has finished, once each ("trace:A" = the letter A, shown as a tick in the learning lists).
+/// The name is from the old sticker book (removed 2026-12-14); the stored key stays, so ticks are kept.
 enum StickerBook {
     private static let key = "book.items"
 
@@ -294,13 +294,6 @@ enum StickerBook {
         let kept = list.filter { !$0.hasPrefix(prefix) }
         UserDefaults.standard.set(kept, forKey: key)
         return list.count - kept.count
-    }
-
-    /// The sticker in slot n (0-based): the same one every time.
-    static func emoji(_ slot: Int) -> String {
-        let all = ["🦄", "🐱", "🐶", "🦋", "🌈", "🐰", "🦊", "🐢", "🐝", "🌸", "🍓", "🐳", "🦁", "🐼",
-                   "🐸", "🌻", "🍦", "🚀", "🐞", "🦉", "🐧", "🐙", "🍉", "🌟", "🐬", "🦒", "🐨", "🍒"]
-        return all[slot % all.count]
     }
 }
 
