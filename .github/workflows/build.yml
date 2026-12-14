@@ -15,6 +15,15 @@ on:
         description: "Also run the simulator tour and save screenshots"
         type: boolean
         default: false
+      tests:
+        description: "Tour tests to run, comma separated (for example testDots,testLearning). Empty runs all. A release always runs all."
+        type: string
+        default: ""
+
+# A newer push on the same branch cancels the older run. Never on main: a release may wait for that build.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   XCODEGEN_URL: https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
@@ -64,7 +73,7 @@ jobs:
   screens:
     if: github.event_name == 'workflow_dispatch' && inputs.screens
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -86,12 +95,23 @@ jobs:
 
       - name: Run the tour
         shell: bash
+        env:
+          TESTS: ${{ inputs.tests }}
         run: |
           set -o pipefail
           mkdir -p screens
           export TEST_RUNNER_SCREENSHOT_DIR="$PWD/screens"
+          ONLY=()
+          IFS=',' read -ra NAMES <<< "$TESTS"
+          for n in "${NAMES[@]}"; do
+            n=$(echo "$n" | tr -d ' ')
+            [ -n "$n" ] && ONLY+=("-only-testing:ColouringUITests/ScreenshotTests/$n")
+          done
+          echo "Only: ${ONLY[*]:-all tests}"
           xcodebuild test -project Colouring.xcodeproj -scheme Colouring \
-            -destination "id=$UDID" CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || { grep -E "error|failed|Fail" test.log | head -n 60; tail -n 60 test.log; exit 1; }
+            -destination "id=$UDID" "${ONLY[@]}" \
+            -test-timeouts-enabled YES -maximum-test-execution-time-allowance 150 \
+            CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || { grep -E "error|failed|Fail" test.log | head -n 60; tail -n 60 test.log; exit 1; }
           grep -E "Test Case|passed|failed" test.log | tail -n 20
 
       - uses: actions/upload-artifact@v4
