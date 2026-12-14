@@ -24,6 +24,9 @@ What it does (numbers are at 2048 x 1536; the limits scale with the sheet):
   colours  every tappable area has a colour in theme.json "colours" (colour by number); a missing or partial map:
            LOOK, with the numbered areas picture from tools/colour_map.py as the next step. Colour points are
            moved along with a refit. Areas too small for a number badge: LOOK.
+  edges    a sheet cropped from a bigger picture has lines that run off its edge and stop: the fill leaks out
+           through the open skirt or hand into the paper. A straight line is drawn along the cut edge, only
+           where it closes a new tappable area. `edges` runs only this step on an existing, clean theme.
   files    thumbnail is 480 px, sheet file under 1.5 MB, ids are <theme>-NN and match the file names.
 Not possible on a flat picture: lines that overlap behind a shape. That is fixed in the SVG source
 (tools/draw_themes.py hides them); a downloaded sheet has no shapes to hide behind.
@@ -162,6 +165,77 @@ def erase(a: np.ndarray, ink: np.ndarray, mask: np.ndarray):
     gone = ndimage.binary_dilation(mask, structure=EIGHT, iterations=2) & (a < 200) | mask
     a[gone] = 0
     ink[gone] = False
+
+
+def cut_edges(ink: np.ndarray, thick: int, min_tap: int):
+    """Sheets cropped from a bigger picture: lines run to the edge of the drawing and stop, with no line
+    to close the shape (a skirt, a hand). The fill then runs out into the paper. Draws a straight line
+    along such an edge, but only where it closes off a new tappable area. Returns (added pixels, count)."""
+    ys, xs = np.where(ink)
+    if not len(xs):
+        return np.zeros_like(ink), 0
+    x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+    if x1 - x0 < 50 or y1 - y0 < 50:
+        return np.zeros_like(ink), 0
+    # The edge of the drawing as a closed walk: top, right, bottom, left.
+    pts = ([(x, y0, "t") for x in range(x0, x1 + 1)] + [(x1, y, "r") for y in range(y0 + 1, y1 + 1)]
+           + [(x, y1, "b") for x in range(x1 - 1, x0 - 1, -1)] + [(x0, y, "l") for y in range(y1 - 1, y0, -1)])
+    n = len(pts)
+    px = np.array([p[0] for p in pts]); py = np.array([p[1] for p in pts])
+    side = np.array([p[2] for p in pts])
+    # Ink on the edge: a pixel on the walk, or one of the 2 pixels inside it.
+    hit = np.zeros(n, bool)
+    for d in range(3):
+        xx = np.clip(px + np.where(side == "l", d, np.where(side == "r", -d, 0)), 0, ink.shape[1] - 1)
+        yy = np.clip(py + np.where(side == "t", d, np.where(side == "b", -d, 0)), 0, ink.shape[0] - 1)
+        hit |= ink[yy, xx]
+    # Runs of ink on the edge, joined over gaps under 2 line widths.
+    idx = np.where(hit)[0]
+    if len(idx) == 0:
+        return np.zeros_like(ink), 0
+    runs = []
+    for i in idx:
+        if runs and i - runs[-1][1] <= 2 * thick:
+            runs[-1][1] = i
+        else:
+            runs.append([i, i])
+    if len(runs) > 1 and runs[0][0] + n - runs[-1][1] <= 2 * thick:
+        runs[0][0] = runs[-1][0] - n
+        runs.pop()
+    # A side is cut when 2 or more lines end on it.
+    touched = [set(side[i % n] for i in range(r[0], r[1] + 1)) for r in runs]
+    cut = {k: sum(1 for t in touched if k in t) >= 2 for k in "trbl"}
+    added = np.zeros_like(ink)
+    done = 0
+    min_tap = max(min_tap, ink.size // 250)   # only a real part (a skirt), not a paw or a corner
+    base = tappable_count(ink, min_tap)
+    cur = ink
+    for k, r in enumerate(runs):
+        nxt = runs[(k + 1) % len(runs)]
+        a_, b_ = r[1], nxt[0] + (n if k + 1 == len(runs) else 0)
+        if b_ - a_ <= 2 * thick:
+            continue
+        walk = np.arange(a_, b_ + 1) % n
+        if not all(cut[c] for c in set(side[walk])):
+            continue
+        line = np.zeros_like(ink)
+        line[py[walk], px[walk]] = True
+        line = ndimage.binary_dilation(line, structure=disk(max(1, thick // 2)))
+        test = cur | line
+        got = tappable_count(test, min_tap)
+        if got > base:
+            base, cur = got, test
+            added |= line & ~ink
+            done += 1
+    return added, done
+
+
+def tappable_count(ink: np.ndarray, min_tap: int) -> int:
+    """Areas of at least min_tap px that do not touch the sheet border."""
+    labels, count, _ = regions(ink)
+    sizes = np.bincount(labels.ravel(), minlength=count + 1)
+    border = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+    return sum(1 for i in range(1, count + 1) if sizes[i] >= min_tap and i not in border)
 
 
 def process(img: Image.Image, target_line: float, fix: bool, colours: list | None, titles_fix: bool = False,
@@ -332,6 +406,15 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
         else:
             notes.append(f"lines {width:.1f} px, theme {target_line:.1f} px")
         ink = out_a > 128
+
+    # lines that run off the cut edge of the picture: close them, or the fill leaks into the paper
+    added, nclosed = cut_edges(ink, max(2, round(line_width(ink))), max(1, (w * h) // APP_MERGE_DIV))
+    if nclosed:
+        ink = ink | added
+        out_a = out_a.copy()
+        out_a[added] = 255
+        notes.append(f"{nclosed} cut edge(s) closed with a line (fill would leak)" if fix
+                     else f"{nclosed} cut edge(s) found (fill would leak)")
 
     # busy and tap size, on the final picture
     labels, count, _ = regions(ink)
@@ -524,9 +607,43 @@ def run(args):
     return 0
 
 
+def close_edges(args):
+    """Only the cut-edge step, on sheets that are already clean: writes a copy of the theme with the
+    closing lines added and nothing else changed. Colour points that land on a new line are dropped."""
+    folder = Path(args.theme)
+    data = json.loads((folder / "theme.json").read_text(encoding="utf-8"))
+    out = Path(args.out)
+    theme_out = out / data["id"]
+    theme_out.mkdir(parents=True, exist_ok=True)
+    for f in folder.iterdir():
+        if f.is_file() and f.name != "theme.json":
+            (theme_out / f.name).write_bytes(f.read_bytes())
+    changed = 0
+    for sh in data["sheets"]:
+        img = Image.open(folder / sh["image"]).convert("RGBA")
+        w, h = img.size
+        arr = np.array(img)
+        ink = arr[..., 3] > 128
+        added, n = cut_edges(ink, max(2, round(line_width(ink))), max(1, (w * h) // APP_MERGE_DIV))
+        print(f"{sh['id']}: {n} cut edge(s) closed")
+        if not n:
+            continue
+        changed += 1
+        arr[added] = (0, 0, 0, 255)
+        new = Image.fromarray(arr, "RGBA")
+        new.save(theme_out / sh["image"])
+        make_thumb(new).save(theme_out / sh["thumb"])
+        if sh.get("colours"):
+            sh["colours"] = [c for c in sh["colours"]
+                             if not added[min(h - 1, int(c["at"][1] * h)), min(w - 1, int(c["at"][0] * w))]]
+    (theme_out / "theme.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{changed} of {len(data['sheets'])} sheets changed")
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=["check", "fix"])
+    p.add_argument("cmd", choices=["check", "fix", "edges"])
     p.add_argument("--theme", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--titles", action="store_true", help="fix: also remove big title lettering (check the contact sheet)")
@@ -542,7 +659,7 @@ def main():
         parts = nums.split(",")
         boxes.setdefault(sid, []).append(tuple(float(v) for v in parts[:4]) + (len(parts) > 4 and parts[4] == "all",))
     args.erase = boxes
-    return run(args)
+    return close_edges(args) if args.cmd == "edges" else run(args)
 
 
 if __name__ == "__main__":

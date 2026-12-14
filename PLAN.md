@@ -100,7 +100,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   a real colour and writes the sheets and colour maps in one go. The app uses them for colour by number.
 - Sheet quality tool: `tools/sheet_quality.py check|fix --theme <theme folder> --out <folder>` checks every sheet of a
   theme with fixed rules (no AI, no tokens) and writes `report.md`, `report.json` and `contact.png`. It finds and
-  removes logos, captions and specks, fills tiny holes, closes small line gaps (fill leaks), refits canvas and margin,
+  removes logos, captions and specks, fills tiny holes, closes small line gaps (fill leaks), closes lines that run off the cut edge of a cropped sheet with a straight line (a skirt or hand open to the paper; `edges` runs only this step on a clean theme, for downloaded sheets, not drawn ones), refits canvas and margin,
   evens out line width, and flags missing colour maps, too many areas, file and thumbnail problems. `fix --titles` also
   removes big title lettering. Self-test: `tools/test_sheet_quality.py`. Run it on every new sheet before publishing.
 

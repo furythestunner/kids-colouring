@@ -71,5 +71,28 @@ def main():
         print("OK: self-test passed")
 
 
+def test_cut_edges():
+    """A dress cut off at the bottom of the picture: two walls and a middle line run down and stop on the edge.
+    The edge line must close the two panels."""
+    im = Image.new("L", (2048, 1536), 0)
+    d = ImageDraw.Draw(im)
+    d.line([900, 300, 1100, 300], fill=255, width=8)               # top of the dress
+    for x0, x1 in ((900, 780), (1000, 1000), (1100, 1220)):
+        d.line([x0, 300, x1, 1200], fill=255, width=8)             # two sides and a middle line
+    ink = np.array(im) > 128
+    ink[1201:, :] = False
+    before = sq.tappable_count(ink, 1000)
+    added, n = sq.cut_edges(ink, 8, 1000)
+    after = sq.tappable_count(ink | added, 1000)
+    assert n >= 1 and after > before, (n, before, after)
+    # A closed drawing gets no line.
+    closed = np.zeros_like(ink)
+    closed[200:400, 200:400] = True
+    closed[210:390, 210:390] = False
+    assert sq.cut_edges(closed, 10, 1000)[1] == 0
+    print("OK: cut-edge test passed")
+
+
 if __name__ == "__main__":
     main()
+    test_cut_edges()
