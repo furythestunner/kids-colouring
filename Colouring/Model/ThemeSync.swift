@@ -166,7 +166,7 @@ struct ThemeDownloader {
         do {
             let index = try JSONDecoder().decode(RemoteIndex.self, from: try await fetch("index.json"))
             var changed: [String] = []
-            for entry in index.themes where Self.localVersion(entry.id) < entry.version {
+            for entry in index.themes where !ThemeLibrary.retiredIDs.contains(entry.id) && Self.localVersion(entry.id) < entry.version {
                 try await download(entry)
                 changed.append(entry.name)
             }

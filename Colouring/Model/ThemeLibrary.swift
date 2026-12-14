@@ -36,7 +36,7 @@ enum ThemeGroup: String, Hashable {
     /// Cartoon and film characters, downloaded.
     case characters
 
-    private static let basicIDs: Set<String> = ["starter", "hazi", "vad", "allatok", "jarmuvek", "mesevilag", "tenger"]
+    private static let basicIDs: Set<String> = ["starter", "hazi", "vad"]
 
     init(manifest: ThemeManifest) {
         switch manifest.group {
@@ -87,7 +87,22 @@ final class ThemeLibrary: ObservableObject {
         return roots
     }
 
+    /// The old simple themes (hand-drawn Állatok, Tenger, Járművek, Mesevilág), retired 2026-12-14 for the
+    /// AI-made built-in themes. Their downloaded folders are deleted, and the sync never fetches them again.
+    static let retiredIDs: Set<String> = ["allatok", "jarmuvek", "mesevilag", "tenger"]
+
+    private static func removeRetired() {
+        let fm = FileManager.default
+        for id in retiredIDs {
+            for name in [id, ".tmp-\(id)"] {
+                let url = downloadedRoot.appendingPathComponent(name, isDirectory: true)
+                if fm.fileExists(atPath: url.path) { try? fm.removeItem(at: url) }
+            }
+        }
+    }
+
     func reload() {
+        Self.removeRetired()
         var found: [Theme] = []
         let decoder = JSONDecoder()
         for root in Self.roots() {

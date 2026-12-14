@@ -99,12 +99,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 ## Themes
 - About 20 sheets per theme. First: Elsa, Cars, Bluey, Paw Patrol, Winnie the Pooh, Mickey & Minnie,
   Disney Princesses, Toy Story, Lion King.
-- Two themes of original line art are built in, Háziállatok (20 sheets) and Vadállatok (17), made with FLUX (`tools/gen_sheets.py --backend cloudflare`, 2026-12-14); they replace the old starter sheets (works offline on first open). They have no colour map yet. Six more built-in themes are planned (tenger, járművek, gyümölcs, otthon, kert, mese), two a day because of the free daily limit. Character sheets: the
+- Two themes of original line art are built in, Háziállatok (20 sheets) and Vadállatok (17), made with FLUX (`tools/gen_sheets.py --backend cloudflare`, 2026-12-14); they replace the old starter sheets (works offline on first open). They have no colour map yet. Six more built-in themes are planned (ids viz, jarmu, gyumi, otthon, kert, mese; never the retired ids below), two a day because of the free daily limit. Character sheets: the
   user downloads them into inbox/<theme>/, tools/make_theme.py cleans them. Themes live in a private repo; the app downloads new
   themes itself on Wi-Fi.
 - Colour maps: tools/colour_map.py finds the same areas as the app on each sheet (`areas`, a numbered picture)
   and writes each sheet's real character colours into theme.json (`apply`, from tools/colour-maps/<theme>.json).
-  Done for Jégvarázs, Hercegnők and Bluey. The simple themes (Állatok, Tenger, Járművek, Mesevilág) are drawn in
+  Done for Jégvarázs, Hercegnők and Bluey. The old hand-drawn simple themes (Állatok, Tenger, Járművek, Mesevilág) are retired (2026-12-14, Balázs: only the AI-made sheets stay): the app deletes their downloaded folders at start and never fetches those ids again (`ThemeLibrary.retiredIDs`); they were drawn in
   tools/draw_themes.py (closed shapes filled white, so overlaps hide lines); tools/colour_simple.py gives each shape
   a real colour and writes the sheets and colour maps in one go. The app uses them for colour by number.
 - Sheet quality tool: `tools/sheet_quality.py check|fix --theme <theme folder> --out <folder>` checks every sheet of a
