@@ -16,6 +16,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Flow: theme, then picture, then one of 5 game icons (6 with the part game).
 - Game types: dot connect (dots made from each sheet's outline, default 1-10, parent can raise to 20),
   tap fill, colour by number, assisted colouring (paint stays in the area first touched), free colouring.
+  Very tiny areas (under about 32 x 32 px, like the gaps in a jewel) join their neighbours, so a finger can colour them.
 - Colour by number: big closed areas get a digit 1 to 3, 4 or 5 (more areas, more numbers); five numbered
   colours replace the colour button. A wrong number wiggles and the voice says the right one. When all are
   coloured: fanfare, then the normal tools.

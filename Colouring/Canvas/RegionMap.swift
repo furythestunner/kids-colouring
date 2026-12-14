@@ -6,6 +6,7 @@ import Foundation
 ///
 /// Every pixel gets an area number (0 = none). Line pixels join the nearest area, up to `reach`
 /// pixels deep, so paint goes under the soft edge of the lines and leaves no white rim.
+/// Very tiny areas join their neighbours (see `tinyShare`).
 final class RegionMap {
     let width: Int
     let height: Int
@@ -19,6 +20,10 @@ final class RegionMap {
         self.height = height
         self.labels = labels
     }
+
+    /// An open area smaller than 1/`tinyShare` of the sheet (about 32 x 32 px on a 2048 x 1536 sheet)
+    /// joins its neighbours: a finger cannot hit it.
+    static let tinyShare = 3000
 
     /// Slow (a few hundred ms on the iPad): call off the main thread.
     static func build(lineArt: CGImage, reach: Int = 8) -> RegionMap? {
@@ -67,18 +72,21 @@ final class RegionMap {
         gray = []
         wall = []
 
-        // 3. Number the open areas (4-connected flood fill).
+        // 3. Number the open areas (4-connected flood fill), counting each area's pixels.
         var labels = [Int32](repeating: 0, count: n)
         var next: Int32 = 0
+        var openSize: [Int] = [0]
         var stack: [Int32] = []
         stack.reserveCapacity(1 << 16)
         wide.withUnsafeBufferPointer { wl in
             labels.withUnsafeMutableBufferPointer { lb in
                 for start in 0..<n where wl[start] == 0 && lb[start] == 0 {
                     next += 1
+                    var count = 0
                     lb[start] = next
                     stack.append(Int32(start))
                     while let top = stack.popLast() {
+                        count += 1
                         let i = Int(top)
                         let x = i % w
                         if x > 0, wl[i - 1] == 0, lb[i - 1] == 0 { lb[i - 1] = next; stack.append(Int32(i - 1)) }
@@ -86,12 +94,31 @@ final class RegionMap {
                         if i >= w, wl[i - w] == 0, lb[i - w] == 0 { lb[i - w] = next; stack.append(Int32(i - w)) }
                         if i < n - w, wl[i + w] == 0, lb[i + w] == 0 { lb[i + w] = next; stack.append(Int32(i + w)) }
                     }
+                    openSize.append(count)
                 }
             }
         }
         guard next > 0 else { return nil }
 
-        // 4. Grow the areas into the lines, one pixel ring at a time.
+        // 3b. Very tiny areas (gaps in a jewel, ice patterns) are too small for a finger.
+        // They lose their own number here and join the neighbours that grow into them in step 4.
+        // A sheet with no area above the limit keeps all its areas.
+        let tinyLimit = n / tinyShare
+        let mergeTiny = openSize.dropFirst().contains { $0 >= tinyLimit }
+        var tiny = [Bool](repeating: false, count: n)
+        var ownLabel: [Int32] = []
+        if mergeTiny {
+            ownLabel = labels
+            labels.withUnsafeMutableBufferPointer { lb in
+                for i in 0..<n where lb[i] != 0 && openSize[Int(lb[i])] < tinyLimit {
+                    lb[i] = 0
+                    tiny[i] = true
+                }
+            }
+        }
+
+        // 4. Grow the areas into the lines, one pixel ring at a time; then on into the tiny
+        // areas until they are full.
         labels.withUnsafeMutableBufferPointer { lb in
             var frontier: [Int32] = []
             for i in 0..<n where lb[i] != 0 {
@@ -101,19 +128,26 @@ final class RegionMap {
                     frontier.append(Int32(i))
                 }
             }
-            for _ in 0..<reach where !frontier.isEmpty {
+            var ring = 0
+            while !frontier.isEmpty {
+                let onlyTiny = ring >= reach
                 var grown: [Int32] = []
                 grown.reserveCapacity(frontier.count)
                 for f in frontier {
                     let i = Int(f)
                     let x = i % w
                     let l = lb[i]
-                    if x > 0, lb[i - 1] == 0 { lb[i - 1] = l; grown.append(Int32(i - 1)) }
-                    if x < w - 1, lb[i + 1] == 0 { lb[i + 1] = l; grown.append(Int32(i + 1)) }
-                    if i >= w, lb[i - w] == 0 { lb[i - w] = l; grown.append(Int32(i - w)) }
-                    if i < n - w, lb[i + w] == 0 { lb[i + w] = l; grown.append(Int32(i + w)) }
+                    if x > 0, lb[i - 1] == 0, !onlyTiny || tiny[i - 1] { lb[i - 1] = l; grown.append(Int32(i - 1)) }
+                    if x < w - 1, lb[i + 1] == 0, !onlyTiny || tiny[i + 1] { lb[i + 1] = l; grown.append(Int32(i + 1)) }
+                    if i >= w, lb[i - w] == 0, !onlyTiny || tiny[i - w] { lb[i - w] = l; grown.append(Int32(i - w)) }
+                    if i < n - w, lb[i + w] == 0, !onlyTiny || tiny[i + w] { lb[i + w] = l; grown.append(Int32(i + w)) }
                 }
                 frontier = grown
+                ring += 1
+            }
+            // A tiny area no neighbour reached (closed in by a very thick line) keeps its own label.
+            if mergeTiny {
+                for i in 0..<n where tiny[i] && lb[i] == 0 { lb[i] = ownLabel[i] }
             }
         }
 
