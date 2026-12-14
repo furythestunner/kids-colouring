@@ -108,6 +108,13 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   removes logos, captions and specks, fills tiny holes, closes small line gaps (fill leaks), closes lines that run off the cut edge of a cropped sheet with a straight line in the sheet's barrier file (a skirt or hand open to the paper; `edges` runs only this step on a clean theme, for downloaded sheets, not drawn ones), refits canvas and margin,
   evens out line width, and flags missing colour maps, too many areas, file and thumbnail problems. `fix --titles` also
   removes big title lettering. Self-test: `tools/test_sheet_quality.py`. Run it on every new sheet before publishing.
+  Since 2026-12-14 it keeps detail: only pinholes under 25 px are filled (eyes and shine stay), a thin line is thickened by one step at most,
+  a solid black bar (footer strip) is removed, and a figure under 60% of the page is enlarged (at most 2.5x).
+- One command for a whole theme: `tools/sheet_standard.py --theme <folder> --out <folder> [--src <originals folder>]` runs
+  `sheet_quality.py fix`, then `tools/sheet_colours.py` (every area gets a colour: unnamed areas take the nearest named colour; a sheet with
+  no colour map gets one from its subject word, e.g. `hazi-01-kutya`, table SUBJECTS), then a final check. Writes before/ and after/ reports,
+  `colours.png` (every sheet painted with its map) and the finished theme in fixed/. With `--src` it also runs `tools/sheet_compare.py`:
+  each sheet against its original PDF, flags lost detail, thicker lines and solid blobs. Nothing is published by these tools.
 - Gemini sheet generator: `tools/gen_sheets.py --id <id> --name <name> --prompts <file> --work <folder>` makes kid-style line art
   from one idea per line (key in env `GEMINI_API_KEY`, never in git), builds a theme and runs the sheet quality tool; a
   sheet that needs a look is generated again (3 tries). No colour map yet and nothing is published (issue #44).

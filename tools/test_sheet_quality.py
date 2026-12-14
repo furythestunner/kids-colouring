@@ -93,6 +93,38 @@ def test_cut_edges():
     print("OK: cut-edge test passed")
 
 
+def test_colours_and_bar():
+    """A solid footer bar is removed; a sheet with one named area and two unnamed ones ends with every area coloured."""
+    import sheet_colours as sc
+    im = Image.new("L", (2048, 1536), 0)
+    d = ImageDraw.Draw(im)
+    d.rectangle([300, 200, 1700, 1000], outline=255, width=10)     # outer shape
+    d.line([1000, 200, 1000, 1000], fill=255, width=10)            # splits it into two areas
+    d.ellipse([500, 450, 700, 650], outline=255, width=10)         # an area inside the left one
+    d.rectangle([300, 1250, 1700, 1330], fill=255)                 # solid bar
+    rgba = np.zeros((1536, 2048, 4), np.uint8)
+    rgba[..., 3] = np.array(im)
+    with tempfile.TemporaryDirectory() as tmp:
+        theme = Path(tmp) / "t" / "demo"
+        theme.mkdir(parents=True)
+        Image.fromarray(rgba, "RGBA").save(theme / "demo-01.png")
+        sheet = {"id": "demo-01", "image": "demo-01.png", "thumb": "x.png",
+                 "colours": [{"at": [0.6, 0.4], "hex": "FF0000"}]}
+        (theme / "theme.json").write_text(json.dumps({"id": "demo", "name": "Demo", "sheets": [sheet]}))
+        sys.argv = ["x", "fix", "--theme", str(theme), "--out", str(Path(tmp) / "fix"), "--line", "10"]
+        sq.main()
+        fixed = Image.open(Path(tmp) / "fix" / "demo" / "demo-01.png")
+        a = np.array(fixed.split()[3]) > 128
+        assert a[int(0.9 * a.shape[0]):].sum() < 0.002 * a.size, "bar not removed"
+        sys.argv = ["x", "--theme", str(Path(tmp) / "fix" / "demo"), "--out", str(Path(tmp) / "col")]
+        sc.main()
+        out = json.loads((Path(tmp) / "col" / "demo" / "theme.json").read_text())["sheets"][0]["colours"]
+        assert len(out) >= 3, out
+        assert all(c["hex"] == "FF0000" for c in out), out   # unnamed areas take the nearest named colour
+    print("OK: colours and bar test passed")
+
+
 if __name__ == "__main__":
     main()
     test_cut_edges()
+    test_colours_and_bar()
