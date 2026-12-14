@@ -31,3 +31,13 @@ One-time setup, about 45 min. Source: the official AltStore Classic Windows guid
 - The signature lasts 7 days. AltStore renews it by itself when the iPad and the PC (AltServer running) are on the
   same Wi-Fi.
 - Free Apple ID limit: 3 sideloaded apps on the iPad. AltStore counts as one, Színező as the second.
+
+## Releases (GitHub, one-time token)
+A release is built in the cloud: `.github/workflows/release.yml` runs after a green build on `main` and publishes to the
+feed. It needs the secret `RELEASES_TOKEN`: a fine-grained token with "Contents: Read and write" on
+`furythestunner/kids-colouring-releases`.
+1. github.com > your photo > Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token.
+2. Repository access: Only select repositories > kids-colouring-releases. Permissions > Contents: Read and write.
+3. Copy the token. In `kids-colouring`: Settings > Secrets and variables > Actions > New repository secret.
+4. Name: RELEASES_TOKEN. Paste the token. Add secret.
+By hand: Actions > Publish release > Run workflow > the run id of a green build on `main`.

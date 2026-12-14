@@ -9,10 +9,20 @@ on:
       - "Resources/**"
       - "project.yml"
       - ".github/workflows/build.yml"
+  # Branches: a pull request builds (1 to 2 min) and runs one smoke test.
+  # The label "screens" on a pull request runs the full screenshot tour.
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - "Colouring/**"
+      - "ColouringUITests/**"
+      - "Resources/**"
+      - "project.yml"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
     inputs:
       screens:
-        description: "Also run the simulator tour and save screenshots"
+        description: "Run the full simulator tour (all tests, or the ones named below) and save screenshots. Off: only the smoke test"
         type: boolean
         default: false
       tests:
@@ -30,6 +40,7 @@ env:
 
 jobs:
   build:
+    if: github.event.action != 'labeled'
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -70,8 +81,10 @@ jobs:
           path: Colouring-${{ github.run_number }}.ipa
           retention-days: 30
 
+  # Main push: the full tour (a release waits for it). Pull request or dispatch: the smoke test,
+  # or the full tour when the label "screens" is set or "screens" is ticked.
   screens:
-    if: github.event_name == 'workflow_dispatch' && inputs.screens
+    if: github.event.action != 'labeled' || github.event.label.name == 'screens'
     runs-on: macos-15
     timeout-minutes: 25
     steps:
@@ -96,9 +109,11 @@ jobs:
       - name: Run the tour
         shell: bash
         env:
+          FULL: ${{ github.ref == 'refs/heads/main' || inputs.screens || github.event.label.name == 'screens' || contains(github.event.pull_request.labels.*.name, 'screens') }}
           TESTS: ${{ inputs.tests }}
         run: |
           set -o pipefail
+          if [ "$FULL" != "true" ]; then TESTS="testBarrier"; echo "Smoke test only"; fi
           mkdir -p screens
           export TEST_RUNNER_SCREENSHOT_DIR="$PWD/screens"
           ONLY=()

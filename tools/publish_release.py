@@ -1,6 +1,7 @@
 """Publishes a built .ipa to the public AltStore feed (kids-colouring-releases).
 
-Run: uv run python -I tools/publish_release.py --ipa dist/Colouring-5.ipa [--notes "What changed"]
+Run: uv run python -I tools/publish_release.py --ipa dist/Colouring-5.ipa [--notes "What changed"] [--skip-existing]
+In GitHub Actions: .github/workflows/release.yml runs it after a green build on main.
 
 1. Reads version, build and privacy keys from the app's Info.plist inside the .ipa.
 2. Creates a GitHub release v<version>-<build> in the releases repo with the .ipa attached.
@@ -10,6 +11,7 @@ The .ipa must hold no private themes: the script refuses one with a Themes folde
 import argparse
 import datetime as dt
 import json
+import os
 import plistlib
 import subprocess
 import zipfile
@@ -17,7 +19,8 @@ from pathlib import Path
 
 REPO = "furythestunner/kids-colouring-releases"
 HERE = Path(__file__).resolve().parent.parent
-CLONE = HERE.parent / "kids-colouring-releases"
+# In GitHub Actions the workflow clones the releases repo and sets RELEASES_CLONE.
+CLONE = Path(os.environ.get("RELEASES_CLONE") or HERE.parent / "kids-colouring-releases")
 ALLOWED_THEMES = {"starter", "starter-mozaik"}  # starter-mozaik: made from the built-in starter sheets by tools/mosaic.py
 
 
@@ -43,10 +46,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ipa", required=True, type=Path)
     ap.add_argument("--notes", default="")
+    ap.add_argument("--skip-existing", action="store_true",
+                    help="Do nothing when the feed already has this build or a newer one (no duplicate publish)")
     args = ap.parse_args()
 
     ipa = args.ipa.resolve()
     version, build, min_os, privacy = read_ipa(ipa)
+    if args.skip_existing:
+        known = json.loads((CLONE / "apps.json").read_text(encoding="utf-8"))["apps"][0]["versions"]
+        newest = max((int(v["buildVersion"]) for v in known), default=0)
+        if int(build) <= newest:
+            print(f"Skipping build {build}: the feed already has build {newest}.")
+            return
     tag = f"v{version}-{build}"
     asset = f"Szinezo-{version}-{build}.ipa"
     staged = CLONE / asset
