@@ -43,7 +43,7 @@ struct ColouringBoard: View {
     @EnvironmentObject private var router: Router
     /// Left-handed: the tools go to the right side, the colour and undo to the left.
     @AppStorage("hand.left") private var leftHanded = false
-    @AppStorage("voice.drawing") private var drawingVoice = true
+    @AppStorage("audio.muted") private var muted = false
 
     /// Where the tool panel opens: next to the tool rail.
     private var toolSide: Alignment { leftHanded ? .trailing : .leading }
@@ -333,18 +333,19 @@ struct ColouringBoard: View {
             .accessibilityIdentifier("back")
     }
 
-    /// Speaker: numbers and colour names aloud while drawing, on or off with one tap.
+    /// Speaker: music, sound effects and the voice, all on or all off with one tap. Remembered.
     private var speakerButton: some View {
         Button {
-            drawingVoice.toggle()
-            if !drawingVoice { Speech.stop() }
-            Sound.tap.play()
+            muted.toggle()
+            if muted { Speech.stop() }
+            Music.settingsChanged()
+            Sound.tap.play() // silent when muted
         } label: {
-            Image(systemName: drawingVoice ? "speaker.wave.2.fill" : "speaker.slash.fill")
+            Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                 .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(drawingVoice ? Color.white : Color.gray)
+                .foregroundStyle(muted ? Color.gray : Color.white)
                 .frame(width: 48, height: 48)
-                .background(Circle().fill(drawingVoice ? Color.blue : Color.white))
+                .background(Circle().fill(muted ? Color.white : Color.blue))
                 .shadow(color: .black.opacity(0.12), radius: 2, y: 2)
         }
         .buttonStyle(.plain)

@@ -6,7 +6,10 @@ import AVFoundation
 enum Sound: String {
     case tap, colour, undo, fill, erase, clear, twinkle, sticker, pop, fanfare
 
-    static var isOn: Bool { UserDefaults.standard.object(forKey: "sound.on") as? Bool ?? true }
+    /// The speaker button on the drawing screen: mutes effects, music and the drawing voice ("audio.muted").
+    static var muted: Bool { UserDefaults.standard.bool(forKey: "audio.muted") }
+
+    static var isOn: Bool { !muted && (UserDefaults.standard.object(forKey: "sound.on") as? Bool ?? true) }
 
     func play() { SoundBank.shared.play(rawValue) }
 

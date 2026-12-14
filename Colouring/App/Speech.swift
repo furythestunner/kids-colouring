@@ -9,9 +9,9 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
 
     static var isOn: Bool { UserDefaults.standard.object(forKey: "voice.on") as? Bool ?? true }
 
-    /// The speaker button on the drawing screen: numbers and colour names while drawing ("voice.drawing").
+    /// The speaker button on the drawing screen mutes everything ("audio.muted"); this is its voice part.
     /// Learning screens (tracing, word card) do not use it.
-    static var drawingOn: Bool { UserDefaults.standard.object(forKey: "voice.drawing") as? Bool ?? true }
+    static var drawingOn: Bool { !Sound.muted }
 
     private let synth = AVSpeechSynthesizer()
     private let voice: AVSpeechSynthesisVoice?
@@ -102,52 +102,69 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
     }
 }
 
-/// Quiet background music: original loops made by tools/make_music.py.
-/// The parent turns it on or off and sets the volume ("music.on", "music.volume").
+/// Quiet background music: five original songs (about 2 minutes each) made by tools/make_music.py.
+/// They play one after the other. Each start of the app begins with the next song.
+/// The parent turns it on or off and sets the volume ("music.on", "music.volume"); the speaker button on the
+/// drawing screen mutes music, sound effects and the drawing voice at once ("audio.muted").
 /// It goes quieter while the voice speaks, and stops when the app goes to the background.
 enum Music {
     private static var player: AVAudioPlayer?
-    private static var track = UserDefaults.standard.integer(forKey: "music.track")
-    private static let tracks = ["music1", "music2", "music3"]
+    private static let tracks = ["music1", "music2", "music3", "music4", "music5"]
+    private static var current = UserDefaults.standard.integer(forKey: "music.track")
+    private static var loader = Loader()
 
-    static var isOn: Bool { UserDefaults.standard.object(forKey: "music.on") as? Bool ?? true }
+    static var isOn: Bool {
+        !Sound.muted && (UserDefaults.standard.object(forKey: "music.on") as? Bool ?? true)
+    }
     static var volume: Float { Float(UserDefaults.standard.object(forKey: "music.volume") as? Double ?? 0.18) }
 
-    /// Starts the music if it is on and not already playing. Each start of the app plays the next tune.
+    /// Starts the music if it is on and not already playing.
     static func start() {
         guard isOn else {
-            stop()
+            Sound.muted ? pause() : stop()
             return
         }
         if let player, player.isPlaying { return }
         if player == nil {
             _ = SoundBank.shared
-            let name = tracks[track % tracks.count]
-            track += 1
-            UserDefaults.standard.set(track, forKey: "music.track")
-            guard let url = Bundle.main.url(forResource: name, withExtension: "wav"),
-                  let p = try? AVAudioPlayer(contentsOf: url) else { return }
-            p.numberOfLoops = -1
-            p.prepareToPlay()
-            player = p
+            load(tracks[current % tracks.count])
+            current += 1
+            UserDefaults.standard.set(current, forKey: "music.track")
         }
         player?.volume = 0
         player?.play()
         player?.setVolume(volume, fadeDuration: 2)
     }
 
+    private static func load(_ name: String) {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
+              let p = try? AVAudioPlayer(contentsOf: url) else { return }
+        p.delegate = loader
+        p.prepareToPlay()
+        player = p
+    }
+
+    /// The song ended: the next one starts.
+    fileprivate static func songEnded() {
+        player = nil
+        start()
+    }
+
     static func stop() {
+        player?.delegate = nil
         player?.stop()
         player = nil
     }
 
     static func pause() { player?.pause() }
 
-    /// Applies a new on/off or volume from the parent area.
+    /// Applies a new on/off, mute or volume (parent area, speaker button).
     static func settingsChanged() {
         if isOn {
             start()
             player?.setVolume(volume, fadeDuration: 0.3)
+        } else if Sound.muted {
+            pause()
         } else {
             stop()
         }
@@ -157,5 +174,11 @@ enum Music {
     static func duck(_ on: Bool) {
         guard let player, player.isPlaying else { return }
         player.setVolume(on ? volume * 0.3 : volume, fadeDuration: 0.25)
+    }
+
+    private final class Loader: NSObject, AVAudioPlayerDelegate {
+        func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+            DispatchQueue.main.async { Music.songEnded() }
+        }
     }
 }
