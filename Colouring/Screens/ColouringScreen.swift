@@ -226,6 +226,7 @@ struct ColouringBoard: View {
                 .padding(.top, 4)
                 Caption(text: tool.label)
             }
+            .background(ToolSelectionFrame(selected: selected))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("tool-\(tool.rawValue)")
