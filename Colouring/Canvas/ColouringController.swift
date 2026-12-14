@@ -133,7 +133,7 @@ final class ColouringController: ObservableObject {
     /// Colour by number: the child picks a number; the voice says it.
     func pickNumber(_ n: Int) {
         Sound.colour.play()
-        Speech.number(n)
+        Speech.cueNumber(n)
         numberPick = n
         canvas.numberPick = n
         canvas.color = NumberPalette.uiColors[n - 1]
@@ -158,7 +158,7 @@ final class ColouringController: ObservableObject {
 
     func pickColour(_ index: Int) {
         Sound.colour.play()
-        Speech.say(Palette.names[index])
+        Speech.cue(Palette.names[index])
         colourIndex = index
         canvas.color = Palette.uiColors[index]
         showColours = false
