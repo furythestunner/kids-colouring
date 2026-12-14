@@ -1413,6 +1413,28 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             guard label != 0, label != background, hexOfLabel[label] == nil else { continue }
             hexOfLabel[label] = hex
         }
+        // A big area the map does not name (a dress the old map took for paper, now closed by the sheet's
+        // barrier) gets the colour of the nearest named point: neighbouring parts mostly share a colour.
+        let named: [(p: CGPoint, hex: UInt32)] = colourMap.compactMap { entry in
+            guard entry.at.count == 2, let hex = UInt32(entry.hex, radix: 16) else { return nil }
+            let p = CGPoint(x: CGFloat(entry.at[0]) * CGFloat(map.width), y: CGFloat(entry.at[1]) * CGFloat(map.height))
+            let label = map.label(at: p)
+            return label != 0 && label != background ? (p, hex) : nil
+        }
+        if !named.isEmpty {
+            let bigPixels = Int32(map.width * map.height / 100)
+            var unnamed = Set<Int32>()
+            for l in 1..<map.pixelCount.count where Int32(l) != background && hexOfLabel[Int32(l)] == nil
+                && map.pixelCount[l] >= bigPixels { unnamed.insert(Int32(l)) }
+            if !unnamed.isEmpty {
+                for spot in map.numberSpots(minRoom: 12, limit: 20, labels: unnamed, minPixels: 0) {
+                    let nearest = named.min {
+                        hypot($0.p.x - spot.point.x, $0.p.y - spot.point.y) < hypot($1.p.x - spot.point.x, $1.p.y - spot.point.y)
+                    }
+                    if let nearest { hexOfLabel[spot.label] = nearest.hex }
+                }
+            }
+        }
         // Distinct colours, biggest total area first; the first 8 get a number.
         var pixelsOfHex: [UInt32: Int] = [:]
         for (label, hex) in hexOfLabel {
