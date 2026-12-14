@@ -37,7 +37,7 @@ class Sheet:
         self.raw(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"{self._fill(fill)}/>')
 
     def rect(self, x, y, w, h, rx=0):
-        self.raw(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/>')
+        self.raw(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"{self._fill(False)}/>')
 
     def path(self, d, fill=False):
         closed = fill or "Z" in d
