@@ -491,6 +491,7 @@ final class ScreenshotTests: XCTestCase {
             guard points.count >= 2 else { break }
             var i = 0
             while i + 1 < points.count {
+                guard board.exists else { break } // the stroke can finish early and swap the board for the reward
                 let j = min(i + 2, points.count - 1)
                 board.coordinate(withNormalizedOffset: points[i])
                     .press(forDuration: 0.02, thenDragTo: board.coordinate(withNormalizedOffset: points[j]))
