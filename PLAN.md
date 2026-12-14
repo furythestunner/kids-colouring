@@ -26,9 +26,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   colouring), eraser, stickers. The drawing modes show the 12 tools in two columns. Tap fill also has the pattern tool (stripes, dots,
   checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half.
 - Voice (iPad's Hungarian voice, parent switch): says each dot's number, counts all dots again at the end
-  (up to 15), colour names, pixel marks, numbers, letters and words. Stuck for 9 s: the next dot or number hops
-  and is said aloud.
-- Background music: 3 original loops (tools/make_music.py), quiet, quieter while the voice speaks; parent
+  (up to 15), colour names, pixel marks, numbers, letters and words. While drawing it never cuts a number
+  off, at most one waits, and the same word is not repeated within 2 s; a speaker button under "back" turns
+  the drawing voice off. Stuck for 12 s: the next dot or number hops once, silently.
+- Background music: 3 original cheerful songs (tools/make_music.py: a repeating melody, bouncy bass, plucks,
+  shaker), quiet, quieter while the voice speaks; parent
   switch and volume. The silent switch mutes all sound.
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
 - Colours: one colour button opens 24 swatches in rainbow rows of 6 (bright, light, dark, browns and greys).
@@ -37,22 +39,22 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   fireworks), emoji animals drawn in code. After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
-- Home screen of folders, each with a small title: simple pictures, numbers, letters, characters (themes not
-  in the basic list, or theme.json "group"), pixel, blank paper, scratch picture, sticker book, finished
-  drawings. A theme folder opens all its themes' sheets in one list.
+- Home screen: two big folders, Rajzolás (simple pictures, characters (themes not in the basic list, or
+  theme.json "group"), blank paper, scratch picture, finished drawings) and Feladatok (numbers, letters,
+  pixel, sticker book). Each folder has a small title. A theme folder opens all its themes' sheets in one list.
 - Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow).
   A digit then asks to count that many things (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one.
 - Sticker book: every finished picture, pixel picture, traced digit or letter and scratch picture adds one
   sticker in a numbered slot; tapping a slot says its number.
 - Blank paper: white, black, blue, pink or yellow paper for free drawing. Scratch picture: rub off a night
-  sky to find a simple sheet in rainbow colours.
+  sky with a thin scratch (it takes a while) to find a simple sheet in rainbow colours.
 - Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
-  left-handed layout (tools on the right).
+  left-handed layout (tools on the right), reset of the traced numbers and letters (their stickers go too).
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).
   Tap or swipe the matching squares; a wrong shape only wiggles. 12 original pictures, progress kept.
   Shaded group: 8 animals with 5, 8 or 12 colours (12 shapes), grids up to 18 wide that follow the outline.
-  Two fingers zoom (up to 4x) and move the grid; one finger colours; a blue button resets the zoom.
+  Two fingers zoom (up to 4x; zoomed, the grid fills the whole space between the side buttons) and move it; one finger colours; a blue button resets the zoom.
   The list shows each picture faded in its colours, so the child sees what it becomes.
 - Part game (fifth game icon, simple sheets only: 2+ parts, at most 16 closed areas): the app splits the
   sheet into its closed areas, zooms to one part at a time (highest big part first, then its neighbours),
@@ -64,6 +66,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - A starter theme of original line art is built in (works offline on first open). Character sheets: the
   user downloads them into inbox/<theme>/, tools/make_theme.py cleans them. Themes live in a private repo; the app downloads new
   themes itself on Wi-Fi.
+- Colour maps: tools/colour_map.py finds the same areas as the app on each sheet (`areas`, a numbered picture)
+  and writes each sheet's real character colours into theme.json (`apply`, from tools/colour-maps/<theme>.json).
+  Done for Jégvarázs, Hercegnők and Bluey. The app uses them for colour by number in a later change (#8).
 
 ## Odd cases
 - Download fails: keep current themes, retry next open, no message to the child.

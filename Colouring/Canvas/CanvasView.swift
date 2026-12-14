@@ -76,7 +76,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var bristles: [(path: CGMutablePath, offset: CGFloat, shade: CGFloat, width: CGFloat)] = []
     private var bristleNormal = CGPoint(x: 0, y: 1)
     /// When the finger last touched the sheet, for the "stuck?" hint.
-    private var lastTouch = CACurrentMediaTime()
+    private var lastTouch = CACurrentMediaTime() { didSet { hintShown = false } }
+    private var hintShown = false
 
     // Touch and zoom state
     private var strokeTouch: UITouch?
@@ -286,8 +287,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         if paintNeedsRefresh { refreshPaint() }
         let now = CACurrentMediaTime()
         twinkles.update(points: glitterPoints, now: now)
-        if (dotsActive || numbersActive), strokeTouch == nil, now - lastTouch > 9 {
-            lastTouch = now
+        // One silent hop after 12 s of no touch; it does not repeat until the child touches again.
+        if (dotsActive || numbersActive), strokeTouch == nil, !hintShown, now - lastTouch > 12 {
+            hintShown = true
             giveHint()
         }
     }
@@ -914,7 +916,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         updateDotStyles()
         burst(at: dots[i], rainbow: true)
         Sound.dot(i % 20)
-        Speech.number(i + 1) // the dot's number, aloud
+        Speech.cueNumber(i + 1) // the dot's number, aloud
         if reached == dots.count {
             if parts.isEmpty { countThenFinish() } else { partDone() }
         }
@@ -924,23 +926,34 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// Long rows (over 15 dots) and a muted voice skip the counting.
     private func countThenFinish() {
         let count = dots.count
-        guard count <= 15, Speech.isOn else {
+        guard count <= 15, Speech.isOn, Speech.drawingOn else {
             finishDots(animated: true)
             return
         }
         rubberBand.path = nil
-        let step = 0.62
-        for k in 0..<count {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7 + step * Double(k)) { [weak self] in
-                guard let self, self.dotsActive, k < self.dotLayers.count else { return }
-                self.hop(self.dotLayers[k], by: 1.7)
-                Speech.number(k + 1)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in self?.countDot(0) }
+    }
+
+    /// One dot of the recount: it hops and its number is said; the next one waits for the word to end.
+    private func countDot(_ k: Int) {
+        guard dotsActive else { return }
+        guard k < dots.count, k < dotLayers.count else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                guard let self, self.dotsActive else { return }
+                self.finishDots(animated: true)
             }
+            return
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9 + step * Double(count)) { [weak self] in
-            guard let self, self.dotsActive else { return }
-            self.finishDots(animated: true)
+        hop(dotLayers[k], by: 1.7)
+        var moved = false
+        let next = { [weak self] in
+            guard !moved else { return }
+            moved = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self?.countDot(k + 1) }
         }
+        Speech.say(Speech.word(for: k + 1), interrupt: false) { next() }
+        // Safety: if the voice never reports back, the count still goes on.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { next() }
     }
 
     private func hop(_ layer: CALayer, by scale: CGFloat) {
@@ -952,14 +965,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         layer.add(pop, forKey: "hop")
     }
 
-    /// Nothing touched for a while: the next dot (or a number to colour) hops, and the voice says it.
+    /// Nothing touched for a while: the next dot (or a number to colour) hops once, without the voice.
     private func giveHint() {
         if dotsActive, reached > 0, reached < dots.count, reached < dotLayers.count {
             hop(dotLayers[reached], by: 2.0)
-            Speech.number(reached + 1)
         } else if numbersActive, let spot = numberTargets.first(where: { $0.number == numberPick }) ?? numberTargets.first {
             hop(spot.layer, by: 1.8)
-            Speech.number(spot.number)
         }
     }
 
@@ -1211,7 +1222,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         wiggle.values = [0, 0.25, -0.25, 0.18, -0.18, 0]
         wiggle.duration = 0.45
         target.layer.add(wiggle, forKey: "wiggle")
-        Speech.number(target.number)
+        Speech.cueNumber(target.number)
         return true
     }
 
@@ -1219,7 +1230,6 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private func numberFilled(area: Int32) {
         guard numbersActive, let i = numberTargets.firstIndex(where: { $0.label == area }) else { return }
         let target = numberTargets.remove(at: i)
-        Speech.number(target.number)
         let l = target.layer
         CATransaction.begin()
         CATransaction.setCompletionBlock { l.removeFromSuperlayer() }

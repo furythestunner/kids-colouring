@@ -43,6 +43,7 @@ struct ColouringBoard: View {
     @EnvironmentObject private var router: Router
     /// Left-handed: the tools go to the right side, the colour and undo to the left.
     @AppStorage("hand.left") private var leftHanded = false
+    @AppStorage("voice.drawing") private var drawingVoice = true
 
     /// Where the tool panel opens: next to the tool rail.
     private var toolSide: Alignment { leftHanded ? .trailing : .leading }
@@ -205,7 +206,6 @@ struct ColouringBoard: View {
                 .overlay(Circle().stroke(selected ? Color.orange : Color.clear, lineWidth: 5))
                 .scaleEffect(selected ? 1.12 : 1)
                 // The chosen tool sticks out towards the sheet, like a crayon pulled from the box.
-                .offset(x: selected && !twoColumns ? (leftHanded ? -12 : 12) : 0)
                 .animation(.spring(response: 0.25), value: selected)
                 .padding(.top, 4)
                 Caption(text: tool.label)
@@ -277,6 +277,21 @@ struct ColouringBoard: View {
         VStack(spacing: 18) {
             RoundIconButton(symbol: "chevron.backward") { router.back() }
                 .accessibilityIdentifier("back")
+            // Speaker: numbers and colour names aloud while drawing, on or off with one tap.
+            Button {
+                drawingVoice.toggle()
+                if !drawingVoice { Speech.stop() }
+                Sound.tap.play()
+            } label: {
+                Image(systemName: drawingVoice ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(drawingVoice ? Color.white : Color.gray)
+                    .frame(width: 48, height: 48)
+                    .background(Circle().fill(drawingVoice ? Color.blue : Color.white))
+                    .shadow(color: .black.opacity(0.12), radius: 2, y: 2)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("drawing-voice")
             if !controller.numbersActive {
             VStack(spacing: 2) {
                 RoundIconButton(symbol: "trash.fill", size: 60, fill: Color(red: 0.95, green: 0.45, blue: 0.45)) {
