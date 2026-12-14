@@ -21,3 +21,6 @@ Rulings on this project, with the date. A ruling that replaces an earlier one ed
 - 🟢 2026-12-13: Colour by number: every area big enough to tap gets a number (Olaf's nose does); the child can
   zoom in. Only the very tiny areas fill by themselves with their real colour when the picture is done. A number
   whose areas are all filled leaves the number column. Why: Balázs's test on the iPad, Olaf sheet.
+- 🟢 2026-12-14: Colour by number: while numbers are left, only open numbered areas take paint; finished areas and
+  areas without a number (the paper) cannot be coloured. Why: on the iPad (Moana) the child painted over done
+  areas and the whole background.
