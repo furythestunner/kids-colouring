@@ -434,6 +434,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         mirrorPath = CGMutablePath()
         mirrorPath.move(to: mirrored(p))
         bristles = []
+        bristleNormal = CGPoint(x: 0, y: 1)
         if tool == .brush {
             // 9 bristles across the brush, each a little lighter or darker than the paint.
             for k in 0..<9 {
@@ -627,7 +628,6 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             strokeLine(ctx, a, b)
         case .roller:
             // Covering paint in a wide, flat band, with the roller's light spongy speckle on top.
-            ctx.setLineCap(.square)
             ctx.setStrokeColor(color.cgColor)
             strokeLine(ctx, a, b)
             if let mask = grainMask(for: box) {
