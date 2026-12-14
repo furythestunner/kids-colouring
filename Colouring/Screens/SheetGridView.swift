@@ -93,7 +93,7 @@ struct SheetGridView: View {
     }
 }
 
-/// Big game icons: four for every sheet, a fifth (part game) on simple sheets.
+/// Big game icons: six for every sheet, a seventh (part game) on simple sheets.
 struct ModePicker: View {
     let modes: [GameMode]
     let onPick: (GameMode) -> Void
@@ -102,10 +102,10 @@ struct ModePicker: View {
     var body: some View {
         ZStack {
             Color.black.opacity(0.3).ignoresSafeArea().onTapGesture(perform: onClose)
-            HStack(spacing: modes.count > 4 ? 20 : 28) {
+            HStack(spacing: modes.count > 6 ? 14 : modes.count > 4 ? 20 : 28) {
                 ForEach(modes, id: \.self) { mode in
                     VStack(spacing: 8) {
-                        RoundIconButton(symbol: mode.symbol, size: modes.count > 4 ? 110 : 130,
+                        RoundIconButton(symbol: mode.symbol, size: modes.count > 6 ? 100 : modes.count > 4 ? 110 : 130,
                                         fill: mode == .parts ? Color(red: 0.25, green: 0.6, blue: 0.95) : .purple) {
                             onPick(mode)
                         }

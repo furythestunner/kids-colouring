@@ -40,6 +40,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private let paperLayer = CALayer()
     private let paintLayer = CALayer()
     private let lineArtLayer = CALayer()
+    /// Trace the picture: a second copy of the line art, cut into dots, over the faint lines.
+    private let traceDotsLayer = CALayer()
     private let stickerLayer = CALayer()
     private let twinkles = TwinkleField()
     private let emitter = CAEmitterLayer()
@@ -180,6 +182,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         paintLayer.contentsGravity = .resize
         lineArtLayer.contentsGravity = .resize
         lineArtLayer.contents = lineArt
+        if mode == .trace { setupTraceDots(lineArt: lineArt, bounds: bounds) }
         // Mirror drawing: dashed lines through the middle show where the copies meet.
         mirrorLine.frame = bounds
         mirrorLine.strokeColor = UIColor.systemPurple.withAlphaComponent(0.35).cgColor
@@ -191,6 +194,35 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         emitter.renderMode = .unordered
         emitter.birthRate = 0
         layer.addSublayer(container)
+    }
+
+    /// Trace the picture: the lines show faint grey, and darker dots sit along them, for the child to go over.
+    /// The dots come from a grid of round holes; the faint line under them keeps every line visible.
+    private func setupTraceDots(lineArt: CGImage, bounds: CGRect) {
+        lineArtLayer.opacity = 0.22
+        traceDotsLayer.frame = bounds
+        traceDotsLayer.contentsGravity = .resize
+        traceDotsLayer.opacity = 0.55
+        // Drawn once: the line art seen only through a grid of round holes (a live layer mask would
+        // make every paint refresh render the whole sheet again).
+        let spacing: CGFloat = 26, radius: CGFloat = 9
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        traceDotsLayer.contents = UIGraphicsImageRenderer(size: bounds.size, format: format).image { ctx in
+            let cg = ctx.cgContext
+            var y = spacing / 2
+            while y < bounds.height + spacing {
+                var x = spacing / 2
+                while x < bounds.width + spacing {
+                    cg.addEllipse(in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
+                    x += spacing
+                }
+                y += spacing
+            }
+            cg.clip()
+            UIImage(cgImage: lineArt).draw(in: bounds)
+        }.cgImage
+        container.insertSublayer(traceDotsLayer, above: lineArtLayer)
     }
 
     override func layoutSubviews() {
