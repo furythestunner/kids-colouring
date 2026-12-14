@@ -12,15 +12,15 @@
   <path d="M 564.0 268.0 L 564.0 290.0"/>
   <path d="M 616.0 268.0 L 616.0 290.0"/>
   <path d="M 668.0 268.0 L 668.0 290.0"/>
-  <rect x="150" y="302" width="562" height="200" rx="20"/>
-  <rect x="706" y="242" width="176" height="260" rx="26"/>
-  <rect x="738" y="272" width="112" height="92" rx="12"/>
-  <rect x="770" y="214" width="52" height="28" rx="12"/>
+  <rect x="150" y="302" width="562" height="200" rx="20" fill="#fff"/>
+  <rect x="706" y="242" width="176" height="260" rx="26" fill="#fff"/>
+  <rect x="738" y="272" width="112" height="92" rx="12" fill="#fff"/>
+  <rect x="770" y="214" width="52" height="28" rx="12" fill="#fff"/>
   <circle cx="320" cy="402" r="46" fill="#fff"/>
   <circle cx="320" cy="402" r="16" fill="#fff"/>
-  <rect x="420" y="332" width="120" height="132" rx="10"/>
-  <rect x="562" y="332" width="120" height="132" rx="10"/>
-  <rect x="860" y="440" width="30" height="40" rx="8"/>
+  <rect x="420" y="332" width="120" height="132" rx="10" fill="#fff"/>
+  <rect x="562" y="332" width="120" height="132" rx="10" fill="#fff"/>
+  <rect x="860" y="440" width="30" height="40" rx="8" fill="#fff"/>
   <circle cx="282" cy="522" r="62" fill="#fff"/>
   <circle cx="282" cy="522" r="24" fill="#fff"/>
   <circle cx="764" cy="522" r="62" fill="#fff"/>

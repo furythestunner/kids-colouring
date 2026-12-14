@@ -87,7 +87,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   themes itself on Wi-Fi.
 - Colour maps: tools/colour_map.py finds the same areas as the app on each sheet (`areas`, a numbered picture)
   and writes each sheet's real character colours into theme.json (`apply`, from tools/colour-maps/<theme>.json).
-  Done for Jégvarázs, Hercegnők and Bluey. The app uses them for colour by number.
+  Done for Jégvarázs, Hercegnők and Bluey. The simple themes (Állatok, Tenger, Járművek, Mesevilág) are drawn in
+  tools/draw_themes.py (closed shapes filled white, so overlaps hide lines); tools/colour_simple.py gives each shape
+  a real colour and writes the sheets and colour maps in one go. The app uses them for colour by number.
 
 ## Odd cases
 - Download fails: keep current themes, retry next open, no message to the child.
