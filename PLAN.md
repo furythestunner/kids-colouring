@@ -18,7 +18,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   tap fill, colour by number, assisted colouring (paint stays in the area first touched), trace the picture
   (the lines show faint grey with darker dots; the child goes over them, the rainbow pen first), free colouring.
   Very tiny areas (under about 32 x 32 px, like the gaps in a jewel) join their neighbours, so a finger can colour them.
-- Game picker: each game is a card with a small example picture (the same star, coloured the way that game works) and its name.
+- Game picker: each game is a card with a small example picture (the same star, coloured the way that game works) and its name. On a portrait iPad the cards wrap into two rows so none runs off the screen.
 - Colour by number: numbered colours replace the colour button. With a colour map (theme.json "colours"), numbers
   follow the character's real colours (up to 8), every tappable area has a number (smaller badges for small
   areas), very tiny areas fill by themselves at the end, and a number whose areas are all done leaves the column.
