@@ -26,7 +26,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// The pattern of the pattern tool (tap fill): stripes, dots, checks, zigzag.
     var patternIndex = 0
     /// Colour by number: the number (1 to 5) the child has picked.
-    var numberPick = 1
+    var numberPick = 1 {
+        didSet { if numberPick != oldValue { updateNumberFocus() } }
+    }
     private let paperColor: UIColor
     private let mirrorLine = CAShapeLayer()
     /// The sheet's areas, built in the background for tap fill and assisted colouring.
@@ -1348,6 +1350,20 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var numberTargets: [NumberTarget] = []
     private var autoFillAreas: [(label: Int32, color: UIColor)] = []
     private let numbersLayer = CALayer()
+    /// Grey veil over everything except the open areas of the picked number (Balázs, 2026-12-14).
+    private let veilLayer = CALayer()
+
+    /// Brightens the areas of the picked number and greys out the rest; other numbers' digits fade.
+    private func updateNumberFocus() {
+        guard numbersActive, let map = regions, !numberTargets.isEmpty else { return }
+        let open = Set(numberTargets.filter { $0.number == numberPick }.map(\.label))
+        let image = map.veilImage(open: open)
+        CATransaction.begin()
+        CATransaction.setAnimationDuration(0.25)
+        veilLayer.contents = image
+        for t in numberTargets { t.layer.opacity = t.number == numberPick ? 1 : 0.35 }
+        CATransaction.commit()
+    }
     /// True while numbered areas are left. The child picks numbers, not colours, until then.
     private(set) var numbersActive = false
     var onNumbersFinished: (() -> Void)?
@@ -1430,6 +1446,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         numberColors = plan.colors
         autoFillAreas = plan.autoFill
         numbersLayer.frame = CGRect(origin: .zero, size: canvasSize)
+        veilLayer.frame = CGRect(origin: .zero, size: canvasSize)
+        veilLayer.contentsGravity = .resize
+        container.insertSublayer(veilLayer, above: paintLayer)
         container.insertSublayer(numbersLayer, below: emitter)
         for (spot, number) in plan.badges {
             let size = plan.mapped || spot.room < 36
@@ -1459,6 +1478,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             String(format: "%d@%.4f,%.4f", $0.number,
                    $0.layer.position.x / canvasSize.width, $0.layer.position.y / canvasSize.height)
         }.joined(separator: ";")
+        updateNumberFocus()
         onNumbersChanged?()
     }
 
@@ -1489,6 +1509,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         l.opacity = 0
         l.transform = CATransform3DMakeScale(1.6, 1.6, 1)
         CATransaction.commit()
+        updateNumberFocus()
         if !numberTargets.contains(where: { $0.number == target.number }) { onNumbersChanged?() }
         if numberTargets.isEmpty {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
@@ -1532,7 +1553,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         guard numbersActive else { return }
         numbersActive = false
         accessibilityValue = nil
-        let layer = numbersLayer
+        let layer = numbersLayer, veil = veilLayer
+        veil.removeFromSuperlayer() // the finished picture shows in full colour
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { layer.removeFromSuperlayer() }
         if animated {
             for (k, s) in [CGPoint(x: 0.5, y: 0.5), CGPoint(x: 0.25, y: 0.3), CGPoint(x: 0.75, y: 0.7)].enumerated() {
