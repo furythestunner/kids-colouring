@@ -327,7 +327,7 @@ final class ScreenshotTests: XCTestCase {
         shot("39c-pixel-zoom-reset")
     }
 
-    /// Learning: trace the digit 3 and count 3 things, trace the letter A, then the sticker book.
+    /// Learning: trace the digit 3 and count 3 things, trace the letter A.
     func testLearning() {
         openMenu("menu-tasks")
         shot("50-tasks-menu")
@@ -364,13 +364,6 @@ final class ScreenshotTests: XCTestCase {
         shot("59-letter-word")
         sleep(6)
 
-        app.buttons["back"].firstMatch.tap()
-        app.buttons["back"].firstMatch.tap()
-        let book = app.buttons["sticker-book"]
-        scrollTo(book, in: app)
-        book.tap()
-        sleep(1)
-        shot("60-sticker-book")
     }
 
     /// Colour by number on the sun, then the green check: the word card, then the party.

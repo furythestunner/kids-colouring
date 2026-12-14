@@ -21,7 +21,6 @@ enum Route: Hashable {
     case learn(LearnKind)
     case trace(String)
     case scratch
-    case stickerBook
 }
 
 final class Router: ObservableObject {

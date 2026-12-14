@@ -139,7 +139,7 @@ struct ParentSettings: View {
                             tracedCount = 0
                         }
                     } message: {
-                        Text("A hozzájuk tartozó matricák is eltűnnek a matricakönyvből. A rajzok megmaradnak.")
+                        Text("A rajzok megmaradnak.")
                     }
                 }
                 Section("Pontösszekötő") {

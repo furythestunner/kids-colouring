@@ -49,15 +49,14 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   voice reads the word, the child taps the first letter, then the party.
 - Home screen: two big folders, Rajzolás (simple pictures, characters (themes not in the basic list, or
   theme.json "group"), blank paper, scratch picture, finished drawings) and Feladatok (numbers, letters,
-  pixel, sticker book). Each folder has a small title. The simple-pictures folder opens all its themes' sheets in
+  pixel). Each folder has a small title. The simple-pictures folder opens all its themes' sheets in
   one list. The characters folder opens sub-folders, each with a small title: a "Disney" folder (Hercegnők,
   Jégvarázs) and one folder per other theme (Bluey); a theme folder opens its own sheets. The brand comes from
   theme.json "family" or a built-in list.
 - Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow).
   A digit then asks to count that many things (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one.
-- Sticker book: every finished picture, pixel picture, traced digit or letter and scratch picture adds one
-  sticker in a numbered slot; tapping a slot says its number.
+- No sticker book (removed 2026-12-14: no unlock progress). Finished digits and letters keep a tick in their list.
 - Blank paper: white, black, blue, pink or yellow paper for free drawing. Scratch picture: rub off a night
   sky with a thin scratch (it takes a while) to find a simple sheet in rainbow colours.
 - Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
