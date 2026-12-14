@@ -431,7 +431,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     /// The flips and turns round the middle of the sheet for a mirror fold (the stroke itself not counted).
     private func mirrorCopies(_ fold: Int) -> [CGAffineTransform] {
-        let c = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+        Self.mirrorCopies(fold, center: CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2))
+    }
+
+    /// The flips and turns round `center` for a mirror fold (the stroke itself not counted).
+    /// Also used by the example pictures of the mirror drawing menu.
+    nonisolated static func mirrorCopies(_ fold: Int, center c: CGPoint) -> [CGAffineTransform] {
         // Mirror across a line through the middle at angle `phi` (y goes down, like the canvas).
         func flip(_ phi: CGFloat) -> CGAffineTransform {
             CGAffineTransform(a: cos(2 * phi), b: sin(2 * phi), c: sin(2 * phi), d: -cos(2 * phi), tx: 0, ty: 0)
@@ -450,17 +455,21 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         }
     }
 
+    /// The angles of the dashed mirror lines: one line for X2, two for X4, three for X6.
+    nonisolated static func mirrorLineAngles(_ fold: Int) -> [CGFloat] {
+        switch fold {
+        case 4: return [.pi / 2, 0]
+        case 6: return [.pi / 2, .pi / 6, 5 * .pi / 6]
+        default: return [.pi / 2]
+        }
+    }
+
     /// The dashed lines of the mirror fold: one line for X2, two for X4, three for X6.
     private func updateMirrorLines() {
         mirrorLine.isHidden = mirrorFold < 2
         let c = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
         let reach = hypot(canvasSize.width, canvasSize.height)
-        let angles: [CGFloat]
-        switch mirrorFold {
-        case 4: angles = [.pi / 2, 0]
-        case 6: angles = [.pi / 2, .pi / 6, 5 * .pi / 6]
-        default: angles = [.pi / 2]
-        }
+        let angles = Self.mirrorLineAngles(mirrorFold)
         let path = UIBezierPath()
         for a in angles {
             path.move(to: CGPoint(x: c.x - cos(a) * reach, y: c.y - sin(a) * reach))

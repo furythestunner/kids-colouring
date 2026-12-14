@@ -55,8 +55,10 @@ final class ColouringController: ObservableObject {
     init?(ref: ColouringRef, library: ThemeLibrary, store: ArtworkStore) {
         var paint: CGImage?
         var meta: ArtworkMeta
+        var startMirror = 1
         switch ref {
-        case .new(let themeID, let sheetID, let mode):
+        case .new(let themeID, let sheetID, let mode, let mirror):
+            startMirror = mirror
             meta = ArtworkMeta(id: UUID(), themeID: themeID, sheetID: sheetID, mode: mode,
                                created: Date(), updated: Date(), stickers: [], glitter: [])
         case .existing(let id):
@@ -112,6 +114,11 @@ final class ColouringController: ObservableObject {
         numbersActive = canvas.numbersActive
         canvas.onNumbersFinished = { [weak self] in self?.numbersFinished() }
         canvas.onNumbersChanged = { [weak self] in self?.numbersChanged() }
+        // The mirror drawing menu opens blank paper with its mirror already on.
+        if startMirror > 1, mirrorSteps.contains(startMirror) {
+            mirrorFold = startMirror
+            canvas.mirrorFold = startMirror
+        }
         if numbersActive {
             canvas.numberPick = numberPick
             canvas.color = canvas.numberColors[numberPick - 1]

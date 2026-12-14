@@ -1,7 +1,8 @@
 import SwiftUI
 
 enum ColouringRef: Hashable {
-    case new(themeID: String, sheetID: String, mode: GameMode)
+    /// `mirror`: the mirror fold the picture starts with (1 = off; 2, 4 or 6 from the mirror drawing menu).
+    case new(themeID: String, sheetID: String, mode: GameMode, mirror: Int = 1)
     case existing(UUID)
 }
 
@@ -21,6 +22,8 @@ enum Route: Hashable {
     case learn(LearnKind)
     case trace(String)
     case scratch
+    /// The mirror drawing menu: X2, X4 and X6 cards that open white paper with that mirror on.
+    case mirrorMenu
 }
 
 final class Router: ObservableObject {

@@ -42,6 +42,11 @@ struct HomeView: View {
                     folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
                         paperCover
                     }
+                    folder(title: "Tükörrajz", tint: Color(red: 0.93, green: 0.88, blue: 1.0), id: "mirror-menu",
+                           action: { router.go(.mirrorMenu) }) {
+                        MirrorPreview(fold: 6)
+                            .padding(14)
+                    }
                     folder(title: "Kaparós kép", tint: Color(red: 0.15, green: 0.10, blue: 0.28), id: "scratch",
                            action: { router.go(.scratch) }) {
                         scratchCover

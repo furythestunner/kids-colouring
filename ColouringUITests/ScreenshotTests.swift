@@ -401,6 +401,23 @@ final class ScreenshotTests: XCTestCase {
         shot("65-word-party")
     }
 
+    /// The mirror drawing menu: three cards; X6 opens white paper with the kaleidoscope already on (#27).
+    func testMirrorMenu() {
+        openMenu("menu-drawing")
+        let menu = app.buttons["mirror-menu"]
+        scrollTo(menu, in: app)
+        menu.tap()
+        XCTAssertTrue(app.buttons["mirror-6"].waitForExistence(timeout: 5), "no X6 card")
+        shot("69-mirror-menu")
+        app.buttons["mirror-6"].tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
+        draw(canvas, tool: "tool-marker", from: (0.52, 0.42), to: (0.62, 0.20))
+        draw(canvas, tool: "tool-glitter", from: (0.55, 0.30), to: (0.70, 0.38))
+        sleep(1)
+        shot("69b-mirror-x6")
+    }
+
     /// Blank black paper with mirror drawing, then a scratch picture.
     func testPaperAndScratch() {
         openMenu("menu-drawing")

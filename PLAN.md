@@ -33,6 +33,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   in two columns; the stamp brush and the stickers share a row, the bucket and the eraser are last. Tap fill also has the pattern tool (stripes, dots,
   checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
   button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).
+  Mirror drawing menu (Tükörrajz folder in the drawing group): X2, X4 and X6 cards with an example picture each;
+  a card opens white paper with that mirror already on.
 - Voice (iPad's Hungarian voice, parent switch): says each dot's number, counts all dots again at the end
   (up to 15), colour names, pixel marks, numbers, letters and words. While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; a speaker button under "back" turns
@@ -49,7 +51,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
 - Home screen: two big folders, Rajzolás (simple pictures, characters (themes not in the basic list, or
-  theme.json "group"), blank paper, scratch picture, finished drawings) and Feladatok (numbers, letters,
+  theme.json "group"), blank paper, mirror drawing, scratch picture, finished drawings) and Feladatok (numbers, letters,
   pixel). Each folder has a small title. The simple-pictures folder opens all its themes' sheets in
   one list. The characters folder opens sub-folders, each with a small title: a "Disney" folder (Hercegnők,
   Jégvarázs) and one folder per other theme (Bluey); a theme folder opens its own sheets. The brand comes from
