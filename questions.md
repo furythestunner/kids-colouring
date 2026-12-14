@@ -11,6 +11,7 @@ Rulings on this project, with the date. A ruling that replaces an earlier one ed
 - 🟢 2026-12-13: The repo uses the shared workflow from furythestunner/workflows (full sync, like life-admin).
   Work branch `kids-test`; each feature on `kids-test-<topic>` with its own pull request to `main`.
 - 🟢 2026-12-13: Only kids-colouring joins the sync. kids-colouring-releases and kids-colouring-themes stay as they are.
+- 🟢 2026-12-14: No unlock sum before the parent area: the gear opens it straight away. Why: Balázs dislikes the sum.
 - 🟢 2026-12-13: Character themes sit in sub-folders, one per theme, each with a small title like the home folders.
   Disney themes (Hercegnők, Jégvarázs) go in a "Disney" folder; Bluey gets its own folder beside it. Why: one
   mixed list of 35 sheets was too long, and Bluey is not Disney (#7).
