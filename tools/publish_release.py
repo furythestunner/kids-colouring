@@ -6,7 +6,7 @@ In GitHub Actions: .github/workflows/release.yml runs it after a green build on 
 1. Reads version, build and privacy keys from the app's Info.plist inside the .ipa.
 2. Creates a GitHub release v<version>-<build> in the releases repo with the .ipa attached.
 3. Adds the version at the top of apps.json, commits and pushes.
-The .ipa must hold no private themes: the script refuses one with a Themes folder other than 'starter' or 'starter-mozaik' (the starter sheets with wavy lines, made by tools/mosaic.py).
+The .ipa must hold no private themes: the script refuses one with a Themes folder other than 'hazi', 'vad' or 'hazi-mozaik' (the built-in sheets; hazi-mozaik has wavy lines, made by tools/mosaic.py).
 """
 import argparse
 import datetime as dt
@@ -21,7 +21,7 @@ REPO = "furythestunner/kids-colouring-releases"
 HERE = Path(__file__).resolve().parent.parent
 # In GitHub Actions the workflow clones the releases repo and sets RELEASES_CLONE.
 CLONE = Path(os.environ.get("RELEASES_CLONE") or HERE.parent / "kids-colouring-releases")
-ALLOWED_THEMES = {"starter", "starter-mozaik"}  # starter-mozaik: made from the built-in starter sheets by tools/mosaic.py
+ALLOWED_THEMES = {"hazi", "vad", "hazi-mozaik"}  # hazi-mozaik: made from the first 12 hazi sheets by tools/mosaic.py
 
 
 def read_ipa(ipa: Path):

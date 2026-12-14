@@ -1,0 +1,68 @@
+{
+  "id": "hazi-mozaik",
+  "name": "Mozaik",
+  "cover": "hazi-mozaik-hazi-01-kutya-thumb.png",
+  "sheets": [
+    {
+      "id": "hazi-mozaik-hazi-01-kutya",
+      "image": "hazi-mozaik-hazi-01-kutya.png",
+      "thumb": "hazi-mozaik-hazi-01-kutya-thumb.png"
+    },
+    {
+      "id": "hazi-mozaik-hazi-02-cica",
+      "image": "hazi-mozaik-hazi-02-cica.png",
+      "thumb": "hazi-mozaik-hazi-02-cica-thumb.png"
+    },
+    {
+      "id": "hazi-mozaik-hazi-03-nyuszi",
+      "image": "hazi-mozaik-hazi-03-nyuszi.png",
+      "thumb": "hazi-mozaik-hazi-03-nyuszi-thumb.png"
+    },
+    {
+      "id": "hazi-mozaik-hazi-04-malac",
+      "image": "hazi-mozaik-hazi-04-malac.png",
+      "thumb": "hazi-mozaik-hazi-04-malac-thumb.png"
+    },
+    {
+      "id": "hazi-mozaik-hazi-05-tehen",
+      "image": "hazi-mozaik-hazi-05-tehen.png",
+      "thumb": "hazi-mozaik-hazi-05-tehen-thumb.png"
+    },
+    {
+      "id": "hazi-mozaik-hazi-06-lo",
+      "image": "hazi-mozaik-hazi-06-lo.png",
+      "thumb": "hazi-mozaik-hazi-06-lo-thumb.png"
+    },
+    {
+      "id": "hazi-mozaik-hazi-07-birka",
+      "image": "hazi-mozaik-hazi-07-birka.png",
+      "thumb": "hazi-mozaik-hazi-07-birka-thumb.png"
+    },
+    {
+      "id": "hazi-mozaik-hazi-08-kecske",
+      "image": "hazi-mozaik-hazi-08-kecske.png",
+      "thumb": "hazi-mozaik-hazi-08-kecske-thumb.png"
+    },
+    {
+      "id": "hazi-mozaik-hazi-09-kacsa",
+      "image": "hazi-mozaik-hazi-09-kacsa.png",
+      "thumb": "hazi-mozaik-hazi-09-kacsa-thumb.png"
+    },
+    {
+      "id": "hazi-mozaik-hazi-10-tyuk",
+      "image": "hazi-mozaik-hazi-10-tyuk.png",
+      "thumb": "hazi-mozaik-hazi-10-tyuk-thumb.png"
+    },
+    {
+      "id": "hazi-mozaik-hazi-11-kakas",
+      "image": "hazi-mozaik-hazi-11-kakas.png",
+      "thumb": "hazi-mozaik-hazi-11-kakas-thumb.png"
+    },
+    {
+      "id": "hazi-mozaik-hazi-12-cica",
+      "image": "hazi-mozaik-hazi-12-cica.png",
+      "thumb": "hazi-mozaik-hazi-12-cica-thumb.png"
+    }
+  ],
+  "group": "basic"
+}
