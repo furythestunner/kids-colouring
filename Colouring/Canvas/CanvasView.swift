@@ -91,7 +91,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var displayLink: CADisplayLink?
 
     init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode,
-          dotCount: Int = 0, partsGame: Bool = false, numbersGame: Bool = false, paper: UIColor = .white) {
+          dotCount: Int = 0, partsGame: Bool = false, numbersGame: Bool = false, paper: UIColor = .white,
+          colourMap: [MapColour]? = nil) {
         guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
         self.surface = surface
         self.mode = mode
@@ -140,12 +141,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 let gap = min(130, Self.dotRadius(for: dotCount) * 2.8)
                 let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: gap) ?? [] : []
                 let outlines = partsGame ? map?.bodyParts().outlines ?? [] : []
-                let spots = numbersGame ? map?.numberSpots() ?? [] : []
+                let plan = numbersGame ? Self.numberPlan(map: map, colourMap: colourMap) : nil
                 DispatchQueue.main.async {
                     self?.regions = map
                     if dotCount > 0 { self?.startDots(dots) }
                     if partsGame { self?.startParts(outlines) }
-                    if numbersGame { self?.startNumbers(spots) }
+                    if let plan { self?.startNumbers(plan) }
                 }
             }
         }
@@ -1202,31 +1203,108 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         let number: Int
         let layer: CALayer
     }
+    /// The numbers of one game: the colour of each number, the badges, and the tiny areas that fill by themselves.
+    private struct NumberPlan {
+        var colors: [UIColor]
+        var badges: [(spot: RegionMap.NumberSpot, number: Int)]
+        var autoFill: [(label: Int32, color: UIColor)]
+        /// True when the numbers come from a sheet's colour map (smaller badges, real colours).
+        var mapped: Bool
+    }
     private var numberTargets: [NumberTarget] = []
+    private var autoFillAreas: [(label: Int32, color: UIColor)] = []
     private let numbersLayer = CALayer()
     /// True while numbered areas are left. The child picks numbers, not colours, until then.
     private(set) var numbersActive = false
     var onNumbersFinished: (() -> Void)?
+    /// The colour of number n is index n - 1.
+    private(set) var numberColors: [UIColor] = NumberPalette.uiColors
+    /// Fires when the badges are placed and when a number has no area left.
+    var onNumbersChanged: (() -> Void)?
+    /// The numbers that still have an area to colour, in order.
+    var numbersLeft: [Int] { Array(Set(numberTargets.map(\.number))).sorted() }
 
-    /// Puts a digit in each big area: 3 numbers on simple sheets, up to 5 on busy ones.
-    private func startNumbers(_ spots: [RegionMap.NumberSpot]) {
-        guard spots.count >= 2 else {
+    /// Works out the numbers. With a colour map: one number per real colour (at most 8), a badge in every
+    /// area the map names. Without one, or when it gives fewer than 2 badges: the old round-robin.
+    private static func numberPlan(map: RegionMap?, colourMap: [MapColour]?) -> NumberPlan {
+        func plain() -> NumberPlan {
+            let spots = map?.numberSpots() ?? []
+            let kinds = spots.count <= 6 ? 3 : spots.count <= 12 ? 4 : 5
+            let badges = spots.enumerated().map { (spot: $0.element, number: $0.offset % kinds + 1) }
+            return NumberPlan(colors: NumberPalette.uiColors, badges: badges, autoFill: [], mapped: false)
+        }
+        guard let map, let colourMap, !colourMap.isEmpty else { return plain() }
+        let background = map.backgroundLabel()
+        // The colour of each area: the first entry that lands in it wins.
+        var hexOfLabel: [Int32: UInt32] = [:]
+        for entry in colourMap {
+            guard entry.at.count == 2, let hex = UInt32(entry.hex, radix: 16) else { continue }
+            let p = CGPoint(x: CGFloat(entry.at[0]) * CGFloat(map.width), y: CGFloat(entry.at[1]) * CGFloat(map.height))
+            let label = map.label(at: p)
+            guard label != 0, label != background, hexOfLabel[label] == nil else { continue }
+            hexOfLabel[label] = hex
+        }
+        // Distinct colours, biggest total area first; the first 8 get a number.
+        var pixelsOfHex: [UInt32: Int] = [:]
+        for (label, hex) in hexOfLabel {
+            let i = Int(label)
+            if i < map.pixelCount.count { pixelsOfHex[hex, default: 0] += Int(map.pixelCount[i]) }
+        }
+        let hexes = pixelsOfHex.keys.sorted {
+            pixelsOfHex[$0]! != pixelsOfHex[$1]! ? pixelsOfHex[$0]! > pixelsOfHex[$1]! : $0 < $1
+        }
+        let numbered = Array(hexes.prefix(8))
+        let colors = numbered.map { UIColor(hex: $0) }
+        var numberOfHex: [UInt32: Int] = [:]
+        for (i, hex) in numbered.enumerated() { numberOfHex[hex] = i + 1 }
+        var autoFill: [(label: Int32, color: UIColor)] = []
+        var numberOfLabel: [Int32: Int] = [:]
+        for (label, hex) in hexOfLabel.sorted(by: { $0.key < $1.key }) {
+            if let n = numberOfHex[hex] {
+                numberOfLabel[label] = n
+            } else {
+                autoFill.append((label, UIColor(hex: hex))) // a 9th or later colour
+            }
+        }
+        let spots = map.numberSpots(minRoom: 12, limit: 500, labels: Set(numberOfLabel.keys), minPixels: 0)
+        var badges: [(spot: RegionMap.NumberSpot, number: Int)] = []
+        var spotted = Set<Int32>()
+        for spot in spots {
+            guard let n = numberOfLabel[spot.label] else { continue }
+            badges.append((spot, n))
+            spotted.insert(spot.label)
+        }
+        for (label, n) in numberOfLabel.sorted(by: { $0.key < $1.key }) where !spotted.contains(label) {
+            autoFill.append((label, colors[n - 1])) // too small for a badge
+        }
+        guard badges.count >= 2 else { return plain() }
+        // A colour whose areas all fill by themselves has no badge: close the gap, so the column reads 1, 2, 3...
+        let used = Array(Set(badges.map(\.number))).sorted()
+        var renumber: [Int: Int] = [:]
+        for (i, n) in used.enumerated() { renumber[n] = i + 1 }
+        badges = badges.map { (spot: $0.spot, number: renumber[$0.number] ?? $0.number) }
+        return NumberPlan(colors: used.map { colors[$0 - 1] }, badges: badges, autoFill: autoFill, mapped: true)
+    }
+
+    /// Puts a digit in each numbered area.
+    private func startNumbers(_ plan: NumberPlan) {
+        guard plan.badges.count >= 2 else {
             finishNumbers(animated: false) // nothing to number: plain tap fill
             return
         }
-        let kinds = spots.count <= 6 ? 3 : spots.count <= 12 ? 4 : 5
+        numberColors = plan.colors
+        autoFillAreas = plan.autoFill
         numbersLayer.frame = CGRect(origin: .zero, size: canvasSize)
         container.insertSublayer(numbersLayer, below: emitter)
-        for (i, spot) in spots.enumerated() {
-            let number = i % kinds + 1
-            let size = min(max(spot.room * 1.3, 64), 150)
+        for (spot, number) in plan.badges {
+            let size = plan.mapped ? min(max(spot.room * 1.7, 22), 120) : min(max(spot.room * 1.3, 64), 150)
             let badge = CALayer()
             badge.bounds = CGRect(x: 0, y: 0, width: size, height: size)
             badge.position = spot.point
             badge.cornerRadius = size / 2
             badge.backgroundColor = UIColor.white.withAlphaComponent(0.9).cgColor
-            badge.borderWidth = max(4, size * 0.06)
-            badge.borderColor = NumberPalette.uiColors[number - 1].cgColor
+            badge.borderWidth = plan.mapped ? max(2, size * 0.06) : max(4, size * 0.06)
+            badge.borderColor = plan.colors[number - 1].cgColor
             let t = CATextLayer()
             let fontSize = (size * 0.68).rounded()
             t.string = "\(number)"
@@ -1245,6 +1323,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             String(format: "%d@%.4f,%.4f", $0.number,
                    $0.layer.position.x / canvasSize.width, $0.layer.position.y / canvasSize.height)
         }.joined(separator: ";")
+        onNumbersChanged?()
     }
 
     /// A tap on a numbered area with the wrong number: the digit wiggles and the voice says it.
@@ -1272,9 +1351,43 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         l.opacity = 0
         l.transform = CATransform3DMakeScale(1.6, 1.6, 1)
         CATransaction.commit()
+        if !numberTargets.contains(where: { $0.number == target.number }) { onNumbersChanged?() }
         if numberTargets.isEmpty {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.finishNumbers(animated: true) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                self?.fillTinyAreas()
+                self?.finishNumbers(animated: true)
+            }
         }
+    }
+
+    /// The last numbered area is done: the tiny areas fill by themselves with their real colour,
+    /// as one undo step.
+    private func fillTinyAreas() {
+        guard let map = regions, !autoFillAreas.isEmpty else { return }
+        let areas = autoFillAreas
+        autoFillAreas = []
+        var union = CGRect.null
+        var parts: [(rect: CGRect, image: CGImage, color: UIColor)] = []
+        for a in areas {
+            guard let clip = map.mask(for: a.label) else { continue }
+            parts.append((clip.rect, clip.image, a.color))
+            union = union.union(clip.rect)
+        }
+        guard !union.isNull else { return }
+        surface.beginStroke()
+        let glitterBefore = glitterPoints
+        let ctx = surface.context
+        for part in parts {
+            ctx.saveGState()
+            ctx.clip(to: part.rect, mask: part.image)
+            ctx.setFillColor(part.color.cgColor)
+            ctx.fill(part.rect)
+            ctx.restoreGState()
+        }
+        undoStack.append(.paint(surface.patch(for: union), glitter: glitterBefore, removed: []))
+        trimUndo()
+        refreshPaint()
+        onChange?()
     }
 
     private func finishNumbers(animated: Bool) {
