@@ -201,18 +201,26 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         lineArtLayer.opacity = 0.22
         traceDotsLayer.frame = bounds
         traceDotsLayer.contentsGravity = .resize
-        traceDotsLayer.contents = lineArt
         traceDotsLayer.opacity = 0.55
+        // Drawn once: the line art seen only through a grid of round holes (a live layer mask would
+        // make every paint refresh render the whole sheet again).
         let spacing: CGFloat = 26, radius: CGFloat = 9
-        let tile = UIGraphicsImageRenderer(size: CGSize(width: spacing, height: spacing)).image { ctx in
-            UIColor.black.setFill()
-            ctx.cgContext.fillEllipse(in: CGRect(x: spacing / 2 - radius, y: spacing / 2 - radius,
-                                                 width: radius * 2, height: radius * 2))
-        }
-        let mask = CALayer()
-        mask.frame = bounds
-        mask.backgroundColor = UIColor(patternImage: tile).cgColor
-        traceDotsLayer.mask = mask
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        traceDotsLayer.contents = UIGraphicsImageRenderer(size: bounds.size, format: format).image { ctx in
+            let cg = ctx.cgContext
+            var y = spacing / 2
+            while y < bounds.height + spacing {
+                var x = spacing / 2
+                while x < bounds.width + spacing {
+                    cg.addEllipse(in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
+                    x += spacing
+                }
+                y += spacing
+            }
+            cg.clip()
+            UIImage(cgImage: lineArt).draw(in: bounds)
+        }.cgImage
         container.insertSublayer(traceDotsLayer, above: lineArtLayer)
     }
 
