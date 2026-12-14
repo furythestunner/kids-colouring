@@ -4,6 +4,9 @@ The key is read from the environment variable GEMINI_API_KEY. It is never writte
 In a cloud session whose environment holds a network secret for generativelanguage.googleapis.com, the proxy adds the
 key by itself: leave GEMINI_API_KEY unset and the tool sends no key.
 
+Backend: --backend gemini (default; the free tier has no image quota, billing is needed) or --backend cloudflare
+(Workers AI, free; needs CLOUDFLARE_ACCOUNT_ID, and the token as a network secret or CLOUDFLARE_API_TOKEN).
+
 Run (one theme):
   uv run --with pillow --with pymupdf --with numpy --with scipy python -I tools/gen_sheets.py \
       --id allatok2 --name "Állatok 2" --prompts prompts.txt --work <scratch folder>
@@ -50,6 +53,49 @@ STYLE = (
 
 def api_key() -> str:
     return os.environ.get("GEMINI_API_KEY", "").strip()  # empty: the proxy may add the key (network secret)
+
+
+CF_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
+CF_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+
+
+# FLUX ignores "no detail" in long prompts and draws thin, busy lines; a short, blunt prompt works better.
+CF_STYLE = (
+    "Very simple colouring book page for a toddler: {idea}. Bold thick black outline, white background. "
+    "Only a few big closed shapes. No whiskers, no fur, no patterns, no stripes, no hatching, no small details. "
+    "No text, no letters, no shading, no grey, no colour. Whole subject centred, white margin."
+)
+
+
+def generate_cloudflare(idea: str, model: str, key: str) -> Image.Image:
+    """Cloudflare Workers AI (free 10,000 neurons a day). The token is CLOUDFLARE_API_TOKEN, or the proxy adds it.
+    The account id (not a secret) is CLOUDFLARE_ACCOUNT_ID. FLUX makes square pictures; the page shape is not set."""
+    account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    if not account:
+        sys.exit("Set CLOUDFLARE_ACCOUNT_ID (the account id is not a secret).")
+    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    body = {"prompt": CF_STYLE.format(idea=idea), "steps": 8}
+    req = urllib.request.Request(CF_URL.format(account=account, model=model), data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", **({"Authorization": f"Bearer {token}"} if token else {})})
+    last = None
+    for wait in (0, 5, 20):
+        time.sleep(wait)
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = json.load(r)
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}"
+            if e.code in (400, 401, 403, 404):
+                break
+            continue
+        except OSError as e:
+            last = type(e).__name__
+            continue
+        img = (data.get("result") or {}).get("image")
+        if img:
+            return Image.open(io.BytesIO(base64.b64decode(img))).convert("RGB")
+        last = "no image in the answer"
+    raise RuntimeError(f"Cloudflare failed for '{idea}': {last}")
 
 
 def generate(idea: str, shape: str, model: str, key: str) -> Image.Image:
@@ -99,10 +145,12 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--prompts", required=True, type=Path)
     ap.add_argument("--work", required=True, type=Path)
-    ap.add_argument("--model", default=MODEL)
+    ap.add_argument("--backend", choices=("gemini", "cloudflare"), default="gemini")
+    ap.add_argument("--model", default=None, help="default: gemini-2.5-flash-image or the Cloudflare FLUX model")
     ap.add_argument("--tries", type=int, default=3)
     args = ap.parse_args()
     key = api_key()
+    model = args.model or (MODEL if args.backend == "gemini" else CF_MODEL)
 
     ideas = []
     for line in args.prompts.read_text(encoding="utf-8").splitlines():
@@ -120,7 +168,9 @@ def main():
     for attempt in range(1, args.tries + 1):
         for i in todo:
             try:
-                generate(*ideas[i], args.model, key).save(inbox / f"{i + 1:02d}.png")
+                img = (generate(*ideas[i], model, key) if args.backend == "gemini"
+                       else generate_cloudflare(ideas[i][0], model, key))
+                img.save(inbox / f"{i + 1:02d}.png")
                 print(f"sheet {i + 1} try {attempt}: generated")
             except RuntimeError as e:
                 print(e)
