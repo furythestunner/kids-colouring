@@ -283,7 +283,7 @@ final class RegionMap {
     /// A grey veil over the whole sheet with holes where `open` areas are (colour by number: only the
     /// areas of the picked number stay bright). Half size, to be quick; the layer scales it up.
     /// Memory row 0 is the top, so it can be a layer's contents. Safe to call off the main thread.
-    func veilImage(open: Set<Int32>, grey: UInt8 = 120, alpha: UInt8 = 150) -> CGImage? {
+    func veilImage(open: Set<Int32>, grey: UInt8 = 140, alpha: UInt8 = 120) -> CGImage? {
         let n = width * height
         guard n > 0, labels.count == n else { return nil }
         let w = width / 2, h = height / 2
