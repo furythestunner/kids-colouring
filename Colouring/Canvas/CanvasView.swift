@@ -26,7 +26,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// The pattern of the pattern tool (tap fill): stripes, dots, checks, zigzag.
     var patternIndex = 0
     /// Colour by number: the number (1 to 5) the child has picked.
-    var numberPick = 1
+    var numberPick = 1 { didSet { if numberPick != oldValue { refreshNumberHighlight() } } }
     private let paperColor: UIColor
     private let mirrorLine = CAShapeLayer()
     /// The sheet's areas, built in the background for tap fill and assisted colouring.
@@ -1459,7 +1459,78 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             String(format: "%d@%.4f,%.4f", $0.number,
                    $0.layer.position.x / canvasSize.width, $0.layer.position.y / canvasSize.height)
         }.joined(separator: ";")
+        refreshNumberHighlight()
         onNumbersChanged?()
+    }
+
+    /// Areas of the picked number glow in its colour and pulse; the other numbers fade back
+    /// (Balázs, 2026-12-14: hard to see which parts can be coloured).
+    private var tintLayers: [Int32: CALayer] = [:]
+    private func refreshNumberHighlight() {
+        guard numbersActive, let map = regions else { return }
+        for (label, layer) in tintLayers where !numberTargets.contains(where: { $0.label == label && $0.number == numberPick }) {
+            layer.removeFromSuperlayer()
+            tintLayers[label] = nil
+        }
+        let colour = numberColors.indices.contains(numberPick - 1) ? numberColors[numberPick - 1] : .systemYellow
+        for t in numberTargets {
+            let on = t.number == numberPick
+            t.layer.opacity = on ? 1 : 0.4
+            t.layer.removeAnimation(forKey: "pulse")
+            guard on else { continue }
+            let pulse = CABasicAnimation(keyPath: "transform.scale")
+            pulse.fromValue = 1.0
+            pulse.toValue = 1.18
+            pulse.duration = 0.7
+            pulse.autoreverses = true
+            pulse.repeatCount = .infinity
+            t.layer.add(pulse, forKey: "pulse")
+            if tintLayers[t.label] == nil, let img = Self.tintImage(map: map, label: t.label, colour: colour) {
+                let l = CALayer()
+                l.frame = img.rect
+                l.contents = img.image
+                l.contentsScale = 1
+                l.opacity = 0.5
+                let glow = CABasicAnimation(keyPath: "opacity")
+                glow.fromValue = 0.2
+                glow.toValue = 0.65
+                glow.duration = 0.7
+                glow.autoreverses = true
+                glow.repeatCount = .infinity
+                l.add(glow, forKey: "glow")
+                numbersLayer.insertSublayer(l, at: 0)
+                tintLayers[t.label] = l
+            }
+        }
+    }
+
+    /// One area as a flat colour image (alpha 255 inside the area), ready for a layer.
+    private static func tintImage(map: RegionMap, label: Int32, colour: UIColor) -> (rect: CGRect, image: CGImage)? {
+        guard let m = map.mask(for: label), let data = m.image.dataProvider?.data as Data? else { return nil }
+        let w = m.image.width, h = m.image.height
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        colour.getRed(&r, green: &g, blue: &b, alpha: &a)
+        let pr = UInt8(r * 255), pg = UInt8(g * 255), pb = UInt8(b * 255)
+        var out = Data(count: w * h * 4)
+        out.withUnsafeMutableBytes { raw in
+            guard let dst = raw.bindMemory(to: UInt8.self).baseAddress else { return }
+            data.withUnsafeBytes { src in
+                for k in 0..<h {            // mask row k is canvas row (maxY - k): flip to top-down
+                    let row = (h - 1 - k) * w
+                    for x in 0..<w where src[k * w + x] != 0 {
+                        let o = (row + x) * 4
+                        dst[o] = pr; dst[o + 1] = pg; dst[o + 2] = pb; dst[o + 3] = 255
+                    }
+                }
+            }
+        }
+        guard let provider = CGDataProvider(data: out as CFData) else { return nil }
+        guard let img = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
+                                space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                                provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+        else { return nil }
+        return (m.rect, img)
     }
 
     /// A tap on a numbered area with the wrong number: the digit wiggles and the voice says it.
@@ -1482,7 +1553,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private func numberFilled(area: Int32) {
         guard numbersActive, let i = numberTargets.firstIndex(where: { $0.label == area }) else { return }
         let target = numberTargets.remove(at: i)
+        tintLayers[area]?.removeFromSuperlayer()
+        tintLayers[area] = nil
         let l = target.layer
+        l.removeAnimation(forKey: "pulse")
         CATransaction.begin()
         CATransaction.setCompletionBlock { l.removeFromSuperlayer() }
         CATransaction.setAnimationDuration(0.35)
