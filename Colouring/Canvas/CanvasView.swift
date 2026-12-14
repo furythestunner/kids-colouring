@@ -13,12 +13,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     var stickerEmoji: String = Stickers.all[0]
     var onChange: (() -> Void)?
     let mode: GameMode
-    /// Mirror drawing: every stroke is also drawn on the other half of the sheet.
-    var mirror = false {
+    /// Mirror drawing: 1 = off, 2 = the other half copies every stroke, 4 = also top and bottom,
+    /// 6 = kaleidoscope (three lines through the middle, six copies). 4 and 6 are for blank paper.
+    var mirrorFold = 1 {
         didSet {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
-            mirrorLine.isHidden = !mirror
+            updateMirrorLines()
             CATransaction.commit()
         }
     }
@@ -66,9 +67,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var strokeClip: (rect: CGRect, image: CGImage)?
     private var strokeArea: Int32 = 0
     private var removedInStroke: [(Int, StickerItem)] = []
-    /// The mirrored half of the current stroke (mirror drawing).
-    private var strokeMirrored = false
-    private var mirrorPath = CGMutablePath()
+    /// Mirror drawing: where the copies of the current stroke go (each a flip or turn round the middle).
+    /// Only the first copy has its own area in assisted colouring (assisted colouring has mirror X2 only).
+    private var copies: [CGAffineTransform] = []
     private var mirrorClip: (rect: CGRect, image: CGImage)?
     private var mirrorArea: Int32 = 0
     private var nextStampAt: CGFloat = 0
@@ -176,12 +177,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         paintLayer.contentsGravity = .resize
         lineArtLayer.contentsGravity = .resize
         lineArtLayer.contents = lineArt
-        // Mirror drawing: a dashed line down the middle shows where the halves meet.
-        let middle = UIBezierPath()
-        middle.move(to: CGPoint(x: bounds.midX, y: 0))
-        middle.addLine(to: CGPoint(x: bounds.midX, y: bounds.maxY))
+        // Mirror drawing: dashed lines through the middle show where the copies meet.
         mirrorLine.frame = bounds
-        mirrorLine.path = middle.cgPath
         mirrorLine.strokeColor = UIColor.systemPurple.withAlphaComponent(0.35).cgColor
         mirrorLine.lineWidth = 6
         mirrorLine.lineDashPattern = [30, 24]
@@ -390,34 +387,79 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         strokeClip = nil
         strokeArea = 0
         mirrorClip = nil
-        strokeMirrored = false
+        copies = []
         paintNeedsRefresh = true
     }
 
     // MARK: Strokes
 
-    private func mirrored(_ p: CGPoint) -> CGPoint { CGPoint(x: canvasSize.width - p.x, y: p.y) }
+    /// The flips and turns round the middle of the sheet for a mirror fold (the stroke itself not counted).
+    private func mirrorCopies(_ fold: Int) -> [CGAffineTransform] {
+        let c = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+        // Mirror across a line through the middle at angle `phi` (y goes down, like the canvas).
+        func flip(_ phi: CGFloat) -> CGAffineTransform {
+            CGAffineTransform(a: cos(2 * phi), b: sin(2 * phi), c: sin(2 * phi), d: -cos(2 * phi), tx: 0, ty: 0)
+        }
+        let linear: [CGAffineTransform]
+        switch fold {
+        case 2: linear = [flip(.pi / 2)]
+        case 4: linear = [flip(.pi / 2), flip(0), CGAffineTransform(rotationAngle: .pi)]
+        case 6: linear = [flip(.pi / 2), flip(.pi / 6), flip(5 * .pi / 6),
+                          CGAffineTransform(rotationAngle: 2 * .pi / 3), CGAffineTransform(rotationAngle: 4 * .pi / 3)]
+        default: linear = []
+        }
+        return linear.map {
+            CGAffineTransform(translationX: -c.x, y: -c.y).concatenating($0)
+                .concatenating(CGAffineTransform(translationX: c.x, y: c.y))
+        }
+    }
+
+    /// The dashed lines of the mirror fold: one line for X2, two for X4, three for X6.
+    private func updateMirrorLines() {
+        mirrorLine.isHidden = mirrorFold < 2
+        let c = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+        let reach = hypot(canvasSize.width, canvasSize.height)
+        let angles: [CGFloat]
+        switch mirrorFold {
+        case 4: angles = [.pi / 2, 0]
+        case 6: angles = [.pi / 2, .pi / 6, 5 * .pi / 6]
+        default: angles = [.pi / 2]
+        }
+        let path = UIBezierPath()
+        for a in angles {
+            path.move(to: CGPoint(x: c.x - cos(a) * reach, y: c.y - sin(a) * reach))
+            path.addLine(to: CGPoint(x: c.x + cos(a) * reach, y: c.y + sin(a) * reach))
+        }
+        mirrorLine.path = path.cgPath
+    }
+
+    /// How a stamp turns in a copy: a flip turns it the other way, a turn adds its angle.
+    private static func stampTurn(_ turn: CGFloat, in t: CGAffineTransform) -> CGFloat {
+        let flips = t.a * t.d - t.b * t.c < 0
+        return (flips ? -turn : turn) + atan2(t.b, t.a) - (flips ? .pi : 0)
+    }
 
     private func beginStroke(at p: CGPoint) {
         strokeClip = nil
         strokeArea = 0
         mirrorClip = nil
         mirrorArea = 0
-        strokeMirrored = mirror
+        copies = mirrorCopies(mirrorFold)
         if mode == .assisted, let map = regions {
             // Paint stays inside the area the finger started in. No area (a thick black part): no paint.
             let area = map.area(at: p)
             guard area != 0, let clip = map.mask(for: area) else { return }
             strokeArea = area
             strokeClip = clip
-            if strokeMirrored {
+            if let t = copies.first {
                 // The mirrored half stays inside its own area. No area there: this stroke is not mirrored.
-                let other = map.area(at: mirrored(p))
+                copies = [t] // assisted colouring has mirror X2 only
+                let other = map.area(at: p.applying(t))
                 if other != 0, let otherClip = map.mask(for: other) {
                     mirrorArea = other
                     mirrorClip = otherClip
                 } else {
-                    strokeMirrored = false
+                    copies = []
                 }
             }
         }
@@ -431,8 +473,6 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         glitterAtStart = glitterPoints
         strokePath = CGMutablePath()
         strokePath.move(to: p)
-        mirrorPath = CGMutablePath()
-        mirrorPath.move(to: mirrored(p))
         bristles = []
         if tool == .brush {
             // 9 bristles across the brush, each a little lighter or darker than the paint.
@@ -475,7 +515,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         strokeClip = nil
         strokeArea = 0
         mirrorClip = nil
-        strokeMirrored = false
+        copies = []
         stopEmitter()
         undoStack.append(.paint(surface.patch(for: dirtyRect), glitter: glitterAtStart, removed: removedInStroke))
         glitterAtStart = []
@@ -503,9 +543,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             strokePath.addLine(to: b)
             if tool == .brush { growBristles(from: a, to: b, width: w) }
             var boxes = [Self.segmentBox(a, b, w)]
-            if strokeMirrored {
-                mirrorPath.addLine(to: mirrored(b))
-                boxes.append(Self.segmentBox(mirrored(a), mirrored(b), w))
+            for t in copies {
+                boxes.append(Self.segmentBox(a.applying(t), b.applying(t), w))
             }
             // Each box on its own (the two halves can be far apart): restore it, then redraw both halves in it.
             for box in boxes {
@@ -513,37 +552,40 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 guard !r.isNull else { continue }
                 dirtyRect = dirtyRect.union(r)
                 surface.restoreSnapshot(r)
-                strokeWhole(strokePath, clip: strokeClip, in: r, width: w, mirrored: false)
-                if strokeMirrored { strokeWhole(mirrorPath, clip: mirrorClip, in: r, width: w, mirrored: true) }
+                strokeWhole(clip: strokeClip, in: r, width: w, transform: nil)
+                for (k, t) in copies.enumerated() {
+                    strokeWhole(clip: k == 0 ? mirrorClip : nil, in: r, width: w, transform: t)
+                }
             }
         case .stamp:
             stampAlong(a, b, len)
         default:
             paintSegment(a, b, len: len, width: w, clip: strokeClip, area: strokeArea, main: true)
-            if strokeMirrored {
-                paintSegment(mirrored(a), mirrored(b), len: len, width: w, clip: mirrorClip, area: mirrorArea, main: false)
+            for (k, t) in copies.enumerated() {
+                paintSegment(a.applying(t), b.applying(t), len: len, width: w,
+                             clip: k == 0 ? mirrorClip : nil, area: k == 0 ? mirrorArea : 0, main: false)
             }
         }
         strokeDistance += len
     }
 
     /// Pencil, marker and brush: the stroke so far as one path, so it does not darken where it joins itself.
-    /// `mirrored` draws the brush's bristles flipped, for the mirrored half.
-    private func strokeWhole(_ path: CGPath, clip: (rect: CGRect, image: CGImage)?, in r: CGRect,
-                             width w: CGFloat, mirrored: Bool) {
+    /// `transform` draws a mirror copy of the stroke (nil: the stroke itself).
+    private func strokeWhole(clip: (rect: CGRect, image: CGImage)?, in r: CGRect,
+                             width w: CGFloat, transform: CGAffineTransform?) {
         let ctx = surface.context
         ctx.saveGState()
         if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
         ctx.clip(to: r)
+        if let transform { ctx.concatenate(transform) }
         ctx.setLineWidth(w)
         ctx.setLineCap(.round)
         ctx.setLineJoin(.round)
         let alpha: CGFloat = tool == .brush ? 1 : tool == .pencil ? 0.65 : 0.72
         ctx.setStrokeColor(color.withAlphaComponent(alpha).cgColor)
-        ctx.addPath(path)
+        ctx.addPath(strokePath)
         ctx.strokePath()
         if tool == .brush {
-            if mirrored { ctx.concatenate(CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: canvasSize.width, ty: 0)) }
             for bristle in bristles {
                 ctx.setLineWidth(max(1.5, w * bristle.width))
                 let shade = bristle.shade
@@ -586,7 +628,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             let p = CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
             let turn = CGFloat.random(in: -0.35...0.35)
             stamp(image, at: p, size: size, turn: turn, clip: strokeClip)
-            if strokeMirrored { stamp(image, at: mirrored(p), size: size, turn: -turn, clip: mirrorClip) }
+            for (k, t) in copies.enumerated() {
+                stamp(image, at: p.applying(t), size: size, turn: Self.stampTurn(turn, in: t), clip: k == 0 ? mirrorClip : nil)
+            }
             nextStampAt += gap
         }
     }
@@ -692,7 +736,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         guard tool == .spray, let p = lastPoint, strokeTouch != nil else { return }
         let w = tool.width * widthScale
         spray(at: p, width: w, dots: 14, clip: strokeClip)
-        if strokeMirrored { spray(at: mirrored(p), width: w, dots: 14, clip: mirrorClip) }
+        for (k, t) in copies.enumerated() {
+            spray(at: p.applying(t), width: w, dots: 14, clip: k == 0 ? mirrorClip : nil)
+        }
         paintNeedsRefresh = true
     }
 
@@ -737,12 +783,17 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             let p = CGPoint(x: a.x + (b.x - a.x) * t + CGFloat.random(in: -jitter...jitter),
                             y: a.y + (b.y - a.y) * t + CGFloat.random(in: -jitter...jitter))
             if strokeArea == 0 || regions?.label(at: p) == strokeArea { glitterPoints.append(p) }
-            if strokeMirrored {
-                let m = mirrored(p)
-                if mirrorArea == 0 || regions?.label(at: m) == mirrorArea { glitterPoints.append(m) }
+            for (k, t) in copies.enumerated() {
+                let m = p.applying(t)
+                guard bounds(contain: m) else { continue }
+                if k > 0 || mirrorArea == 0 || regions?.label(at: m) == mirrorArea { glitterPoints.append(m) }
             }
             nextGlitterAt += 22
         }
+    }
+
+    private func bounds(contain p: CGPoint) -> Bool {
+        p.x >= 0 && p.y >= 0 && p.x < canvasSize.width && p.y < canvasSize.height
     }
 
     private func eraseGlitter(near a: CGPoint, _ b: CGPoint, radius: CGFloat, area: Int32) {

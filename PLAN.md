@@ -24,7 +24,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (the chosen
   sticker, small, again and again along the stroke), paint bucket (one tap fills an area, also in free
   colouring), eraser, stickers. The drawing modes show the 12 tools in two columns. Tap fill also has the pattern tool (stripes, dots,
-  checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half.
+  checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
+  button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).
 - Voice (iPad's Hungarian voice, parent switch): says each dot's number, counts all dots again at the end
   (up to 15), colour names, pixel marks, numbers, letters and words. Stuck for 9 s: the next dot or number hops
   and is said aloud.
