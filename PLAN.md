@@ -42,7 +42,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
 - Colours: one colour button opens 24 swatches in rainbow rows of 6 (bright, light, dark, browns and greys).
 - The back button is always top right (left-handed mode: top left on the colouring screen, with the colours).
-- Also: undo, eraser, gallery (autosave), save to Photos, sounds. The gear opens the parent area straight away (no unlock sum, 2026-12-14).
+- Also: undo, eraser, gallery (autosave), save to Photos, sounds. Parent lock: easy sum behind the small gear.
 - Green check ("Kész") under the bin: saves and plays a random party (runner, parade, jumper, balloons,
   fireworks), emoji animals drawn in code. After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
