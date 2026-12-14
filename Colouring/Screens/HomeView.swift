@@ -16,7 +16,6 @@ struct HomeView: View {
     @EnvironmentObject private var sync: ThemeSync
     @State private var showParent = false
     @State private var pickPaper = false
-    @State private var stickers = StickerBook.count
 
     private var columns: [GridItem] {
         section == nil
@@ -76,10 +75,6 @@ struct HomeView: View {
                                 .padding(26)
                         }
                     }
-                    folder(title: "Matricák", tint: Color(red: 1.0, green: 0.93, blue: 0.60), id: "sticker-book",
-                           action: { router.go(.stickerBook) }) {
-                        stickerCover
-                    }
                 }
             }
             .padding(.horizontal, section == nil ? 110 : 40)
@@ -118,7 +113,6 @@ struct HomeView: View {
             }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: pickPaper)
-        .onAppear { stickers = StickerBook.count }
         .fullScreenCover(isPresented: $showParent) {
             ParentGate(onClose: { showParent = false })
                 .environmentObject(library)
@@ -184,28 +178,6 @@ struct HomeView: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 .padding(16)
-        }
-    }
-
-    /// The sticker book with the number of stickers.
-    private var stickerCover: some View {
-        ZStack {
-            Image(systemName: "book.closed.fill")
-                .font(.system(size: 80, weight: .bold))
-                .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.20))
-            Text("\(stickers)")
-                .font(.system(size: 40, weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 16)
-                .background(Capsule().fill(Color.orange))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(14)
-            Image(systemName: "star.fill")
-                .font(.system(size: 34))
-                .foregroundStyle(.yellow)
-                .shadow(radius: 2)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .padding(14)
         }
     }
 
