@@ -25,8 +25,14 @@ final class RegionMap {
     /// joins its neighbours: a finger cannot hit it.
     static let tinyShare = 3000
 
+    /// Touching areas with the same real colour in the sheet's colour map join into one, when each is
+    /// smaller than 1/`sameColourShare` of the sheet. A lock of hair, a braid piece or a cuff then fills
+    /// with one tap. Big areas (the dress, the background) never join.
+    static let sameColourShare = 33
+
     /// Slow (a few hundred ms on the iPad): call off the main thread.
-    static func build(lineArt: CGImage, reach: Int = 8) -> RegionMap? {
+    /// `sameColour`: the sheet's colour map (points as fractions of the sheet); nil or empty joins nothing.
+    static func build(lineArt: CGImage, reach: Int = 8, sameColour: [MapColour]? = nil) -> RegionMap? {
         let w = lineArt.width, h = lineArt.height, n = w * h
         guard w > 2, h > 2 else { return nil }
 
@@ -151,6 +157,11 @@ final class RegionMap {
             }
         }
 
+        // 4b. Touching areas of the same real colour join (hair locks, braid pieces).
+        if let sameColour, !sameColour.isEmpty {
+            joinSameColour(&labels, width: w, height: h, count: Int(next), colours: sameColour)
+        }
+
         // 5. Box and size of each area.
         let map = RegionMap(width: w, height: h, labels: labels)
         let count = Int(next) + 1
@@ -173,6 +184,50 @@ final class RegionMap {
         }
         map.minX = x0; map.minY = y0; map.maxX = x1; map.maxY = y1; map.pixelCount = size
         return map
+    }
+
+    /// Joins touching areas that the colour map paints in the same colour, when both are small
+    /// (see `sameColourShare`). The areas must already have grown into the lines, so touching areas
+    /// meet along the line between them.
+    private static func joinSameColour(_ labels: inout [Int32], width w: Int, height h: Int, count: Int,
+                                       colours: [MapColour]) {
+        let n = w * h
+        // The colour of each area: the first map point that lands in it wins.
+        var hexOf = [UInt32?](repeating: nil, count: count + 1)
+        for entry in colours {
+            guard entry.at.count == 2, let hex = UInt32(entry.hex, radix: 16) else { continue }
+            let x = Int(entry.at[0] * Double(w)), y = Int(entry.at[1] * Double(h))
+            guard x >= 0, y >= 0, x < w, y < h else { continue }
+            let l = Int(labels[y * w + x])
+            if l != 0, hexOf[l] == nil { hexOf[l] = hex }
+        }
+        var size = [Int](repeating: 0, count: count + 1)
+        for l in labels where l != 0 { size[Int(l)] += 1 }
+        let limit = n / sameColourShare
+        var parent = Array(0...count)
+        func root(_ a: Int) -> Int {
+            var a = a
+            while parent[a] != a { parent[a] = parent[parent[a]]; a = parent[a] }
+            return a
+        }
+        var joined = false
+        func consider(_ p: Int32, _ q: Int32) {
+            guard p != q, p != 0, q != 0 else { return }
+            let a = Int(p), b = Int(q)
+            guard let ha = hexOf[a], let hb = hexOf[b], ha == hb, size[a] < limit, size[b] < limit else { return }
+            let ra = root(a), rb = root(b)
+            if ra != rb { parent[ra] = rb; joined = true }
+        }
+        for y in 0..<h {
+            let row = y * w
+            for x in 0..<w {
+                let l = labels[row + x]
+                if x + 1 < w { consider(l, labels[row + x + 1]) }
+                if y + 1 < h { consider(l, labels[row + w + x]) }
+            }
+        }
+        guard joined else { return }
+        for i in 0..<n where labels[i] != 0 { labels[i] = Int32(root(Int(labels[i]))) }
     }
 
     func label(at p: CGPoint) -> Int32 {

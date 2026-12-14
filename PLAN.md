@@ -84,6 +84,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
+- Hair in one tap: on character sheets, touching areas that the sheet's colour map gives the same colour (locks of
+  hair, braid pieces) join into one area when each is under 3% of the sheet (`RegionMap.joinSameColour`). Lines stay drawn.
 - Mosaic sheets: tools/mosaic.py adds wavy lines across every sheet of a theme, so tap fill gets many small areas.
   The built-in "Mozaik" theme (basic folder) is the starter sheets made this way. The same tool can make a pack from a downloaded theme.
 
