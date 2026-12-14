@@ -1,6 +1,8 @@
 """Makes colouring sheets with Gemini from short prompts, then runs them through the sheet quality tool.
 
 The key is read from the environment variable GEMINI_API_KEY. It is never written to a file or printed.
+In a cloud session whose environment holds a network secret for generativelanguage.googleapis.com, the proxy adds the
+key by itself: leave GEMINI_API_KEY unset and the tool sends no key.
 
 Run (one theme):
   uv run --with pillow --with pymupdf --with numpy --with scipy python -I tools/gen_sheets.py \
@@ -47,10 +49,7 @@ STYLE = (
 
 
 def api_key() -> str:
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not key:
-        sys.exit("GEMINI_API_KEY is not set. Put the key in the environment (never in a file in git).")
-    return key
+    return os.environ.get("GEMINI_API_KEY", "").strip()  # empty: the proxy may add the key (network secret)
 
 
 def generate(idea: str, shape: str, model: str, key: str) -> Image.Image:
@@ -58,7 +57,7 @@ def generate(idea: str, shape: str, model: str, key: str) -> Image.Image:
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["IMAGE"]}}
     req = urllib.request.Request(URL.format(model=model), data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
+                                 headers={"Content-Type": "application/json", **({"x-goog-api-key": key} if key else {})})
     last = None
     for wait in (0, 5, 20):
         time.sleep(wait)
