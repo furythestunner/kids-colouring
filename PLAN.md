@@ -30,7 +30,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (a garland: a
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
   bucket (one tap fills an area, also in free colouring), eraser, stickers. The drawing modes show the 12 tools
-  in two columns; the stamp brush and the stickers share a row, the bucket and the eraser are last. Tap fill also has the pattern tool (stripes, dots,
+  in two columns; the stamp brush and the stickers share a row, the bucket and the eraser are last. The tools are
+  drawn as real objects (own art, in the current colour) standing in the pockets of a canvas pouch; the chosen
+  tool is pulled up and its pocket has an orange seam. Tap fill also has the pattern tool (stripes, dots,
   checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
   button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).
   Mirror drawing menu (Tükörrajz folder in the drawing group): X2, X4 and X6 cards with an example picture each;
