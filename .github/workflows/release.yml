@@ -57,6 +57,8 @@ jobs:
         run: |
           RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
           [ "$(jq -r .head_branch <<<"$RUN")" = "main" ] || { echo "::error::Run $RUN_ID is not a main build."; exit 1; }
+          # The repo is public: only a push build of this repo may release (never a fork or pull request run).
+          [ "$(jq -r .event <<<"$RUN")" != "pull_request" ] && [ "$(jq -r .head_repository.full_name <<<"$RUN")" = "$GITHUB_REPOSITORY" ] || { echo "::error::Run $RUN_ID is not a push build of this repo."; exit 1; }
           [ "$(jq -r .conclusion <<<"$RUN")" = "success" ] || { echo "::error::Run $RUN_ID is not green."; exit 1; }
           echo "number=$(jq -r .run_number <<<"$RUN")" >> "$GITHUB_OUTPUT"
           SHA=$(jq -r .head_sha <<<"$RUN")
