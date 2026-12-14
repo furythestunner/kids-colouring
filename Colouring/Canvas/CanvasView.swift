@@ -72,6 +72,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var mirrorClip: (rect: CGRect, image: CGImage)?
     private var mirrorArea: Int32 = 0
     private var nextStampAt: CGFloat = 0
+    /// Brush: the bristle lines of the current stroke, each a thin path beside the middle line.
+    private var bristles: [(path: CGMutablePath, offset: CGFloat, shade: CGFloat, width: CGFloat)] = []
+    private var bristleNormal = CGPoint(x: 0, y: 1)
     /// When the finger last touched the sheet, for the "stuck?" hint.
     private var lastTouch = CACurrentMediaTime()
 
@@ -129,7 +132,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             lineArtLayer.opacity = 0
         }
         if numbersGame { numbersActive = true }
-        if mode != .free {
+        do { // every mode: the paint bucket fills areas in free colouring too
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 let map = RegionMap.build(lineArt: lineArt)
                 let gap = min(130, Self.dotRadius(for: dotCount) * 2.8)
@@ -279,6 +282,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
 
     fileprivate func tick() {
+        sprayStill()
         if paintNeedsRefresh { refreshPaint() }
         let now = CACurrentMediaTime()
         twinkles.update(points: glitterPoints, now: now)
@@ -316,7 +320,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         let p = canvasPoint(touch)
         if dotsActive {
             dotTouch(p)
-        } else if tool == .sticker || mode.fillsByTap {
+        } else if tool.actsOnTap || mode.fillsByTap {
             pendingTap = p // done when the finger lifts, so a pinch never fills or places a sticker
         } else {
             beginStroke(at: p)
@@ -429,6 +433,16 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         strokePath.move(to: p)
         mirrorPath = CGMutablePath()
         mirrorPath.move(to: mirrored(p))
+        bristles = []
+        if tool == .brush {
+            // 9 bristles across the brush, each a little lighter or darker than the paint.
+            for k in 0..<9 {
+                let path = CGMutablePath()
+                path.move(to: p)
+                let offset = (CGFloat(k) / 8 - 0.5) * 0.86 + CGFloat.random(in: -0.04...0.04)
+                bristles.append((path, offset, CGFloat.random(in: -1...1), CGFloat.random(in: 0.05...0.11)))
+            }
+        }
         drawSegment(from: p, to: p)
         paintNeedsRefresh = true
         if tool == .glitter || tool == .rainbow {
@@ -438,6 +452,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             Sound.erase.play()
         } else if tool == .stamp {
             Sound.sticker.play()
+        } else if tool == .spray {
+            Sound.erase.play()
         }
     }
 
@@ -479,11 +495,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         let w = tool.width * widthScale
         let len = hypot(b.x - a.x, b.y - a.y)
         switch tool {
-        case .pencil, .marker:
+        case .pencil, .marker, .brush:
             // Pencil: smooth and a little lighter; a second pass over it is nearly full colour.
             // Marker: bright but see-through, so crossing strokes get darker, like a felt-tip pen.
+            // Brush: covering paint with bristle lines in it.
             // The whole stroke is redrawn over the pixels from before the stroke, in one go.
             strokePath.addLine(to: b)
+            if tool == .brush { growBristles(from: a, to: b, width: w) }
             var boxes = [Self.segmentBox(a, b, w)]
             if strokeMirrored {
                 mirrorPath.addLine(to: mirrored(b))
@@ -495,8 +513,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 guard !r.isNull else { continue }
                 dirtyRect = dirtyRect.union(r)
                 surface.restoreSnapshot(r)
-                strokeWhole(strokePath, clip: strokeClip, in: r, width: w)
-                if strokeMirrored { strokeWhole(mirrorPath, clip: mirrorClip, in: r, width: w) }
+                strokeWhole(strokePath, clip: strokeClip, in: r, width: w, mirrored: false)
+                if strokeMirrored { strokeWhole(mirrorPath, clip: mirrorClip, in: r, width: w, mirrored: true) }
             }
         case .stamp:
             stampAlong(a, b, len)
@@ -509,8 +527,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         strokeDistance += len
     }
 
-    /// Pencil and marker: the stroke so far as one path, so it does not darken where it joins itself.
-    private func strokeWhole(_ path: CGPath, clip: (rect: CGRect, image: CGImage)?, in r: CGRect, width w: CGFloat) {
+    /// Pencil, marker and brush: the stroke so far as one path, so it does not darken where it joins itself.
+    /// `mirrored` draws the brush's bristles flipped, for the mirrored half.
+    private func strokeWhole(_ path: CGPath, clip: (rect: CGRect, image: CGImage)?, in r: CGRect,
+                             width w: CGFloat, mirrored: Bool) {
         let ctx = surface.context
         ctx.saveGState()
         if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
@@ -518,10 +538,42 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         ctx.setLineWidth(w)
         ctx.setLineCap(.round)
         ctx.setLineJoin(.round)
-        ctx.setStrokeColor(color.withAlphaComponent(tool == .pencil ? 0.65 : 0.72).cgColor)
+        let alpha: CGFloat = tool == .brush ? 1 : tool == .pencil ? 0.65 : 0.72
+        ctx.setStrokeColor(color.withAlphaComponent(alpha).cgColor)
         ctx.addPath(path)
         ctx.strokePath()
+        if tool == .brush {
+            if mirrored { ctx.concatenate(CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: canvasSize.width, ty: 0)) }
+            for bristle in bristles {
+                ctx.setLineWidth(max(1.5, w * bristle.width))
+                let shade = bristle.shade
+                ctx.setStrokeColor(shade < 0 ? UIColor(white: 0, alpha: -shade * 0.22).cgColor
+                                             : UIColor(white: 1, alpha: shade * 0.28).cgColor)
+                ctx.addPath(bristle.path)
+                ctx.strokePath()
+            }
+        }
         ctx.restoreGState()
+    }
+
+    /// Brush: each bristle line follows the stroke at its own distance from the middle.
+    /// The direction is smoothed, so the bristles do not jump on short, shaky moves.
+    private func growBristles(from a: CGPoint, to b: CGPoint, width w: CGFloat) {
+        let dx = b.x - a.x, dy = b.y - a.y
+        let len = hypot(dx, dy)
+        guard len > 0.5, !bristles.isEmpty else { return }
+        let n = CGPoint(x: -dy / len, y: dx / len)
+        // Keep the side the same as before, then blend a little towards the new direction.
+        let sameSide: CGFloat = n.x * bristleNormal.x + n.y * bristleNormal.y >= 0 ? 1 : -1
+        var mx = bristleNormal.x * 0.7 + n.x * sameSide * 0.3
+        var my = bristleNormal.y * 0.7 + n.y * sameSide * 0.3
+        let m = max(hypot(mx, my), 0.001)
+        mx /= m; my /= m
+        bristleNormal = CGPoint(x: mx, y: my)
+        for bristle in bristles {
+            let d = bristle.offset * w
+            bristle.path.addLine(to: CGPoint(x: b.x + mx * d, y: b.y + my * d))
+        }
     }
 
     /// Stamp brush: the chosen sticker, small, again and again along the stroke, as paint.
@@ -573,10 +625,20 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             }
             ctx.setStrokeColor(color.withAlphaComponent(0.85).cgColor)
             strokeLine(ctx, a, b)
-        case .brush:
-            // Covering paint: going over the same place again does not make it darker.
+        case .roller:
+            // Covering paint in a wide, flat band, with the roller's light spongy speckle on top.
+            ctx.setLineCap(.square)
             ctx.setStrokeColor(color.cgColor)
             strokeLine(ctx, a, b)
+            if let mask = grainMask(for: box) {
+                ctx.clip(to: mask.rect, mask: mask.image)
+                ctx.setStrokeColor(UIColor(white: 1, alpha: 0.16).cgColor)
+                strokeLine(ctx, a, b)
+            }
+        case .spray:
+            ctx.restoreGState()
+            sprayAlong(a, b, len: len, width: w, clip: clip)
+            return
         case .rainbow:
             let hue = (strokeDistance / 520).truncatingRemainder(dividingBy: 1)
             ctx.setStrokeColor(UIColor(hue: hue, saturation: 0.85, brightness: 0.97, alpha: 1).cgColor)
@@ -591,10 +653,47 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             strokeLine(ctx, a, b)
             eraseGlitter(near: a, b, radius: w / 2, area: area)
             eraseStickers(near: a, b, radius: w / 2)
-        case .pencil, .marker, .stamp, .sticker, .pattern:
+        case .pencil, .marker, .brush, .stamp, .sticker, .pattern, .bucket:
             break
         }
         ctx.restoreGState()
+    }
+
+    /// Spray can: fine dots along the move, thicker in the middle, like paint from a can.
+    private func sprayAlong(_ a: CGPoint, _ b: CGPoint, len: CGFloat, width w: CGFloat,
+                            clip: (rect: CGRect, image: CGImage)?) {
+        let steps = max(1, Int(len / 6))
+        for k in 0..<steps {
+            let t = CGFloat(k + 1) / CGFloat(steps)
+            spray(at: CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t), width: w, dots: 26, clip: clip)
+        }
+    }
+
+    private func spray(at p: CGPoint, width w: CGFloat, dots: Int, clip: (rect: CGRect, image: CGImage)?) {
+        let ctx = surface.context
+        let r = w / 2
+        dirtyRect = dirtyRect.union(CGRect(x: p.x - r - 4, y: p.y - r - 4, width: 2 * r + 8, height: 2 * r + 8))
+        ctx.saveGState()
+        if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
+        ctx.setFillColor(color.withAlphaComponent(0.55).cgColor)
+        for _ in 0..<dots {
+            // Two random numbers multiplied: more dots near the middle, few at the edge.
+            let d = r * CGFloat.random(in: 0...1) * CGFloat.random(in: 0.3...1)
+            let angle = CGFloat.random(in: 0..<(2 * .pi))
+            let s = CGFloat.random(in: 1.2...3.2) * max(0.7, widthScale)
+            ctx.fillEllipse(in: CGRect(x: p.x + cos(angle) * d - s, y: p.y + sin(angle) * d - s,
+                                       width: 2 * s, height: 2 * s))
+        }
+        ctx.restoreGState()
+    }
+
+    /// Spray can: a finger that stays still keeps spraying, so the paint builds up there.
+    private func sprayStill() {
+        guard tool == .spray, let p = lastPoint, strokeTouch != nil else { return }
+        let w = tool.width * widthScale
+        spray(at: p, width: w, dots: 14, clip: strokeClip)
+        if strokeMirrored { spray(at: mirrored(p), width: w, dots: 14, clip: mirrorClip) }
+        paintNeedsRefresh = true
     }
 
     private func strokeLine(_ ctx: CGContext, _ a: CGPoint, _ b: CGPoint) {

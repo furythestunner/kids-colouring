@@ -48,6 +48,15 @@ final class ScreenshotTests: XCTestCase {
         shot("04-colour-panel")
         app.buttons["swatch-4"].tap()
 
+        // New tools: roller band, spray can, then the paint bucket fills one area (and undo takes it back).
+        draw(canvas, tool: "tool-roller", from: (0.08, 0.80), to: (0.50, 0.84))
+        draw(canvas, tool: "tool-spray", from: (0.55, 0.08), to: (0.58, 0.35))
+        app.buttons["tool-bucket"].tap()
+        tap(canvas, (0.5, 0.5))
+        sleep(1)
+        shot("04b-roller-spray-bucket")
+        app.buttons["undo"].tap()
+
         draw(canvas, tool: "tool-glitter", from: (0.08, 0.62), to: (0.50, 0.66))
         draw(canvas, tool: "tool-glitter", from: (0.08, 0.66), to: (0.50, 0.70))
         draw(canvas, tool: "tool-rainbow", from: (0.60, 0.10), to: (0.90, 0.90))
