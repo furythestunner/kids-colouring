@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Start screen: first two folders (drawing, tasks); each opens its own folders. A theme folder opens every drawing in it.
-/// Each folder has a small title under it (for the parent; the child goes by the picture).
+/// Start screen: first the game (one big card per game with its example picture, then the extra drawing folder and
+/// the tasks folder); a game opens the picture folders for that game. Each card has a small title under it
+/// (for the parent; the child goes by the picture).
 /// The two groups of the home screen.
 enum HomeSection: String, Hashable {
     case drawing, tasks
@@ -19,7 +20,7 @@ struct HomeView: View {
 
     private var columns: [GridItem] {
         section == nil
-            ? [GridItem(.flexible(), spacing: 60), GridItem(.flexible(), spacing: 60)]
+            ? [GridItem(.adaptive(minimum: 250), spacing: 36)]
             : [GridItem(.adaptive(minimum: 260), spacing: 36)]
     }
 
@@ -27,7 +28,14 @@ struct HomeView: View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 36) {
                 if section == nil {
-                    // First level: drawing or tasks.
+                    // First level: the game first, then its pictures.
+                    ForEach(Self.modes, id: \.self) { mode in
+                        folder(title: mode.label, tint: Self.tint(mode), id: "mode-\(mode.rawValue)",
+                               action: { router.go(.modeHome(mode)) }) {
+                            ModePreview(mode: mode)
+                                .padding(24)
+                        }
+                    }
                     folder(title: "Rajzolás", tint: Color(red: 1.0, green: 0.80, blue: 0.55), id: "menu-drawing",
                            action: { router.go(.menu(.drawing)) }) {
                         drawingCover
@@ -37,8 +45,6 @@ struct HomeView: View {
                         learnCover("123")
                     }
                 } else if section == .drawing {
-                    themeFolder(.basic, title: "Egyszerű rajzok", tint: Color(red: 1.0, green: 0.80, blue: 0.55))
-                    themeFolder(.characters, title: "Mesehősök", tint: Color(red: 0.82, green: 0.72, blue: 1.0))
                     folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
                         paperCover
                     }
@@ -82,8 +88,8 @@ struct HomeView: View {
                     }
                 }
             }
-            .padding(.horizontal, section == nil ? 110 : 40)
-            .padding(.top, section == nil ? 130 : 100)
+            .padding(.horizontal, section == nil ? 60 : 40)
+            .padding(.top, section == nil ? 90 : 100)
             .padding(.bottom, 40)
         }
         .background(AppBackground())
@@ -186,15 +192,18 @@ struct HomeView: View {
         }
     }
 
-    /// A folder of themes; hidden when no theme belongs to the group. The cover is the first theme's cover.
-    @ViewBuilder
-    private func themeFolder(_ group: ThemeGroup, title: String, tint: Color) -> some View {
-        if let first = library.themes.first(where: { $0.group == group }) {
-            folder(title: title, tint: tint, id: "folder-\(group.rawValue)",
-                   action: { router.go(.folder(group)) }) {
-                ThumbView(url: first.url(for: first.cover))
-                    .padding(14)
-            }
+    /// The games that open picture folders, in the order of the cards.
+    private static let modes: [GameMode] = GameMode.available + [.parts]
+
+    private static func tint(_ mode: GameMode) -> Color {
+        switch mode {
+        case .tapFill: return Color(red: 1.0, green: 0.86, blue: 0.62)
+        case .numbers: return Color(red: 0.80, green: 0.90, blue: 1.0)
+        case .assisted: return Color(red: 0.78, green: 0.93, blue: 0.80)
+        case .dots: return Color(red: 1.0, green: 0.82, blue: 0.86)
+        case .trace: return Color(red: 0.88, green: 0.82, blue: 1.0)
+        case .free: return Color(red: 1.0, green: 0.95, blue: 0.70)
+        case .parts: return Color(red: 0.72, green: 0.88, blue: 1.0)
         }
     }
 
