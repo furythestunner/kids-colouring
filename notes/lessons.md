@@ -7,6 +7,9 @@ Facts that can go stale end in `(check by YYYY-MM-DD)`.
   faint lines (opening plus a dark threshold) and swap a busy jewel for one simple shape. Seen on the Elsa
   portrait, 2026-12-13.
 
+- kids-colouring does not allow auto-merge on GitHub: once the checks are green (or there are none), merge an
+  approved pull request by hand with `gh pr merge <n> --merge`. Seen 2026-12-13, #9.
+
 ## Hook candidates
 
 - Claude told the user to set an issue to Ready on GitHub; he wants the question asked in the chat, where his
