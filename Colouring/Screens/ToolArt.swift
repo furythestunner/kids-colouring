@@ -338,6 +338,7 @@ struct ToolArt: View {
 enum Pouch {
     static let canvas = Color(red: 0.93, green: 0.86, blue: 0.72)
     static let canvasDark = Color(red: 0.87, green: 0.78, blue: 0.62)
+    static let pocket = Color(red: 0.84, green: 0.73, blue: 0.55)
     static let stitch = Color(red: 0.55, green: 0.40, blue: 0.25).opacity(0.7)
 }
 
