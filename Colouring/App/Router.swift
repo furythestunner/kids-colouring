@@ -8,6 +8,10 @@ enum ColouringRef: Hashable {
 enum Route: Hashable {
     /// A home folder: every sheet of every theme in the group.
     case folder(ThemeGroup)
+    /// The theme folders of one brand (e.g. "Disney") inside the characters folder.
+    case family(String)
+    /// One theme's sheets, by theme id.
+    case theme(String)
     case menu(HomeSection)
     case gallery
     case colouring(ColouringRef)

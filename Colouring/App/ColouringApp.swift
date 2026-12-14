@@ -42,7 +42,15 @@ struct RootView: View {
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .folder(let group):
-                        SheetGridView(group: group)
+                        if group == .characters {
+                            ThemeFoldersView(family: nil)
+                        } else {
+                            SheetGridView(group: group)
+                        }
+                    case .family(let name):
+                        ThemeFoldersView(family: name)
+                    case .theme(let id):
+                        SheetGridView(themeID: id)
                     case .menu(let section):
                         HomeView(section: section)
                     case .gallery:

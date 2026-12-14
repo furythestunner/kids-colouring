@@ -4,7 +4,20 @@ import UIKit
 /// Every picture of one home folder, theme after theme. Tapping a picture opens it
 /// (mode picker once there are more modes).
 struct SheetGridView: View {
-    let group: ThemeGroup
+    /// Either a whole home group (basic folder) or one theme.
+    private let group: ThemeGroup?
+    private let themeID: String?
+
+    init(group: ThemeGroup) {
+        self.group = group
+        self.themeID = nil
+    }
+
+    init(themeID: String) {
+        self.group = nil
+        self.themeID = themeID
+    }
+
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var router: Router
     @State private var pickingFor: (theme: Theme, sheet: SheetInfo)?
@@ -56,7 +69,10 @@ struct SheetGridView: View {
 
     /// The folder's pictures, theme after theme in library order.
     private var items: [(theme: Theme, sheet: SheetInfo, key: String)] {
-        library.themes.filter { $0.group == group }
+        library.themes.filter { theme -> Bool in
+            if let themeID { return theme.id == themeID }
+            return theme.group == group
+        }
             .flatMap { theme in theme.sheets.map { (theme, $0, theme.id + "/" + $0.id) } }
     }
 
