@@ -14,6 +14,8 @@ final class ScreenshotTests: XCTestCase {
 
     func testTour() {
         shot("01-home")
+        openMenu("menu-drawing")
+        shot("01b-drawing-menu")
 
         let theme = app.buttons["folder-basic"]
         XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
@@ -133,6 +135,8 @@ final class ScreenshotTests: XCTestCase {
             app.buttons["back"].firstMatch.tap()
         }
         app.buttons["back"].firstMatch.tap()
+        app.buttons["back"].firstMatch.tap() // drawing menu, then the first level with the parent button
+        sleep(1)
 
         // Parent area: solve the sum shown on screen.
         app.buttons["parent"].tap()
@@ -145,6 +149,9 @@ final class ScreenshotTests: XCTestCase {
             app.buttons["key-OK"].tap()
             sleep(1)
             shot("12-parent-settings")
+            app.swipeUp()
+            sleep(1)
+            shot("12b-parent-settings-lower")
         }
     }
 
@@ -221,6 +228,7 @@ final class ScreenshotTests: XCTestCase {
 
     /// Part game on the starter cat: it zooms to each part, and its dots join along the outline.
     func testParts() {
+        openMenu("menu-drawing")
         let theme = app.buttons["folder-basic"]
         XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()
@@ -256,6 +264,7 @@ final class ScreenshotTests: XCTestCase {
 
     /// Pixel game: the heart. Swipe every row with the first colour, then again with the second.
     func testPixel() {
+        openMenu("menu-tasks")
         let card = app.buttons["pixel"]
         XCTAssertTrue(card.waitForExistence(timeout: 10), "no pixel card")
         card.tap()
@@ -310,7 +319,8 @@ final class ScreenshotTests: XCTestCase {
 
     /// Learning: trace the digit 3 and count 3 things, trace the letter A, then the sticker book.
     func testLearning() {
-        shot("50-home-learning")
+        openMenu("menu-tasks")
+        shot("50-tasks-menu")
         let numbers = app.buttons["learn-numbers"]
         scrollTo(numbers, in: app)
         numbers.tap()
@@ -390,6 +400,7 @@ final class ScreenshotTests: XCTestCase {
 
     /// Blank black paper with mirror drawing, then a scratch picture.
     func testPaperAndScratch() {
+        openMenu("menu-drawing")
         let paper = app.buttons["paper"]
         scrollTo(paper, in: app)
         paper.tap()
@@ -433,6 +444,14 @@ final class ScreenshotTests: XCTestCase {
         shot("70-scratch-done")
     }
 
+    /// Taps a first-level home folder (drawing or tasks).
+    private func openMenu(_ id: String) {
+        let menu = app.buttons[id]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), "no \(id) folder")
+        menu.tap()
+        sleep(1)
+    }
+
     /// Follows the trace board's current stroke, piece by piece, until no stroke is left.
     private func trace(_ board: XCUIElement, halfwayShot: String) {
         for stroke in 0..<8 {
@@ -452,6 +471,7 @@ final class ScreenshotTests: XCTestCase {
                 i = j
             }
             if stroke == 0 { shot(halfwayShot) }
+            sleep(1) // the last stroke swaps the board for the reward; let that finish before looking again
         }
     }
 
@@ -461,6 +481,8 @@ final class ScreenshotTests: XCTestCase {
     }
 
     private func openSheet(mode: String) -> XCUIElement {
+        // From the first level, open the drawing group first (a second sheet starts in the drawing group).
+        if !app.buttons["folder-basic"].waitForExistence(timeout: 2) { openMenu("menu-drawing") }
         let theme = app.buttons["folder-basic"]
         XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()

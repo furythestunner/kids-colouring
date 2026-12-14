@@ -1,8 +1,15 @@
 import SwiftUI
 
-/// Start screen: one folder per category. A folder opens every drawing in it.
+/// Start screen: first two folders (drawing, tasks); each opens its own folders. A theme folder opens every drawing in it.
 /// Each folder has a small title under it (for the parent; the child goes by the picture).
+/// The two groups of the home screen.
+enum HomeSection: String, Hashable {
+    case drawing, tasks
+}
+
 struct HomeView: View {
+    /// nil: the first level (drawing or tasks).
+    var section: HomeSection? = nil
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var store: ArtworkStore
     @EnvironmentObject private var router: Router
@@ -11,61 +18,84 @@ struct HomeView: View {
     @State private var pickPaper = false
     @State private var stickers = StickerBook.count
 
-    private let columns = [GridItem(.adaptive(minimum: 260), spacing: 36)]
+    private var columns: [GridItem] {
+        section == nil
+            ? [GridItem(.flexible(), spacing: 60), GridItem(.flexible(), spacing: 60)]
+            : [GridItem(.adaptive(minimum: 260), spacing: 36)]
+    }
 
     var body: some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 36) {
-                themeFolder(.basic, title: "Egyszerű rajzok", tint: Color(red: 1.0, green: 0.80, blue: 0.55))
-
-                folder(title: "Számok", tint: Color(red: 1.0, green: 0.88, blue: 0.70), id: "learn-numbers",
-                       action: { router.go(.learn(.numbers)) }) {
-                    learnCover("123")
-                }
-                folder(title: "Betűk", tint: Color(red: 0.80, green: 0.90, blue: 1.0), id: "learn-letters",
-                       action: { router.go(.learn(.letters)) }) {
-                    learnCover("ABC")
-                }
-                themeFolder(.characters, title: "Mesehősök", tint: Color(red: 0.82, green: 0.72, blue: 1.0))
-
-                folder(title: "Pixel", tint: Color(red: 0.70, green: 0.90, blue: 0.75), id: "pixel",
-                       action: { router.go(.pixelList) }) {
-                    if let cover = PixelLibrary.all.first(where: { $0.id == "fox" }) ?? PixelLibrary.all.first {
-                        PixelThumb(picture: cover, filled: Array(repeating: true, count: cover.cells.count))
-                            .padding(26)
+                if section == nil {
+                    // First level: drawing or tasks.
+                    folder(title: "Rajzolás", tint: Color(red: 1.0, green: 0.80, blue: 0.55), id: "menu-drawing",
+                           action: { router.go(.menu(.drawing)) }) {
+                        drawingCover
                     }
-                }
-
-                folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
-                    paperCover
-                }
-                folder(title: "Kaparós kép", tint: Color(red: 0.15, green: 0.10, blue: 0.28), id: "scratch",
-                       action: { router.go(.scratch) }) {
-                    scratchCover
-                }
-                folder(title: "Matricák", tint: Color(red: 1.0, green: 0.93, blue: 0.60), id: "sticker-book",
-                       action: { router.go(.stickerBook) }) {
-                    stickerCover
-                }
-
-                folder(title: "Kész rajzok", tint: Color(red: 0.55, green: 0.80, blue: 1.0), id: "gallery",
-                       action: { router.go(.gallery) }) {
-                    if let latest = store.artworks.first {
-                        ThumbView(url: store.thumbURL(latest.id), version: latest.updated)
-                            .padding(22)
-                            .rotationEffect(.degrees(-3))
-                    } else {
-                        Image(systemName: "photo.on.rectangle.angled")
-                            .font(.system(size: 70, weight: .bold))
-                            .foregroundStyle(.white)
-                            .shadow(radius: 4)
+                    folder(title: "Feladatok", tint: Color(red: 0.80, green: 0.90, blue: 1.0), id: "menu-tasks",
+                           action: { router.go(.menu(.tasks)) }) {
+                        learnCover("123")
+                    }
+                } else if section == .drawing {
+                    themeFolder(.basic, title: "Egyszerű rajzok", tint: Color(red: 1.0, green: 0.80, blue: 0.55))
+                    themeFolder(.characters, title: "Mesehősök", tint: Color(red: 0.82, green: 0.72, blue: 1.0))
+                    folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
+                        paperCover
+                    }
+                    folder(title: "Kaparós kép", tint: Color(red: 0.15, green: 0.10, blue: 0.28), id: "scratch",
+                           action: { router.go(.scratch) }) {
+                        scratchCover
+                    }
+                    folder(title: "Kész rajzok", tint: Color(red: 0.55, green: 0.80, blue: 1.0), id: "gallery",
+                           action: { router.go(.gallery) }) {
+                        if let latest = store.artworks.first {
+                            ThumbView(url: store.thumbURL(latest.id), version: latest.updated)
+                                .padding(22)
+                                .rotationEffect(.degrees(-3))
+                        } else {
+                            Image(systemName: "photo.on.rectangle.angled")
+                                .font(.system(size: 70, weight: .bold))
+                                .foregroundStyle(.white)
+                                .shadow(radius: 4)
+                        }
+                    }
+                } else {
+                    folder(title: "Számok", tint: Color(red: 1.0, green: 0.88, blue: 0.70), id: "learn-numbers",
+                           action: { router.go(.learn(.numbers)) }) {
+                        learnCover("123")
+                    }
+                    folder(title: "Betűk", tint: Color(red: 0.80, green: 0.90, blue: 1.0), id: "learn-letters",
+                           action: { router.go(.learn(.letters)) }) {
+                        learnCover("ABC")
+                    }
+                    folder(title: "Pixel", tint: Color(red: 0.70, green: 0.90, blue: 0.75), id: "pixel",
+                           action: { router.go(.pixelList) }) {
+                        if let cover = PixelLibrary.all.first(where: { $0.id == "fox" }) ?? PixelLibrary.all.first {
+                            PixelThumb(picture: cover, filled: Array(repeating: true, count: cover.cells.count))
+                                .padding(26)
+                        }
+                    }
+                    folder(title: "Matricák", tint: Color(red: 1.0, green: 0.93, blue: 0.60), id: "sticker-book",
+                           action: { router.go(.stickerBook) }) {
+                        stickerCover
                     }
                 }
             }
-            .padding(40)
+            .padding(.horizontal, section == nil ? 110 : 40)
+            .padding(.top, section == nil ? 130 : 100)
+            .padding(.bottom, 40)
         }
         .background(AppBackground())
+        .overlay(alignment: .topLeading) {
+            if section != nil {
+                RoundIconButton(symbol: "chevron.backward") { router.back() }
+                    .accessibilityIdentifier("back")
+                    .padding(16)
+            }
+        }
         .overlay(alignment: .bottomTrailing) {
+            if section == nil {
             // Small and pale on purpose: the parent area sits behind a sum anyway.
             Button { Sound.tap.play(); showParent = true } label: {
                 Image(systemName: "gearshape.fill")
@@ -76,6 +106,7 @@ struct HomeView: View {
                     .padding(16)
             }
             .accessibilityIdentifier("parent")
+            }
         }
         .overlay {
             if pickPaper {
@@ -93,6 +124,19 @@ struct HomeView: View {
                 .environmentObject(sync)
         }
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// Crayons, for the drawing group.
+    private var drawingCover: some View {
+        HStack(spacing: 14) {
+            ForEach(0..<4, id: \.self) { i in
+                Image(systemName: "pencil.tip")
+                    .font(.system(size: 62, weight: .bold))
+                    .foregroundStyle(LearnKind.tint(i))
+                    .rotationEffect(.degrees(180 + Double(i - 2) * 8))
+            }
+        }
+        .shadow(color: .white, radius: 2)
     }
 
     /// Big coloured digits or letters, each tilted a little.

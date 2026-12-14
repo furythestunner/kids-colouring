@@ -77,6 +77,8 @@ struct ParentSettings: View {
     @AppStorage("music.on") private var musicOn = true
     @AppStorage("music.volume") private var musicVolume = 0.18
     @AppStorage("pixel.keys") private var pixelKeys = PixelKeys.shapes.rawValue
+    @State private var askResetLearning = false
+    @State private var tracedCount = StickerBook.items.filter { $0.hasPrefix("trace:") }.count
     @AppStorage("hand.left") private var leftHanded = false
     @StateObject private var update = UpdateCheck()
     @Environment(\.openURL) private var openURL
@@ -122,6 +124,22 @@ struct ParentSettings: View {
                          + "szebb hang a Beállítások > Kisegítő lehetőségek > Felolvasott tartalom > Hangok > Magyar alatt tölthető le.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                }
+                Section("Tanulás") {
+                    Button("Számok és betűk előrehaladásának törlése (\(tracedCount))", role: .destructive) {
+                        askResetLearning = true
+                    }
+                    .disabled(tracedCount == 0)
+                    .accessibilityIdentifier("reset-learning")
+                    .confirmationDialog("Törlöd a kész számok és betűk pipáit?", isPresented: $askResetLearning,
+                                        titleVisibility: .visible) {
+                        Button("Törlés", role: .destructive) {
+                            StickerBook.remove(prefix: "trace:")
+                            tracedCount = 0
+                        }
+                    } message: {
+                        Text("A hozzájuk tartozó matricák is eltűnnek a matricakönyvből. A rajzok megmaradnak.")
+                    }
                 }
                 Section("Pontösszekötő") {
                     Stepper("Pontok száma: \(dotsCount)", value: $dotsCount, in: 5...40)

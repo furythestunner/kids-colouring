@@ -1,12 +1,12 @@
-"""Makes the app's quiet background music from scratch (pure synthesis, original tunes, no copyright).
+"""Makes the app's background music from scratch (pure synthesis, original tunes, no copyright).
 
 Run: uv run --with numpy python -I tools/make_music.py
 Writes 16-bit mono WAV loops into Colouring/Sounds/ (music1.wav ... music3.wav).
 
-Each tune: a slow chord pattern, a soft bass, and a music-box melody made only of pentatonic notes,
-so every note fits every chord. The melody comes from a fixed random seed, so a re-run makes the
-same files. Each loop is a whole number of bars; the tail of the last notes wraps to the start,
-so the loop has no click and no gap.
+Each tune is a little song: a catchy 2-bar melody (eighth notes, pentatonic, so every note fits every
+chord) that comes back in an A A' B A form, a bouncy bass (root and fifth), off-beat chord plucks and
+a soft shaker. The melodies come from fixed random seeds, so a re-run makes the same files. Each loop
+is a whole number of bars; the tail of the last notes wraps to the start, so the loop has no gap.
 """
 import wave
 from pathlib import Path
@@ -109,7 +109,104 @@ def tune(name, root, bpm, progression, voice, seed, bars_per_chord=1, beats=4, p
     print(f"{name}.wav  {length / RATE:.1f} s")
 
 
-# Three calm loops of about 40 to 50 seconds each. Keys: C, F and G major (MIDI 60, 65, 67).
-tune("music1", 60, 76, ["I", "vi", "IV", "V"] * 2 + ["I", "IV", "ii", "V"] * 2, music_box, seed=11)
-tune("music2", 65, 84, ["I", "IV", "vi", "V"] * 2 + ["IV", "I", "ii", "V"] * 2, marimba, seed=23)
-tune("music3", 67, 72, ["I", "ii", "IV", "I"] + ["vi", "IV", "V", "I"] + ["I", "vi", "ii", "V"] * 2, music_box, seed=37)
+def pluck(freq, seconds=0.5):
+    """A short bright chord pluck, for the off-beats."""
+    return tone(freq, seconds, 9.0, [(1, 1.0, 0), (2, 0.3, 6), (3, 0.12, 12)])
+
+
+def shaker(seconds=0.08, seed=0):
+    rng = np.random.default_rng(seed)
+    n = int(RATE * seconds)
+    x = np.arange(n) / RATE
+    noise = rng.standard_normal(n)
+    noise = np.diff(noise, prepend=0)  # brighter: keep the hiss, drop the rumble
+    return noise * np.exp(-x * 60)
+
+
+def make_motif(rng, scale_len):
+    """A 2-bar melody: 16 eighth-note steps; None is a rest, a number is a step in the scale."""
+    patterns = [
+        [1, 0, 1, 1, 1, 0, 1, 0], [1, 1, 1, 0, 1, 0, 1, 1], [1, 0, 1, 0, 1, 1, 1, 0],
+        [1, 1, 0, 1, 1, 0, 1, 0], [1, 0, 0, 1, 1, 1, 1, 0],
+    ]
+    rhythm = patterns[rng.integers(len(patterns))] + [1, 0, 1, 1, 1, 0, 0, 0]
+    pos = scale_len // 2
+    notes = []
+    for hit in rhythm:
+        if not hit:
+            notes.append(None)
+            continue
+        pos = int(np.clip(pos + rng.choice([-2, -1, 1, 1, 2, 3, -3]), 1, scale_len - 2))
+        notes.append(pos)
+    return notes
+
+
+def song(name, root, bpm, progression, lead, seed, peak=0.55):
+    """progression: one chord per bar, 16 bars, played as A (bars 1-4) A' (5-8) B (9-12) A (13-16)."""
+    rng = np.random.default_rng(seed)
+    beat = 60.0 / bpm
+    eighth = beat / 2
+    bars = len(progression)
+    length = int(RATE * beat * 4 * bars)
+    out = np.zeros(length + RATE * 4)
+
+    def put(start_s, samples, gain):
+        i = int(start_s * RATE)
+        out[i:i + len(samples)] += samples * gain
+
+    scale = [root + o * 12 + p for o in range(2) for p in PENTATONIC] + [root + 24]
+    a = make_motif(rng, len(scale))
+    b = make_motif(rng, len(scale))
+    a_end = a[:12] + [a[11] and max(1, a[11] - 1), None, 0, None]   # A' ends on the low root
+    parts = [a, a_end, b, a]
+    shake = shaker(seed=seed)
+
+    for bar in range(bars):
+        chord = CHORDS[progression[bar]]
+        t0 = bar * 4 * beat
+        # Bouncy bass: root on 1, fifth on 3.
+        put(t0, soft_bass(hz(root - 12 + chord[0]), 1.0), 0.5)
+        put(t0 + 2 * beat, soft_bass(hz(root - 12 + chord[0] + 7), 1.0), 0.38)
+        # Chord plucks on the off-beats ("and" of each beat).
+        for k in range(4):
+            for c in chord:
+                put(t0 + k * beat + eighth, pluck(hz(root + c)), 0.07)
+        # Shaker on every eighth, a little louder on the off-beats.
+        for k in range(8):
+            put(t0 + k * eighth, shake, 0.05 if k % 2 else 0.025)
+        # Melody: which 2-bar phrase, and which half of it.
+        phrase = parts[(bar // 4) % 4]
+        half = phrase[(bar % 2) * 8:(bar % 2) * 8 + 8]
+        for k, step in enumerate(half):
+            if step is None:
+                continue
+            note = scale[step]
+            # On beat 1, nudge to the nearest chord tone so the melody sits on the harmony.
+            if k == 0:
+                tones = [i for i, m in enumerate(scale) if (m - root) % 12 in [c % 12 for c in chord]]
+                note = scale[min(tones, key=lambda i: abs(i - step))]
+            put(t0 + k * eighth, lead(hz(note + 12)), 0.30 if k % 2 == 0 else 0.24)
+
+    tail = out[length:]
+    out = out[:length]
+    out[:len(tail)] += tail[:length]
+    out = out / (np.max(np.abs(out)) or 1) * peak
+    data = (out * 32767).astype("<i2").tobytes()
+    OUT.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(data)
+    print(f"{name}.wav  {length / RATE:.1f} s")
+
+
+def bright_box(freq, seconds=0.9):
+    """Music box and marimba together: a clear, cheerful lead."""
+    return 0.65 * music_box(freq, seconds) + 0.5 * marimba(freq, seconds)
+
+
+# Three cheerful songs of about 35 to 40 seconds. Keys: C, F and G major (MIDI 60, 65, 67).
+song("music1", 60, 108, ["I", "vi", "IV", "V"] * 2 + ["IV", "I", "ii", "V"] + ["I", "vi", "IV", "V"], bright_box, seed=5)
+song("music2", 65, 116, ["I", "IV", "V", "I"] * 2 + ["vi", "IV", "ii", "V"] + ["I", "IV", "V", "I"], marimba, seed=8)
+song("music3", 67, 100, ["I", "V", "vi", "IV"] * 2 + ["IV", "V", "I", "vi"] + ["I", "V", "IV", "I"], bright_box, seed=17)
