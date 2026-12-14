@@ -36,7 +36,7 @@ enum ThemeGroup: String, Hashable {
     /// Cartoon and film characters, downloaded.
     case characters
 
-    private static let basicIDs: Set<String> = ["starter", "allatok", "jarmuvek", "mesevilag", "tenger"]
+    private static let basicIDs: Set<String> = ["starter", "hazi", "vad", "allatok", "jarmuvek", "mesevilag", "tenger"]
 
     init(manifest: ThemeManifest) {
         switch manifest.group {

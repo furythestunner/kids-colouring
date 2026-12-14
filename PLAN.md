@@ -90,12 +90,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Hair in one tap: on character sheets, touching areas that the sheet's colour map gives the same colour (locks of
   hair, braid pieces) join into one area when each is under 3% of the sheet (`RegionMap.joinSameColour`). Lines stay drawn.
 - Mosaic sheets: tools/mosaic.py adds wavy lines across every sheet of a theme, so tap fill gets many small areas.
-  The built-in "Mozaik" theme (basic folder) is the starter sheets made this way. The same tool can make a pack from a downloaded theme.
+  The built-in "Mozaik" theme (basic folder) is the first 12 Háziállatok sheets made this way. The same tool can make a pack from a downloaded theme.
 
 ## Themes
 - About 20 sheets per theme. First: Elsa, Cars, Bluey, Paw Patrol, Winnie the Pooh, Mickey & Minnie,
   Disney Princesses, Toy Story, Lion King.
-- A starter theme of original line art is built in (works offline on first open). Character sheets: the
+- Two themes of original line art are built in, Háziállatok (20 sheets) and Vadállatok (17), made with FLUX (`tools/gen_sheets.py --backend cloudflare`, 2026-12-14); they replace the old starter sheets (works offline on first open). They have no colour map yet. Six more built-in themes are planned (tenger, járművek, gyümölcs, otthon, kert, mese), two a day because of the free daily limit. Character sheets: the
   user downloads them into inbox/<theme>/, tools/make_theme.py cleans them. Themes live in a private repo; the app downloads new
   themes itself on Wi-Fi.
 - Colour maps: tools/colour_map.py finds the same areas as the app on each sheet (`areas`, a numbered picture)

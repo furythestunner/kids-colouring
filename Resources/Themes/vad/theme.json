@@ -1,0 +1,93 @@
+{
+ "id": "vad",
+ "name": "Vadállatok",
+ "cover": "vad-01-elefant-thumb.png",
+ "group": "basic",
+ "sheets": [
+  {
+   "id": "vad-01-elefant",
+   "image": "vad-01-elefant.png",
+   "thumb": "vad-01-elefant-thumb.png"
+  },
+  {
+   "id": "vad-02-oroszlan",
+   "image": "vad-02-oroszlan.png",
+   "thumb": "vad-02-oroszlan-thumb.png"
+  },
+  {
+   "id": "vad-03-zsiraf",
+   "image": "vad-03-zsiraf.png",
+   "thumb": "vad-03-zsiraf-thumb.png"
+  },
+  {
+   "id": "vad-04-majom",
+   "image": "vad-04-majom.png",
+   "thumb": "vad-04-majom-thumb.png"
+  },
+  {
+   "id": "vad-05-medve",
+   "image": "vad-05-medve.png",
+   "thumb": "vad-05-medve-thumb.png"
+  },
+  {
+   "id": "vad-06-zebra",
+   "image": "vad-06-zebra.png",
+   "thumb": "vad-06-zebra-thumb.png"
+  },
+  {
+   "id": "vad-07-vizilo",
+   "image": "vad-07-vizilo.png",
+   "thumb": "vad-07-vizilo-thumb.png"
+  },
+  {
+   "id": "vad-08-orrszarvu",
+   "image": "vad-08-orrszarvu.png",
+   "thumb": "vad-08-orrszarvu-thumb.png"
+  },
+  {
+   "id": "vad-09-tigris",
+   "image": "vad-09-tigris.png",
+   "thumb": "vad-09-tigris-thumb.png"
+  },
+  {
+   "id": "vad-10-farkas",
+   "image": "vad-10-farkas.png",
+   "thumb": "vad-10-farkas-thumb.png"
+  },
+  {
+   "id": "vad-11-szarvas",
+   "image": "vad-11-szarvas.png",
+   "thumb": "vad-11-szarvas-thumb.png"
+  },
+  {
+   "id": "vad-12-koala",
+   "image": "vad-12-koala.png",
+   "thumb": "vad-12-koala-thumb.png"
+  },
+  {
+   "id": "vad-13-kenguru",
+   "image": "vad-13-kenguru.png",
+   "thumb": "vad-13-kenguru-thumb.png"
+  },
+  {
+   "id": "vad-14-bagoly",
+   "image": "vad-14-bagoly.png",
+   "thumb": "vad-14-bagoly-thumb.png"
+  },
+  {
+   "id": "vad-15-teve",
+   "image": "vad-15-teve.png",
+   "thumb": "vad-15-teve-thumb.png"
+  },
+  {
+   "id": "vad-16-mosomedve",
+   "image": "vad-16-mosomedve.png",
+   "thumb": "vad-16-mosomedve-thumb.png"
+  },
+  {
+   "id": "vad-17-beka",
+   "image": "vad-17-beka.png",
+   "thumb": "vad-17-beka-thumb.png"
+  }
+ ]
+}

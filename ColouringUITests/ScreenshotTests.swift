@@ -253,7 +253,7 @@ final class ScreenshotTests: XCTestCase {
         shot("29-gallery-after")
     }
 
-    /// Part game on the starter cat: it zooms to each part, and its dots join along the outline.
+    /// Part game on the built-in sheet 7 (sheep): it zooms to each part, and its dots join along the outline.
     func testParts() {
         openMenu("menu-drawing")
         let theme = app.buttons["folder-basic"]
@@ -424,7 +424,7 @@ final class ScreenshotTests: XCTestCase {
         shot("65-word-party")
     }
 
-    /// Colour by number on the starter cat (many small parts): every part gets a number, and all of them can be coloured.
+    /// Colour by number on the built-in sheet 7 (sheep) (many small parts): every part gets a number, and all of them can be coloured.
     func testNumbersAllParts() {
         openMenu("menu-drawing")
         app.buttons["folder-basic"].tap()
@@ -511,8 +511,8 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["fav-heart-0"].tap() // empties the first favourite
         XCTAssertFalse(app.buttons["fav-sheet-1"].waitForExistence(timeout: 2), "heart did not empty")
         shot("70b-favourite-removed")
-        // A mosaic sheet: the folder lists the 12 starter sheets first.
-        let mosaic = app.buttons["sheet-12"]
+        // A mosaic sheet: the folder lists the 20 Háziállatok sheets first.
+        let mosaic = app.buttons["sheet-20"]
         scrollTo(mosaic, in: app)
         shot("70c-mosaic-sheets")
     }

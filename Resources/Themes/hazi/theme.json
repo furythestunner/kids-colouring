@@ -1,0 +1,108 @@
+{
+ "id": "hazi",
+ "name": "Háziállatok",
+ "cover": "hazi-01-kutya-thumb.png",
+ "group": "basic",
+ "sheets": [
+  {
+   "id": "hazi-01-kutya",
+   "image": "hazi-01-kutya.png",
+   "thumb": "hazi-01-kutya-thumb.png"
+  },
+  {
+   "id": "hazi-02-cica",
+   "image": "hazi-02-cica.png",
+   "thumb": "hazi-02-cica-thumb.png"
+  },
+  {
+   "id": "hazi-03-nyuszi",
+   "image": "hazi-03-nyuszi.png",
+   "thumb": "hazi-03-nyuszi-thumb.png"
+  },
+  {
+   "id": "hazi-04-malac",
+   "image": "hazi-04-malac.png",
+   "thumb": "hazi-04-malac-thumb.png"
+  },
+  {
+   "id": "hazi-05-tehen",
+   "image": "hazi-05-tehen.png",
+   "thumb": "hazi-05-tehen-thumb.png"
+  },
+  {
+   "id": "hazi-06-lo",
+   "image": "hazi-06-lo.png",
+   "thumb": "hazi-06-lo-thumb.png"
+  },
+  {
+   "id": "hazi-07-birka",
+   "image": "hazi-07-birka.png",
+   "thumb": "hazi-07-birka-thumb.png"
+  },
+  {
+   "id": "hazi-08-kecske",
+   "image": "hazi-08-kecske.png",
+   "thumb": "hazi-08-kecske-thumb.png"
+  },
+  {
+   "id": "hazi-09-kacsa",
+   "image": "hazi-09-kacsa.png",
+   "thumb": "hazi-09-kacsa-thumb.png"
+  },
+  {
+   "id": "hazi-10-tyuk",
+   "image": "hazi-10-tyuk.png",
+   "thumb": "hazi-10-tyuk-thumb.png"
+  },
+  {
+   "id": "hazi-11-kakas",
+   "image": "hazi-11-kakas.png",
+   "thumb": "hazi-11-kakas-thumb.png"
+  },
+  {
+   "id": "hazi-12-cica",
+   "image": "hazi-12-cica.png",
+   "thumb": "hazi-12-cica-thumb.png"
+  },
+  {
+   "id": "hazi-13-szamar",
+   "image": "hazi-13-szamar.png",
+   "thumb": "hazi-13-szamar-thumb.png"
+  },
+  {
+   "id": "hazi-14-pulyka",
+   "image": "hazi-14-pulyka.png",
+   "thumb": "hazi-14-pulyka-thumb.png"
+  },
+  {
+   "id": "hazi-15-horcsog",
+   "image": "hazi-15-horcsog.png",
+   "thumb": "hazi-15-horcsog-thumb.png"
+  },
+  {
+   "id": "hazi-16-tengerimalac",
+   "image": "hazi-16-tengerimalac.png",
+   "thumb": "hazi-16-tengerimalac-thumb.png"
+  },
+  {
+   "id": "hazi-17-csibe",
+   "image": "hazi-17-csibe.png",
+   "thumb": "hazi-17-csibe-thumb.png"
+  },
+  {
+   "id": "hazi-18-barany",
+   "image": "hazi-18-barany.png",
+   "thumb": "hazi-18-barany-thumb.png"
+  },
+  {
+   "id": "hazi-19-poni",
+   "image": "hazi-19-poni.png",
+   "thumb": "hazi-19-poni-thumb.png"
+  },
+  {
+   "id": "hazi-20-aranyhal",
+   "image": "hazi-20-aranyhal.png",
+   "thumb": "hazi-20-aranyhal-thumb.png"
+  }
+ ]
+}

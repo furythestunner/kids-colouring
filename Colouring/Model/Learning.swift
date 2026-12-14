@@ -101,7 +101,9 @@ struct Word: Identifiable, Hashable {
 enum Words {
     /// Sheet id parts (split at "-") and the Hungarian word for that picture.
     private static let bySheetPart: [String: String] = [
-        // Built-in starter sheets
+        // Built-in themes Háziállatok and Vadállatok (generated art, 2026-12-14)
+        "cica": "CICA", "malac": "MALAC", "tehen": "TEHÉN", "lo": "LÓ", "birka": "BIRKA", "kecske": "KECSKE", "kacsa": "KACSA", "tyuk": "TYÚK", "kakas": "KAKAS", "szamar": "SZAMÁR", "pulyka": "PULYKA", "horcsog": "HÖRCSÖG", "csibe": "CSIBE", "barany": "BÁRÁNY", "poni": "PONI", "aranyhal": "ARANYHAL", "zsiraf": "ZSIRÁF", "majom": "MAJOM", "medve": "MEDVE", "zebra": "ZEBRA", "vizilo": "VÍZILÓ", "orrszarvu": "ORRSZARVÚ", "tigris": "TIGRIS", "farkas": "FARKAS", "szarvas": "SZARVAS", "koala": "KOALA", "kenguru": "KENGURU", "teve": "TEVE", "mosomedve": "MOSÓMEDVE", "beka": "BÉKA",
+        // Old built-in starter sheets (kept: downloaded themes may still use the words)
         "sun": "NAP", "house": "HÁZ", "flowers": "VIRÁG", "fish": "HAL", "car": "AUTÓ",
         "butterfly": "PILLANGÓ", "cat": "CICA", "balloons": "LUFI", "rocket": "RAKÉTA",
         "snail": "CSIGA", "icecream": "FAGYI", "rainbow": "SZIVÁRVÁNY",
