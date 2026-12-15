@@ -205,6 +205,7 @@ private struct PixelBoard: View {
             }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: askClear)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: selected)
     }
 
     // MARK: Grid
@@ -405,12 +406,18 @@ private struct PixelBoard: View {
         return VStack {
             Spacer(minLength: 0)
             LazyVGrid(columns: columns, spacing: count > 6 ? 14 : 18) {
-                ForEach(0..<count, id: \.self) { slot in
+                // A finished colour leaves the rail (it stays until the next colour is picked), like the numbers.
+                ForEach((0..<count).filter { !finished && (!slotDone($0) || $0 == selected) }, id: \.self) { slot in
                     slotButton(slot, size: size)
+                        .transition(.scale.combined(with: .opacity))
                 }
             }
             Spacer(minLength: 0)
         }
+    }
+
+    private func slotDone(_ slot: Int) -> Bool {
+        !cells.indices.contains { cells[$0] == slot && !filled[$0] }
     }
 
     private func slotButton(_ slot: Int, size: CGFloat) -> some View {
