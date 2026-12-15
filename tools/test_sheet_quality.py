@@ -124,7 +124,28 @@ def test_colours_and_bar():
     print("OK: colours and bar test passed")
 
 
+def test_eyes_white():
+    """Two round patches, each with a solid pupil, are eyes: white. A single mark (a nose) is not."""
+    import sheet_colours as sc
+    import colour_map as cm
+    im = Image.new("L", (2048, 1536), 0)
+    d = ImageDraw.Draw(im)
+    d.ellipse([400, 300, 900, 800], outline=255, width=10)       # head
+    for cx in (550, 750):
+        d.ellipse([cx - 60, 450 - 60, cx + 60, 450 + 60], outline=255, width=8)   # eye patch
+        d.ellipse([cx - 25, 450 - 25, cx + 25, 450 + 25], fill=255)               # pupil
+    d.ellipse([625, 650, 675, 700], fill=255)                                      # nose
+    rgba = np.zeros((1536, 2048, 4), np.uint8)
+    rgba[..., 3] = np.array(im)
+    art = Image.fromarray(rgba, "RGBA")
+    r = cm.compute(art)
+    eyes = sc.find_eyes(art, r, np.array(im) > 128)
+    assert len(eyes) == 2, eyes
+    print("OK: eye test passed")
+
+
 if __name__ == "__main__":
     main()
     test_cut_edges()
     test_colours_and_bar()
+    test_eyes_white()

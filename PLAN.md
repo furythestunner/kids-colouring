@@ -126,6 +126,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   no colour map gets one from its subject word, e.g. `hazi-01-kutya`, table SUBJECTS), then a final check. Writes before/ and after/ reports,
   `colours.png` (every sheet painted with its map) and the finished theme in fixed/. With `--src` it also runs `tools/sheet_compare.py`:
   each sheet against its original PDF, flags lost detail, thicker lines and solid blobs. Nothing is published by these tools.
+  Eyes never get a colour (rule from Balázs, 2026-12-15): `sheet_colours.py` finds the eye areas (a pair of areas with a solid pupil) and paints them white; the pupil stays black ink.
+  `tools/sheet_characters.py` + `tools/colour-maps/characters.json` check that each sheet's colour map matches its characters (e.g. Bingo orange, Bluey blue) and that the face is not coloured like hair; the result is `characters.md`.
 - Gemini sheet generator: `tools/gen_sheets.py --id <id> --name <name> --prompts <file> --work <folder>` makes kid-style line art
   from one idea per line (key in env `GEMINI_API_KEY`, never in git), builds a theme and runs the sheet quality tool; a
   sheet that needs a look is generated again (3 tries). No colour map yet and nothing is published (issue #44).
