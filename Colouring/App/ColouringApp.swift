@@ -9,6 +9,8 @@ struct ColouringApp: App {
     @StateObject private var sync = ThemeSync()
     @Environment(\.scenePhase) private var scenePhase
 
+    init() { Cartoon.registerFonts() }
+
     var body: some Scene {
         WindowGroup {
             RootView()

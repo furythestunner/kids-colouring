@@ -170,9 +170,9 @@ final class ScreenshotTests: XCTestCase {
 
         let assisted = openSheet(mode: "mode-assisted")
         draw(assisted, tool: "tool-crayon", from: (0.50, 0.45), to: (0.97, 0.50))
-        pickColour(13)
+        pickColour(9)
         draw(assisted, tool: "tool-marker", from: (0.03, 0.10), to: (0.95, 0.92))
-        pickColour(14)
+        pickColour(10)
         draw(assisted, tool: "tool-glitter", from: (0.45, 0.40), to: (0.05, 0.60))
         pause(0.5)
         shot("22-assisted")

@@ -39,6 +39,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private let grain: CGImage?
 
     private let container = CALayer()
+    /// The cartoon look (Rajzfilm A): a solid dark edge under the sheet and a dark outline on top of it.
+    private let edgeLayer = CALayer()
+    private let borderLayer = CALayer()
+    private let sheetInset: CGFloat = 9 // room at the right and bottom for the solid edge
     private let paperLayer = CALayer()
     private let paintLayer = CALayer()
     private let lineArtLayer = CALayer()
@@ -175,7 +179,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         let bounds = CGRect(origin: .zero, size: canvasSize)
         container.bounds = bounds
         container.masksToBounds = true
-        container.cornerRadius = 28
+        container.cornerRadius = 30
+        let ink = UIColor(hex: 0x2A2438).cgColor
+        edgeLayer.backgroundColor = ink
+        borderLayer.borderColor = ink
+        borderLayer.borderWidth = 3
+        layer.addSublayer(edgeLayer)
         for sub in [paperLayer, paintLayer, lineArtLayer, stickerLayer, twinkles.layer, emitter] {
             sub.frame = bounds
             container.addSublayer(sub)
@@ -196,6 +205,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         emitter.renderMode = .unordered
         emitter.birthRate = 0
         layer.addSublayer(container)
+        layer.addSublayer(borderLayer)
     }
 
     /// Trace the picture: the lines show faint grey, and darker dots sit along them, for the child to go over.
@@ -234,14 +244,16 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     // MARK: Zoom (two fingers)
 
-    private var fitScale: CGFloat { min(bounds.width / canvasSize.width, bounds.height / canvasSize.height) }
+    private var fitScale: CGFloat {
+        min((bounds.width - sheetInset) / canvasSize.width, (bounds.height - sheetInset) / canvasSize.height)
+    }
 
     /// Scales the sheet to fit, times the zoom, and keeps it from sliding off the screen.
     private func applyTransform(animated: Bool, duration: CFTimeInterval = 0.25) {
         guard bounds.width > 0, bounds.height > 0 else { return }
         let s = fitScale * zoom
-        let limitX = max(0, (canvasSize.width * s - bounds.width) / 2)
-        let limitY = max(0, (canvasSize.height * s - bounds.height) / 2)
+        let limitX = max(0, (canvasSize.width * s - (bounds.width - sheetInset)) / 2)
+        let limitY = max(0, (canvasSize.height * s - (bounds.height - sheetInset)) / 2)
         pan.x = min(max(pan.x, -limitX), limitX)
         pan.y = min(max(pan.y, -limitY), limitY)
         CATransaction.begin()
@@ -251,8 +263,19 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         } else {
             CATransaction.setDisableActions(true)
         }
-        container.position = CGPoint(x: bounds.midX + pan.x, y: bounds.midY + pan.y)
+        let centre = CGPoint(x: (bounds.width - sheetInset) / 2 + pan.x, y: (bounds.height - sheetInset) / 2 + pan.y)
+        container.position = centre
         container.setAffineTransform(CGAffineTransform(scaleX: s, y: s))
+        container.cornerRadius = 30 / s
+        let size = CGSize(width: canvasSize.width * s, height: canvasSize.height * s)
+        let frame = CGRect(x: centre.x - size.width / 2, y: centre.y - size.height / 2, width: size.width, height: size.height)
+        borderLayer.frame = frame
+        borderLayer.cornerRadius = 30
+        edgeLayer.frame = frame.offsetBy(dx: sheetInset, dy: sheetInset)
+        edgeLayer.cornerRadius = 30
+        let zoomedIn = zoom > 1.001 // the frame would run off the screen
+        borderLayer.isHidden = zoomedIn
+        edgeLayer.isHidden = zoomedIn
         CATransaction.commit()
     }
 
@@ -270,7 +293,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             let s = fitScale * zoom
             let x = v.x - (start.canvas.x - canvasSize.width / 2) * s
             let y = v.y - (start.canvas.y - canvasSize.height / 2) * s
-            pan = CGPoint(x: x - bounds.midX, y: y - bounds.midY)
+            pan = CGPoint(x: x - (bounds.width - sheetInset) / 2, y: y - (bounds.height - sheetInset) / 2)
             applyTransform(animated: false)
         default:
             pinchStart = nil

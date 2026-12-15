@@ -190,9 +190,9 @@ enum BrushSize: Int, CaseIterable {
     /// Diameter of the dot on the size button, in points.
     var dot: CGFloat {
         switch self {
-        case .small: return 8
-        case .medium: return 18
-        case .large: return 32
+        case .small: return 7
+        case .medium: return 11
+        case .large: return 16
         }
     }
 
