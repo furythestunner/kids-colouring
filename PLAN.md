@@ -71,11 +71,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   comes from theme.json "family" or a built-in list. Cover rule (Balázs, 2026-12-15): a folder shows its most
   recognisable character. `Theme.coverSheets` names the cover sheet per theme (Jégvarázs: Elsa; Hercegnők: Belle; Bluey), `Theme.brandCoverTheme` the theme whose cover the Disney folder (and Mesehősök) shows. Files: `HomeView`, `ModeFoldersView` (in `ThemeFoldersView.swift`),
   `SheetGridView`, `Router`.
-- Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
+- Learning: trace the numbers 0 to 100 (round numbers 10, 20 ... 100 have a coloured tile; Back top right, Home next to it; the board sits on a cartoon panel; the voice says the Hungarian name, 100 = száz) and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
 
   Directions follow Balázs's sketch (2026-12-14): O (and Q, Ó, Ö, Ő) goes clockwise from the top; 0 starts at 2 o'clock and goes counter-clockwise (Balázs, 2026-12-15, replaces clockwise); 8 starts top right;
   5 is the down stroke and belly first, then the top bar; M, N and A start at the bottom.
-  A digit then asks to count that many things (each tap says the next number); a letter shows its word and
+  A number 1 to 10 then asks to count that many things; a number over ten shows the big number with its tens (bars) and ones (dots), a tap says it again, then a party (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one. The counted things shrink to fit, so five in a row
   stay inside a narrow portrait iPad.
 - "Mennyi van?" (Feladatok folder, `CountGameView`): 1 to 10 things (random emoji); the child taps each, the voice counts

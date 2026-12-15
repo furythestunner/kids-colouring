@@ -96,6 +96,7 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
         case 21...29: return "huszon" + ones[n - 20]
         default:
             let tens = ["", "", "", "harminc", "negyven", "ötven", "hatvan", "hetven", "nyolcvan", "kilencven"]
+            if n == 100 { return "száz" }
             guard n < 100 else { return "\(n)" }
             return tens[n / 10] + ones[n % 10]
         }
