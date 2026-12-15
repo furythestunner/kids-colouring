@@ -6,7 +6,7 @@ Writes a copy of the theme to <new folder>/<theme id>/ and <new folder>/colours.
 colour map, so a human sees at once whether the colours are right).
 
 Per sheet:
-  - Sheet with a colour map: every area without a colour (not the paper) takes the colour of the nearest named
+  - Sheet with a colour map: every area without a colour takes the colour of the nearest named
     area. The app does the same at run time for big areas; this makes it complete in the file, for every size.
   - Sheet without a colour map and a subject in SUBJECTS (the word after the number in the id, e.g. hazi-01-kutya):
     body colour for big areas, accent colour for small areas that touch the paper (ears, hooves, beak),
@@ -54,6 +54,7 @@ SUBJECTS = {
     "teve": ("D9B26A", "A8803F", "A8803F"), "mosomedve": ("9A9A9A", "3B2F2F", "3B2F2F"),
     "beka": ("6FBF4A", "3F8F2A", "F6D84A"),
 }
+PAPER_POCKET = 0.015   # share of the sheet: an unnamed area this big on the sheet edge is paper
 TINY_ENCLOSED = 0.004   # share of the sheet: smaller and inside the body = eye or nostril
 BIG = 0.012             # share of the sheet: bigger = body
 
@@ -109,8 +110,13 @@ def complete(r: dict, named: dict) -> dict:
     out = dict(named)
     if not pts:
         return out
+    h, w = r["labels"].shape
+    edge = set(np.unique(np.concatenate([r["labels"][0], r["labels"][-1], r["labels"][:, 0], r["labels"][:, -1]])).tolist())
     for i, a in r["areas"].items():
         if i == bg or i in out:
+            continue
+        if i in edge and a["pixels"] >= PAPER_POCKET * w * h:
+            out[i] = "FFFFFF"       # a big unnamed area on the sheet edge is paper cut off by lines (hair strands, a skirt edge), not figure
             continue
         x, y = a["px"]
         out[i] = min(pts, key=lambda p: (p[0][0] - x) ** 2 + (p[0][1] - y) ** 2)[1]
