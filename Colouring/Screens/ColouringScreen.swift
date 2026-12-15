@@ -276,7 +276,7 @@ struct ColouringBoard: View {
             Button { controller.select(tool) } label: {
                 Image(tool.iconName)
                     .resizable()
-                    .frame(width: 36, height: 36)
+                    .frame(width: 50, height: 50)
                     .frame(width: 66, height: 66)
             }
             .buttonStyle(CartoonButtonStyle(fill: selected ? Cartoon.selected : tool.tint, radius: 22, selected: selected))
