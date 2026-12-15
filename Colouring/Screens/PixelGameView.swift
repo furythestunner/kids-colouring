@@ -415,23 +415,14 @@ private struct PixelBoard: View {
                     Speech.say(PixelShape.spoken(slot))
                     withAnimation(.spring(response: 0.3)) { selected = slot }
                 } label: {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 26, style: .continuous)
-                            .fill(picture.colour(slot))
-                            .shadow(color: .black.opacity(0.2), radius: 4, y: 3)
-                        Image(systemName: done ? "checkmark" : PixelShape.symbol(slot, filled: true))
-                            .font(.system(size: size * 0.45, weight: .heavy))
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.25), radius: 1)
-                    }
-                    .frame(width: size, height: size)
-                    .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous)
-                        .stroke(Color.orange, lineWidth: slot == selected && !finished ? 6 : 0)
-                        .padding(-7))
-                    .scaleEffect(slot == selected && !finished ? 1.08 : 1)
-                    .opacity(done && slot != selected ? 0.55 : 1)
+                    Image(systemName: done ? "checkmark" : PixelShape.symbol(slot, filled: true))
+                        .font(.system(size: size * 0.42, weight: .heavy))
+                        .foregroundStyle(.white)
+                        .shadow(color: Cartoon.ink.opacity(0.6), radius: 0, x: 1.5, y: 1.5)
+                        .frame(width: size, height: size)
+                        .opacity(done && slot != selected ? 0.6 : 1)
                 }
-                .buttonStyle(PressableStyle())
+                .buttonStyle(CartoonButtonStyle(fill: picture.colour(slot), radius: 26, selected: slot == selected && !finished))
                 .accessibilityIdentifier("pixel-colour-\(slot)")
     }
 
