@@ -18,6 +18,7 @@ struct LearnListView: View {
             .padding(.horizontal, 28)
             .padding(.top, 20)
             .padding(.bottom, 14) // the list starts below the buttons, not under them
+            .zIndex(1) // tiles scroll under the buttons, no hard clip edge
 
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 20) {
@@ -46,6 +47,7 @@ struct LearnListView: View {
                 }
                 .padding(28)
             }
+            .scrollClipDisabled()
         }
         .background(AppBackground())
         .toolbar(.hidden, for: .navigationBar)
