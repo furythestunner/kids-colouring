@@ -102,14 +102,14 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
     }
 }
 
-/// Quiet background music: five original songs (about 2 minutes each) made by tools/make_music.py.
-/// They play one after the other. Each start of the app begins with the next song.
+/// Quiet background music: 18 soft tracks (40 to 90 seconds, piano, harp, guitar, kalimba, flute) made with
+/// Stable Audio 3 Medium (see tools/music-sources.md). They play one after the other. Each start of the app begins with the next song.
 /// The parent turns it on or off and sets the volume ("music.on", "music.volume"); the speaker button on the
 /// drawing screen mutes music, sound effects and the drawing voice at once ("audio.muted").
 /// It goes quieter while the voice speaks, and stops when the app goes to the background.
 enum Music {
     private static var player: AVAudioPlayer?
-    private static let tracks = ["music1", "music2", "music3", "music4", "music5"]
+    private static let tracks = (1...18).map { "music\($0)" }
     private static var current = UserDefaults.standard.integer(forKey: "music.track")
     private static var loader = Loader()
 
