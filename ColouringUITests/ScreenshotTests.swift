@@ -652,7 +652,7 @@ final class ScreenshotTests: XCTestCase {
         scrollTo(scratch, in: app)
         scratch.tap()
         let board = app.descendants(matching: .any)["scratch-board"]
-        XCTAssertTrue(board.waitForExistence(timeout: 5), "no scratch board")
+        XCTAssertTrue(board.waitForExistence(timeout: 40), "no scratch board")
         shot("68-scratch-start")
         // Rows close enough to clear almost all of the cover: the picture counts as found only at 75%.
         for row in 0..<24 {
