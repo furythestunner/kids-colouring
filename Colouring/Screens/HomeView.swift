@@ -26,27 +26,26 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 48) {
+            LazyVGrid(columns: columns, spacing: 50) {
                 if section == nil {
                     // First level: the game first, then its pictures.
                     ForEach(Self.modes, id: \.self) { mode in
                         folder(title: mode.label, tint: Self.tint(mode), id: "mode-\(mode.rawValue)",
                                action: { router.go(.modeHome(mode)) }) {
-                            ModePreview(mode: mode)
-                                .padding(24)
+                            menuIcon(Self.icon(mode))
                         }
                     }
-                    folder(title: "Rajzolás", tint: Color(red: 1.0, green: 0.80, blue: 0.55), id: "menu-drawing",
+                    folder(title: "Rajzolás", tint: Color(rgb: 0xFFCF96), id: "menu-drawing",
                            action: { router.go(.menu(.drawing)) }) {
-                        drawingCover
+                        menuIcon("menu_drawing")
                     }
-                    folder(title: "Feladatok", tint: Color(red: 0.80, green: 0.90, blue: 1.0), id: "menu-tasks",
+                    folder(title: "Feladatok", tint: Color(rgb: 0xD6DFFD), id: "menu-tasks",
                            action: { router.go(.menu(.tasks)) }) {
-                        learnCover("123")
+                        menuIcon("menu_tasks")
                     }
-                    folder(title: "Betűvadászat", tint: Color(red: 0.72, green: 0.90, blue: 0.98), id: "letter-hunt",
+                    folder(title: "Betűvadászat", tint: Color(rgb: 0xBFE6F8), id: "letter-hunt",
                            action: { router.go(.letterHunt) }) {
-                        huntCover
+                        menuIcon("menu_hunt")
                     }
                 } else if section == .drawing {
                     folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
@@ -112,15 +111,17 @@ struct HomeView: View {
         }
         .overlay(alignment: .bottomTrailing) {
             if section == nil {
-            // Small and pale on purpose: the parent area sits behind a sum anyway.
+            // Small white function button (52): the parent area sits behind a sum anyway.
             Button { Sound.tap.play(); showParent = true } label: {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 56, height: 56)
-                    .background(Circle().fill(Color.gray.opacity(0.55)))
-                    .padding(16)
+                Image("fn_parent")
+                    .resizable()
+                    .frame(width: 28, height: 28)
+                    .frame(width: 52, height: 52)
             }
+            .buttonStyle(CartoonButtonStyle(fill: .white, radius: 19))
+            .accessibilityLabel("Szülőknek")
+            .padding(.trailing, 28)
+            .padding(.bottom, 28)
             .accessibilityIdentifier("parent")
             }
         }
@@ -222,15 +223,36 @@ struct HomeView: View {
     /// The games that open picture folders, in the order of the cards.
     private static let modes: [GameMode] = GameMode.available + [.parts]
 
+    private static func icon(_ mode: GameMode) -> String {
+        switch mode {
+        case .tapFill: return "menu_fill"
+        case .numbers: return "menu_numbers"
+        case .assisted: return "menu_assisted"
+        case .dots: return "menu_dots"
+        case .trace: return "menu_trace"
+        case .free: return "menu_free"
+        case .parts: return "menu_parts"
+        }
+    }
+
+    /// The menu picture in a card window: 190 wide at most, a little up (the title pill hangs on the lower edge).
+    private func menuIcon(_ name: String) -> some View {
+        Image(name)
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: 190)
+            .padding(EdgeInsets(top: 6, leading: 30, bottom: 22, trailing: 30))
+    }
+
     private static func tint(_ mode: GameMode) -> Color {
         switch mode {
-        case .tapFill: return Color(rgb: 0xF4DCA8)
-        case .numbers: return Color(rgb: 0xC4E2F7)
-        case .assisted: return Color(rgb: 0xC3EAD8)
-        case .dots: return Color(rgb: 0xF5D2E2)
-        case .trace: return Color(rgb: 0xD9D9F8)
-        case .free: return Color(rgb: 0xF2EEB0)
-        case .parts: return Color(red: 0.72, green: 0.88, blue: 1.0)
+        case .tapFill: return Color(rgb: 0xFFDCA0)
+        case .numbers: return Color(rgb: 0xCDE6FB)
+        case .assisted: return Color(rgb: 0xC9EFD0)
+        case .dots: return Color(rgb: 0xFFD5DF)
+        case .trace: return Color(rgb: 0xE3D5FB)
+        case .free: return Color(rgb: 0xFFF1B0)
+        case .parts: return Color(rgb: 0xC4ECE6)
         }
     }
 

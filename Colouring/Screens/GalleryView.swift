@@ -40,6 +40,7 @@ struct GalleryView: View {
             }
             .padding(.horizontal, 28)
             .padding(.top, 20)
+            .padding(.bottom, 14) // the list starts below the buttons, not under them
 
             if store.artworks.isEmpty {
                 Spacer()
