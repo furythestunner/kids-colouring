@@ -163,3 +163,30 @@ extension View {
             )
     }
 }
+
+/// The heart badge on a picture tile: 40 px white circle, dark outline, grey heart or red when a favourite.
+/// The touch area is 52 px.
+struct HeartBadge: View {
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button { Sound.tap.play(); action() } label: {
+            Image(systemName: "heart.fill")
+                .font(.system(size: 19, weight: .bold))
+                .foregroundStyle(isOn ? Color(rgb: 0xFF5D5D) : Color(rgb: 0xD9D3E3))
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(Color.white))
+                .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
+                .scaleEffect(isOn ? 1.08 : 1)
+                .frame(width: 52, height: 52)
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressableStyle())
+    }
+}
+
+extension ButtonStyle where Self == CartoonButtonStyle {
+    /// A white tile (sheet, picture, letter): 22 radius, 6 px edge.
+    static var tile: CartoonButtonStyle { CartoonButtonStyle(fill: .white, radius: 22, edge: 6) }
+}

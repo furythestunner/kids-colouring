@@ -6,7 +6,7 @@ struct LearnListView: View {
     @EnvironmentObject private var router: Router
     @State private var done: Set<String> = []
 
-    private let columns = [GridItem(.adaptive(minimum: 130), spacing: 20)]
+    private let columns = [GridItem(.adaptive(minimum: 128), spacing: 22)]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -27,12 +27,10 @@ struct LearnListView: View {
                             router.go(.trace(text))
                         } label: {
                             Text(text)
-                                .font(.system(size: text.count > 2 ? 46 : 64, weight: .heavy, design: .rounded))
+                                .font(.fredoka(text.count > 2 ? 38 : 50, .bold))
                                 .foregroundStyle(LearnKind.tint(index))
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 130)
-                                .background(Color.white)
-                                .card()
+                                .frame(height: 116)
                                 .overlay(alignment: .topTrailing) {
                                     if done.contains(text) {
                                         Image(systemName: "checkmark.circle.fill")
@@ -42,7 +40,7 @@ struct LearnListView: View {
                                     }
                                 }
                         }
-                        .buttonStyle(PressableStyle())
+                        .buttonStyle(.tile)
                         .accessibilityIdentifier("learn-\(index)")
                     }
                 }

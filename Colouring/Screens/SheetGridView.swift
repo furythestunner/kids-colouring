@@ -44,17 +44,30 @@ struct SheetGridView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     // Favourites row first: the hearted sheets of this folder (row ids "fav-sheet-n").
                     if !favouriteItems.isEmpty {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 24) {
-                                ForEach(Array(favouriteItems.enumerated()), id: \.element.key) { index, item in
-                                    sheetCard(item, id: "fav-sheet-\(index)", heartID: "fav-heart-\(index)")
-                                        .frame(width: 230)
+                        // The favourites band: dashed frame, a red heart circle at its start.
+                        HStack(alignment: .center, spacing: 16) {
+                            Image(systemName: "heart.fill")
+                                .font(.system(size: 22, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 48, height: 48)
+                                .background(Circle().fill(Color(rgb: 0xFF5D5D)))
+                                .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 24) {
+                                    ForEach(Array(favouriteItems.enumerated()), id: \.element.key) { index, item in
+                                        sheetCard(item, id: "fav-sheet-\(index)", heartID: "fav-heart-\(index)")
+                                            .frame(width: 230)
+                                    }
                                 }
+                                .padding(.vertical, 18)
+                                .padding(.horizontal, 14)
                             }
-                            .padding(.vertical, 8)
+                            .accessibilityIdentifier("favourites-row")
                         }
-                        .accessibilityIdentifier("favourites-row")
-                        Divider().overlay(Color.white).padding(.vertical, 4)
+                        .padding(.horizontal, 14)
+                        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous)
+                            .strokeBorder(Color(rgb: 0xBDB6CC), style: StrokeStyle(lineWidth: 3, dash: [10, 8])))
+                        .padding(.vertical, 4)
                     }
                     LazyVGrid(columns: columns, spacing: 24) {
                         // Identifiers count across the whole folder: "sheet-0" is the folder's first picture.
@@ -109,27 +122,17 @@ struct SheetGridView: View {
             Button { Sound.tap.play(); open(theme: item.theme, sheet: item.sheet) } label: {
                 ThumbView(url: item.theme.url(for: item.sheet.thumb))
                     .aspectRatio(4 / 3, contentMode: .fit)
-                    .card()
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
-            .buttonStyle(PressableStyle())
+            .buttonStyle(.tile)
             .accessibilityIdentifier(id)
 
-            Button {
-                Sound.tap.play()
+            HeartBadge(isOn: isFavourite) {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
                     favourites.toggle(theme: item.theme.id, sheet: item.sheet.id)
                 }
-            } label: {
-                Image(systemName: isFavourite ? "heart.fill" : "heart")
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundStyle(isFavourite ? Color.red : Color(white: 0.45))
-                    .frame(width: 56, height: 56)
-                    .background(Circle().fill(Color.white.opacity(0.92)))
-                    .shadow(color: .black.opacity(0.18), radius: 3, y: 2)
-                    .scaleEffect(isFavourite ? 1.08 : 1)
             }
-            .buttonStyle(PressableStyle())
-            .padding(10)
+            .offset(x: 14, y: -14)
             .accessibilityIdentifier(heartID)
         }
     }
