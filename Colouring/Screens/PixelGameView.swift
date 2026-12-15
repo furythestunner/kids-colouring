@@ -55,8 +55,6 @@ struct PixelListView: View {
                             PixelThumb(picture: picture, filled: filled)
                                 .padding(18)
                                 .aspectRatio(1, contentMode: .fit)
-                                .background(Color.white)
-                                .card()
                                 .overlay(alignment: .topTrailing) {
                                     if isDone(picture, filled) {
                                         Image(systemName: "checkmark.circle.fill")
@@ -66,7 +64,7 @@ struct PixelListView: View {
                                     }
                                 }
                         }
-                        .buttonStyle(PressableStyle())
+                        .buttonStyle(.tile)
                         .accessibilityIdentifier("pixel-\(index)")
                     }
             }
