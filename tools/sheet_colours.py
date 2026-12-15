@@ -214,6 +214,7 @@ def process_sheet(folder: Path, sheet: dict):
             look = f"no colour map and subject '{sub}' is not in SUBJECTS: add its colours"
     ink = np.array(art.split()[3]) > 128
     eyes = find_eyes(art, r, ink)
+    near = neighbours(r["labels"], r["background"])
     # the other eye of the pair: same colour as a found eye, same height, next to it (closed or half-hidden eye: no pupil)
     for e in list(eyes):
         ex, ey = r["areas"][e]["px"]
@@ -223,7 +224,8 @@ def process_sheet(folder: Path, sheet: dict):
                 continue
             jx, jy = a["px"]
             size2 = max(size, a["pixels"] ** 0.5)
-            if abs(jy - ey) < 0.9 * size2 and abs(jx - ex) < 2.4 * size2 and 0.2 <= a["pixels"] / r["areas"][e]["pixels"] <= 1.8:
+            if abs(jy - ey) < 0.5 * size2 and abs(jx - ex) < 2.0 * size2 and 0.25 <= a["pixels"] / r["areas"][e]["pixels"] <= 1.5 \
+                    and r["background"] not in near.get(j, set()):
                 eyes.add(j)
     named = {i: hx for i, hx in named.items() if i not in eyes}   # an eye never gets a colour
     full = complete(r, named) if named else {}
