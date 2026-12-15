@@ -73,7 +73,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
 
   Directions follow Balázs's sketch (2026-12-14): O (and Q, Ó, Ö, Ő) and 0 go clockwise from the top; 8 starts top right;
-  5 is the down stroke and belly first, then the top bar; M and N start at the bottom.
+  5 is the down stroke and belly first, then the top bar; M, N and A start at the bottom.
   A digit then asks to count that many things (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one. The counted things shrink to fit, so five in a row
   stay inside a narrow portrait iPad.
@@ -105,7 +105,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Letter hunt (home card "Betűvadászat", 2026-12-15, `Screens/LetterHuntView.swift`): a meadow with balloons, clouds, flowers
   and mushrooms; letters hide on 8 of 11 places. The voice asks "Keresd meg az A betűt!" (speaker button asks again; the big
   letter shows on top). The asked letter hides twice; a right tap lights it up and the voice cheers, a wrong tap wiggles and the voice
-  says which letter it is. Both found: fanfare, next letter after a moment (random order, plain letters only). Stuck for 10 s: one
+  says which letter it is. Both found: fanfare, next letter after a moment (random order, every single-sign letter incl. accented). Stuck for 10 s: one
   asked letter hops. No score, no timer, no penalty.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
