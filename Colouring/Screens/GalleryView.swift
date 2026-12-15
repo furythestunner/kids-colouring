@@ -17,19 +17,19 @@ struct GalleryView: View {
                 Spacer()
                 if !store.artworks.isEmpty {
                     if selecting {
-                        PillButton(symbol: "trash.fill", text: "Törlés (\(selected.count))", color: .red) {
+                        PillButton(symbol: "trash.fill", text: "Törlés (\(selected.count))", color: Cartoon.delete) {
                             askDelete = true
                         }
                         .disabled(selected.isEmpty)
                         .opacity(selected.isEmpty ? 0.5 : 1)
                         .accessibilityIdentifier("delete-selected")
-                        PillButton(symbol: "xmark", text: "Mégse", color: .gray) {
+                        PillButton(symbol: "xmark", text: "Mégse", color: .white) {
                             selecting = false
                             selected = []
                         }
                         .accessibilityIdentifier("select-cancel")
                     } else {
-                        PillButton(symbol: "checkmark.circle", text: "Kijelölés", color: .blue) {
+                        PillButton(symbol: "checkmark.circle", text: "Kijelölés", color: Cartoon.back) {
                             selecting = true
                         }
                         .accessibilityIdentifier("select")
@@ -56,13 +56,16 @@ struct GalleryView: View {
                             Button { Sound.tap.play(); tapped(art.id) } label: {
                                 ThumbView(url: store.thumbURL(art.id), version: art.updated)
                                     .aspectRatio(4 / 3, contentMode: .fit)
-                                    .card()
-                                    .overlay(alignment: .topTrailing) {
-                                        if selecting { mark(selected.contains(art.id)) }
-                                    }
+                                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                                     .opacity(selecting && !selected.contains(art.id) ? 0.75 : 1)
                             }
-                            .buttonStyle(PressableStyle())
+                            .buttonStyle(.tile)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                                    .strokeBorder(Cartoon.selected, lineWidth: 6)
+                                    .padding(-5)
+                                    .opacity(selecting && selected.contains(art.id) ? 1 : 0)
+                            )
                             .accessibilityIdentifier("art-\(index)")
                         }
                     }
@@ -74,16 +77,37 @@ struct GalleryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppBackground())
         .toolbar(.hidden, for: .navigationBar)
-        .alert("Törlöd a kijelölt \(selected.count) rajzot?", isPresented: $askDelete) {
-            Button("Törlés", role: .destructive) {
-                store.delete(selected)
-                selected = []
-                selecting = false
+        .overlay { if askDelete { deleteCheck } }
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: askDelete)
+    }
+
+    /// The delete question in the app's own look: icons only, no system alert.
+    private var deleteCheck: some View {
+        ZStack {
+            Cartoon.ink.opacity(0.42)
+                .ignoresSafeArea()
+                .onTapGesture { askDelete = false }
+            HStack(spacing: 40) {
+                deleteButton(glyph: "fn_cancel", fill: .white, id: "clear-no") { askDelete = false }
+                deleteButton(glyph: "fn_trash", fill: Cartoon.delete, id: "delete-yes") {
+                    store.delete(selected)
+                    selected = []
+                    selecting = false
+                    askDelete = false
+                }
             }
-            Button("Mégse", role: .cancel) {}
-        } message: {
-            Text("Ezt nem lehet visszavonni.")
+            .padding(36)
+            .cartoonPanel(radius: 28)
+            .transition(.scale(scale: 0.7).combined(with: .opacity))
         }
+    }
+
+    private func deleteButton(glyph: String, fill: Color, id: String, action: @escaping () -> Void) -> some View {
+        Button { Sound.tap.play(); action() } label: {
+            Image(glyph).resizable().frame(width: 40, height: 40).frame(width: 96, height: 96)
+        }
+        .buttonStyle(CartoonButtonStyle(fill: fill, radius: 26, edge: 8))
+        .accessibilityIdentifier(id)
     }
 
     private func tapped(_ id: UUID) {
@@ -93,17 +117,9 @@ struct GalleryView: View {
         }
         if selected.contains(id) { selected.remove(id) } else { selected.insert(id) }
     }
-
-    private func mark(_ on: Bool) -> some View {
-        Image(systemName: on ? "checkmark.circle.fill" : "circle")
-            .font(.system(size: 40, weight: .bold))
-            .foregroundStyle(on ? Color.blue : Color.white)
-            .background(Circle().fill(on ? Color.white : Color.black.opacity(0.25)))
-            .padding(12)
-    }
 }
 
-/// A rounded button with an icon and a short word, for parent actions.
+/// A pill button with an icon and a short word, for parent actions (cartoon look).
 struct PillButton: View {
     let symbol: String
     let text: String
@@ -116,13 +132,11 @@ struct PillButton: View {
                 Image(systemName: symbol)
                 Text(text)
             }
-            .font(.system(size: 20, weight: .bold, design: .rounded))
-            .foregroundStyle(.white)
+            .font(.fredoka(20, .bold))
+            .foregroundStyle(Cartoon.ink)
             .padding(.horizontal, 22)
             .frame(height: 56)
-            .background(Capsule().fill(color))
-            .shadow(color: .black.opacity(0.18), radius: 4, y: 3)
         }
-        .buttonStyle(PressableStyle())
+        .buttonStyle(CartoonButtonStyle(fill: color, radius: 28, edge: 6))
     }
 }
