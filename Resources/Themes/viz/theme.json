@@ -1,0 +1,83 @@
+{
+ "id": "viz",
+ "name": "Tenger",
+ "cover": "viz-01-hal-thumb.png",
+ "group": "basic",
+ "sheets": [
+  {
+   "id": "viz-01-hal",
+   "image": "viz-01-hal.png",
+   "thumb": "viz-01-hal-thumb.png"
+  },
+  {
+   "id": "viz-02-teknos",
+   "image": "viz-02-teknos.png",
+   "thumb": "viz-02-teknos-thumb.png"
+  },
+  {
+   "id": "viz-03-rak",
+   "image": "viz-03-rak.png",
+   "thumb": "viz-03-rak-thumb.png"
+  },
+  {
+   "id": "viz-04-tengericsillag",
+   "image": "viz-04-tengericsillag.png",
+   "thumb": "viz-04-tengericsillag-thumb.png"
+  },
+  {
+   "id": "viz-05-polip",
+   "image": "viz-05-polip.png",
+   "thumb": "viz-05-polip-thumb.png"
+  },
+  {
+   "id": "viz-06-csikohal",
+   "image": "viz-06-csikohal.png",
+   "thumb": "viz-06-csikohal-thumb.png"
+  },
+  {
+   "id": "viz-07-medusza",
+   "image": "viz-07-medusza.png",
+   "thumb": "viz-07-medusza-thumb.png"
+  },
+  {
+   "id": "viz-08-kagylo",
+   "image": "viz-08-kagylo.png",
+   "thumb": "viz-08-kagylo-thumb.png"
+  },
+  {
+   "id": "viz-09-vilagitoto",
+   "image": "viz-09-vilagitoto.png",
+   "thumb": "viz-09-vilagitoto-thumb.png"
+  },
+  {
+   "id": "viz-10-gombahal",
+   "image": "viz-10-gombahal.png",
+   "thumb": "viz-10-gombahal-thumb.png"
+  },
+  {
+   "id": "viz-11-bohochal",
+   "image": "viz-11-bohochal.png",
+   "thumb": "viz-11-bohochal-thumb.png"
+  },
+  {
+   "id": "viz-12-siraly",
+   "image": "viz-12-siraly.png",
+   "thumb": "viz-12-siraly-thumb.png"
+  },
+  {
+   "id": "viz-13-kalozhajo",
+   "image": "viz-13-kalozhajo.png",
+   "thumb": "viz-13-kalozhajo-thumb.png"
+  },
+  {
+   "id": "viz-14-hattyu",
+   "image": "viz-14-hattyu.png",
+   "thumb": "viz-14-hattyu-thumb.png"
+  },
+  {
+   "id": "viz-15-capa",
+   "image": "viz-15-capa.png",
+   "thumb": "viz-15-capa-thumb.png"
+  }
+ ]
+}
