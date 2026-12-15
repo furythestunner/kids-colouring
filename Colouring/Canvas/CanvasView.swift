@@ -799,6 +799,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             ctx.setStrokeColor(color.cgColor)
             strokeLine(ctx, a, b)
             ctx.restoreGState()
+            // Covering paint also covers the glitter underneath.
+            eraseGlitter(near: a, b, radius: w / 2, area: area)
             if let mask = grainMask(for: box, inside: clip) {
                 ctx.clip(to: mask.rect, mask: mask.image)
                 ctx.setStrokeColor(UIColor(white: 1, alpha: 0.16).cgColor)

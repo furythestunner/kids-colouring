@@ -39,12 +39,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   outline and a solid edge, pressed buttons sink, the chosen tool is a yellow sheet that tilts and jumps up. Tool icons are flat drawn
   pictures (`Assets.xcassets`, `tool_*` and `fn_*`), the colour panel has 12 colours (6 x 2). Landscape: tools (2 columns), colour and line size on the left, the
   sheet in the middle, function buttons (back, sound, clear, done, mirror, undo) on the right. Style code: `CartoonStyle.swift`.
-  On a portrait iPad (first version, being finished): function buttons on top, the sheet, tools 6 x 2, colour, line size and undo at the bottom. Tap fill also has the pattern tool (stripes, dots,
+  On a portrait iPad (first version, being finished): function buttons on top, the sheet, tools 6 x 2, colour, line size and undo at the bottom. Only Kitöltés (tap fill) has the pattern tool (Mozaik) (stripes, dots,
   checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
   button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).
   Mirror drawing menu (Tükörrajz folder in the drawing group): X2, X4 and X6 cards with an example picture each;
   a card opens white paper with that mirror already on.
-- Voice (iPad's Hungarian voice, parent switch): colour names, pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
+- Voice (iPad's Hungarian voice, parent switch): pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; the Hang button under "back" opens a small panel with
   two switches: music, and effects with the drawing voice (each remembered; the Hang icon shows "off" only when both are off). Stuck for 12 s: the next dot or number hops once, silently.
 - Background music: 18 soft tracks of 40 to 90 s (felt piano, harp, nylon guitar, kalimba, flute), made with Stable
@@ -165,3 +165,4 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 
 - Colour panel: 24 big swatches (76 px cells) and, under them, a gradient square (hue left to right, white at the top, black at the bottom) for any colour. The Szín button is pinned to the bottom-left corner of the landscape tool column; the tools stay at the top.
 - Home button (house icon): on every screen two or more levels deep it sits left of the Back button (top right) and jumps straight to the main menu. The drawing screen has it in the function column under Back. Not on the main menu.
+- Layout 2026-12-15: drawing screen has 14 px margins and a tighter tool column (more canvas in all modes). Main menu has the section names (Rajzolás, Feladatok, Kész rajzok) on the black lines, and the task cards (Számok, Betűk, Mennyi van?, Párosító) sit on the main menu itself. Kaparós picture is centred in a cartoon frame with the buttons floating top-right. The roller covers glitter under it. Colour names are not spoken.

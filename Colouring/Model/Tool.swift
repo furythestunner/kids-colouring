@@ -73,7 +73,8 @@ enum Tool: String, CaseIterable, Identifiable {
     /// The tool rail for a mode. Tap fill has no pencil: a thin pencil fill looks like the marker.
     /// The drawing modes have 12 tools, shown in two columns.
     static func tools(for mode: GameMode) -> [Tool] {
-        mode.fillsByTap ? [.marker, .crayon, .glitter, .rainbow, .pattern, .eraser, .sticker]
+        mode == .tapFill ? [.marker, .crayon, .glitter, .rainbow, .pattern, .eraser, .sticker]
+            : mode.fillsByTap ? [.marker, .crayon, .glitter, .rainbow, .eraser, .sticker]
             : allCases.filter { $0 != .pattern }
     }
 

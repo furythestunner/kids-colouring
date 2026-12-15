@@ -52,8 +52,8 @@ struct ColouringBoard: View {
     private var toolSide: Alignment { leftHanded ? .trailing : .leading }
 
     /// Rajzfilm A, landscape (spec 1280 x 900): 28 px margin, tool column 196 wide, function column 104 wide.
-    private let margin: CGFloat = 28
-    private let toolColumnWidth: CGFloat = 196
+    private let margin: CGFloat = 14
+    private let toolColumnWidth: CGFloat = 184
     private let fnColumnWidth: CGFloat = 104
 
     var body: some View {
@@ -88,7 +88,7 @@ struct ColouringBoard: View {
             if portrait {
                 portraitLayout()
             } else {
-                HStack(alignment: .top, spacing: 18) {
+                HStack(alignment: .top, spacing: 10) {
                     // While the tools are hidden (numbers, dot games) their column takes no room: the sheet grows.
                     if leftHanded { rightRail } else if !hideTools { toolRail }
                     CanvasHost(canvas: controller.canvas)
@@ -194,7 +194,7 @@ struct ColouringBoard: View {
 
     /// Tools in two columns of 90 (landscape).
     private var toolGrid: some View {
-        LazyVGrid(columns: [GridItem(.fixed(90), spacing: 16), GridItem(.fixed(90), spacing: 16)], spacing: 10) {
+        LazyVGrid(columns: [GridItem(.fixed(90), spacing: 4), GridItem(.fixed(90), spacing: 4)], spacing: 10) {
             ForEach(toolList) { tool in toolButton(tool) }
         }
     }
