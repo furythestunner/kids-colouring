@@ -178,9 +178,9 @@ struct ScratchView: View {
                     // A new sheet replaces the old one at once: no fade, so no picture shows before its cover.
                     .transition(.identity)
                     .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
-                    .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Cartoon.ink).offset(x: 8, y: 8))
                     .accessibilityIdentifier("scratch-board")
+                    .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3).allowsHitTesting(false))
+                    .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Cartoon.ink).offset(x: 8, y: 8).allowsHitTesting(false))
                 } else {
                     Color.clear
                 }
