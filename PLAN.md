@@ -44,10 +44,14 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Voice (iPad's Hungarian voice, parent switch): colour names, pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; a speaker button under "back" mutes
   music, sound effects and the drawing voice all at once (remembered). Stuck for 12 s: the next dot or number hops once, silently.
-- Background music: 5 original songs of about 2 minutes (tools/make_music.py: 8-bar sections A A B A B' A with a
-  melody that comes back, broken chords, bass, shaker, soft reverb; AAC files in Colouring/Sounds). They play one
-  after the other, quiet, quieter while the voice speaks; parent switch and volume. The silent switch mutes all
-  sound. Licence: all synthesised from scratch by our own script, no samples, no outside tunes (nothing to credit).
+- Background music: 18 soft tracks of 40 to 90 s (felt piano, harp, nylon guitar, kalimba, flute), made with Stable
+  Audio 3 Medium on Balázs's PC; some play the public-domain tunes "Boci boci tarka" and "Twinkle Twinkle"
+  (notes in tools/music-sources.md; AAC files music1 to music18 in Colouring/Sounds). They play one after the
+  other, quiet, quieter while the voice speaks; parent switch and volume. The silent switch mutes all sound.
+  Licence: Stability AI Community License (free under 1M USD yearly revenue, outputs belong to us); the app is
+  family use only. The older synthesised songs (tools/make_music.py) are no longer used.
+- Button sounds: tap, erase, undo and success (twinkle) are Stable Audio effects (wav in Colouring/Sounds); the
+  other effects are still synthesised (tools/make_sounds.py).
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
 - Colours: one colour button opens 24 swatches in rainbow rows of 6 (bright, light, dark, browns and greys).
 - The back button is always top right (left-handed mode: top left on the colouring screen, with the colours).

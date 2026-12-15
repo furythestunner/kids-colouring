@@ -1,4 +1,6 @@
-"""Makes the app's background music from scratch: original tunes, pure synthesis, no samples, no copyright.
+"""NOT USED any more (see tools/music-sources.md): the app now plays Stable Audio tracks music1 to music18; running this would overwrite music1 to music5.
+
+Makes the app's background music from scratch: original tunes, pure synthesis, no samples, no copyright.
 
 Run: uv run --with numpy python -I tools/make_music.py      (needs ffmpeg on the PATH)
 Writes mono AAC files into Colouring/Sounds/ (music1.m4a ... music5.m4a), each about 1.5 to 2 minutes.
