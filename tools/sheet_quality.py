@@ -1,8 +1,8 @@
 """Quality check and cleanup for colouring sheets. No AI at run time: fixed rules, same answer every run.
 
 Run on a theme folder (the one with theme.json), for a new theme or an existing one:
-  uv run --with pillow --with numpy --with scipy python -I tools/sheet_quality.py check --theme <theme folder> --out <report folder>
-  uv run --with pillow --with numpy --with scipy python -I tools/sheet_quality.py fix   --theme <theme folder> --out <new folder>
+  uv run --with pillow --with numpy --with scipy --with scikit-image python -I tools/sheet_quality.py check --theme <theme folder> --out <report folder>
+  uv run --with pillow --with numpy --with scipy --with scikit-image python -I tools/sheet_quality.py fix   --theme <theme folder> --out <new folder>
 
 check: changes nothing. Writes report.md, report.json and contact.png (every sheet, status colour on top,
   red boxes where something needs a look) into --out.
@@ -21,6 +21,11 @@ What it does (numbers are at 2048 x 1536; the limits scale with the sheet):
   specks   marks under 40 px are removed.
   busy     pinholes under 25 px are filled with ink (bigger holes are eyes and shine: kept); many tiny areas or too many areas in total: LOOK.
   leaks    a gap of 3 to 6 px in a line that opens a new area is closed (fill would leak through it).
+  bridge   a line that stops in the open and has another line ahead of it within about 28 px (60 degrees off its
+           direction at most) is joined to it with a stroke of the same width (scikit-image; skipped with a note
+           when missing). Only ink is added. Runs with the 3 to 6 px leak closing, before it.
+  thin     strokes of 1 to 2 px (a thin face line) get one pixel of ink on each side. Never near a small closed
+           area (eye, nostril, shine), and undone if it would lose a tappable area. Only ink is added.
   lines    stroke width against the median of the theme; further than 25% away is thinned; a line under 45% of it is thickened by one step.
   colours  every tappable area has a colour in theme.json "colours" (colour by number); a missing or partial map:
            LOOK, with the numbered areas picture from tools/colour_map.py as the next step. Colour points are
@@ -245,6 +250,115 @@ def cut_edges(ink: np.ndarray, thick: int, min_tap: int):
     return added, done
 
 
+BRIDGE_REACH = 28             # px at 2048: a line end looks this far ahead for another line
+BRIDGE_COS = 0.5              # 60 degrees off the line direction at most
+BRIDGE_TRACE = 25             # px of the own line followed back from the end, for its direction
+THIN_MAX = 1.0                # ink pixels this near the paper (distance map) are in a 1 to 2 px stroke
+THIN_MIN_LEN = 15             # a thin piece shorter than this (px at 2048) is a speck, not a line
+PROTECT_PX = 400              # closed areas under this (eyes, nostrils, shine) get no extra ink next to them
+
+
+def bridge_gaps(ink: np.ndarray, s: float):
+    """Closes gaps in lines the way a child would with a pencil: from every line end, look ahead along the
+    line for the nearest other line (within BRIDGE_REACH, 60 degrees) and draw a stroke of the same width.
+    Only adds ink. Returns (added pixels, count), or (None, 0) when scikit-image is missing."""
+    try:
+        from skimage.morphology import skeletonize
+        from skimage.draw import line as skline
+    except ImportError:
+        return None, 0
+    H, W = ink.shape
+    reach = BRIDGE_REACH * s
+    sk = skeletonize(ink)
+    if not sk.any():
+        return np.zeros_like(ink), 0
+    nb = ndimage.convolve(sk.astype(int), np.ones((3, 3), int), mode="constant") - 1
+    ends = np.argwhere(sk & (nb == 1))
+    ys, xs = np.nonzero(sk)
+    drawn = np.zeros_like(ink)
+    count = 0
+    r = int(np.ceil(reach))
+    trace = max(10, int(round(BRIDGE_TRACE * s)))
+    for (y, x) in ends:
+        if y < 8 or x < 8 or y > H - 9 or x > W - 9:
+            continue
+        own = {(y, x)}
+        cur = (y, x)
+        path = [cur]
+        for _ in range(trace):
+            nxt = None
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    p = (cur[0] + dy, cur[1] + dx)
+                    if (dy or dx) and 0 <= p[0] < H and 0 <= p[1] < W and sk[p] and p not in own:
+                        nxt = p
+                        break
+                if nxt:
+                    break
+            if not nxt:
+                break
+            own.add(nxt)
+            path.append(nxt)
+            cur = nxt
+        if len(path) < max(6, int(10 * s)):
+            continue                       # a tiny spur, not a real line end
+        d = np.array(path[0]) - np.array(path[-1])
+        d = d / (np.linalg.norm(d) + 1e-9)
+        y0, y1, x0, x1 = max(0, y - r), min(H, y + r + 1), max(0, x - r), min(W, x + r + 1)
+        cand = np.argwhere(sk[y0:y1, x0:x1]) + [y0, x0]
+        if not len(cand):
+            continue
+        pa = np.array(path)
+        v = cand - np.array([y, x])
+        dist = np.hypot(v[:, 0], v[:, 1])
+        keep = (dist >= 2) & (dist <= reach)
+        # not the own line (its wider neighbourhood)
+        near_own = (np.abs(cand[:, None, 0] - pa[None, :, 0]) <= 3) & (np.abs(cand[:, None, 1] - pa[None, :, 1]) <= 3)
+        keep &= ~near_own.any(1)
+        cosang = (v @ d) / np.maximum(dist, 1e-9)
+        keep &= cosang >= BRIDGE_COS
+        if not keep.any():
+            continue
+        score = np.where(keep, dist * (2 - cosang), np.inf)
+        b = cand[int(np.argmin(score))]
+        rr, cc = skline(int(y), int(x), int(b[0]), int(b[1]))
+        drawn[rr, cc] = True
+        count += 1
+    if not count:
+        return np.zeros_like(ink), 0
+    dt = ndimage.distance_transform_edt(ink)
+    w = float(np.median(dt[sk]))
+    grown = ndimage.binary_dilation(drawn & ~ink, iterations=max(1, int(round(w - 0.5))))
+    return grown & ~ink, count
+
+
+def thicken_thin(ink: np.ndarray, s: float):
+    """Strokes of 1 to 2 px (a thin face line) are hard to see and let the fill leak: add one pixel of ink on
+    each side. Careful: no ink next to a small closed area (eye, nostril, shine), and undone when it would lose
+    a tappable area. Only adds ink. Returns (added pixels, thin pixel count)."""
+    dt = ndimage.distance_transform_edt(ink)
+    body = ndimage.binary_dilation(dt > THIN_MAX * s + 0.01, structure=EIGHT, iterations=2) & ink
+    thin = ink & ~body
+    lab, n = ndimage.label(thin, structure=EIGHT)
+    if not n:
+        return np.zeros_like(ink), 0
+    sizes = np.bincount(lab.ravel(), minlength=n + 1)
+    thin = np.isin(lab, np.where(sizes >= THIN_MIN_LEN * s)[0]) & thin & (lab > 0)
+    if not thin.any():
+        return np.zeros_like(ink), 0
+    labels, count, _ = regions(ink)
+    areas = np.bincount(labels.ravel(), minlength=count + 1)
+    small = [i for i in range(1, count + 1) if areas[i] < PROTECT_PX * s * s]
+    protect = ndimage.binary_dilation(np.isin(labels, small), structure=EIGHT, iterations=max(3, int(round(4 * s))))
+    add = ndimage.binary_dilation(thin, structure=EIGHT) & ~ink & ~protect
+    if not add.any():
+        return np.zeros_like(ink), 0
+    min_tap = max(1, ink.size // APP_MERGE_DIV)
+    if big_regions(ink | add, min_tap) < big_regions(ink, min_tap):
+        return np.zeros_like(ink), 0
+    return add, int(thin.sum())
+
+
 def tappable_count(ink: np.ndarray, min_tap: int) -> int:
     """Areas of at least min_tap px that do not touch the sheet border."""
     labels, count, _ = regions(ink)
@@ -374,6 +488,19 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
         a[fill] = 255
         notes.append(f"{len(holes)} tiny hole(s) filled" if fix else f"{len(holes)} tiny hole(s) found")
     min_tap = max(1, (w * h) // APP_MERGE_DIV)
+    add, nbridge = bridge_gaps(ink, s)
+    if add is None:
+        notes.append("bridge step skipped (scikit-image missing)")
+    elif nbridge:
+        ink |= add
+        a[add] = 255
+        notes.append(f"{nbridge} line gap(s) bridged (fill would leak)" if fix
+                     else f"{nbridge} line gap(s) to bridge (fill would leak)")
+    add, nthin = thicken_thin(ink, s)
+    if add.any():
+        ink |= add
+        a[add] = 255
+        notes.append("thin line(s) thickened" if fix else "thin line(s) found")
     closed = ndimage.binary_closing(ink, structure=disk(max(2, round(3 * s))))
     if big_regions(closed, min_tap) > big_regions(ink, min_tap):
         add = closed & ~ink
