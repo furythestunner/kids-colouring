@@ -104,25 +104,32 @@ struct LetterHuntView: View {
     /// The big asked letter and a speaker button; the child may hear the question again.
     private var promptCard: some View {
         HStack(spacing: 18) {
-            RoundIconButton(symbol: "speaker.wave.2.fill", size: 72, fill: .blue) { ask() }
-                .accessibilityIdentifier("hunt-say")
+            Button { Sound.tap.play(); ask() } label: {
+                Image(systemName: "speaker.wave.2.fill")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(Cartoon.ink)
+                    .frame(width: 72, height: 72)
+            }
+            .buttonStyle(CartoonButtonStyle(fill: Cartoon.sound, radius: 24))
+            .accessibilityIdentifier("hunt-say")
             Text(round.target)
-                .font(.system(size: 92, weight: .heavy, design: .rounded))
+                .font(.fredoka(84, .bold))
                 .foregroundStyle(Color(uiColor: UIColor(hex: Self.colours[roundNo % Self.colours.count])))
                 .frame(minWidth: 120)
                 .padding(.horizontal, 14)
-                .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white))
-                .shadow(color: .black.opacity(0.15), radius: 6, y: 4)
+                .cartoonPanel(radius: 28)
                 .accessibilityIdentifier("hunt-target")
                 .accessibilityLabel(round.target)
             HStack(spacing: 8) {
                 ForEach(0..<Self.targets, id: \.self) { i in
                     Image(systemName: i < found.count ? "star.fill" : "star")
                         .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(i < found.count ? Color.yellow : Color(white: 0.7))
-                        .shadow(color: .white, radius: 1)
+                        .foregroundStyle(i < found.count ? Cartoon.selected : Cartoon.muted)
                 }
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .cartoonPanel(radius: 24)
         }
     }
 

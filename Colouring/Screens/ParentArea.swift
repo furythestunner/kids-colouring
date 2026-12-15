@@ -25,22 +25,25 @@ struct ParentGate: View {
         VStack(spacing: 28) {
             HStack {
                 Spacer()
-                RoundIconButton(symbol: "xmark", size: 60, fill: .gray) { onClose() }
-                    .accessibilityIdentifier("parent-close")
+                Button { Sound.tap.play(); onClose() } label: {
+                    Image("fn_cancel").resizable().frame(width: 28, height: 28).frame(width: 60, height: 60)
+                }
+                .buttonStyle(CartoonButtonStyle(fill: .white, radius: 22))
+                .accessibilityIdentifier("parent-close")
             }
             Text("\(a) + \(b) = \(answer.isEmpty ? "?" : answer)")
-                .font(.system(size: 64, weight: .heavy, design: .rounded))
+                .font(.fredoka(34, .bold))
+                .foregroundStyle(Cartoon.ink)
             let keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"]
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(96), spacing: 16), count: 3), spacing: 16) {
                 ForEach(keys, id: \.self) { key in
                     Button { press(key) } label: {
                         Text(key)
-                            .font(.system(size: 34, weight: .bold, design: .rounded))
+                            .font(.fredoka(34, .bold))
+                            .foregroundStyle(Cartoon.ink)
                             .frame(width: 96, height: 80)
-                            .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
-                            .foregroundStyle(.primary)
                     }
-                    .buttonStyle(PressableStyle())
+                    .buttonStyle(CartoonButtonStyle(fill: key == "OK" ? Cartoon.done : key == "⌫" ? Cartoon.sound : .white, radius: 20, edge: 6))
                     .accessibilityIdentifier("key-\(key)")
                 }
             }

@@ -281,7 +281,6 @@ final class ScreenshotTests: XCTestCase {
 
     /// Pixel game: the heart. Swipe every row with the first colour, then again with the second.
     func testPixel() {
-        openMenu("menu-tasks")
         let card = app.buttons["pixel"]
         XCTAssertTrue(card.waitForExistence(timeout: 10), "no pixel card")
         card.tap()

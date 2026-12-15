@@ -43,6 +43,10 @@ struct HomeView: View {
                            action: { router.go(.menu(.tasks)) }) {
                         menuIcon("menu_tasks")
                     }
+                    folder(title: "Pixel", tint: Color(rgb: 0xCDEFC9), id: "pixel",
+                           action: { router.go(.pixelList) }) {
+                        menuIcon("menu_pixel")
+                    }
                     folder(title: "Betűvadászat", tint: Color(rgb: 0xBFE6F8), id: "letter-hunt",
                            action: { router.go(.letterHunt) }) {
                         menuIcon("menu_hunt")
@@ -90,13 +94,6 @@ struct HomeView: View {
                     folder(title: "Párosító", tint: Color(red: 0.86, green: 0.80, blue: 0.98), id: "pairs-game",
                            action: { router.go(.pairs) }) {
                         pairsCover
-                    }
-                    folder(title: "Pixel", tint: Color(red: 0.70, green: 0.90, blue: 0.75), id: "pixel",
-                           action: { router.go(.pixelList) }) {
-                        if let cover = PixelLibrary.all.first(where: { $0.id == "fox" }) ?? PixelLibrary.all.first {
-                            PixelThumb(picture: cover, filled: Array(repeating: true, count: cover.cells.count))
-                                .padding(26)
-                        }
                     }
                 }
             }
