@@ -98,13 +98,12 @@ struct CountGameView: View {
     private func numberButton(_ n: Int) -> some View {
         Button { pick(n) } label: {
             Text("\(n)")
-                .font(.system(size: 90, weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
-                .frame(width: 150, height: 130)
-                .background(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(Self.rainbow[n % Self.rainbow.count]))
+                .font(.fredoka(62, weight: .bold))
+                .foregroundStyle(Cartoon.ink)
+                .frame(width: 130, height: 120)
                 .rotationEffect(.degrees(wrongPick == n ? (wiggle ? 6 : -6) : 0))
         }
-        .buttonStyle(PressableStyle())
+        .buttonStyle(CartoonButtonStyle(fill: Self.rainbow[n % Self.rainbow.count], radius: 36, edge: 7))
         .accessibilityIdentifier("count-pick-\(n)")
     }
 

@@ -153,14 +153,26 @@ struct ColouringBoard: View {
     }
 
     /// Clear all asks first, with icons only: red bin = yes, grey cross = no.
+    @State private var clearPreview: UIImage?
+
     private var clearCheck: some View {
         ZStack {
             Cartoon.ink.opacity(0.42)
                 .ignoresSafeArea()
                 .onTapGesture { controller.askClear = false }
+            VStack(spacing: 28) {
+                if let img = clearPreview {
+                    Image(uiImage: img)
+                        .resizable().scaledToFit()
+                        .frame(maxWidth: 360, maxHeight: 240)
+                        .background(Color.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
+                }
             HStack(spacing: 40) {
                 clearButton(glyph: "fn_cancel", fill: .white, id: "clear-no") { controller.askClear = false }
                 clearButton(glyph: "fn_trash", fill: Cartoon.delete, id: "clear-yes") { controller.clearAll() }
+            }
             }
             .padding(36)
             .cartoonPanel(radius: 28)
@@ -319,6 +331,12 @@ struct ColouringBoard: View {
     private var clearButton: some View {
         FnButton(glyph: "fn_delete", fill: Cartoon.delete, label: "Mind törlése", id: "clear") {
             controller.closePanels()
+            let v = controller.canvas
+            if v.bounds.width > 0 {
+                clearPreview = UIGraphicsImageRenderer(bounds: v.bounds).image { _ in
+                    v.drawHierarchy(in: v.bounds, afterScreenUpdates: false)
+                }
+            }
             controller.askClear = true
         }
     }
