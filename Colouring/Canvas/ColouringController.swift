@@ -208,7 +208,6 @@ final class ColouringController: ObservableObject {
 
     func pickColour(_ index: Int) {
         Sound.colour.play()
-        Speech.cue(Palette.names[index])
         colourIndex = index
         customColour = nil
         customPoint = nil

@@ -342,7 +342,6 @@ final class ScreenshotTests: XCTestCase {
     /// Learning: trace the digit 3 and count 3 things, trace the letter A.
     /// "Mennyi van?": tap every thing, then a wrong and the right number; a new round starts.
     func testCountGame() {
-        openMenu("menu-tasks")
         let card = app.buttons["count-game"]
         scrollTo(card, in: app)
         card.tap()
@@ -373,7 +372,6 @@ final class ScreenshotTests: XCTestCase {
 
     /// Matching game: a wrong pair shakes, a right pair joins; three pairs start the next round.
     func testPairsGame() {
-        openMenu("menu-tasks")
         let card = app.buttons["pairs-game"]
         scrollTo(card, in: app)
         card.tap()
@@ -410,8 +408,7 @@ final class ScreenshotTests: XCTestCase {
     }
 
     func testLearning() {
-        openMenu("menu-tasks")
-        shot("50-tasks-menu")
+        shot("50-home-tasks")
         let numbers = app.buttons["learn-numbers"]
         scrollTo(numbers, in: app)
         numbers.tap()

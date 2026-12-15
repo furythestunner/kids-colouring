@@ -163,22 +163,8 @@ struct ScratchView: View {
     var body: some View {
         ZStack {
             AppBackground()
-            VStack(spacing: 16) {
-                // Buttons above the board, so the board uses the full width.
-                HStack {
-                    Spacer()
-                    if revealed {
-                        RoundIconButton(symbol: "arrow.right", size: 90, fill: Color(red: 0.25, green: 0.72, blue: 0.35)) {
-                            next()
-                        }
-                        .accessibilityIdentifier("scratch-next")
-                        .transition(.scale.combined(with: .opacity))
-                    }
-                    RoundIconButton(symbol: "chevron.backward") { router.back() }
-                        .accessibilityIdentifier("back")
-                }
-                .frame(height: 90)
-
+            // The board is centred in the whole screen; the buttons float at the top right.
+            Group {
                 if let pick, ready, let line = UIImage(contentsOfFile: pick.theme.url(for: pick.sheet.image).path)?.cgImage {
                     ScratchHost(lineArt: line, picture: coloured) {
                         revealed = true
@@ -187,18 +173,37 @@ struct ScratchView: View {
                         party = Celebration.random()
                     }
                     .id(round)
-                    // The board has exactly the sheet's shape, centred: no wide panel behind the picture.
+                    // The board has exactly the sheet's shape, centred, in the same cartoon frame as the other screens.
                     .aspectRatio(ScratchSurface.aspect(of: line), contentMode: .fit)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     // A new sheet replaces the old one at once: no fade, so no picture shows before its cover.
                     .transition(.identity)
                     .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
+                    .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Cartoon.ink).offset(x: 8, y: 8))
                     .accessibilityIdentifier("scratch-board")
                 } else {
-                    Spacer()
+                    Color.clear
+                }
+            }
+            .padding(.leading, 20)
+            .padding(.trailing, 28)
+            .padding(.vertical, 20)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            VStack(spacing: 14) {
+                RoundIconButton(symbol: "chevron.backward") { router.back() }
+                    .accessibilityIdentifier("back")
+                if revealed {
+                    RoundIconButton(symbol: "arrow.right", size: 90, fill: Color(red: 0.25, green: 0.72, blue: 0.35)) {
+                        next()
+                    }
+                    .accessibilityIdentifier("scratch-next")
+                    .transition(.scale.combined(with: .opacity))
                 }
             }
             .padding(20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
 
             if let party {
                 CelebrationOverlay(party: party) { if self.party?.id == party.id { self.party = nil } }

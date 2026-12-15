@@ -29,6 +29,7 @@ struct HomeView: View {
             VStack(spacing: 44) {
             if section == nil {
                 // Drawing and colouring first, a black line, then the learning games.
+                sectionLine("Rajzolás")
                 LazyVGrid(columns: columns, spacing: 50) {
                     modeCard(.free)
                     paperFolder
@@ -41,28 +42,19 @@ struct HomeView: View {
                         menuIcon("menu_pixel")
                     }
                 }
-                Rectangle()
-                    .fill(Cartoon.ink)
-                    .frame(height: 3)
-                    .accessibilityHidden(true)
+                sectionLine("Feladatok")
                 LazyVGrid(columns: columns, spacing: 50) {
                     ForEach(Self.modes.filter { !Self.drawingModes.contains($0) }, id: \.self) { mode in
                         modeCard(mode)
                     }
-                    folder(title: "Feladatok", tint: Color(rgb: 0xD6DFFD), id: "menu-tasks",
-                           action: { router.go(.menu(.tasks)) }) {
-                        menuIcon("menu_tasks")
-                    }
+                    taskCards
                     folder(title: "Betűvadászat", tint: Color(rgb: 0xBFE6F8), id: "letter-hunt",
                            action: { router.go(.letterHunt) }) {
                         menuIcon("menu_hunt")
                     }
                 }
                 // The child's finished drawings sit alone at the bottom, behind one more line.
-                Rectangle()
-                    .fill(Cartoon.ink)
-                    .frame(height: 3)
-                    .accessibilityHidden(true)
+                sectionLine("Kész rajzok")
                 LazyVGrid(columns: columns, spacing: 50) {
                     galleryFolder
                 }
@@ -71,23 +63,7 @@ struct HomeView: View {
                 if section == .drawing {
                     drawingFolders
                 } else {
-                    folder(title: "Számok", tint: Color(red: 1.0, green: 0.88, blue: 0.70), id: "learn-numbers",
-                           action: { router.go(.learn(.numbers)) }) {
-                        learnCover("123")
-                    }
-                    folder(title: "Betűk", tint: Color(red: 0.80, green: 0.90, blue: 1.0), id: "learn-letters",
-                           action: { router.go(.learn(.letters)) }) {
-                        learnCover("ABC")
-                    }
-                    folder(title: "Mennyi van?", tint: Color(red: 1.0, green: 0.93, blue: 0.62), id: "count-game",
-                           action: { router.go(.countGame) }) {
-                        HStack(spacing: 6) { Text("🍎"); Text("🍎"); Text("🍎") }
-                            .font(.system(size: 54))
-                    }
-                    folder(title: "Párosító", tint: Color(red: 0.86, green: 0.80, blue: 0.98), id: "pairs-game",
-                           action: { router.go(.pairs) }) {
-                        pairsCover
-                    }
+                    taskCards
                 }
             }
             }
@@ -136,6 +112,41 @@ struct HomeView: View {
                 .environmentObject(sync)
         }
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// The task cards, lifted onto the main menu (they used to sit in the Feladatok folder).
+    @ViewBuilder private var taskCards: some View {
+        folder(title: "Számok", tint: Color(red: 1.0, green: 0.88, blue: 0.70), id: "learn-numbers",
+               action: { router.go(.learn(.numbers)) }) {
+            learnCover("123")
+        }
+        folder(title: "Betűk", tint: Color(red: 0.80, green: 0.90, blue: 1.0), id: "learn-letters",
+               action: { router.go(.learn(.letters)) }) {
+            learnCover("ABC")
+        }
+        folder(title: "Mennyi van?", tint: Color(red: 1.0, green: 0.93, blue: 0.62), id: "count-game",
+               action: { router.go(.countGame) }) {
+            HStack(spacing: 6) { Text("🍎"); Text("🍎"); Text("🍎") }
+                .font(.system(size: 54))
+        }
+        folder(title: "Párosító", tint: Color(red: 0.86, green: 0.80, blue: 0.98), id: "pairs-game",
+               action: { router.go(.pairs) }) {
+            pairsCover
+        }
+    }
+
+    /// A black separator line with the section name in the middle (for the parent; the child goes by the pictures).
+    private func sectionLine(_ title: String) -> some View {
+        HStack(spacing: 18) {
+            Rectangle().fill(Cartoon.ink).frame(height: 3)
+            Text(title)
+                .font(.fredoka(24, .bold))
+                .foregroundStyle(Cartoon.ink)
+                .fixedSize()
+            Rectangle().fill(Cartoon.ink).frame(height: 3)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
     }
 
     /// Crayons, for the drawing group.
