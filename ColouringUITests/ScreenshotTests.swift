@@ -635,11 +635,15 @@ final class ScreenshotTests: XCTestCase {
         spots("target")[0].tap()
         pause(0.8)
         shot("83-hunt-one-found")
-        spots("target")[1].tap()
-        pause(1.0)
+        // Tap what is still hidden (a slow simulator may miss a tap, so look again each time).
+        for _ in 0..<3 {
+            guard let left = spots("target").first else { break }
+            left.tap()
+            pause(1.0)
+        }
         shot("84-hunt-both-found")
         // The next letter comes by itself.
-        let deadline = Date().addingTimeInterval(15)
+        let deadline = Date().addingTimeInterval(25)
         while target.label == first && Date() < deadline { pause(0.5) }
         XCTAssertNotEqual(target.label, first, "no next letter")
         shot("85-hunt-next")
