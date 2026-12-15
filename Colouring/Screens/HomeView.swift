@@ -29,7 +29,9 @@ struct HomeView: View {
             LazyVGrid(columns: columns, spacing: 50) {
                 if section == nil {
                     // First level: the game first, then its pictures.
-                    ForEach(Self.modes, id: \.self) { mode in
+                    modeCard(.free)
+                    paperFolder
+                    ForEach(Self.modes.filter { $0 != .free }, id: \.self) { mode in
                         folder(title: mode.label, tint: Self.tint(mode), id: "mode-\(mode.rawValue)",
                                action: { router.go(.modeHome(mode)) }) {
                             menuIcon(Self.icon(mode))
@@ -246,12 +248,22 @@ struct HomeView: View {
         }
     }
 
-    @ViewBuilder
-    private var drawingFolders: some View {
+    private var paperFolder: some View {
         folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
                         paperCover
                     }
-                    folder(title: "Tükörrajz", tint: Color(red: 0.93, green: 0.88, blue: 1.0), id: "mirror-menu",
+    }
+
+    private func modeCard(_ mode: GameMode) -> some View {
+        folder(title: mode.label, tint: Self.tint(mode), id: "mode-\(mode.rawValue)",
+               action: { router.go(.modeHome(mode)) }) {
+            menuIcon(Self.icon(mode))
+        }
+    }
+
+    @ViewBuilder
+    private var drawingFolders: some View {
+        folder(title: "Tükörrajz", tint: Color(red: 0.93, green: 0.88, blue: 1.0), id: "mirror-menu",
                            action: { router.go(.mirrorMenu) }) {
                         MirrorPreview(fold: 6)
                             .padding(14)
