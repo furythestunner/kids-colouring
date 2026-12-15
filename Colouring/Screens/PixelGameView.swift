@@ -162,9 +162,9 @@ private struct PixelBoard: View {
             VStack(spacing: 16) {
                 // The back button sits above the board, in its own row.
                 HStack {
+                    Spacer()
                     RoundIconButton(symbol: "chevron.backward") { router.back() }
                         .accessibilityIdentifier("back")
-                    Spacer()
                 }
                 .frame(height: 90)
             HStack(spacing: 20) {

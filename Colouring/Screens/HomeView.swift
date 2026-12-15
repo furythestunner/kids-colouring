@@ -177,7 +177,7 @@ struct HomeView: View {
                         .font(.system(size: 40, weight: .heavy, design: .rounded))
                         .foregroundStyle(LearnKind.tint(i + 2))
                         .shadow(color: .white, radius: 1)
-                        .offset(y: -6)
+                        .offset(x: -9, y: -19) // the balloon emoji body sits up and to the left of its centre
                 }
                 .rotationEffect(.degrees(i % 2 == 0 ? -8 : 8))
                 .offset(y: i == 1 ? -10 : 6)

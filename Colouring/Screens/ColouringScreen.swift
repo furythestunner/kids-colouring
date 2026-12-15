@@ -43,7 +43,8 @@ struct ColouringBoard: View {
     @EnvironmentObject private var router: Router
     /// Left-handed: the tools go to the right side, the function buttons to the left.
     @AppStorage("hand.left") private var leftHanded = false
-    @AppStorage("audio.muted") private var muted = false
+    /// Kept in UserDefaults ("audio.muted", read by Sound, Music and Speech); a @State copy redraws the button.
+    @State private var muted = UserDefaults.standard.bool(forKey: "audio.muted")
 
     /// Where the tool panel opens: next to the tool column.
     private var toolSide: Alignment { leftHanded ? .trailing : .leading }
@@ -298,6 +299,7 @@ struct ColouringBoard: View {
         FnButton(glyph: muted ? "fn_sound_off" : "fn_sound", fill: muted ? Cartoon.muted : Cartoon.sound,
                  label: "Hang", id: "drawing-voice", tapSound: false) {
             muted.toggle()
+            UserDefaults.standard.set(muted, forKey: "audio.muted")
             if muted { Speech.stop() }
             Music.settingsChanged()
             Sound.tap.play() // silent when muted

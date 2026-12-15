@@ -99,8 +99,6 @@ struct TraceView: View {
             VStack(spacing: 16) {
                 // Buttons above the board, so the board uses the full width.
                 HStack(spacing: 20) {
-                    RoundIconButton(symbol: "chevron.backward") { router.back() }
-                        .accessibilityIdentifier("back")
                     Spacer()
                     if rewardDone {
                         RoundIconButton(symbol: "arrow.counterclockwise", size: 72, fill: .orange) { restart() }
@@ -112,17 +110,14 @@ struct TraceView: View {
                             .accessibilityIdentifier("trace-next")
                         }
                     }
+                    RoundIconButton(symbol: "speaker.wave.2.fill", size: 72, fill: .blue) { sayIt() }
+                        .accessibilityIdentifier("say-again")
+                    RoundIconButton(symbol: "chevron.backward") { router.back() }
+                        .accessibilityIdentifier("back")
                 }
                 .frame(height: 90)
 
                 HStack(spacing: 20) {
-                    VStack(spacing: 20) {
-                        RoundIconButton(symbol: "speaker.wave.2.fill", size: 64, fill: .blue) { sayIt() }
-                            .accessibilityIdentifier("say-again")
-                        Spacer()
-                    }
-                    .frame(width: 84)
-
                     if traced {
                         reward
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -178,12 +173,11 @@ struct TraceView: View {
         func v(_ p: CGPoint) -> CGPoint { CGPoint(x: origin.x + p.x * scale, y: origin.y + p.y * scale) }
 
         return ZStack {
-            RoundedRectangle(cornerRadius: 36, style: .continuous).fill(Color.white)
             TimelineView(.animation) { timeline in Canvas { ctx, _ in
                 // The road: every stroke, wide and pale.
                 for stroke in g.strokes where !stroke.isEmpty {
                     let path = polyline(stroke.map(v))
-                    ctx.stroke(path, with: .color(Color(white: 0.90)),
+                    ctx.stroke(path, with: .color(Color(white: 0.86)),
                                style: StrokeStyle(lineWidth: 30 * scale, lineCap: .round, lineJoin: .round))
                     ctx.stroke(path, with: .color(Color(white: 0.72)),
                                style: StrokeStyle(lineWidth: 2.5 * scale, lineCap: .round, dash: [6 * scale, 7 * scale]))
