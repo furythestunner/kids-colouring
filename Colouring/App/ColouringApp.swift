@@ -70,6 +70,8 @@ struct RootView: View {
                     case .trace(let text):
                         TraceView(text: text)
                             .id(text) // "next" builds a fresh screen
+                    case .countGame:
+                        CountGameView()
                     case .scratch:
                         ScratchView()
                     case .mirrorMenu:

@@ -79,6 +79,11 @@ struct HomeView: View {
                            action: { router.go(.learn(.letters)) }) {
                         learnCover("ABC")
                     }
+                    folder(title: "Mennyi van?", tint: Color(red: 1.0, green: 0.93, blue: 0.62), id: "count-game",
+                           action: { router.go(.countGame) }) {
+                        HStack(spacing: 6) { Text("🍎"); Text("🍎"); Text("🍎") }
+                            .font(.system(size: 54))
+                    }
                     folder(title: "Pixel", tint: Color(red: 0.70, green: 0.90, blue: 0.75), id: "pixel",
                            action: { router.go(.pixelList) }) {
                         if let cover = PixelLibrary.all.first(where: { $0.id == "fox" }) ?? PixelLibrary.all.first {
