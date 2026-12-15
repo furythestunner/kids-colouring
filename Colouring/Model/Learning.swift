@@ -36,7 +36,7 @@ enum Alphabet {
         Letter(text: "DZS", name: "dzsé", word: "DZSEKI", emoji: "🧥"),
         Letter(text: "E", name: "e", word: "EGÉR", emoji: "🐭"),
         Letter(text: "É", name: "é", word: "ÉJJEL", emoji: "🌙"),
-        Letter(text: "F", name: "ef", word: "FA", emoji: "🌳"),
+        Letter(text: "F", name: "eff", word: "FA", emoji: "🌳"),
         Letter(text: "G", name: "gé", word: "GOMBA", emoji: "🍄"),
         Letter(text: "GY", name: "gyé", word: "GYERTYA", emoji: "🕯️"),
         Letter(text: "H", name: "há", word: "HAL", emoji: "🐟"),
@@ -44,20 +44,20 @@ enum Alphabet {
         Letter(text: "Í", name: "í", word: "ÍJ", emoji: "🏹"),
         Letter(text: "J", name: "jé", word: "JÉG", emoji: "🧊"),
         Letter(text: "K", name: "ká", word: "KUTYA", emoji: "🐶"),
-        Letter(text: "L", name: "el", word: "LÓ", emoji: "🐴"),
-        Letter(text: "LY", name: "lyé", word: "LYUK", emoji: "🕳️"),
-        Letter(text: "M", name: "em", word: "MACI", emoji: "🧸"),
-        Letter(text: "N", name: "en", word: "NAP", emoji: "☀️"),
-        Letter(text: "NY", name: "eny", word: "NYUSZI", emoji: "🐰"),
+        Letter(text: "L", name: "ell", word: "LÓ", emoji: "🐴"),
+        Letter(text: "LY", name: "ejj", word: "LYUK", emoji: "🕳️"),
+        Letter(text: "M", name: "emm", word: "MACI", emoji: "🧸"),
+        Letter(text: "N", name: "enn", word: "NAP", emoji: "☀️"),
+        Letter(text: "NY", name: "enny", word: "NYUSZI", emoji: "🐰"),
         Letter(text: "O", name: "o", word: "OROSZLÁN", emoji: "🦁"),
         Letter(text: "Ó", name: "ó", word: "ÓRA", emoji: "⏰"),
         Letter(text: "Ö", name: "ö", word: "ÖLELÉS", emoji: "🤗"),
         Letter(text: "Ő", name: "ő", word: "ŐZ", emoji: "🦌"),
         Letter(text: "P", name: "pé", word: "PILLANGÓ", emoji: "🦋"),
         Letter(text: "Q", name: "kú", word: nil, emoji: nil),
-        Letter(text: "R", name: "er", word: "RÓKA", emoji: "🦊"),
-        Letter(text: "S", name: "es", word: "SÜNI", emoji: "🦔"),
-        Letter(text: "SZ", name: "esz", word: "SZÍV", emoji: "❤️"),
+        Letter(text: "R", name: "err", word: "RÓKA", emoji: "🦊"),
+        Letter(text: "S", name: "ess", word: "SÜNI", emoji: "🦔"),
+        Letter(text: "SZ", name: "essz", word: "SZÍV", emoji: "❤️"),
         Letter(text: "T", name: "té", word: "TEHÉN", emoji: "🐄"),
         Letter(text: "TY", name: "tyé", word: "TYÚK", emoji: "🐔"),
         Letter(text: "U", name: "u", word: "UBORKA", emoji: "🥒"),
@@ -179,7 +179,7 @@ enum Glyphs {
         "6": (90, "M72,32 L44,56 L24,92 L18,114 A48,114,30,34,180,-180"),
         "7": (90, "M12,30 L80,30 L34,150"),
         "8": (90, "A45,60,28,30,315,90 A45,120,34,30,-90,270 A45,60,28,30,90,-45"),
-        "9": (90, "A44,62,32,32,0,-360 L72,150"),
+        "9": (90, "A44,62,32,32,0,-360 L76,150"),
     ]
 
     /// Accented vowels: the plain letter and the mark above it.
@@ -192,9 +192,9 @@ enum Glyphs {
     private static func accentPath(_ kind: String, cx: CGFloat) -> String {
         func n(_ v: CGFloat) -> String { String(format: "%.0f", v) }
         switch kind {
-        case "acute": return "M\(n(cx + 14)),2 L\(n(cx - 8)),22"
+        case "acute": return "M\(n(cx + 12)),2 L\(n(cx - 8)),22"
         case "umlaut": return "M\(n(cx - 17)),14 L\(n(cx - 15)),16 | M\(n(cx + 15)),14 L\(n(cx + 17)),16"
-        default: return "M\(n(cx - 2)),5 L\(n(cx - 14)),22 | M\(n(cx + 16)),5 L\(n(cx + 4)),22"
+        default: return "M\(n(cx - 8)),2 L\(n(cx - 26)),22 | M\(n(cx + 16)),2 L\(n(cx - 2)),22"
         }
     }
 

@@ -255,16 +255,27 @@ struct TraceView: View {
     private func follow(_ p: CGPoint, in g: Glyph) {
         guard !traced, strokeIndex < g.strokes.count else { return }
         let stroke = g.strokes[strokeIndex]
-        let reach: CGFloat = 26
-        if stroke.count <= 4 {
+        // Dots and accent marks are small: a tight reach and a short look-ahead, so a touch
+        // near one mark never completes its neighbour (the two accents of Ő and Ű sit close together).
+        let tiny = stroke.count <= 4
+        let short = stroke.count <= 14
+        let reach: CGFloat = tiny ? 16 : (short ? 15 : 26)
+        if tiny {
             // A dot (two dots on Ö and Ü): touching it is enough.
             if stroke.contains(where: { hypot($0.x - p.x, $0.y - p.y) <= reach }) { strokeDone(g) }
             return
         }
+        // The point of the stroke nearest to the finger, a little ahead of the coloured part.
+        // Nearest, not farthest: where a stroke doubles back beside itself (the 9: loop, then stem)
+        // the finger must not skip ahead onto the stem before the loop is done.
         var best = -1
-        let end = min(progress + 14, stroke.count - 1)
+        var bestDistance = CGFloat.infinity
+        let end = min(progress + (short ? 5 : 14), stroke.count - 1)
         if progress <= end {
-            for i in progress...end where hypot(stroke[i].x - p.x, stroke[i].y - p.y) <= reach { best = i }
+            for i in progress...end {
+                let d = hypot(stroke[i].x - p.x, stroke[i].y - p.y)
+                if d <= reach, d <= bestDistance { best = i; bestDistance = d }
+            }
         }
         guard best > progress else { return }
         progress = best
