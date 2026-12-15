@@ -188,7 +188,7 @@ struct LetterHuntView: View {
         .accessibilityElement()
         .accessibilityIdentifier("hunt-spot-\(i)")
         .accessibilityLabel(letter ?? "")
-        .accessibilityValue(letter == round.target ? "target" : "other")
+        .accessibilityValue(isFound ? "found" : (letter == round.target ? "target" : "other"))
     }
 
     // MARK: Game
