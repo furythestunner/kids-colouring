@@ -53,6 +53,27 @@ SUBJECTS = {
     "kenguru": ("C98B4F", "8A5A2B", "E3B58A"), "bagoly": ("A8703F", "F2A42E", "E3B58A"),
     "teve": ("D9B26A", "A8803F", "A8803F"), "mosomedve": ("9A9A9A", "3B2F2F", "3B2F2F"),
     "beka": ("6FBF4A", "3F8F2A", "F6D84A"),
+    # Járművek (jarmu): body, wheels and small parts, windows and details
+    "auto": ("E53935", "3B3B3B", "9FD3F0"), "vonat": ("2E86DE", "3B3B3B", "9FD3F0"),
+    "repulo": ("DDE3EA", "E53935", "9FD3F0"), "hajo": ("E53935", "2E86DE", "F6D84A"),
+    "traktor": ("2E9E4A", "3B3B3B", "F6D84A"), "tuzolto": ("E53935", "3B3B3B", "DDE3EA"),
+    "busz": ("F6C928", "3B3B3B", "9FD3F0"), "bicikli": ("2E86DE", "3B3B3B", "E53935"),
+    "helikopter": ("E53935", "3B3B3B", "9FD3F0"), "raketa": ("DDE3EA", "E53935", "2E86DE"),
+    "teherauto": ("2E86DE", "3B3B3B", "F6C928"), "mento": ("F2EFE9", "E53935", "9FD3F0"),
+    "motor": ("E53935", "3B3B3B", "9AA5B1"), "ballon": ("E53935", "8A5A2B", "F6C928"),
+    "tengeralattjaro": ("F6C928", "3B3B3B", "9FD3F0"), "kotro": ("9AA5B1", "F6C928", "3B3B3B"),
+    "villamos": ("F6C928", "3B3B3B", "9FD3F0"), "roller": ("2E9E4A", "3B3B3B", "E53935"),
+    "billenos": ("F28C28", "3B3B3B", "9AA5B1"), "gozmozdony": ("3B3B3B", "E53935", "F6C928"),
+    "iskolabusz": ("F6C928", "3B3B3B", "9FD3F0"),
+    # Tenger (viz)
+    "hal": ("4DA6E8", "F28C28", "F6D84A"), "teknos": ("6FBF4A", "A8803F", "F6D84A"),
+    "rak": ("E53935", "F28C28", "F28C28"), "tengericsillag": ("F28C28", "E53935", "F6D84A"),
+    "polip": ("8E7FA8", "6F6288", "F2A7B8"), "csikohal": ("F6C928", "F28C28", "F28C28"),
+    "medusza": ("C9A8E8", "F2A7B8", "F2A7B8"), "kagylo": ("F2C9B8", "F2A7B8", "F2EFE9"),
+    "vilagitoto": ("F2EFE9", "E53935", "F6C928"), "gombahal": ("F6C928", "F28C28", "F6D84A"),
+    "bohochal": ("F28C28", "F2EFE9", "3B2F2F"), "siraly": ("F2EFE9", "F28C28", "9AA5B1"),
+    "kalozhajo": ("8A5A2B", "F2EFE9", "3B3B3B"), "hattyu": ("F2EFE9", "F28C28", "F2EFE9"),
+    "capa": ("9AA5B1", "F2EFE9", "F2EFE9"),
 }
 PAPER_POCKET = 0.015   # share of the sheet: an unnamed area this big on the sheet edge is paper
 TINY_ENCLOSED = 0.004   # share of the sheet: smaller and inside the body = eye or nostril

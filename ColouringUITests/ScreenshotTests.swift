@@ -468,19 +468,21 @@ final class ScreenshotTests: XCTestCase {
         shot("61-numbers-start")
         // One wrong try first: the digit wiggles.
         if let first = targets.first {
-            app.buttons["number-\(first.0 % 5 + 1)"].tap()
-            canvas.coordinate(withNormalizedOffset: first.1).tap()
+            let wrong = app.buttons["number-\(first.0 % 5 + 1)"]
+            if wrong.exists {
+                wrong.tap()
+                canvas.coordinate(withNormalizedOffset: first.1).tap()
+            }
         }
         for (i, t) in targets.enumerated() {
             app.buttons["number-\(t.0)"].tap()
             canvas.coordinate(withNormalizedOffset: t.1).tap()
             if i == targets.count / 2 { shot("62-numbers-halfway") }
         }
-        sleep(2)
+        // The finished game goes straight to the normal finish: no painting on top, the word card comes by itself.
         shot("63-numbers-done")
-        app.buttons["done"].tap()
         let card = app.buttons["word-letter-0"]
-        XCTAssertTrue(card.waitForExistence(timeout: 5), "no word card")
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "no word card")
         sleep(4)
         shot("64-word-card")
         app.buttons["word-letter-0"].tap()
@@ -513,9 +515,10 @@ final class ScreenshotTests: XCTestCase {
             app.buttons["number-\(t.0)"].tap()
             canvas.coordinate(withNormalizedOffset: t.1).tap()
         }
-        sleep(2)
         shot("67-numbers-all-parts-done")
-        XCTAssertTrue(app.buttons["done"].waitForExistence(timeout: 5), "game did not finish")
+        // The game ends by itself: the word card or the party shows and the picture closes (no normal tools).
+        let ended = app.buttons["word-letter-0"].waitForExistence(timeout: 10) || !canvas.waitForExistence(timeout: 15)
+        XCTAssertTrue(ended, "game did not finish")
     }
 
     /// Colour by number: after one number is done and another is picked, the veil follows the new number

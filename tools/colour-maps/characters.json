@@ -5,7 +5,7 @@
   "bluey-03": {"who": "Bingo", "need": {"orange": 0.25}},
   "bluey-04": {"who": "Bingo", "need": {"orange": 0.25}},
   "bluey-05": {"who": "Bingo", "need": {"orange": 0.25}},
-  "bluey-06": {"who": "Muffin and Socks", "need": {"blue": 0.2}, "unconfirmed": true},
+  "bluey-06": {"who": "Bluey (left, blue) and Bingo (right, orange)", "need": {"blue": 0.2, "orange": 0.15}},
   "bluey-07": {"who": "Muffin (file name) drawn like a blue heeler", "need": {"blue": 0.3}, "unconfirmed": true},
   "bluey-08": {"who": "Bingo", "need": {"orange": 0.25}},
   "bluey-09": {"who": "Bingo and Bluey (or Bandit)", "need": {"orange": 0.1, "blue": 0.1}, "unconfirmed": true},

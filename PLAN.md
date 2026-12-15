@@ -16,7 +16,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Flow: game first, then the picture (changed 2026-12-14, Balázs and his partner): the home screen shows one big card per game
   (fill, colour by number, inside the lines, dot connect, trace, free drawing, part game), each with its example picture;
   a card opens the picture folders for that game, then the sheets, and a tap on a sheet starts it (no second choice;
-  back goes up one level). Colour by number shows only sheets with a colour map (all sheets while no sheet in the library has one);
+  back goes up one level). Colour by number shows only sheets with a colour map (every theme has one now, built-in hazi, vad, jarmu, viz included; the mosaic sheets have none);
   the part game shows only sheets simple enough for it (checked in the background, kept).
 - Game types: dot connect (dots made from each sheet's outline, default 1-10, parent can raise to 20),
   tap fill, colour by number, assisted colouring (paint stays in the area first touched), trace the picture
@@ -29,7 +29,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   Without a map, numbers go round by area size as before: big closed areas get a digit 1 to 3, 4 or 5 (more
   areas, more numbers; thin areas like ear rings and slivers get a small badge, up to 40 areas). A wrong number wiggles and the voice says the right one. While numbers are left, only
   open numbered areas take paint (done areas and areas without a number stay as they are). When all are coloured:
-  fanfare, then the normal tools. The picked number's open areas stay bright, done areas show their colour, and the rest (paper, open areas of other numbers) is greyed out; the other digits fade (veil in `CanvasView.updateNumberFocus`, `RegionMap.veilImage`). While the tools are hidden (numbers, dot games) their rail takes no room, so the sheet uses the full width.
+  fanfare, then the normal finish (word card or party, the picture closes; no painting on top, Balázs 2026-12-15). The picked number's open areas stay bright, done areas show their colour, and the rest (paper, open areas of other numbers) is greyed out; the other digits fade (veil in `CanvasView.updateNumberFocus`, `RegionMap.veilImage`). While the tools are hidden (numbers, dot games) their rail takes no room, so the sheet uses the full width.
 - Tools: pencil, crayon, marker, brush (covering paint with bristle lines), roller (wide flat band),
   spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (a garland: a
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
