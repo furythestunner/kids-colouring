@@ -71,7 +71,7 @@ struct CartoonButtonStyle: ButtonStyle {
             )
             .rotationEffect(.degrees(selected ? -6 : 0))
             .scaleEffect(selected ? 1.06 : 1)
-            .offset(y: selected ? -5 : (pressed ? 5 : 0))
+            .offset(y: selected ? -5 : (pressed ? edge : 0))
             .opacity(enabled ? 1 : 0.45)
             .animation(.spring(response: 0.25, dampingFraction: 0.6), value: selected)
             .animation(.easeOut(duration: 0.12), value: pressed)
