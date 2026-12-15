@@ -69,6 +69,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   A digit then asks to count that many things (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one. The counted things shrink to fit, so five in a row
   stay inside a narrow portrait iPad.
+- "Mennyi van?" (Feladatok folder, `CountGameView`): 1 to 10 things (random emoji); the child taps each, the voice counts
+  (1, 2, 3...), then three big number buttons appear. A wrong number only wiggles; the right one starts a party, then a new round.
 - No sticker book (removed 2026-12-14: no unlock progress). Finished digits and letters keep a tick in their list.
 - Blank paper: white, black, blue, pink or yellow paper for free drawing. Scratch picture: rub off a night
   sky with a thin scratch (it takes a while) to find a character sheet (Disney, Bluey etc.; simple sheets

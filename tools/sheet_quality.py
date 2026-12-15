@@ -48,6 +48,7 @@ EIGHT = np.ones((3, 3), bool)
 FOUR = ndimage.generate_binary_structure(2, 1)
 
 SPECK_PX = 40
+SPECK_ALONE_PX = 40            # a mark this far from all other ink is a speck; nearer it is detail (nostril, pupil)
 HOLE_FILL_PX = 25             # only pinholes: bigger holes are eyes, irises, shine; the app joins tiny areas by itself
 APP_MERGE_DIV = 3000          # the app joins areas under (w*h)/3000 px (RegionMap.swift)
 MAX_AREAS = 60                # more tappable areas than this is a lot for a 3 to 5 year old
@@ -353,6 +354,11 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
     # specks
     lab_c, items = components(ink)
     specks = [c for c in items if c["area"] < SPECK_PX * s * s]
+    if specks:  # a nostril, a pupil or a dot in a pattern sits next to other ink: only lonely marks are specks
+        others = ~np.isin(lab_c, [c["id"] for c in specks]) & ink
+        far = ndimage.distance_transform_edt(~others)
+        specks = [c for c in specks
+                  if far[(c["box"][1] + c["box"][3]) // 2, (c["box"][0] + c["box"][2]) // 2] > SPECK_ALONE_PX * s]
     if specks:
         erase(a, ink, np.isin(lab_c, [c["id"] for c in specks]))
         notes.append(f"{len(specks)} speck(s) removed" if fix else f"{len(specks)} speck(s) found")
@@ -430,13 +436,8 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
     width = line_width(ink)
     target_line = target_line * scale_of(size)
     if target_line and width and (width > target_line * (1 + LINE_TOLERANCE) or width < target_line * THIN_BELOW):
-        if fix:
-            steps = 1  # one step either way: a thick pen turns eyes into blobs, a thin one erases fine lines
-            for _ in range(steps):
-                if width < target_line:
-                    out_a = ndimage.grey_dilation(out_a, footprint=disk(1))
-                else:
-                    out_a = ndimage.grey_erosion(out_a, footprint=disk(1))
+        if fix and width < target_line:
+            out_a = ndimage.grey_dilation(out_a, footprint=disk(1))   # one step; thinning is never done: it erases fine face lines
             notes.append(f"lines {width:.1f} px -> {line_width(out_a > 128):.1f} px (theme {target_line:.1f} px)")
         else:
             notes.append(f"lines {width:.1f} px, theme {target_line:.1f} px")
