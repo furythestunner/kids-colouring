@@ -72,6 +72,8 @@ struct RootView: View {
                             .id(text) // "next" builds a fresh screen
                     case .scratch:
                         ScratchView()
+                    case .letterHunt:
+                        LetterHuntView()
                     case .mirrorMenu:
                         MirrorMenuView()
                     }

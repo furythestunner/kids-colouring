@@ -44,6 +44,10 @@ struct HomeView: View {
                            action: { router.go(.menu(.tasks)) }) {
                         learnCover("123")
                     }
+                    folder(title: "Betűvadászat", tint: Color(red: 0.72, green: 0.90, blue: 0.98), id: "letter-hunt",
+                           action: { router.go(.letterHunt) }) {
+                        huntCover
+                    }
                 } else if section == .drawing {
                     folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
                         paperCover
@@ -156,6 +160,24 @@ struct HomeView: View {
             }
         }
         .shadow(color: .white, radius: 2)
+    }
+
+    /// Balloons with hiding letters.
+    private var huntCover: some View {
+        HStack(spacing: 6) {
+            ForEach(Array("ABC".enumerated()), id: \.offset) { i, ch in
+                ZStack {
+                    Text("🎈").font(.system(size: 84))
+                    Text(String(ch))
+                        .font(.system(size: 40, weight: .heavy, design: .rounded))
+                        .foregroundStyle(LearnKind.tint(i + 2))
+                        .shadow(color: .white, radius: 1)
+                        .offset(y: -6)
+                }
+                .rotationEffect(.degrees(i % 2 == 0 ? -8 : 8))
+                .offset(y: i == 1 ? -10 : 6)
+            }
+        }
     }
 
     /// The papers side by side, with a drawing hand.
