@@ -41,13 +41,17 @@ struct ColouringScreen: View {
 struct ColouringBoard: View {
     @ObservedObject var controller: ColouringController
     @EnvironmentObject private var router: Router
-    /// Left-handed: the tools go to the right side, the colour and undo to the left.
+    /// Left-handed: the tools go to the right side, the function buttons to the left.
     @AppStorage("hand.left") private var leftHanded = false
     @AppStorage("audio.muted") private var muted = false
 
-    /// Where the tool panel opens: next to the tool rail.
+    /// Where the tool panel opens: next to the tool column.
     private var toolSide: Alignment { leftHanded ? .trailing : .leading }
-    private var colourSide: Alignment { leftHanded ? .leading : .trailing }
+
+    /// Rajzfilm A, landscape (spec 1280 x 900): 28 px margin, tool column 196 wide, function column 104 wide.
+    private let margin: CGFloat = 28
+    private let toolColumnWidth: CGFloat = 196
+    private let fnColumnWidth: CGFloat = 104
 
     var body: some View {
         GeometryReader { geo in
@@ -56,25 +60,24 @@ struct ColouringBoard: View {
         }
     }
 
-    /// Portrait iPad: the board takes the full width. Buttons sit in a slim row on top, the tools in one row
-    /// at the bottom, and colour and undo in the bottom corners beside the sheet.
+    /// Portrait iPad: function buttons on top, the sheet, then the tools in a 6 x 2 grid and, at the bottom,
+    /// colour, line size and undo.
     private func portraitLayout() -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 10) {
             topBar
-            ZStack(alignment: .bottom) {
-                CanvasHost(canvas: controller.canvas)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                HStack(alignment: .bottom) {
-                    if leftHanded { undoButton } else { colourButton(size: 64) }
-                    Spacer(minLength: 0)
-                    if leftHanded { colourButton(size: 64) } else { undoButton }
-                }
-                .padding(.horizontal, 2)
+            CanvasHost(canvas: controller.canvas)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            toolStrip
+            HStack(alignment: .top, spacing: 24) {
+                if leftHanded { undoButton } else { colourButton() }
+                Spacer(minLength: 0)
+                if !controller.mode.fillsByTap && !hideTools { sizeButton }
+                Spacer(minLength: 0)
+                if leftHanded { colourButton() } else { undoButton }
             }
-            bottomStrip
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
     }
 
     private func board(portrait: Bool) -> some View {
@@ -82,14 +85,14 @@ struct ColouringBoard: View {
             if portrait {
                 portraitLayout()
             } else {
-                HStack(spacing: 14) {
-                    // While the tools are hidden (numbers, dot games) their rail takes no room: the sheet grows.
+                HStack(alignment: .top, spacing: 18) {
+                    // While the tools are hidden (numbers, dot games) their column takes no room: the sheet grows.
                     if leftHanded { rightRail } else if !hideTools { toolRail }
                     CanvasHost(canvas: controller.canvas)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     if leftHanded { if !hideTools { toolRail } } else { rightRail }
                 }
-                .padding(14)
+                .padding(margin)
             }
 
             if controller.showColours || controller.showStickers {
@@ -101,12 +104,13 @@ struct ColouringBoard: View {
                 if portrait {
                     colourPanel
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: leftHanded ? .bottomTrailing : .bottomLeading)
-                        .padding(.bottom, 170)
-                        .padding(.horizontal, 10)
+                        .padding(.bottom, 130)
+                        .padding(.horizontal, 20)
                 } else {
                     colourPanel
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: colourSide)
-                        .padding(leftHanded ? .leading : .trailing, 110)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: leftHanded ? .bottomTrailing : .bottomLeading)
+                        .padding(leftHanded ? .trailing : .leading, margin + toolColumnWidth + 6)
+                        .padding(.bottom, margin)
                 }
             }
             if controller.askClear {
@@ -116,11 +120,11 @@ struct ColouringBoard: View {
                 if portrait {
                     stickerPanel
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                        .padding(.bottom, 110)
+                        .padding(.bottom, 230)
                 } else {
                     stickerPanel
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: toolSide)
-                        .padding(leftHanded ? .trailing : .leading, railWidth + 26)
+                        .padding(leftHanded ? .trailing : .leading, margin + toolColumnWidth + 6)
                 }
             }
             if let word = controller.wordCard {
@@ -154,31 +158,50 @@ struct ColouringBoard: View {
                     .accessibilityIdentifier("clear-yes")
             }
             .padding(36)
-            .background(RoundedRectangle(cornerRadius: 40).fill(Color.white))
+            .cartoonPanel(radius: 30)
             .transition(.scale(scale: 0.7).combined(with: .opacity))
         }
     }
 
-    // MARK: Left: tools
+    // MARK: Tools
 
-    /// More than 9 tools do not fit one column on the iPad: then they sit in two columns, like a tool shelf.
-    private var twoColumns: Bool { Tool.tools(for: controller.mode).count > 9 }
-    private var railWidth: CGFloat { twoColumns ? 150 : 84 }
+    private var toolList: [Tool] { Tool.tools(for: controller.mode) }
 
-    /// The portrait bottom strip: all tools in one row (two rows when there are more than 12). Colour by number
-    /// and the dot games hide the tools; the numbers take their place.
-    private var bottomStrip: some View {
-        let tools = Tool.tools(for: controller.mode)
-        let rows = tools.count > 12 ? 2 : 1
-        let cols = (tools.count + rows - 1) / rows
-        return ZStack {
-            VStack(spacing: 1) {
-                LazyVGrid(columns: Array(repeating: GridItem(.fixed(56), spacing: 4), count: cols), spacing: 1) {
-                    ForEach(tools) { tool in toolButton(tool, compact: true) }
+    /// Tools in two columns of 90 (landscape).
+    private var toolGrid: some View {
+        LazyVGrid(columns: [GridItem(.fixed(90), spacing: 16), GridItem(.fixed(90), spacing: 16)], spacing: 10) {
+            ForEach(toolList) { tool in toolButton(tool) }
+        }
+    }
+
+    /// The landscape tool column: the tools, then colour and line size. A little too tall for a small iPad:
+    /// then the whole column shrinks to fit.
+    private var toolRail: some View {
+        GeometryReader { geo in
+            let scale = min(1, max(0.85, geo.size.height / 724))
+            VStack(spacing: 18) {
+                toolGrid
+                HStack(alignment: .top, spacing: 20) {
+                    colourButton()
+                    if !controller.mode.fillsByTap { sizeButton }
                 }
-                .padding(.vertical, 5)
-                .padding(.horizontal, 6)
-                .background(ToolPouch())
+            }
+            .frame(width: toolColumnWidth)
+            .scaleEffect(scale, anchor: .topLeading)
+            .frame(width: toolColumnWidth, height: geo.size.height, alignment: .topLeading)
+        }
+        .frame(width: toolColumnWidth)
+        .opacity(hideTools ? 0 : 1)
+        .allowsHitTesting(!hideTools)
+        .animation(.easeInOut(duration: 0.4), value: hideTools)
+    }
+
+    /// The portrait tool strip: 6 x 2, no labels. Colour by number and the dot games hide the tools; the
+    /// numbers take their place.
+    private var toolStrip: some View {
+        ZStack {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(66), spacing: 10), count: 6), spacing: 12) {
+                ForEach(toolList) { tool in toolButton(tool, label: false) }
             }
             .opacity(hideTools ? 0 : 1)
             .allowsHitTesting(!hideTools)
@@ -188,21 +211,18 @@ struct ColouringBoard: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: rows == 1 ? 92 : 160)
+        .frame(height: 160)
         .animation(.easeInOut(duration: 0.4), value: hideTools)
     }
 
-    /// The slim top row: back, voice, clear, done, mirror, line size, zoom reset.
+    /// The portrait top row: back, voice, mirror, clear, done, zoom reset.
     private var topBar: some View {
         HStack(alignment: .top, spacing: 14) {
             backButton
             speakerButton
             Spacer(minLength: 0)
-            if controller.numbersActive {
-                EmptyView()
-            } else {
+            if !controller.numbersActive {
                 HStack(alignment: .top, spacing: 14) {
-                    if !controller.mode.fillsByTap { sizeButton }
                     if !controller.mode.fillsByTap { mirrorButton }
                     clearButton
                     doneButton
@@ -212,36 +232,6 @@ struct ColouringBoard: View {
             }
             if controller.zoomed { zoomResetButton }
         }
-        .frame(height: 76)
-        .animation(.easeInOut(duration: 0.4), value: hideTools)
-    }
-
-    private var toolRail: some View {
-        VStack(spacing: 1) {
-            // The tools stand in a canvas pouch (#26).
-            VStack(spacing: 1) {
-                if twoColumns {
-                    LazyVGrid(columns: [GridItem(.fixed(72), spacing: 4), GridItem(.fixed(72), spacing: 4)], spacing: 1) {
-                        ForEach(Tool.tools(for: controller.mode)) { tool in
-                            toolButton(tool)
-                        }
-                    }
-                } else {
-                    ForEach(Tool.tools(for: controller.mode)) { tool in
-                        toolButton(tool)
-                    }
-                }
-            }
-            .padding(.vertical, 6)
-            .background(ToolPouch().padding(.horizontal, twoColumns ? -2 : 2))
-            if !controller.mode.fillsByTap {
-                sizeButton
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(width: railWidth)
-        .opacity(hideTools ? 0 : 1)
-        .allowsHitTesting(!hideTools)
         .animation(.easeInOut(duration: 0.4), value: hideTools)
     }
 
@@ -249,154 +239,96 @@ struct ColouringBoard: View {
     private var hideTools: Bool { controller.dotsActive || controller.numbersActive }
 
     /// Mirror drawing: each tap goes to the next fold. A sheet: off, X2. Blank paper: off, X2, X4, X6.
-    /// X2 shows the left-right arrows, X4 a cross of four squares, X6 a snowflake.
     private var mirrorButton: some View {
         let fold = controller.mirrorFold
-        let on = fold > 1
-        let symbol: String
-        switch fold {
-        case 4: symbol = "square.grid.2x2.fill"
-        case 6: symbol = "snowflake"
-        default: symbol = "arrow.left.and.right.righttriangle.left.righttriangle.right.fill"
-        }
-        return Button { controller.toggleMirror() } label: {
-            VStack(spacing: 2) {
-                Image(systemName: symbol)
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(on ? Color.white : Color.purple)
-                    .frame(width: 56, height: 46)
-                    .background(Capsule().fill(on ? Color.purple : Color.white))
-                    .shadow(color: .black.opacity(0.12), radius: 2, y: 2)
-                    .padding(.top, 6)
-                Caption(text: fold > 2 ? "Tükör ×\(fold)" : "Tükör")
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("mirror")
+        return FnButton(glyph: "fn_mirror", fill: Cartoon.mirror, label: fold > 2 ? "Tükör ×\(fold)" : "Tükör",
+                        id: "mirror", on: fold > 1) { controller.toggleMirror() }
     }
 
     /// One button: each tap makes the line thinner or thicker (thin, medium, thick, then thin again).
+    /// Three dots; the active one has the current colour.
     private var sizeButton: some View {
-        Button { controller.nextBrushSize() } label: {
-            VStack(spacing: 2) {
-                ZStack {
-                    Capsule()
-                        .fill(Color.white)
-                        .shadow(color: .black.opacity(0.12), radius: 2, y: 2)
-                    HStack(spacing: 5) {
-                        ForEach(BrushSize.allCases, id: \.rawValue) { size in
-                            Circle()
-                                .fill(size == controller.brushSize ? controller.colour : Color.gray.opacity(0.3))
-                                .frame(width: size.dot * 0.62, height: size.dot * 0.62)
-                        }
+        VStack(spacing: 7) {
+            Button { controller.nextBrushSize() } label: {
+                HStack(spacing: 4) {
+                    ForEach(BrushSize.allCases, id: \.rawValue) { size in
+                        let active = size == controller.brushSize
+                        Circle()
+                            .fill(active ? controller.colour : Cartoon.dotOff)
+                            .frame(width: size.dot, height: size.dot)
+                            .overlay(Circle().strokeBorder(Cartoon.ink.opacity(active ? 1 : 0), lineWidth: 1.5))
                     }
                 }
-                .frame(width: 72, height: 40)
-                .padding(.top, 4)
-                Caption(text: controller.brushSize.label)
+                .frame(width: 66, height: 66)
             }
+            .buttonStyle(CartoonButtonStyle(fill: .white, radius: 22))
+            .disabled(!controller.tool.hasSize)
+            .animation(.spring(response: 0.25), value: controller.brushSize)
+            .accessibilityLabel(controller.brushSize.label)
+            .accessibilityIdentifier("brush-size")
+            Caption(text: controller.brushSize.label)
         }
-        .buttonStyle(.plain)
-        .opacity(controller.tool.hasSize ? 1 : 0.35)
-        .disabled(!controller.tool.hasSize)
-        .animation(.spring(response: 0.25), value: controller.brushSize)
-        .accessibilityIdentifier("brush-size")
     }
 
-    private func toolButton(_ tool: Tool, compact: Bool = false) -> some View {
+    private func toolButton(_ tool: Tool, label: Bool = true) -> some View {
         let selected = controller.tool == tool
-        return Button { controller.select(tool) } label: {
-            VStack(spacing: 2) {
-                // The chosen tool is pulled up (#26); no pocket strip under it. Same height as the old
-                // round buttons, so the rail still fits the iPad 6th generation.
-                ZStack(alignment: .bottom) {
-                    ToolArt(tool: tool, colour: controller.colour, sticker: controller.sticker,
-                            patternIndex: controller.patternIndex)
-                        .frame(width: 32, height: 46)
-                        .shadow(color: .black.opacity(selected ? 0.3 : 0.12), radius: selected ? 4 : 1.5, y: 2)
-                        .offset(y: selected ? -9 : 0)
-                }
-                .frame(width: compact ? 56 : 66, height: 50, alignment: .bottom)
-                .animation(.spring(response: 0.25), value: selected)
-                .padding(.top, 4)
-                Caption(text: tool.label)
+        return VStack(spacing: 7) {
+            Button { controller.select(tool) } label: {
+                Image(tool.iconName)
+                    .resizable()
+                    .frame(width: 36, height: 36)
+                    .frame(width: 66, height: 66)
             }
-            .background(ToolSelectionFrame(selected: selected))
+            .buttonStyle(CartoonButtonStyle(fill: selected ? Cartoon.selected : tool.tint, radius: 22, selected: selected))
+            .accessibilityLabel(tool.label)
+            .accessibilityIdentifier("tool-\(tool.rawValue)")
+            if label { Caption(text: tool.label) }
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("tool-\(tool.rawValue)")
+        .frame(width: label ? 90 : 66)
     }
 
-    // MARK: Right: back, colour, undo
+    // MARK: Function buttons
 
     private var backButton: some View {
-        RoundIconButton(symbol: "chevron.backward") { router.back() }
-            .accessibilityIdentifier("back")
+        FnButton(glyph: "fn_back", fill: Cartoon.back, label: "Vissza", id: "back") { router.back() }
     }
 
     /// Speaker: music, sound effects and the voice, all on or all off with one tap. Remembered.
     private var speakerButton: some View {
-        Button {
+        FnButton(glyph: muted ? "fn_sound_off" : "fn_sound", fill: muted ? Cartoon.muted : Cartoon.sound,
+                 label: "Hang", id: "drawing-voice", tapSound: false) {
             muted.toggle()
             if muted { Speech.stop() }
             Music.settingsChanged()
             Sound.tap.play() // silent when muted
-        } label: {
-            Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(Color.white)
-                .frame(width: 48, height: 48)
-                .background(Circle().fill(muted ? Color(white: 0.62) : Color.blue))
-                .opacity(muted ? 0.85 : 1)
-                .shadow(color: .black.opacity(0.12), radius: 2, y: 2)
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("drawing-voice")
     }
 
     private var clearButton: some View {
-        VStack(spacing: 2) {
-            RoundIconButton(symbol: "trash.fill", size: 60, fill: Color(red: 0.95, green: 0.45, blue: 0.45)) {
-                controller.closePanels()
-                controller.askClear = true
-            }
-            .accessibilityIdentifier("clear")
-            Caption(text: "Mind törlése")
+        FnButton(glyph: "fn_delete", fill: Cartoon.delete, label: "Mind törlése", id: "clear") {
+            controller.closePanels()
+            controller.askClear = true
         }
     }
 
     private var doneButton: some View {
-        VStack(spacing: 2) {
-            RoundIconButton(symbol: "checkmark", size: 60, fill: Color(red: 0.25, green: 0.72, blue: 0.35)) {
-                controller.finish()
-            }
-            .accessibilityIdentifier("done")
-            Caption(text: "Kész")
-        }
+        FnButton(glyph: "fn_done", fill: Cartoon.done, label: "Kész", id: "done") { controller.finish() }
     }
 
     private var zoomResetButton: some View {
-        VStack(spacing: 2) {
-            RoundIconButton(symbol: "arrow.down.right.and.arrow.up.left", size: 64, fill: .purple) {
-                controller.resetZoom()
-            }
-            .accessibilityIdentifier("zoom-reset")
-            Caption(text: "Kicsinyítés")
-        }
-        .transition(.scale.combined(with: .opacity))
+        FnSymbolButton(symbol: "arrow.down.right.and.arrow.up.left", fill: Cartoon.mirror, label: "Kicsinyítés",
+                       id: "zoom-reset") { controller.resetZoom() }
+            .transition(.scale.combined(with: .opacity))
     }
 
-    private func colourButton(size: CGFloat = 78) -> some View {
-        VStack(spacing: 2) {
+    private func colourButton() -> some View {
+        VStack(spacing: 7) {
             if !controller.numbersActive {
                 Button { controller.toggleColours() } label: {
-                    Circle()
-                        .fill(controller.colour)
-                        .frame(width: size, height: size)
-                        .overlay(Circle().stroke(Color.white, lineWidth: 6))
-                        .shadow(color: .black.opacity(0.25), radius: 5, y: 3)
+                    Color.clear.frame(width: 82, height: 82)
                 }
-                .buttonStyle(PressableStyle())
+                .buttonStyle(CartoonButtonStyle(fill: controller.colour, radius: 28, edge: 6, ring: true))
+                .accessibilityLabel("Szín")
                 .accessibilityIdentifier("colour-button")
                 Caption(text: "Szín")
             }
@@ -406,31 +338,25 @@ struct ColouringBoard: View {
     }
 
     private var undoButton: some View {
-        VStack(spacing: 2) {
-            RoundIconButton(symbol: "arrow.uturn.backward", fill: .blue) { controller.undo() }
-                .opacity(controller.canUndo ? 1 : 0.4)
-                .disabled(!controller.canUndo)
-                .accessibilityIdentifier("undo")
-            Caption(text: "Visszavonás")
-        }
-        .opacity(controller.dotsActive ? 0 : 1)
-        .allowsHitTesting(!controller.dotsActive)
+        FnButton(glyph: "fn_undo", fill: Cartoon.back, label: "Visszavonás", id: "undo",
+                 enabled: controller.canUndo) { controller.undo() }
+            .opacity(controller.dotsActive ? 0 : 1)
+            .allowsHitTesting(!controller.dotsActive)
     }
 
+    /// Landscape function column: back, voice, clear, done, mirror on top, undo at the bottom.
     private var rightRail: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 14) {
             backButton
             speakerButton
             if !controller.numbersActive {
-                VStack(spacing: 2) {
+                VStack(spacing: 14) {
                     clearButton
                     doneButton
-                        .padding(.top, 10)
                     if !controller.mode.fillsByTap {
                         mirrorButton
                     }
                 }
-                .padding(.top, 6)
                 .opacity(hideTools ? 0 : 1)
                 .allowsHitTesting(!hideTools)
             }
@@ -440,34 +366,30 @@ struct ColouringBoard: View {
             }
             Spacer(minLength: 0)
             if controller.zoomed { zoomResetButton }
-            colourButton()
             undoButton
         }
-        .frame(width: 84)
+        .frame(width: fnColumnWidth)
         .animation(.easeInOut(duration: 0.4), value: hideTools)
     }
 
     /// Colour by number: the numbers that still have an area, each in its colour. A used-up number leaves.
     private func numberColumn(horizontal: Bool) -> some View {
         let many = controller.numbersLeft.count > 5
-        let size: CGFloat = many ? 56 : 70
-        let layout = horizontal ? AnyLayout(HStackLayout(spacing: many ? 8 : 12))
-                                : AnyLayout(VStackLayout(spacing: many ? 8 : 12))
+        let size: CGFloat = many ? 60 : 70
+        let layout = horizontal ? AnyLayout(HStackLayout(spacing: many ? 10 : 14))
+                                : AnyLayout(VStackLayout(spacing: many ? 10 : 14))
         return layout {
             ForEach(controller.numbersLeft, id: \.self) { n in
+                let fill = controller.numberColours.indices.contains(n - 1) ? controller.numberColours[n - 1] : Color.gray
                 Button { controller.pickNumber(n) } label: {
                     Text("\(n)")
-                        .font(.system(size: many ? 30 : 36, weight: .heavy, design: .rounded))
+                        .font(.fredoka(many ? 30 : 36, .bold))
                         .foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.6), radius: 1.5)
+                        .shadow(color: Cartoon.ink, radius: 0, x: 0, y: 1.5)
                         .frame(width: size, height: size)
-                        .background(Circle().fill(controller.numberColours.indices.contains(n - 1)
-                                                  ? controller.numberColours[n - 1] : Color.gray))
-                        .overlay(Circle().stroke(Color.black.opacity(0.3), lineWidth: 3)) // light colours keep their edge
-                        .overlay(Circle().stroke(Color.orange, lineWidth: n == controller.numberPick ? 6 : 0).padding(-6))
-                        .scaleEffect(n == controller.numberPick ? 1.08 : 1)
+                        .overlay(Circle().stroke(Cartoon.selected, lineWidth: n == controller.numberPick ? 6 : 0).padding(-8))
                 }
-                .buttonStyle(PressableStyle())
+                .buttonStyle(CartoonButtonStyle(fill: fill, radius: size / 2, selected: n == controller.numberPick))
                 .accessibilityIdentifier("number-\(n)")
                 .transition(.scale.combined(with: .opacity))
             }
@@ -478,46 +400,49 @@ struct ColouringBoard: View {
 
     // MARK: Panels
 
+    /// 12 colours, 6 x 2. The dot is 40, the touch area 60.
     private var colourPanel: some View {
-        let grid = Array(repeating: GridItem(.fixed(70), spacing: 14), count: Palette.columns)
-        return LazyVGrid(columns: grid, spacing: 14) {
+        let grid = Array(repeating: GridItem(.fixed(60), spacing: 0), count: Palette.columns)
+        return LazyVGrid(columns: grid, spacing: 0) {
             ForEach(0..<Palette.colors.count, id: \.self) { i in
+                let picked = i == controller.colourIndex
                 Button { controller.pickColour(i) } label: {
                     Circle()
                         .fill(Palette.colors[i])
-                        .frame(width: 70, height: 70)
-                        .overlay(Circle().stroke(Color.black.opacity(0.12), lineWidth: 2))
-                        .overlay(Circle().stroke(Color.orange, lineWidth: i == controller.colourIndex ? 5 : 0))
+                        .frame(width: 40, height: 40)
+                        .overlay(Circle().strokeBorder(Color.white, lineWidth: 3))
+                        .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: picked ? 3 : 2.5).padding(-2.5))
+                        .background(Circle().fill(Cartoon.selected).padding(picked ? -7 : 0).opacity(picked ? 1 : 0))
+                        .frame(width: 60, height: 60)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityIdentifier("swatch-\(i)")
             }
         }
         .fixedSize()
-        .padding(22)
-        .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color.white))
-        .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
-        .transition(.scale(scale: 0.6, anchor: leftHanded ? .leading : .trailing).combined(with: .opacity))
+        .padding(EdgeInsets(top: 14, leading: 16, bottom: 16, trailing: 16))
+        .cartoonPanel(radius: 24)
+        .transition(.scale(scale: 0.6, anchor: leftHanded ? .bottomTrailing : .bottomLeading).combined(with: .opacity))
     }
 
     private var stickerPanel: some View {
-        let grid = Array(repeating: GridItem(.fixed(76), spacing: 10), count: 3)
-        return LazyVGrid(columns: grid, spacing: 10) {
+        let grid = Array(repeating: GridItem(.fixed(76), spacing: 6), count: 3)
+        return LazyVGrid(columns: grid, spacing: 6) {
             ForEach(Array(Stickers.all.enumerated()), id: \.offset) { i, emoji in
                 Button { controller.pickSticker(emoji) } label: {
                     Text(emoji)
                         .font(.system(size: 50))
                         .frame(width: 76, height: 76)
-                        .background(Circle().fill(emoji == controller.sticker ? Color.orange.opacity(0.25) : Color.clear))
+                        .background(Circle().fill(emoji == controller.sticker ? Cartoon.selected : Color.clear))
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityIdentifier("sticker-\(i)")
             }
         }
         .fixedSize()
-        .padding(20)
-        .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color.white))
-        .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
+        .padding(16)
+        .cartoonPanel(radius: 24)
         .transition(.scale(scale: 0.6, anchor: leftHanded ? .trailing : .leading).combined(with: .opacity))
     }
 }

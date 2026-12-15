@@ -265,10 +265,12 @@ struct FolderCard<Cover: View>: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 28, style: .continuous)
                         .fill(tint.opacity(0.55))
+                        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
                         .rotationEffect(.degrees(-5))
                         .offset(x: -8, y: 6)
                     RoundedRectangle(cornerRadius: 28, style: .continuous)
                         .fill(tint.opacity(0.8))
+                        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
                         .rotationEffect(.degrees(4))
                         .offset(x: 8, y: 4)
                     ZStack {
@@ -280,8 +282,8 @@ struct FolderCard<Cover: View>: View {
                 .aspectRatio(4 / 3, contentMode: .fit)
 
                 Text(title)
-                    .font(.system(size: 20, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color(white: 0.3))
+                    .font(.fredoka(20, .bold))
+                    .foregroundStyle(Cartoon.ink)
             }
         }
         .buttonStyle(PressableStyle())
