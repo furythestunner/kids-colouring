@@ -73,7 +73,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - No sticker book (removed 2026-12-14: no unlock progress). Finished digits and letters keep a tick in their list.
 - Blank paper: white, black, blue, pink or yellow paper for free drawing. Scratch picture: rub off a night
   sky with a thin scratch (it takes a while) to find a character sheet (Disney, Bluey etc.; simple sheets
-  only when no character theme is downloaded) in rainbow colours. It counts as found when 90% of the sky is
+  only when no character theme is downloaded) in the character's real colours (from the sheet's colour map;
+  rainbow bands when a sheet has none). It counts as found when 90% of the sky is
   gone; the next sheet appears already covered. The board keeps the sheet's own proportions (no stretching), is centred
   and has no white panel behind it; the back and next buttons sit in a row above it. Pixel and tracing games also keep
   the back button (and tracing its again/next buttons) in a row above the board.
