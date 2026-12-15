@@ -53,7 +53,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   other, quiet, quieter while the voice speaks; parent switch and volume. The silent switch mutes all sound.
   Licence: Stability AI Community License (free under 1M USD yearly revenue, outputs belong to us); the app is
   family use only. The older synthesised songs (tools/make_music.py) are no longer used.
-- Button sounds: tap, erase, undo and success (twinkle) are Stable Audio effects (wav in Colouring/Sounds); the
+- Button sounds: tap, erase, undo and success (twinkle) are Stable Audio effects (wav in Colouring/Sounds). The eraser
+  and the spray play a looped scrub sound (scrub.wav) only while the finger moves; it stops at once on lift. The
   other effects are still synthesised (tools/make_sounds.py).
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
 - Colours: one colour button opens 24 swatches in rainbow rows of 6 (bright, light, dark, browns and greys).
