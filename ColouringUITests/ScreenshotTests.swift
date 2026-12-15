@@ -239,7 +239,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["delete-selected"].tap()
         pause(0.5)
         shot("28-gallery-delete-ask")
-        app.alerts.buttons["Törlés"].tap()
+        app.buttons["delete-yes"].tap()
         sleep(2)
         shot("29-gallery-after")
     }

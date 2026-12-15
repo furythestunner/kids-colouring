@@ -102,7 +102,7 @@ struct CelebrationOverlay: View {
             TimelineView(.animation) { timeline in
                 let t = timeline.date.timeIntervalSince(party.start)
                 ZStack {
-                    Color.black.opacity(0.10)
+                    Color.clear
                     scene(t: t, size: geo.size)
                     confettiLayer(t: t, size: geo.size)
                 }
