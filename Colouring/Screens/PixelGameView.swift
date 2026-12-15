@@ -172,13 +172,13 @@ private struct PixelBoard: View {
                 VStack {
                     if zoom > 1.01 {
                         RoundIconButton(symbol: "arrow.down.right.and.arrow.up.left", size: 64,
-                                        fill: Color(red: 0.35, green: 0.6, blue: 0.95)) { resetZoom() }
+                                        fill: Cartoon.back) { resetZoom() }
                             .accessibilityIdentifier("pixel-zoom-reset")
                             .padding(.top, 16)
                             .transition(.scale.combined(with: .opacity))
                     }
                     Spacer()
-                    RoundIconButton(symbol: "trash.fill", size: 64, fill: Color(red: 0.95, green: 0.45, blue: 0.45)) {
+                    RoundIconButton(symbol: "trash.fill", size: 64, fill: Cartoon.delete) {
                         askClear = true
                     }
                     .accessibilityIdentifier("pixel-clear")
@@ -238,9 +238,12 @@ private struct PixelBoard: View {
         .offset(shift)
         .frame(width: frameW, height: frameH)
         .mask(Rectangle().frame(width: viewW, height: viewH))
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.white)
-            .frame(width: viewW + 24, height: viewH + 24))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(lineColour, lineWidth: finished ? 0 : 6)
+        .background(
+            ZStack {
+                RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Cartoon.ink).offset(x: 8, y: 8)
+                RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white)
+                RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3)
+            }
             .frame(width: viewW + 24, height: viewH + 24))
         .contentShape(Rectangle())
         .gesture(

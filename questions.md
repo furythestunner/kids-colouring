@@ -11,3 +11,4 @@ Rulings on this project, with the date. A ruling that replaces an earlier one ed
 - 🟢 2026-12-13: The repo uses the shared workflow from furythestunner/workflows (full sync, like life-admin).
   Work branch `kids-test`; each feature on `kids-test-<topic>` with its own pull request to `main`.
 - 🟢 2026-12-13: Only kids-colouring joins the sync. kids-colouring-releases and kids-colouring-themes stay as they are.
+- 🟢 2026-12-15: The digit 0 is traced from 2 o'clock counter-clockwise (replaces the 2026-12-14 sketch where 0 went clockwise from the top; O stays clockwise). Balázs: "óra 2-estől óra járásával ellentétesen".

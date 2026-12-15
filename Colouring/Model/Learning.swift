@@ -8,7 +8,7 @@ import UIKit
 struct Letter: Identifiable, Hashable {
     /// The letter as written: "A", "Á", "CS", "DZS".
     let text: String
-    /// Its name aloud: "á", "bé", "csé". "őő" and "űű" are doubled so the voice says the long vowel and not "kis hosszú ő".
+    /// Its name aloud: "á", "bé", "csé". "áá", "éé", "íí", "óó", "úú", "őő" and "űű" are doubled so the voice says the long vowel and not "kis hosszú ő".
     let name: String
     /// A word with this letter (mostly at the start) and its picture; nil for Q and Y.
     let word: String?
@@ -27,7 +27,7 @@ enum Alphabet {
     /// The 44 letters, in Hungarian ABC order.
     static let all: [Letter] = [
         Letter(text: "A", name: "a", word: "ALMA", emoji: "🍎"),
-        Letter(text: "Á", name: "á", word: "ÁGY", emoji: "🛏️"),
+        Letter(text: "Á", name: "áá", word: "ÁGY", emoji: "🛏️"),
         Letter(text: "B", name: "bé", word: "BANÁN", emoji: "🍌"),
         Letter(text: "C", name: "cé", word: "CICA", emoji: "🐱"),
         Letter(text: "CS", name: "csé", word: "CSIGA", emoji: "🐌"),
@@ -35,13 +35,13 @@ enum Alphabet {
         Letter(text: "DZ", name: "dzé", word: "BODZA", emoji: "🌼"),
         Letter(text: "DZS", name: "dzsé", word: "DZSEKI", emoji: "🧥"),
         Letter(text: "E", name: "e", word: "EGÉR", emoji: "🐭"),
-        Letter(text: "É", name: "é", word: "ÉJJEL", emoji: "🌙"),
+        Letter(text: "É", name: "éé", word: "ÉJJEL", emoji: "🌙"),
         Letter(text: "F", name: "eff", word: "FA", emoji: "🌳"),
         Letter(text: "G", name: "gé", word: "GOMBA", emoji: "🍄"),
         Letter(text: "GY", name: "gyé", word: "GYERTYA", emoji: "🕯️"),
         Letter(text: "H", name: "há", word: "HAL", emoji: "🐟"),
         Letter(text: "I", name: "i", word: "ING", emoji: "👕"),
-        Letter(text: "Í", name: "í", word: "ÍJ", emoji: "🏹"),
+        Letter(text: "Í", name: "íí", word: "ÍJ", emoji: "🏹"),
         Letter(text: "J", name: "jé", word: "JÉG", emoji: "🧊"),
         Letter(text: "K", name: "ká", word: "KUTYA", emoji: "🐶"),
         Letter(text: "L", name: "ell", word: "LÓ", emoji: "🐴"),
@@ -50,7 +50,7 @@ enum Alphabet {
         Letter(text: "N", name: "enn", word: "NAP", emoji: "☀️"),
         Letter(text: "NY", name: "enny", word: "NYUSZI", emoji: "🐰"),
         Letter(text: "O", name: "o", word: "OROSZLÁN", emoji: "🦁"),
-        Letter(text: "Ó", name: "ó", word: "ÓRA", emoji: "⏰"),
+        Letter(text: "Ó", name: "óó", word: "ÓRA", emoji: "⏰"),
         Letter(text: "Ö", name: "ö", word: "ÖLELÉS", emoji: "🤗"),
         Letter(text: "Ő", name: "őő", word: "ŐZ", emoji: "🦌"),
         Letter(text: "P", name: "pé", word: "PILLANGÓ", emoji: "🦋"),
@@ -61,7 +61,7 @@ enum Alphabet {
         Letter(text: "T", name: "té", word: "TEHÉN", emoji: "🐄"),
         Letter(text: "TY", name: "tyé", word: "TYÚK", emoji: "🐔"),
         Letter(text: "U", name: "u", word: "UBORKA", emoji: "🥒"),
-        Letter(text: "Ú", name: "ú", word: "ÚT", emoji: "🛣️"),
+        Letter(text: "Ú", name: "úú", word: "ÚT", emoji: "🛣️"),
         Letter(text: "Ü", name: "ü", word: "ÜVEG", emoji: "🫙"),
         Letter(text: "Ű", name: "űű", word: "ŰRHAJÓ", emoji: "🚀"),
         Letter(text: "V", name: "vé", word: "VONAT", emoji: "🚂"),
@@ -144,7 +144,7 @@ enum Glyphs {
     /// Path words: "M x,y" moves, "L x,y" draws a line, "A cx,cy,rx,ry,from,to" draws an arc
     /// (angles in degrees, 0 = right, 90 = down). "|" starts the next stroke.
     private static let base: [String: (CGFloat, String)] = [
-        "A": (100, "M50,30 L8,150 | M50,30 L92,150 | M24,108 L76,108"),
+        "A": (100, "M8,150 L50,30 L92,150 | M24,108 L76,108"),
         "B": (90, "M15,30 L15,150 | M15,30 L52,30 A52,59,28,29,-90,90 L15,88 | M15,88 L56,88 A56,119,31,31,-90,90 L15,150"),
         "C": (100, "A55,90,42,60,-40,-320"),
         "D": (95, "M15,30 L15,150 | M15,30 L40,30 A40,90,45,60,-90,90 L15,150"),
@@ -170,7 +170,7 @@ enum Glyphs {
         "X": (96, "M12,30 L84,150 | M84,30 L12,150"),
         "Y": (100, "M10,30 L50,92 | M90,30 L50,92 L50,150"),
         "Z": (96, "M12,30 L84,30 L12,150 L84,150"),
-        "0": (90, "A45,90,36,60,-90,270"),
+        "0": (90, "A45,90,36,60,-30,-390"),
         "1": (70, "M18,58 L46,30 L46,150"),
         "2": (95, "A48,64,34,34,200,400 L14,150 L84,150"),
         "3": (90, "A46,60,32,30,200,450 A46,120,36,30,270,520"),
