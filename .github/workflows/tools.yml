@@ -1,0 +1,20 @@
+name: Sheet tools
+
+# Self-tests of the sheet tools on made-up sheets (no theme content: this repo is public). Linux, about 1 min.
+on:
+  pull_request:
+    paths:
+      - "tools/**"
+      - ".github/workflows/tools.yml"
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Flood-fill gate
+        run: uv run --python 3.12 --with pillow --with numpy --with scipy python -I tools/sheet_floodcheck.py --self-test
+      - name: Sheet quality
+        run: uv run --python 3.12 --with pillow --with numpy --with scipy --with scikit-image python -I tools/test_sheet_quality.py
