@@ -26,18 +26,25 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 50) {
-                if section == nil {
-                    // First level: the game first, then its pictures.
+            VStack(spacing: 44) {
+            if section == nil {
+                // Drawing and colouring first, a black line, then the learning games.
+                LazyVGrid(columns: columns, spacing: 50) {
                     modeCard(.free)
                     paperFolder
-                    ForEach(Self.modes.filter { $0 != .free }, id: \.self) { mode in
-                        folder(title: mode.label, tint: Self.tint(mode), id: "mode-\(mode.rawValue)",
-                               action: { router.go(.modeHome(mode)) }) {
-                            menuIcon(Self.icon(mode))
-                        }
-                    }
                     drawingFolders
+                    ForEach(Self.modes.filter { Self.drawingModes.contains($0) && $0 != .free }, id: \.self) { mode in
+                        modeCard(mode)
+                    }
+                }
+                Rectangle()
+                    .fill(Cartoon.ink)
+                    .frame(height: 3)
+                    .accessibilityHidden(true)
+                LazyVGrid(columns: columns, spacing: 50) {
+                    ForEach(Self.modes.filter { !Self.drawingModes.contains($0) }, id: \.self) { mode in
+                        modeCard(mode)
+                    }
                     folder(title: "Feladatok", tint: Color(rgb: 0xD6DFFD), id: "menu-tasks",
                            action: { router.go(.menu(.tasks)) }) {
                         menuIcon("menu_tasks")
@@ -50,7 +57,10 @@ struct HomeView: View {
                            action: { router.go(.letterHunt) }) {
                         menuIcon("menu_hunt")
                     }
-                } else if section == .drawing {
+                }
+            } else {
+            LazyVGrid(columns: columns, spacing: 50) {
+                if section == .drawing {
                     drawingFolders
                 } else {
                     folder(title: "Számok", tint: Color(red: 1.0, green: 0.88, blue: 0.70), id: "learn-numbers",
@@ -71,6 +81,8 @@ struct HomeView: View {
                         pairsCover
                     }
                 }
+            }
+            }
             }
             .padding(.horizontal, section == nil ? 60 : 40)
             .padding(.top, section == nil ? 90 : 100)
@@ -213,6 +225,7 @@ struct HomeView: View {
     }
 
     /// The games that open picture folders, in the order of the cards.
+    private static let drawingModes: Set<GameMode> = [.free, .tapFill, .assisted, .parts]
     private static let modes: [GameMode] = GameMode.available + [.parts]
 
     private static func icon(_ mode: GameMode) -> String {
