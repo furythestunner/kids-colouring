@@ -12,6 +12,8 @@ Per sheet:
     body colour for big areas, accent colour for small areas that touch the paper (ears, hooves, beak),
     spot colour for medium areas inside the body (spots, patches), near black for tiny areas inside the body
     (eyes, nostrils). A subject that is not listed: LOOK, a human gives the colours.
+  - Eyes: a pair of similar areas, each with a compact ink mark (pupil, iris) in the upper part of the figure, is
+    coloured white (FFFFFF) and never gets another colour, also not from the nearest-colour rule.
   - A colour point that sits on a line is moved to the area's best spot.
 The sheet's barrier file is respected (same areas as the app).
 """
@@ -27,6 +29,7 @@ from scipy import ndimage
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import colour_map as cm  # noqa: E402
 import sheet_quality as sq  # noqa: E402
+import sheet_characters as sch  # noqa: E402
 
 DARK = "3B2F2F"
 # subject: (body, accent, spot). accent = ears, hooves, beak, comb; spot = patches inside the body.
@@ -140,6 +143,64 @@ def paint(r: dict, art: Image.Image, colours: dict) -> Image.Image:
     return img.convert("RGB")
 
 
+def find_eyes(art: Image.Image, r: dict, ink: np.ndarray):
+    """Labels of the two areas that hold the eyes: a pair of similar areas, each with a compact ink mark inside
+    (pupil, iris ring), in the upper part of the figure. A single mark (a nose) is not an eye. Returns a set of labels."""
+    h, w = ink.shape
+    if not ink.any():
+        return set()
+    ys, xs = np.nonzero(ink)
+    top, bottom = ys.min(), ys.max()
+    # solid marks (pupils, noses) = the thick parts of the ink; thin lines are cut away, so a pupil that touches a line still counts
+    rt = max(4, int(round(1.8 * sq.line_width(ink))))
+    core = ndimage.distance_transform_edt(ink) > rt
+    ink = ink & (ndimage.distance_transform_edt(~core) <= rt + 1)
+    lab_i, n = ndimage.label(ink, structure=np.ones((3, 3), bool))
+    boxes = ndimage.find_objects(lab_i)
+    cands = {}
+    for i, sl in enumerate(boxes, start=1):
+        bh, bw = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+        if not (0.004 * w <= max(bh, bw) <= 0.12 * w) or max(bh, bw) > 2.2 * min(bh, bw):
+            continue
+        y0, y1, x0, x1 = max(0, sl[0].start - 6), min(h, sl[0].stop + 6), max(0, sl[1].start - 6), min(w, sl[1].stop + 6)
+        comp = lab_i[y0:y1, x0:x1] == i
+        ring = ndimage.binary_dilation(comp, iterations=4) & ~comp
+        around = r["labels"][y0:y1, x0:x1][ring]
+        around = around[around != 0]
+        if around.size < 0.5 * ring.sum():
+            continue
+        vals, cnt = np.unique(around, return_counts=True)
+        region = int(vals[cnt.argmax()])
+        if cnt.max() < 0.5 * around.size or region == r["background"]:
+            continue
+        cy = (sl[0].start + sl[0].stop) / 2
+        if cy > top + 0.7 * (bottom - top):
+            continue
+        a = r["areas"].get(region)
+        if not a or a["pixels"] > 0.08 * w * h or a["pixels"] < 1.2 * comp.sum():
+            continue
+        cands.setdefault(region, []).append((int(comp.sum()), (sl[1].start + sl[1].stop) / 2, cy))
+    best = {k: max(v) for k, v in cands.items()}
+    eyes = set()
+    keys = sorted(best)
+    for x in range(len(keys)):
+        for y in range(x + 1, len(keys)):
+            a, b = keys[x], keys[y]
+            pa, pb = r["areas"][a]["pixels"], r["areas"][b]["pixels"]
+            ma, mb = best[a], best[b]
+            if 0.35 <= pa / pb <= 2.8 and 0.4 <= ma[0] / mb[0] <= 2.5 and abs(ma[2] - mb[2]) < 0.6 * max(1, abs(ma[1] - mb[1])):
+                eyes |= {a, b}
+    # A single eye (a profile, a half-hidden face): a candidate on about the same height as the highest one, when
+    # that one is not part of a pair. The nose sits lower than the eyes, so it is left out.
+    if not eyes and best:
+        first = min(v[2] for v in best.values())
+        span = bottom - top
+        for k, v in best.items():
+            if v[2] <= first + 0.04 * span and r["areas"][k]["pixels"] > 2.5 * v[0]:
+                eyes.add(k)
+    return eyes
+
+
 def process_sheet(folder: Path, sheet: dict):
     art = cm.load_art(folder / sheet["image"])
     r = cm.compute(art, barrier_of(folder, sheet))
@@ -151,13 +212,41 @@ def process_sheet(folder: Path, sheet: dict):
             named = subject_map(r, SUBJECTS[sub])
         else:
             look = f"no colour map and subject '{sub}' is not in SUBJECTS: add its colours"
+    ink = np.array(art.split()[3]) > 128
+    eyes = find_eyes(art, r, ink)
+    near = neighbours(r["labels"], r["background"])
+    # the other eye of the pair: same colour as a found eye, same height, next to it (closed or half-hidden eye: no pupil)
+    for e in list(eyes):
+        ex, ey = r["areas"][e]["px"]
+        size = r["areas"][e]["pixels"] ** 0.5
+        for j, a in r["areas"].items():
+            if j in eyes or j == r["background"] or named.get(j) is None or named.get(j) != named.get(e):
+                continue
+            jx, jy = a["px"]
+            size2 = max(size, a["pixels"] ** 0.5)
+            if abs(jy - ey) < 0.5 * size2 and abs(jx - ex) < 2.0 * size2 and 0.25 <= a["pixels"] / r["areas"][e]["pixels"] <= 1.5 \
+                    and r["background"] not in near.get(j, set()):
+                eyes.add(j)
+    named = {i: hx for i, hx in named.items() if i not in eyes}   # an eye never gets a colour
     full = complete(r, named) if named else {}
+    for i in eyes:                                                 # ... it stays white (the pupil is ink, black)
+        full[i] = "FFFFFF"
+    sheet["eyes"] = len(eyes)
     added = len(full) - len(existing_named(r, sheet.get("colours")))
     points = [{"at": r["areas"][i]["at"], "hex": h} for i, h in sorted(full.items())] if full else sheet.get("colours", [])
     if full:
         points = align_to_checker(folder, sheet, art, r, full, points)
     sheet["colours"] = points
-    return art, r, full, added, look
+    sheet.pop("eyes", None)
+    face = None
+    if eyes:
+        near = neighbours(r["labels"], r["background"])
+        cand = {n for e in eyes for n in near.get(e, set())} - eyes - {r["background"]}
+        cand = [c for c in cand if c in full]
+        if cand:
+            face = full[max(cand, key=lambda c: r["areas"][c]["pixels"])]
+    areas = [(hx, r["areas"][i]["pixels"]) for i, hx in full.items() if i in r["areas"]]
+    return art, r, full, added, look, len(eyes), face, areas
 
 
 def align_to_checker(folder, sheet, art, r, full, points):
@@ -204,13 +293,18 @@ def run(args):
     for f in folder.iterdir():
         if f.is_file() and f.name != "theme.json":
             (tout / f.name).write_bytes(f.read_bytes())
-    tiles, report = [], []
+    tiles, report, chars = [], [], []
     for sh in data["sheets"]:
-        art, r, full, added, look = process_sheet(folder, sh)
+        art, r, full, added, look, eyes, face, areas = process_sheet(folder, sh)
+        status, clines = sch.check(sh["id"], areas, face)
+        if eyes < 2:
+            clines.append(f"LOOK eyes found: {eyes} (want 2): check colours.png that no eye area has a colour")
+        chars.append(f"## {sh['id']}: {status}\n" + "\n".join("- " + c for c in clines))
         tiles.append((sh["id"], paint(r, art, full), look))
-        report.append(f"{sh['id']}: {len(full)} colours, {added} added" + (f", LOOK: {look}" if look else ""))
+        report.append(f"{sh['id']}: {len(full)} colours, {added} added, {eyes} eye area(s) white" + (f", LOOK: {look}" if look else ""))
         print(report[-1])
     (tout / "theme.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "characters.md").write_text("# Character colour check\n\n" + "\n\n".join(chars) + "\n", encoding="utf-8")
     cols = 4
     tw = 360
     th = int(tw * max(i.height / i.width for _, i, _ in tiles))

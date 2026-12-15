@@ -1,4 +1,6 @@
-"""Makes the app's sound effects from scratch (pure synthesis, no samples, no copyright).
+"""NOTE: tap, erase, undo and twinkle in Colouring/Sounds now come from Stable Audio (tools/music-sources.md); running this script overwrites them.
+
+Makes the app's sound effects from scratch (pure synthesis, no samples, no copyright).
 
 Run: uv run --with numpy python -I tools/make_sounds.py
 Writes 16-bit mono WAV files into Colouring/Sounds/.

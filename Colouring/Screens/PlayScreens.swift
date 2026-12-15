@@ -149,7 +149,7 @@ struct PaperPicker: View {
 
 // MARK: Scratch picture
 
-/// A sheet covered in night sky; rubbing it off shows the picture in rainbow colours.
+/// A sheet covered in night sky; rubbing it off shows the picture in the character's real colours (rainbow bands when the sheet has no colour map).
 struct ScratchView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
@@ -157,6 +157,9 @@ struct ScratchView: View {
     @State private var round = 0
     @State private var party: Celebration?
     @State private var revealed = false
+    /// The sheet's real colours, ready to show under the cover (nil: rainbow bands instead).
+    @State private var coloured: CGImage?
+    @State private var ready = false
 
     var body: some View {
         ZStack {
@@ -177,14 +180,17 @@ struct ScratchView: View {
                 }
                 .frame(height: 90)
 
-                if let pick, let line = UIImage(contentsOfFile: pick.theme.url(for: pick.sheet.image).path)?.cgImage {
-                    ScratchHost(lineArt: line) {
+                if let pick, ready, let line = UIImage(contentsOfFile: pick.theme.url(for: pick.sheet.image).path)?.cgImage {
+                    ScratchHost(lineArt: line, picture: coloured) {
                         revealed = true
                         StickerBook.add("scratch:\(pick.sheet.id)")
                         Sound.fanfare.play()
                         party = Celebration.random()
                     }
                     .id(round)
+                    // The board has exactly the sheet's shape, centred: no wide panel behind the picture.
+                    .aspectRatio(ScratchSurface.aspect(of: line), contentMode: .fit)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     // A new sheet replaces the old one at once: no fade, so no picture shows before its cover.
                     .transition(.identity)
                     .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
@@ -203,6 +209,24 @@ struct ScratchView: View {
         .toolbar(.hidden, for: .navigationBar)
         .animation(.spring(response: 0.35), value: revealed)
         .onAppear { if pick == nil { next() } }
+        .task(id: round) { await prepare() }
+    }
+
+    /// Paints the picture in the character's real colours (off the main thread). Sheets without a colour map
+    /// keep the rainbow bands.
+    private func prepare() async {
+        guard let pick else { return }
+        let url = pick.theme.url(for: pick.sheet.image)
+        let map = pick.sheet.colours
+        let barrierURL = pick.sheet.barrier.map { pick.theme.url(for: $0) }
+        let image: CGImage? = await Task.detached(priority: .userInitiated) {
+            guard let map, !map.isEmpty, let line = UIImage(contentsOfFile: url.path)?.cgImage else { return nil }
+            let barrier = barrierURL.flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
+            return RegionMap.build(lineArt: line, barrier: barrier, sameColour: map)?
+                .colouredPicture(lineArt: line, colours: map)
+        }.value
+        coloured = image
+        ready = true
     }
 
     /// A random character sheet (Disney, Bluey and the other downloaded themes), not the same as the last one.
@@ -218,6 +242,8 @@ struct ScratchView: View {
                 pick = (c.0, c.1)
             }
             revealed = false
+            ready = false
+            coloured = nil
             round += 1
         }
     }
@@ -229,9 +255,10 @@ struct ScratchView: View {
 
 private struct ScratchHost: UIViewRepresentable {
     let lineArt: CGImage
+    let picture: CGImage?
     let onReveal: () -> Void
 
-    func makeUIView(context: Context) -> ScratchSurface { ScratchSurface(lineArt: lineArt, onReveal: onReveal) }
+    func makeUIView(context: Context) -> ScratchSurface { ScratchSurface(lineArt: lineArt, colouredPicture: picture, onReveal: onReveal) }
     func updateUIView(_ uiView: ScratchSurface, context: Context) {}
 }
 
@@ -249,18 +276,26 @@ final class ScratchSurface: UIView {
     /// Share of the cover that must be gone before the picture counts as found.
     private static let doneShare = 0.90
 
-    init(lineArt: CGImage, onReveal: @escaping () -> Void) {
-        self.onReveal = onReveal
+    /// Height of the board bitmap for a sheet, 1024 wide.
+    private static func boardHeight(of lineArt: CGImage) -> CGFloat {
         let ratio = CGFloat(lineArt.height) / CGFloat(max(lineArt.width, 1))
-        let h = min(max((1024 * ratio).rounded(), 512), 1536)
+        return min(max((1024 * ratio).rounded(), 512), 1536)
+    }
+
+    /// Width over height of the board, for laying it out.
+    static func aspect(of lineArt: CGImage) -> CGFloat { 1024 / boardHeight(of: lineArt) }
+
+    init(lineArt: CGImage, colouredPicture: CGImage?, onReveal: @escaping () -> Void) {
+        self.onReveal = onReveal
+        let h = Self.boardHeight(of: lineArt)
         size = CGSize(width: 1024, height: h)
         ctx = CGContext(data: nil, width: 1024, height: Int(h), bitsPerComponent: 8, bytesPerRow: 1024 * 4,
                         space: CGColorSpace(name: CGColorSpace.sRGB)!,
                         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         super.init(frame: .zero)
-        backgroundColor = .white
+        backgroundColor = .clear
         isMultipleTouchEnabled = false
-        picture.contents = Self.rainbowPicture(lineArt: lineArt, size: size)
+        picture.contents = colouredPicture ?? Self.rainbowPicture(lineArt: lineArt, size: size)
         picture.contentsGravity = .resizeAspect
         cover.contentsGravity = .resizeAspect
         layer.addSublayer(picture)

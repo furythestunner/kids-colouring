@@ -250,6 +250,38 @@ final class RegionMap {
     }
 #endif
 
+    /// The sheet in the character's real colours: every area gets the colour of the first map point inside it
+    /// (white when it has none), and the sheet's lines go on top. nil when the map paints no area.
+    func colouredPicture(lineArt: CGImage, colours: [MapColour]) -> CGImage? {
+        let w = width, h = height, n = w * h
+        var hexOf = [UInt32?](repeating: nil, count: pixelCount.count + 1)
+        var any = false
+        for entry in colours {
+            guard entry.at.count == 2, let hex = UInt32(entry.hex, radix: 16) else { continue }
+            let x = Int(entry.at[0] * Double(w)), y = Int(entry.at[1] * Double(h))
+            guard x >= 0, y >= 0, x < w, y < h else { continue }
+            let l = Int(labels[y * w + x])
+            if l != 0, l < hexOf.count, hexOf[l] == nil { hexOf[l] = hex; any = true }
+        }
+        guard any else { return nil }
+        var rgba = [UInt8](repeating: 255, count: n * 4)
+        for i in 0..<n {
+            let l = Int(labels[i])
+            guard l != 0, l < hexOf.count, let hex = hexOf[l] else { continue }
+            rgba[i * 4] = UInt8((hex >> 16) & 255)
+            rgba[i * 4 + 1] = UInt8((hex >> 8) & 255)
+            rgba[i * 4 + 2] = UInt8(hex & 255)
+        }
+        return rgba.withUnsafeMutableBytes { raw -> CGImage? in
+            guard let ctx = CGContext(data: raw.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                      bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+            ctx.setBlendMode(.multiply)
+            ctx.draw(lineArt, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return ctx.makeImage()
+        }
+    }
+
     func label(at p: CGPoint) -> Int32 {
         let x = Int(p.x), y = Int(p.y)
         guard x >= 0, y >= 0, x < width, y < height else { return 0 }
