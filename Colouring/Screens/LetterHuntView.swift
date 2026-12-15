@@ -193,6 +193,9 @@ struct LetterHuntView: View {
         .modifier(WiggleEffect(amount: CGFloat(wiggles[i] ?? 0)))
         .animation(.spring(response: 0.35, dampingFraction: 0.55), value: isFound)
         .onTapGesture { tap(i) }
+        // A found spot grows (1.3x, with a glow) and can cover a neighbour: let taps through to the spot below,
+        // or the second asked letter cannot be tapped (seen as a flaky testLetterHunt on main, 2026-12-15).
+        .allowsHitTesting(!isFound)
         .accessibilityElement()
         .accessibilityIdentifier("hunt-spot-\(i)")
         .accessibilityLabel(letter ?? "")
