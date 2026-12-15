@@ -273,7 +273,7 @@ final class ScratchSurface: UIView {
     private var done = false
     private var movesSinceCheck = 0
     /// Share of the cover that must be gone before the picture counts as found.
-    private static let doneShare = 0.90
+    private static let doneShare = 0.75
 
     /// Height of the board bitmap for a sheet, 1024 wide.
     private static func boardHeight(of lineArt: CGImage) -> CGFloat {
