@@ -81,5 +81,21 @@ struct RootView: View {
                     }
                 }
         }
+        // Home: jumps straight to the main menu from deep screens, left of the Back button (top right).
+        // The drawing screen has its own Home button in its function column.
+        .overlay(alignment: .topTrailing) {
+            if router.path.count >= 2, !showsOwnHome {
+                RoundIconButton(symbol: "house.fill") { Speech.stop(); router.home() }
+                    .accessibilityIdentifier("home")
+                    .padding(.trailing, 28 + 72 + 16)
+                    .padding(.top, 20)
+                    .transition(.opacity)
+            }
+        }
+    }
+
+    private var showsOwnHome: Bool {
+        if case .colouring = router.path.last { return true }
+        return false
     }
 }

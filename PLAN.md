@@ -162,3 +162,5 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 3. Tap fill and assisted colouring.
 4. Dot connect.
 5. Theme download, the other 8 themes, sounds, save to Photos, parent lock.
+
+- Home button (house icon): on every screen two or more levels deep it sits left of the Back button (top right) and jumps straight to the main menu. The drawing screen has it in the function column under Back. Not on the main menu.
