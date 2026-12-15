@@ -167,8 +167,6 @@ struct ScratchView: View {
             VStack(spacing: 16) {
                 // Buttons above the board, so the board uses the full width.
                 HStack {
-                    RoundIconButton(symbol: "chevron.backward") { router.back() }
-                        .accessibilityIdentifier("back")
                     Spacer()
                     if revealed {
                         RoundIconButton(symbol: "arrow.right", size: 90, fill: Color(red: 0.25, green: 0.72, blue: 0.35)) {
@@ -177,6 +175,8 @@ struct ScratchView: View {
                         .accessibilityIdentifier("scratch-next")
                         .transition(.scale.combined(with: .opacity))
                     }
+                    RoundIconButton(symbol: "chevron.backward") { router.back() }
+                        .accessibilityIdentifier("back")
                 }
                 .frame(height: 90)
 

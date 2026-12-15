@@ -175,7 +175,8 @@ struct LetterHuntView: View {
                                      : Color(uiColor: UIColor(hex: Self.colours[(i + roundNo) % Self.colours.count])))
                     .shadow(color: .white, radius: 0, x: 1.5, y: 1.5)
                     .shadow(color: .white, radius: 0, x: -1.5, y: -1.5)
-                    .offset(y: spot.emoji == "🎈" ? -size * 0.08 : spot.emoji == "🍄" ? -size * 0.14 : 0)
+                    .offset(x: spot.emoji == "🎈" ? -size * 0.11 : 0,
+                            y: spot.emoji == "🎈" ? -size * 0.23 : spot.emoji == "🍄" ? -size * 0.14 : 0)
             }
         }
         .frame(width: size * 1.5, height: size * 1.5)

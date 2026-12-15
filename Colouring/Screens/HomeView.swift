@@ -20,13 +20,13 @@ struct HomeView: View {
 
     private var columns: [GridItem] {
         section == nil
-            ? [GridItem(.adaptive(minimum: 250), spacing: 36)]
-            : [GridItem(.adaptive(minimum: 260), spacing: 36)]
+            ? [GridItem(.adaptive(minimum: 250), spacing: 44)]
+            : [GridItem(.adaptive(minimum: 260), spacing: 44)]
     }
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 36) {
+            LazyVGrid(columns: columns, spacing: 48) {
                 if section == nil {
                     // First level: the game first, then its pictures.
                     ForEach(Self.modes, id: \.self) { mode in
@@ -177,7 +177,7 @@ struct HomeView: View {
                         .font(.system(size: 40, weight: .heavy, design: .rounded))
                         .foregroundStyle(LearnKind.tint(i + 2))
                         .shadow(color: .white, radius: 1)
-                        .offset(y: -6)
+                        .offset(x: -9, y: -19) // the balloon emoji body sits up and to the left of its centre
                 }
                 .rotationEffect(.degrees(i % 2 == 0 ? -8 : 8))
                 .offset(y: i == 1 ? -10 : 6)
@@ -224,25 +224,25 @@ struct HomeView: View {
 
     private static func tint(_ mode: GameMode) -> Color {
         switch mode {
-        case .tapFill: return Color(red: 1.0, green: 0.86, blue: 0.62)
-        case .numbers: return Color(red: 0.80, green: 0.90, blue: 1.0)
-        case .assisted: return Color(red: 0.78, green: 0.93, blue: 0.80)
-        case .dots: return Color(red: 1.0, green: 0.82, blue: 0.86)
-        case .trace: return Color(red: 0.88, green: 0.82, blue: 1.0)
-        case .free: return Color(red: 1.0, green: 0.95, blue: 0.70)
+        case .tapFill: return Color(rgb: 0xF4DCA8)
+        case .numbers: return Color(rgb: 0xC4E2F7)
+        case .assisted: return Color(rgb: 0xC3EAD8)
+        case .dots: return Color(rgb: 0xF5D2E2)
+        case .trace: return Color(rgb: 0xD9D9F8)
+        case .free: return Color(rgb: 0xF2EEB0)
         case .parts: return Color(red: 0.72, green: 0.88, blue: 1.0)
         }
     }
 
-    /// A card with two paper edges behind it (so it reads as a pile), a small title under it.
     private func folder<Cover: View>(title: String, tint: Color, id: String, action: @escaping () -> Void,
                                      @ViewBuilder cover: () -> Cover) -> some View {
         FolderCard(title: title, tint: tint, id: id, action: action, cover: cover)
     }
 }
 
-/// A card with two paper edges behind it (so it reads as a pile), a small title under it.
-/// Shared by the home screen and the theme folders.
+/// A game card, "1C Vastag keret": one button with a thick darker frame and a solid edge below. Inside it a
+/// window in the game's pastel colour holds the preview, and a white pill with the title hangs on the window's
+/// lower edge. Shared by the home screen and the theme folders.
 struct FolderCard<Cover: View>: View {
     let title: String
     let tint: Color
@@ -261,32 +261,43 @@ struct FolderCard<Cover: View>: View {
 
     var body: some View {
         Button { Sound.tap.play(); action() } label: {
-            VStack(spacing: 12) {
+            ZStack(alignment: .bottom) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(tint.opacity(0.55))
-                        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
-                        .rotationEffect(.degrees(-5))
-                        .offset(x: -8, y: 6)
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(tint.opacity(0.8))
-                        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
-                        .rotationEffect(.degrees(4))
-                        .offset(x: 8, y: 4)
-                    ZStack {
-                        tint
-                        cover
-                    }
-                    .card()
+                    tint
+                    cover
                 }
-                .aspectRatio(4 / 3, contentMode: .fit)
+                .aspectRatio(346 / 206, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
+                .padding(EdgeInsets(top: 16, leading: 16, bottom: 34, trailing: 16))
 
                 Text(title)
-                    .font(.fredoka(20, .bold))
+                    .font(.fredoka(23, .bold))
                     .foregroundStyle(Cartoon.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(Color.white))
+                    .overlay(Capsule().strokeBorder(Cartoon.ink, lineWidth: 3))
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 16)
             }
         }
-        .buttonStyle(PressableStyle())
+        .buttonStyle(CartoonButtonStyle(fill: tint.mixedWithInk(0.14), radius: 32, edge: 8))
+        .accessibilityLabel(title)
         .accessibilityIdentifier(id)
+    }
+}
+
+extension Color {
+    /// This colour with `amount` of the ink colour mixed in (the card frame is 14% darker than its window).
+    func mixedWithInk(_ amount: Double) -> Color {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
+        let ink: (Double, Double, Double) = (42 / 255, 36 / 255, 56 / 255)
+        return Color(red: (1 - amount) * Double(r) + amount * ink.0,
+                     green: (1 - amount) * Double(g) + amount * ink.1,
+                     blue: (1 - amount) * Double(b) + amount * ink.2)
     }
 }
