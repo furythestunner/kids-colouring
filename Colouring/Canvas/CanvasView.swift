@@ -435,6 +435,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// Takes back a stroke that turned into a pinch: pixels, glitter and erased stickers.
     private func cancelStroke() {
         guard lastPoint != nil else { return }
+        Sound.scrubEnd()
         lastPoint = nil
         stopEmitter()
         if let patch = surface.patch(for: dirtyRect) { surface.restore(patch) }
@@ -560,12 +561,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         if tool == .glitter || tool == .rainbow {
             startEmitter(at: p)
             Sound.twinkle.play()
-        } else if tool == .eraser {
-            Sound.erase.play()
+        } else if tool == .eraser || tool == .spray {
+            Sound.scrubMoving()
         } else if tool == .stamp {
             Sound.sticker.play()
-        } else if tool == .spray {
-            Sound.erase.play()
         }
     }
 
@@ -573,6 +572,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         guard let last = lastPoint, hypot(p.x - last.x, p.y - last.y) >= 0.5 else { return }
         drawSegment(from: last, to: p)
         lastPoint = p
+        if tool == .eraser || tool == .spray { Sound.scrubMoving() }
         if emitter.birthRate > 0 {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
@@ -583,6 +583,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     private func endStroke() {
         guard lastPoint != nil else { return }
+        Sound.scrubEnd()
         lastPoint = nil
         strokeClip = nil
         strokeArea = 0

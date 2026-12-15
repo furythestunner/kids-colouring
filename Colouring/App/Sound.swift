@@ -13,6 +13,10 @@ enum Sound: String {
 
     func play() { SoundBank.shared.play(rawValue) }
 
+    /// The eraser's scrubbing: plays only while the finger moves on the screen, stops at once when it lifts.
+    static func scrubMoving() { SoundBank.shared.scrubMoving() }
+    static func scrubEnd() { SoundBank.shared.scrubEnd() }
+
     /// One note of the dot game; each new dot is a higher note.
     static func dot(_ index: Int) { SoundBank.shared.play("dot\(min(max(index, 0), 19))") }
 }
@@ -45,5 +49,47 @@ final class SoundBank {
         let p = list[i]
         p.currentTime = 0
         p.play()
+    }
+
+    // MARK: Scrub loop (eraser)
+
+    private var scrub: AVAudioPlayer?
+    private var scrubIdle: DispatchWorkItem?
+    private var scrubUp = false // our own flag: the player's volume reads are not reliable during a fade
+
+    /// Called on touch down and on every move: the loop fades in, and fades out if no move comes for 0.15 s.
+    func scrubMoving() {
+        guard Sound.isOn else { return }
+        if scrub == nil, let url = Bundle.main.url(forResource: "scrub", withExtension: "wav") {
+            scrub = try? AVAudioPlayer(contentsOf: url)
+            scrub?.numberOfLoops = -1
+            scrub?.prepareToPlay()
+        }
+        guard let p = scrub else { return }
+        scrubIdle?.cancel()
+        if !p.isPlaying {
+            p.volume = 0
+            p.play()
+            scrubUp = false
+        }
+        if !scrubUp {
+            scrubUp = true
+            p.setVolume(1, fadeDuration: 0.03)
+        }
+        let work = DispatchWorkItem { [weak self] in self?.scrubEnd() }
+        scrubIdle = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: work)
+    }
+
+    /// Finger lifted, stroke cancelled or finger still: fade out in 0.05 s and stop.
+    func scrubEnd() {
+        scrubIdle?.cancel()
+        scrubIdle = nil
+        guard let p = scrub, p.isPlaying, scrubUp else { return }
+        scrubUp = false
+        p.setVolume(0, fadeDuration: 0.05)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.07) { [weak self] in
+            if self?.scrubUp == false { p.pause() }
+        }
     }
 }
