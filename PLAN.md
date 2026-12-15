@@ -35,7 +35,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
   bucket (one tap fills an area, also in free colouring), eraser, stickers. The drawing modes show the 12 tools
   in two columns; the stamp brush and the stickers share a row, the bucket and the eraser are last. The look is
-  "Rajzfilm A, pasztell lapok" (Claude Design spec): Fredoka font (bundled, works offline), flat pastel buttons with a 3 px dark
+  "Rajzfilm A, pasztell lapok" (Claude Design spec): Fredoka font (bundled, works offline), flat pastel buttons (tools on plain white) with a 3 px dark
   outline and a solid edge, pressed buttons sink, the chosen tool is a yellow sheet that tilts and jumps up. Tool icons are flat drawn
   pictures (`Assets.xcassets`, `tool_*` and `fn_*`), the colour panel has 12 colours (6 x 2). Landscape: tools (2 columns), colour and line size on the left, the
   sheet in the middle, function buttons (back, sound, clear, done, mirror, undo) on the right. Style code: `CartoonStyle.swift`.

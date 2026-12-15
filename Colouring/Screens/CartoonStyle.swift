@@ -145,30 +145,6 @@ struct FnSymbolButton: View {
 extension Tool {
     var iconName: String { "tool_\(rawValue)" }
 
-    /// The pastel sheet behind the tool's icon.
-    var tint: Color {
-        switch self {
-        case .pencil, .glitter: return Color(rgb: 0xFFD9DF)
-        case .crayon, .rainbow: return Color(rgb: 0xFFE2C6)
-        case .marker, .stamp: return Color(rgb: 0xFFF1B0)
-        case .brush, .sticker: return Color(rgb: 0xCDF1DD)
-        case .roller, .bucket: return Color(rgb: 0xD3E6FF)
-        case .spray, .eraser, .pattern: return Color(rgb: 0xE8DCFF)
-        }
-    }
-}
-
-extension View {
-    /// The pop-up panel look: white, 3 px outline, solid edge to the lower right.
-    func cartoonPanel(radius: CGFloat) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return self
-            .background(
-                ZStack {
-                    shape.fill(Cartoon.ink).offset(x: 7, y: 7)
-                    shape.fill(Color.white)
-                    shape.strokeBorder(Cartoon.ink, lineWidth: 3)
-                }
-            )
-    }
+    /// One plain white sheet behind every tool icon (Balázs, 2026-12-15: uniform, no per-tool tints).
+    var tint: Color { .white }
 }
