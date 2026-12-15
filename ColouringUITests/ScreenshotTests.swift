@@ -641,7 +641,7 @@ final class ScreenshotTests: XCTestCase {
         let board = app.descendants(matching: .any)["scratch-board"]
         XCTAssertTrue(board.waitForExistence(timeout: 5), "no scratch board")
         shot("68-scratch-start")
-        // Rows close enough to clear almost all of the cover: the picture counts as found only at 90%.
+        // Rows close enough to clear almost all of the cover: the picture counts as found only at 75%.
         for row in 0..<24 {
             let y = 0.01 + Double(row) * 0.043
             board.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: y))
