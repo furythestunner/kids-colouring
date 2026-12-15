@@ -390,7 +390,7 @@ struct TraceView: View {
                 .font(.system(size: 120, weight: .heavy, design: .rounded))
                 .foregroundStyle(Self.rainbow[0])
             if let word = letter.word {
-                Button { Speech.say(Words.spoken(word)) } label: {
+                Button { Sound.tap.play(); Speech.say(Words.spoken(word)) } label: {
                     VStack(spacing: 10) {
                         if let emoji = letter.emoji { Text(emoji).font(.system(size: 130)) }
                         HStack(spacing: 4) {

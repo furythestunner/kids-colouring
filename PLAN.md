@@ -45,12 +45,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   Mirror drawing menu (Tükörrajz folder in the drawing group): X2, X4 and X6 cards with an example picture each;
   a card opens white paper with that mirror already on.
 - Voice (iPad's Hungarian voice, parent switch): colour names, pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
-  off, at most one waits, and the same word is not repeated within 2 s; a speaker button under "back" mutes
-  music, sound effects and the drawing voice all at once (remembered). Stuck for 12 s: the next dot or number hops once, silently.
+  off, at most one waits, and the same word is not repeated within 2 s; the Hang button under "back" opens a small panel with
+  two switches: music, and effects with the drawing voice (each remembered; the Hang icon shows "off" only when both are off). Stuck for 12 s: the next dot or number hops once, silently.
 - Background music: 18 soft tracks of 40 to 90 s (felt piano, harp, nylon guitar, kalimba, flute), made with Stable
   Audio 3 Medium on Balázs's PC; some play the public-domain tunes "Boci boci tarka" and "Twinkle Twinkle"
-  (notes in tools/music-sources.md; AAC files music1 to music18 in Colouring/Sounds). They play one after the
-  other, quiet, quieter while the voice speaks; parent switch and volume. The silent switch mutes all sound.
+  (notes in tools/music-sources.md; AAC files music1 to music18 in Colouring/Sounds). They play in random
+  order (all songs once before a repeat; the same tune on another instrument never follows itself), quiet, quieter while the voice speaks; parent switch and volume. The silent switch mutes all sound.
   Licence: Stability AI Community License (free under 1M USD yearly revenue, outputs belong to us); the app is
   family use only. The older synthesised songs (tools/make_music.py) are no longer used.
 - Button sounds: tap, erase, undo and success (twinkle) are Stable Audio effects (wav in Colouring/Sounds). The eraser
