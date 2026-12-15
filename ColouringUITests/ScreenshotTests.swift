@@ -682,8 +682,19 @@ final class ScreenshotTests: XCTestCase {
         }
         shot("84-hunt-both-found")
         // The next letter comes by itself.
+        // A tap the simulator missed is tried again while waiting.
         let deadline = Date().addingTimeInterval(25)
-        while target.label == first && Date() < deadline { pause(0.5) }
+        while target.label == first && Date() < deadline {
+            if let left = spots("target").first { left.tap() }
+            pause(1.0)
+        }
+        if target.label == first { // tell why in the log: which spot is still asked, where, and can it be tapped
+            for i in 0..<11 {
+                let e = app.descendants(matching: .any)["hunt-spot-\(i)"]
+                if e.exists { print("hunt failed state: spot \(i) label=\(e.label) value=\(e.value ?? "-") frame=\(e.frame) hittable=\(e.isHittable)") }
+            }
+            print("hunt failed state: window frame=\(app.windows.firstMatch.frame)")
+        }
         XCTAssertNotEqual(target.label, first, "no next letter")
         shot("85-hunt-next")
     }
