@@ -9,7 +9,7 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
 
     static var isOn: Bool { UserDefaults.standard.object(forKey: "voice.on") as? Bool ?? true }
 
-    /// The speaker button on the drawing screen mutes everything ("audio.muted"); this is its voice part.
+    /// The Hang panel on the drawing screen mutes effects and voice ("audio.effectsMuted"); this is its voice part.
     /// Learning screens (tracing, word card) do not use it.
     static var drawingOn: Bool { !Sound.muted }
 
@@ -103,33 +103,54 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
 }
 
 /// Quiet background music: 18 soft tracks (40 to 90 seconds, piano, harp, guitar, kalimba, flute) made with
-/// Stable Audio 3 Medium (see tools/music-sources.md). They play one after the other. Each start of the app begins with the next song.
+/// Stable Audio 3 Medium (see tools/music-sources.md). They play in random order: every song plays once before any repeats, and the same tune (Boci boci, Twinkle) never
+/// plays twice in a row, even on another instrument.
 /// The parent turns it on or off and sets the volume ("music.on", "music.volume"); the speaker button on the
-/// drawing screen mutes music, sound effects and the drawing voice at once ("audio.muted").
+/// drawing screen has its own music switch ("audio.musicMuted").
 /// It goes quieter while the voice speaks, and stops when the app goes to the background.
 enum Music {
     private static var player: AVAudioPlayer?
     private static let tracks = (1...18).map { "music\($0)" }
-    private static var current = UserDefaults.standard.integer(forKey: "music.track")
+    /// Tunes that exist on several instruments (track numbers). They must not follow each other.
+    private static let families: [Set<Int>] = [[3, 9, 15, 16], [6, 12, 17, 18]]
+    private static var last = UserDefaults.standard.integer(forKey: "music.last") // 0 = none
+    private static var bag: [Int] = []
+
+    private static func sameTune(_ a: Int, _ b: Int) -> Bool {
+        a == b || families.contains { $0.contains(a) && $0.contains(b) }
+    }
+
+    /// Next track number (1 to 18): random from the songs not yet played in this round, never the same tune as the last.
+    private static func nextTrack() -> Int {
+        if bag.isEmpty { bag = Array(1...tracks.count) }
+        let ok = bag.filter { last == 0 || !sameTune($0, last) }
+        var pick = (ok.isEmpty ? bag : ok).randomElement() ?? 1
+        if ok.isEmpty { // only the same tune is left: start a new round without it
+            bag = Array(1...tracks.count)
+            pick = bag.filter { !sameTune($0, last) }.randomElement() ?? pick
+        }
+        bag.removeAll { $0 == pick }
+        last = pick
+        UserDefaults.standard.set(last, forKey: "music.last")
+        return pick
+    }
     private static var loader = Loader()
 
     static var isOn: Bool {
-        !Sound.muted && (UserDefaults.standard.object(forKey: "music.on") as? Bool ?? true)
+        !Sound.musicMuted && (UserDefaults.standard.object(forKey: "music.on") as? Bool ?? true)
     }
     static var volume: Float { Float(UserDefaults.standard.object(forKey: "music.volume") as? Double ?? 0.18) }
 
     /// Starts the music if it is on and not already playing.
     static func start() {
         guard isOn else {
-            Sound.muted ? pause() : stop()
+            Sound.musicMuted ? pause() : stop()
             return
         }
         if let player, player.isPlaying { return }
         if player == nil {
             _ = SoundBank.shared
-            load(tracks[current % tracks.count])
-            current += 1
-            UserDefaults.standard.set(current, forKey: "music.track")
+            load(tracks[nextTrack() - 1])
         }
         player?.volume = 0
         player?.play()
@@ -163,7 +184,7 @@ enum Music {
         if isOn {
             start()
             player?.setVolume(volume, fadeDuration: 0.3)
-        } else if Sound.muted {
+        } else if Sound.musicMuted {
             pause()
         } else {
             stop()
