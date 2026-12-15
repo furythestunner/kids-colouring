@@ -103,6 +103,8 @@ enum Words {
     private static let bySheetPart: [String: String] = [
         // Built-in themes Háziállatok and Vadállatok (generated art, 2026-12-14)
         "cica": "CICA", "malac": "MALAC", "tehen": "TEHÉN", "lo": "LÓ", "birka": "BIRKA", "kecske": "KECSKE", "kacsa": "KACSA", "tyuk": "TYÚK", "kakas": "KAKAS", "szamar": "SZAMÁR", "pulyka": "PULYKA", "horcsog": "HÖRCSÖG", "csibe": "CSIBE", "barany": "BÁRÁNY", "poni": "PONI", "aranyhal": "ARANYHAL", "zsiraf": "ZSIRÁF", "majom": "MAJOM", "medve": "MEDVE", "zebra": "ZEBRA", "vizilo": "VÍZILÓ", "orrszarvu": "ORRSZARVÚ", "tigris": "TIGRIS", "farkas": "FARKAS", "szarvas": "SZARVAS", "koala": "KOALA", "kenguru": "KENGURU", "teve": "TEVE", "mosomedve": "MOSÓMEDVE", "beka": "BÉKA",
+        // Built-in themes Tenger and Járművek (generated art)
+        "hal": "HAL", "teknos": "TEKNŐS", "csikohal": "CSIKÓHAL", "kagylo": "KAGYLÓ", "siraly": "SIRÁLY", "hattyu": "HATTYÚ", "capa": "CÁPA", "auto": "AUTÓ", "hajo": "HAJÓ", "bicikli": "BICIKLI", "helikopter": "HELIKOPTER", "raketa": "RAKÉTA", "teherauto": "TEHERAUTÓ", "mento": "MENTŐ", "motor": "MOTOR", "kotro": "KOTRÓ", "villamos": "VILLAMOS", "roller": "ROLLER", "billenos": "BILLENŐS", "gozmozdony": "GŐZMOZDONY", "iskolabusz": "ISKOLABUSZ",
         // Old built-in starter sheets (kept: downloaded themes may still use the words)
         "sun": "NAP", "house": "HÁZ", "flowers": "VIRÁG", "fish": "HAL", "car": "AUTÓ",
         "butterfly": "PILLANGÓ", "cat": "CICA", "balloons": "LUFI", "rocket": "RAKÉTA",

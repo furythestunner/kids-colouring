@@ -1,0 +1,118 @@
+{
+ "id": "jarmu",
+ "name": "Járművek",
+ "cover": "jarmu-01-auto-thumb.png",
+ "group": "basic",
+ "sheets": [
+  {
+   "id": "jarmu-01-auto",
+   "image": "jarmu-01-auto.png",
+   "thumb": "jarmu-01-auto-thumb.png"
+  },
+  {
+   "id": "jarmu-02-vonat",
+   "image": "jarmu-02-vonat.png",
+   "thumb": "jarmu-02-vonat-thumb.png"
+  },
+  {
+   "id": "jarmu-03-repulo",
+   "image": "jarmu-03-repulo.png",
+   "thumb": "jarmu-03-repulo-thumb.png"
+  },
+  {
+   "id": "jarmu-04-hajo",
+   "image": "jarmu-04-hajo.png",
+   "thumb": "jarmu-04-hajo-thumb.png"
+  },
+  {
+   "id": "jarmu-05-traktor",
+   "image": "jarmu-05-traktor.png",
+   "thumb": "jarmu-05-traktor-thumb.png"
+  },
+  {
+   "id": "jarmu-06-tuzolto",
+   "image": "jarmu-06-tuzolto.png",
+   "thumb": "jarmu-06-tuzolto-thumb.png"
+  },
+  {
+   "id": "jarmu-07-busz",
+   "image": "jarmu-07-busz.png",
+   "thumb": "jarmu-07-busz-thumb.png"
+  },
+  {
+   "id": "jarmu-08-bicikli",
+   "image": "jarmu-08-bicikli.png",
+   "thumb": "jarmu-08-bicikli-thumb.png"
+  },
+  {
+   "id": "jarmu-09-helikopter",
+   "image": "jarmu-09-helikopter.png",
+   "thumb": "jarmu-09-helikopter-thumb.png"
+  },
+  {
+   "id": "jarmu-10-raketa",
+   "image": "jarmu-10-raketa.png",
+   "thumb": "jarmu-10-raketa-thumb.png"
+  },
+  {
+   "id": "jarmu-11-teherauto",
+   "image": "jarmu-11-teherauto.png",
+   "thumb": "jarmu-11-teherauto-thumb.png"
+  },
+  {
+   "id": "jarmu-12-mento",
+   "image": "jarmu-12-mento.png",
+   "thumb": "jarmu-12-mento-thumb.png"
+  },
+  {
+   "id": "jarmu-13-motor",
+   "image": "jarmu-13-motor.png",
+   "thumb": "jarmu-13-motor-thumb.png"
+  },
+  {
+   "id": "jarmu-14-ballon",
+   "image": "jarmu-14-ballon.png",
+   "thumb": "jarmu-14-ballon-thumb.png"
+  },
+  {
+   "id": "jarmu-15-tengeralattjaro",
+   "image": "jarmu-15-tengeralattjaro.png",
+   "thumb": "jarmu-15-tengeralattjaro-thumb.png"
+  },
+  {
+   "id": "jarmu-16-kotro",
+   "image": "jarmu-16-kotro.png",
+   "thumb": "jarmu-16-kotro-thumb.png"
+  },
+  {
+   "id": "jarmu-17-villamos",
+   "image": "jarmu-17-villamos.png",
+   "thumb": "jarmu-17-villamos-thumb.png"
+  },
+  {
+   "id": "jarmu-18-roller",
+   "image": "jarmu-18-roller.png",
+   "thumb": "jarmu-18-roller-thumb.png"
+  },
+  {
+   "id": "jarmu-19-billenos",
+   "image": "jarmu-19-billenos.png",
+   "thumb": "jarmu-19-billenos-thumb.png"
+  },
+  {
+   "id": "jarmu-20-gozmozdony",
+   "image": "jarmu-20-gozmozdony.png",
+   "thumb": "jarmu-20-gozmozdony-thumb.png"
+  },
+  {
+   "id": "jarmu-21-hajo",
+   "image": "jarmu-21-hajo.png",
+   "thumb": "jarmu-21-hajo-thumb.png"
+  },
+  {
+   "id": "jarmu-22-iskolabusz",
+   "image": "jarmu-22-iskolabusz.png",
+   "thumb": "jarmu-22-iskolabusz-thumb.png"
+  }
+ ]
+}
