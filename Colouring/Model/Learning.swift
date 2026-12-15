@@ -8,7 +8,7 @@ import UIKit
 struct Letter: Identifiable, Hashable {
     /// The letter as written: "A", "Á", "CS", "DZS".
     let text: String
-    /// Its name aloud: "á", "bé", "csé".
+    /// Its name aloud: "á", "bé", "csé". "őő" and "űű" are doubled so the voice says the long vowel and not "kis hosszú ő".
     let name: String
     /// A word with this letter (mostly at the start) and its picture; nil for Q and Y.
     let word: String?
@@ -52,7 +52,7 @@ enum Alphabet {
         Letter(text: "O", name: "o", word: "OROSZLÁN", emoji: "🦁"),
         Letter(text: "Ó", name: "ó", word: "ÓRA", emoji: "⏰"),
         Letter(text: "Ö", name: "ö", word: "ÖLELÉS", emoji: "🤗"),
-        Letter(text: "Ő", name: "ő", word: "ŐZ", emoji: "🦌"),
+        Letter(text: "Ő", name: "őő", word: "ŐZ", emoji: "🦌"),
         Letter(text: "P", name: "pé", word: "PILLANGÓ", emoji: "🦋"),
         Letter(text: "Q", name: "kú", word: nil, emoji: nil),
         Letter(text: "R", name: "err", word: "RÓKA", emoji: "🦊"),
@@ -63,7 +63,7 @@ enum Alphabet {
         Letter(text: "U", name: "u", word: "UBORKA", emoji: "🥒"),
         Letter(text: "Ú", name: "ú", word: "ÚT", emoji: "🛣️"),
         Letter(text: "Ü", name: "ü", word: "ÜVEG", emoji: "🫙"),
-        Letter(text: "Ű", name: "ű", word: "ŰRHAJÓ", emoji: "🚀"),
+        Letter(text: "Ű", name: "űű", word: "ŰRHAJÓ", emoji: "🚀"),
         Letter(text: "V", name: "vé", word: "VONAT", emoji: "🚂"),
         Letter(text: "W", name: "dupla vé", word: "WC", emoji: "🚽"),
         Letter(text: "X", name: "iksz", word: "TAXI", emoji: "🚕"),
@@ -192,9 +192,9 @@ enum Glyphs {
     private static func accentPath(_ kind: String, cx: CGFloat) -> String {
         func n(_ v: CGFloat) -> String { String(format: "%.0f", v) }
         switch kind {
-        case "acute": return "M\(n(cx + 12)),2 L\(n(cx - 8)),22"
+        case "acute": return "M\(n(cx - 8)),22 L\(n(cx + 12)),2"
         case "umlaut": return "M\(n(cx - 17)),14 L\(n(cx - 15)),16 | M\(n(cx + 15)),14 L\(n(cx + 17)),16"
-        default: return "M\(n(cx - 8)),2 L\(n(cx - 26)),22 | M\(n(cx + 16)),2 L\(n(cx - 2)),22"
+        default: return "M\(n(cx - 26)),22 L\(n(cx - 8)),2 | M\(n(cx - 2)),22 L\(n(cx + 16)),2"
         }
     }
 

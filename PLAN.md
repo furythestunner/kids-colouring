@@ -70,7 +70,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   other theme (Bluey); a theme folder opens its own sheets). Folders with no sheet for the game are hidden. The brand
   comes from theme.json "family" or a built-in list. Files: `HomeView`, `ModeFoldersView` (in `ThemeFoldersView.swift`),
   `SheetGridView`, `Router`.
-- Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess).
+- Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
 
   Directions follow Balázs's sketch (2026-12-14): O (and Q, Ó, Ö, Ő) and 0 go clockwise from the top; 8 starts top right;
   5 is the down stroke and belly first, then the top bar; M and N start at the bottom.
