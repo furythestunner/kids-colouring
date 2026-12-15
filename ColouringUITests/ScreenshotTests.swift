@@ -22,6 +22,9 @@ final class ScreenshotTests: XCTestCase {
         let theme = app.buttons["folder-basic"]
         XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()
+        let hazi = app.buttons["theme-hazi"]
+        XCTAssertTrue(hazi.waitForExistence(timeout: 10), "no Háziállatok folder")
+        hazi.tap()
         shot("02-sheets")
 
         app.buttons["sheet-0"].tap()
@@ -251,6 +254,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(pick.waitForExistence(timeout: 10), "no part game card")
         pick.tap()
         app.buttons["folder-basic"].tap()
+        app.buttons["theme-hazi"].tap()
         let sheep = app.buttons["sheet-6"]
         XCTAssertTrue(sheep.waitForExistence(timeout: 150), "the sheep is not in the part game list")
         shot("40-parts-picker")
@@ -491,6 +495,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(pick.waitForExistence(timeout: 10), "no numbers card")
         pick.tap()
         app.buttons["folder-basic"].tap()
+        app.buttons["theme-hazi"].tap()
         app.buttons["sheet-6"].tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
@@ -521,6 +526,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(pick.waitForExistence(timeout: 10), "no numbers card")
         pick.tap()
         app.buttons["folder-basic"].tap()
+        app.buttons["theme-hazi"].tap()
         app.buttons["sheet-6"].tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
@@ -562,6 +568,9 @@ final class ScreenshotTests: XCTestCase {
         let folder = app.buttons["folder-basic"]
         XCTAssertTrue(folder.waitForExistence(timeout: 10), "no folder card")
         folder.tap()
+        let hazi = app.buttons["theme-hazi"]
+        XCTAssertTrue(hazi.waitForExistence(timeout: 10), "no Háziállatok folder")
+        hazi.tap()
         let heart = app.buttons["heart-1"]
         XCTAssertTrue(heart.waitForExistence(timeout: 10), "no heart")
         heart.tap()
@@ -571,9 +580,13 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["fav-heart-0"].tap() // empties the first favourite
         XCTAssertFalse(app.buttons["fav-sheet-1"].waitForExistence(timeout: 2), "heart did not empty")
         shot("70b-favourite-removed")
-        // A mosaic sheet: the folder lists the 20 Háziállatok sheets first.
-        let mosaic = app.buttons["sheet-20"]
-        scrollTo(mosaic, in: app)
+        // A mosaic sheet: the Mozaik topic folder has its own list.
+        app.buttons["back"].tap()
+        let mosaicFolder = app.buttons["theme-hazi-mozaik"]
+        XCTAssertTrue(mosaicFolder.waitForExistence(timeout: 10), "no Mozaik folder")
+        mosaicFolder.tap()
+        let mosaic = app.buttons["sheet-0"]
+        XCTAssertTrue(mosaic.waitForExistence(timeout: 10), "no mosaic sheet")
         shot("70c-mosaic-sheets")
     }
 
@@ -766,6 +779,9 @@ final class ScreenshotTests: XCTestCase {
         let theme = app.buttons["folder-basic"]
         XCTAssertTrue(theme.waitForExistence(timeout: 10), "no folder card")
         theme.tap()
+        let hazi = app.buttons["theme-hazi"]
+        XCTAssertTrue(hazi.waitForExistence(timeout: 10), "no Háziállatok folder")
+        hazi.tap()
         app.buttons["sheet-0"].tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
