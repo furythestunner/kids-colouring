@@ -203,16 +203,19 @@ struct ColouringBoard: View {
     /// then the whole column shrinks to fit.
     private var toolRail: some View {
         GeometryReader { geo in
-            let scale = min(1, max(0.85, geo.size.height / 724))
-            VStack(spacing: 18) {
+            // The tools sit at the top; colour (and line size) are pinned to the bottom-left corner.
+            let scale = min(1, max(0.8, (geo.size.height - 130) / 600))
+            VStack(spacing: 0) {
                 toolGrid
+                    .frame(width: toolColumnWidth, alignment: .topLeading)
+                    .scaleEffect(scale, anchor: .topLeading)
+                Spacer(minLength: 0)
                 HStack(alignment: .top, spacing: 20) {
                     colourButton()
                     if !controller.mode.fillsByTap { sizeButton }
                 }
+                .frame(width: toolColumnWidth, alignment: .leading)
             }
-            .frame(width: toolColumnWidth)
-            .scaleEffect(scale, anchor: .topLeading)
             .frame(width: toolColumnWidth, height: geo.size.height, alignment: .topLeading)
         }
         .frame(width: toolColumnWidth)
@@ -432,28 +435,66 @@ struct ColouringBoard: View {
 
     /// 12 colours, 6 x 2. The dot is 40, the touch area 60.
     private var colourPanel: some View {
-        let grid = Array(repeating: GridItem(.fixed(60), spacing: 0), count: Palette.columns)
-        return LazyVGrid(columns: grid, spacing: 0) {
-            ForEach(0..<Palette.colors.count, id: \.self) { i in
-                let picked = i == controller.colourIndex
-                Button { controller.pickColour(i) } label: {
-                    Circle()
-                        .fill(Palette.colors[i])
-                        .frame(width: 44, height: 44)
-                        .overlay(Circle().strokeBorder(Color.white, lineWidth: 3))
-                        .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: picked ? 3 : 2.5).padding(-2.5))
-                        .background(Circle().fill(Cartoon.selected).padding(picked ? -7 : 0).opacity(picked ? 1 : 0))
-                        .frame(width: 60, height: 60)
-                        .contentShape(Rectangle())
+        let cell: CGFloat = 76
+        let grid = Array(repeating: GridItem(.fixed(cell), spacing: 0), count: Palette.columns)
+        let width = cell * CGFloat(Palette.columns)
+        return VStack(spacing: 14) {
+            LazyVGrid(columns: grid, spacing: 0) {
+                ForEach(0..<Palette.colors.count, id: \.self) { i in
+                    let picked = i == controller.colourIndex && controller.customColour == nil
+                    Button { controller.pickColour(i) } label: {
+                        Circle()
+                            .fill(Palette.colors[i])
+                            .frame(width: 58, height: 58)
+                            .overlay(Circle().strokeBorder(Color.white, lineWidth: 3))
+                            .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: picked ? 3 : 2.5).padding(-2.5))
+                            .background(Circle().fill(Cartoon.selected).padding(picked ? -8 : 0).opacity(picked ? 1 : 0))
+                            .frame(width: cell, height: cell)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityIdentifier("swatch-\(i)")
                 }
-                .buttonStyle(PressableStyle())
-                .accessibilityIdentifier("swatch-\(i)")
             }
+            gradientPicker(width: width - 12)
         }
         .fixedSize()
-        .padding(EdgeInsets(top: 14, leading: 16, bottom: 16, trailing: 16))
-        .cartoonPanel(radius: 24)
+        .padding(EdgeInsets(top: 14, leading: 16, bottom: 18, trailing: 16))
+        .cartoonPanel(radius: 28)
         .transition(.scale(scale: 0.6, anchor: leftHanded ? .bottomTrailing : .bottomLeading).combined(with: .opacity))
+    }
+
+    /// Any colour: the hue runs left to right, white at the top, black at the bottom. Touch and slide; lift to pick.
+    private func gradientPicker(width: CGFloat) -> some View {
+        let height: CGFloat = 130
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        return ZStack {
+            LinearGradient(colors: stride(from: 0.0, through: 1.0, by: 1.0 / 12).map { Color(hue: $0, saturation: 1, brightness: 1) },
+                           startPoint: .leading, endPoint: .trailing)
+            LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white.opacity(0), location: 0.5)],
+                           startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.5), .init(color: .black, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+            if let p = controller.customPoint, let c = controller.customColour {
+                Circle()
+                    .fill(Color(uiColor: c))
+                    .frame(width: 34, height: 34)
+                    .overlay(Circle().strokeBorder(Color.white, lineWidth: 3))
+                    .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 2.5).padding(-2.5))
+                    .position(x: p.x * width, y: p.y * height)
+            }
+        }
+        .frame(width: width, height: height)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Cartoon.ink, lineWidth: 3))
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { v in controller.pickGradient(x: v.location.x / width, y: v.location.y / height, final: false) }
+                .onEnded { v in controller.pickGradient(x: v.location.x / width, y: v.location.y / height, final: true) }
+        )
+        .accessibilityElement()
+        .accessibilityIdentifier("colour-gradient")
     }
 
     private var stickerPanel: some View {

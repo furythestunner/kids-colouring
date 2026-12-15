@@ -161,3 +161,5 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 3. Tap fill and assisted colouring.
 4. Dot connect.
 5. Theme download, the other 8 themes, sounds, save to Photos, parent lock.
+
+- Colour panel: 24 big swatches (76 px cells) and, under them, a gradient square (hue left to right, white at the top, black at the bottom) for any colour. The Szín button is pinned to the bottom-left corner of the landscape tool column; the tools stay at the top.
