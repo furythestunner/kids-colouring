@@ -43,8 +43,10 @@ struct ColouringBoard: View {
     @EnvironmentObject private var router: Router
     /// Left-handed: the tools go to the right side, the function buttons to the left.
     @AppStorage("hand.left") private var leftHanded = false
-    /// Kept in UserDefaults ("audio.muted", read by Sound, Music and Speech); a @State copy redraws the button.
-    @State private var muted = UserDefaults.standard.bool(forKey: "audio.muted")
+    /// Kept in UserDefaults (read by Sound, Music and Speech); @State copies redraw the button and the panel.
+    @State private var musicMuted = Sound.musicMuted
+    @State private var effectsMuted = Sound.effectsMuted
+    @State private var showSound = false
 
     /// Where the tool panel opens: next to the tool column.
     private var toolSide: Alignment { leftHanded ? .trailing : .leading }
@@ -117,6 +119,9 @@ struct ColouringBoard: View {
             if controller.askClear {
                 clearCheck
             }
+            if showSound {
+                SoundPanel(musicMuted: $musicMuted, effectsMuted: $effectsMuted) { showSound = false }
+            }
             if controller.showStickers {
                 if portrait {
                     stickerPanel
@@ -143,6 +148,7 @@ struct ColouringBoard: View {
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showColours)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showStickers)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.askClear)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: showSound)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.zoomed)
     }
 
@@ -294,15 +300,13 @@ struct ColouringBoard: View {
         FnButton(glyph: "fn_back", fill: Cartoon.back, label: "Vissza", id: "back") { router.back() }
     }
 
-    /// Speaker: music, sound effects and the voice, all on or all off with one tap. Remembered.
+    /// Hang: opens the sound panel (music and effects each have a switch). The icon shows "off" only when both are off.
     private var speakerButton: some View {
-        FnButton(glyph: muted ? "fn_sound_off" : "fn_sound", fill: muted ? Cartoon.muted : Cartoon.sound,
-                 label: "Hang", id: "drawing-voice", tapSound: false) {
-            muted.toggle()
-            UserDefaults.standard.set(muted, forKey: "audio.muted")
-            if muted { Speech.stop() }
-            Music.settingsChanged()
-            Sound.tap.play() // silent when muted
+        let allOff = musicMuted && effectsMuted
+        return FnButton(glyph: allOff ? "fn_sound_off" : "fn_sound", fill: allOff ? Cartoon.muted : Cartoon.sound,
+                        label: "Hang", id: "drawing-voice") {
+            controller.closePanels()
+            showSound = true
         }
     }
 
