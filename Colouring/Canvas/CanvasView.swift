@@ -1088,44 +1088,14 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         updateDotStyles()
         burst(at: dots[i], rainbow: true)
         Sound.dot(i % 20)
-        Speech.cueNumber(i + 1) // the dot's number, aloud
         if reached == dots.count {
             if parts.isEmpty { countThenFinish() } else { partDone() }
         }
     }
 
-    /// All dots joined: the voice counts them again while each dot hops, then the picture comes.
-    /// Long rows (over 15 dots) and a muted voice skip the counting.
+    /// All dots joined: the picture comes.
     private func countThenFinish() {
-        let count = dots.count
-        guard count <= 15, Speech.isOn, Speech.drawingOn else {
-            finishDots(animated: true)
-            return
-        }
-        rubberBand.path = nil
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in self?.countDot(0) }
-    }
-
-    /// One dot of the recount: it hops and its number is said; the next one waits for the word to end.
-    private func countDot(_ k: Int) {
-        guard dotsActive else { return }
-        guard k < dots.count, k < dotLayers.count else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-                guard let self, self.dotsActive else { return }
-                self.finishDots(animated: true)
-            }
-            return
-        }
-        hop(dotLayers[k], by: 1.7)
-        var moved = false
-        let next = { [weak self] in
-            guard !moved else { return }
-            moved = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self?.countDot(k + 1) }
-        }
-        Speech.say(Speech.word(for: k + 1), interrupt: false) { next() }
-        // Safety: if the voice never reports back, the count still goes on.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { next() }
+        finishDots(animated: true) // the numbers are not spoken (Balázs, 2026-12-15)
     }
 
     private func hop(_ layer: CALayer, by scale: CGFloat) {
