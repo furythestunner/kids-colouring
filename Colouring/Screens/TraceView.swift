@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Numbers 0 to 9 or the 44 letters, as big tiles. A traced one has a green check.
+/// Numbers 0 to 100 or the 44 letters, as big tiles. A traced one has a green check.
 struct LearnListView: View {
     let kind: LearnKind
     @EnvironmentObject private var router: Router
@@ -10,8 +10,10 @@ struct LearnListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 20) {
                 Spacer()
+                RoundIconButton(symbol: "house.fill") { router.home() }
+                    .accessibilityIdentifier("home")
                 RoundIconButton(symbol: "chevron.backward") { router.back() }
                     .accessibilityIdentifier("back")
             }
@@ -41,7 +43,7 @@ struct LearnListView: View {
                                     }
                                 }
                         }
-                        .buttonStyle(.tile)
+                        .buttonStyle(CartoonButtonStyle(fill: LearnKind.tileFill(text), radius: 22, edge: 6))
                         .accessibilityIdentifier("learn-\(index)")
                     }
                 }
@@ -60,7 +62,7 @@ enum LearnKind: String, Hashable {
 
     var items: [String] {
         switch self {
-        case .numbers: return (0...9).map(String.init)
+        case .numbers: return (0...100).map(String.init)
         case .letters: return Alphabet.all.map(\.text)
         }
     }
@@ -68,6 +70,12 @@ enum LearnKind: String, Hashable {
     static func tint(_ i: Int) -> Color {
         let hex: [UInt32] = [0xE53935, 0xFB8C00, 0x43A047, 0x1E88E5, 0x8E24AA, 0xEC407A]
         return Color(uiColor: UIColor(hex: hex[i % hex.count]))
+    }
+
+    /// White tile; the round numbers (10, 20 ... 100) get a pastel so the child finds them in the long list.
+    static func tileFill(_ text: String) -> Color {
+        guard let n = Int(text), n >= 10, n % 10 == 0 else { return .white }
+        return [Cartoon.back, Cartoon.done, Cartoon.sound, Cartoon.mirror, Cartoon.selected][(n / 10 - 1) % 5]
     }
 
     /// Which list a digit or letter belongs to.
@@ -113,6 +121,8 @@ struct TraceView: View {
                     }
                     RoundIconButton(symbol: "speaker.wave.2.fill", size: 72, fill: .blue) { sayIt() }
                         .accessibilityIdentifier("say-again")
+                    RoundIconButton(symbol: "house.fill") { Speech.stop(); router.home() }
+                        .accessibilityIdentifier("home")
                     RoundIconButton(symbol: "chevron.backward") { router.back() }
                         .accessibilityIdentifier("back")
                 }
@@ -125,6 +135,7 @@ struct TraceView: View {
                             .transition(.scale(scale: 0.8).combined(with: .opacity))
                     } else {
                         GeometryReader { geo in board(in: geo.size) }
+                            .cartoonPanel(radius: 36)
                     }
                 }
             }
@@ -295,8 +306,8 @@ struct TraceView: View {
             things = Self.makeThings(number ?? 0)
             traced = true
             sayIt()
-            if number == nil || number == 0 {
-                // Letters (and zero, with nothing to count): the party comes after a look at the word.
+            if number == nil || number == 0 || (number ?? 0) > 10 {
+                // Letters, zero and numbers over ten (nothing to count): the party comes after a look at the word.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) { party = Celebration.random() }
             }
         }
@@ -319,7 +330,9 @@ struct TraceView: View {
 
     @ViewBuilder
     private var reward: some View {
-        if let number, number > 0 {
+        if let number, number > 10 {
+            bigNumber(number)
+        } else if let number, number > 0 {
             counting(number)
         } else if let letter {
             letterCard(letter)
@@ -331,6 +344,40 @@ struct TraceView: View {
     private static func makeThings(_ n: Int) -> [String] {
         let pick = ["🍎", "🍓", "⭐️", "🐞", "🎈", "🐟", "🌸", "🍪"].randomElement() ?? "🍎"
         return Array(repeating: pick, count: n)
+    }
+
+    /// Numbers over ten: no counting. A cartoon card with the big number; a tap says it again. Below it
+    /// the tens and ones as ten-bars and dots, so the child sees what 37 is made of.
+    private func bigNumber(_ n: Int) -> some View {
+        VStack(spacing: 28) {
+            Button { Sound.tap.play(); Speech.say(Speech.word(for: n)) } label: {
+                Text(text)
+                    .font(.fredoka(n == 100 ? 150 : 190, .bold))
+                    .foregroundStyle(Cartoon.ink)
+                    .padding(.horizontal, 44)
+                    .padding(.vertical, 12)
+            }
+            .buttonStyle(CartoonButtonStyle(fill: LearnKind.tileFill(text) == .white ? Cartoon.selected : LearnKind.tileFill(text),
+                                            radius: 44, edge: 8))
+            .accessibilityIdentifier("big-number")
+            HStack(spacing: 14) {
+                ForEach(0..<(n / 10), id: \.self) { _ in
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Cartoon.back)
+                        .frame(width: n == 100 ? 22 : 30, height: 90)
+                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
+                }
+                if n % 10 > 0 {
+                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(26), spacing: 6), count: 2), spacing: 6) {
+                        ForEach(0..<(n % 10), id: \.self) { _ in
+                            Circle().fill(Cartoon.sound).frame(width: 26, height: 26)
+                                .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
+                        }
+                    }
+                    .frame(width: 58)
+                }
+            }
+        }
     }
 
     /// Count the things: each tap says the next number, the thing hops and shows it.
@@ -353,13 +400,16 @@ struct TraceView: View {
                                     .font(.system(size: cell * 0.67))
                                     .frame(width: cell, height: cell)
                                     .background(Circle().fill(Color.white))
+                                    .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
                                     .scaleEffect((hops[i] ?? 0) > 0 ? 1.0 : 0.92)
                                 if let order = hops[i] {
                                     Text("\(order)")
                                         .font(.system(size: 30, weight: .heavy, design: .rounded))
                                         .foregroundStyle(.white)
                                         .frame(width: 46, height: 46)
-                                        .background(Circle().fill(Color(red: 0.25, green: 0.72, blue: 0.35)))
+                                        .background(Circle().fill(Cartoon.done))
+                                        .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
+                                        .foregroundStyle(Cartoon.ink)
                                         .transition(.scale)
                                 }
                             }
@@ -403,7 +453,7 @@ struct TraceView: View {
                         }
                     }
                     .padding(28)
-                    .background(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(Color.white))
+                    .cartoonPanel(radius: 36)
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityIdentifier("letter-word")

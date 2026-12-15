@@ -25,8 +25,10 @@ struct CountGameView: View {
         ZStack {
             AppBackground()
             VStack(spacing: 16) {
-                HStack {
+                HStack(spacing: 20) {
                     Spacer()
+                    RoundIconButton(symbol: "house.fill") { Speech.stop(); router.home() }
+                        .accessibilityIdentifier("home")
                     RoundIconButton(symbol: "chevron.backward") { router.back() }
                         .accessibilityIdentifier("back")
                 }
