@@ -99,7 +99,7 @@ struct ColouringBoard: View {
             }
 
             if controller.showColours || controller.showStickers {
-                Color.black.opacity(0.12)
+                Cartoon.ink.opacity(0.42)
                     .ignoresSafeArea()
                     .onTapGesture { controller.closePanels() }
             }
@@ -155,19 +155,25 @@ struct ColouringBoard: View {
     /// Clear all asks first, with icons only: red bin = yes, grey cross = no.
     private var clearCheck: some View {
         ZStack {
-            Color.black.opacity(0.3)
+            Cartoon.ink.opacity(0.42)
                 .ignoresSafeArea()
                 .onTapGesture { controller.askClear = false }
             HStack(spacing: 40) {
-                RoundIconButton(symbol: "xmark", size: 120, fill: .gray) { controller.askClear = false }
-                    .accessibilityIdentifier("clear-no")
-                RoundIconButton(symbol: "trash.fill", size: 120, fill: .red) { controller.clearAll() }
-                    .accessibilityIdentifier("clear-yes")
+                clearButton(glyph: "fn_cancel", fill: .white, id: "clear-no") { controller.askClear = false }
+                clearButton(glyph: "fn_trash", fill: Cartoon.delete, id: "clear-yes") { controller.clearAll() }
             }
             .padding(36)
-            .cartoonPanel(radius: 30)
+            .cartoonPanel(radius: 28)
             .transition(.scale(scale: 0.7).combined(with: .opacity))
         }
+    }
+
+    private func clearButton(glyph: String, fill: Color, id: String, action: @escaping () -> Void) -> some View {
+        Button { Sound.tap.play(); action() } label: {
+            Image(glyph).resizable().frame(width: 40, height: 40).frame(width: 96, height: 96)
+        }
+        .buttonStyle(CartoonButtonStyle(fill: fill, radius: 26, edge: 8))
+        .accessibilityIdentifier(id)
     }
 
     // MARK: Tools
@@ -283,7 +289,7 @@ struct ColouringBoard: View {
             Button { controller.select(tool) } label: {
                 Image(tool.iconName)
                     .resizable()
-                    .frame(width: 50, height: 50)
+                    .frame(width: 46, height: 46)
                     .frame(width: 66, height: 66)
             }
             .buttonStyle(CartoonButtonStyle(fill: selected ? Cartoon.selected : tool.tint, radius: 22, selected: selected))

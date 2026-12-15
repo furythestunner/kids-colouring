@@ -126,22 +126,21 @@ struct PaperPicker: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.3).ignoresSafeArea().onTapGesture(perform: onClose)
+            Cartoon.ink.opacity(0.42).ignoresSafeArea().onTapGesture(perform: onClose)
             HStack(spacing: 26) {
                 ForEach(BlankPaper.papers) { paper in
                     Button { Sound.tap.play(); onPick(paper.id) } label: {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .fill(Color(uiColor: UIColor(hex: paper.hex)))
                             .frame(width: 120, height: 90)
-                            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.black.opacity(0.15), lineWidth: 3))
-                            .shadow(color: .black.opacity(0.15), radius: 4, y: 3)
+                            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Cartoon.ink, lineWidth: 3))
                     }
                     .buttonStyle(PressableStyle())
                     .accessibilityIdentifier("paper-\(paper.id)")
                 }
             }
             .padding(36)
-            .background(RoundedRectangle(cornerRadius: 40).fill(Color.white))
+            .cartoonPanel(radius: 28)
             .transition(.scale(scale: 0.7).combined(with: .opacity))
         }
     }
