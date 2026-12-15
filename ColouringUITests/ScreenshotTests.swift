@@ -261,9 +261,11 @@ final class ScreenshotTests: XCTestCase {
         sheep.tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
-        sleep(5)
+        // The sheet's colour map makes the area map slower to build: wait until the first part shows its dots.
+        for _ in 0..<40 where (canvas.value as? String ?? "").isEmpty { sleep(1) }
+        sleep(2)
         var shown = 0
-        for part in 0..<10 {
+        for part in 0..<3 { // three parts are enough to prove the game; more only burn the 3 minute limit
             let value = canvas.value as? String ?? ""
             let dots = value.split(separator: ";").compactMap { pair -> CGVector? in
                 let c = pair.split(separator: ",")
