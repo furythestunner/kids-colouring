@@ -6,10 +6,25 @@ import AVFoundation
 enum Sound: String {
     case tap, colour, undo, fill, erase, clear, twinkle, sticker, pop, fanfare
 
-    /// The speaker button on the drawing screen: mutes effects, music and the drawing voice ("audio.muted").
-    static var muted: Bool { UserDefaults.standard.bool(forKey: "audio.muted") }
+    /// The Hang panel on the drawing screen has two switches: effects (with the drawing voice) and music.
+    /// Kept in "audio.effectsMuted" and "audio.musicMuted". The old single switch ("audio.muted") is copied to both once.
+    static var effectsMuted: Bool { migrate(); return UserDefaults.standard.bool(forKey: "audio.effectsMuted") }
+    static var musicMuted: Bool { migrate(); return UserDefaults.standard.bool(forKey: "audio.musicMuted") }
+    /// Kept for the code that asks about the effects and the voice.
+    static var muted: Bool { effectsMuted }
 
-    static var isOn: Bool { !muted && (UserDefaults.standard.object(forKey: "sound.on") as? Bool ?? true) }
+    static func setEffectsMuted(_ on: Bool) { UserDefaults.standard.set(on, forKey: "audio.effectsMuted") }
+    static func setMusicMuted(_ on: Bool) { UserDefaults.standard.set(on, forKey: "audio.musicMuted") }
+
+    private static func migrate() {
+        let d = UserDefaults.standard
+        guard let old = d.object(forKey: "audio.muted") as? Bool else { return }
+        d.set(old, forKey: "audio.effectsMuted")
+        d.set(old, forKey: "audio.musicMuted")
+        d.removeObject(forKey: "audio.muted")
+    }
+
+    static var isOn: Bool { !effectsMuted && (UserDefaults.standard.object(forKey: "sound.on") as? Bool ?? true) }
 
     func play() { SoundBank.shared.play(rawValue) }
 

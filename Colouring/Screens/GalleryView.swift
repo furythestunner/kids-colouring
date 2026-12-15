@@ -52,7 +52,7 @@ struct GalleryView: View {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 24) {
                         ForEach(Array(store.artworks.enumerated()), id: \.element.id) { index, art in
-                            Button { tapped(art.id) } label: {
+                            Button { Sound.tap.play(); tapped(art.id) } label: {
                                 ThumbView(url: store.thumbURL(art.id), version: art.updated)
                                     .aspectRatio(4 / 3, contentMode: .fit)
                                     .card()
@@ -109,7 +109,7 @@ struct PillButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button { Sound.tap.play(); action() } label: {
             HStack(spacing: 8) {
                 Image(systemName: symbol)
                 Text(text)
