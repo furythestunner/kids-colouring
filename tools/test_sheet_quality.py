@@ -1,6 +1,6 @@
 """Quick self-test for sheet_quality.py: a made-up sheet with known faults.
 
-Run: uv run --with pillow --with numpy --with scipy python -I tools/test_sheet_quality.py
+Run: uv run --with pillow --with numpy --with scipy --with scikit-image python -I tools/test_sheet_quality.py
 """
 import json
 import sys
@@ -144,8 +144,39 @@ def test_eyes_white():
     print("OK: eye test passed")
 
 
+def test_bridge_and_thin():
+    """A 16 px gap in a line is bridged (inside no longer joins outside); a small eye and its thin brow are untouched."""
+    ink = Image.new("L", (600, 600), 0)
+    d = ImageDraw.Draw(ink)
+    d.line([100, 100, 292, 100], fill=255, width=6)              # top edge, gap from 292 to 308
+    d.line([308, 100, 500, 100], fill=255, width=6)
+    d.rectangle([100, 100, 500, 500], outline=255, width=6)
+    d.rectangle([292, 95, 308, 108], fill=0)                      # the gap (rectangle outline drew over it)
+    d.ellipse([200, 250, 232, 282], outline=255, width=3)         # eye
+    d.ellipse([210, 260, 222, 272], fill=255)                     # pupil
+    d.line([190, 235, 245, 235], fill=255, width=1)               # thin brow just above the eye
+    d.line([350, 350, 450, 350], fill=255, width=2)               # thin line away from any eye
+    a = np.array(ink) > 128
+    before = sq.big_regions(a, 2000)
+    added, n = sq.bridge_gaps(a, 1.0)
+    if added is None:
+        print("SKIP: bridge test (scikit-image missing)")
+        return
+    assert n >= 1, n
+    assert sq.big_regions(a | added, 2000) > before, "gap not closed"
+    assert not added[240:295, 195:240].any(), "bridge touched the eye"
+    b = a | added
+    thick, nthin = sq.thicken_thin(b, 1.0)
+    assert nthin > 0 and thick[345:355, 350:450].any(), "thin line not thickened"
+    assert not thick[243:295, 190:245].any(), "thin step touched the eye"
+    assert thick[230:240, 190:245].any(), "thin brow not thickened"
+    assert not (thick & b).any(), "only ink may be added"
+    print("OK: bridge and thin-line test passed")
+
+
 if __name__ == "__main__":
     main()
     test_cut_edges()
     test_colours_and_bar()
     test_eyes_white()
+    test_bridge_and_thin()
