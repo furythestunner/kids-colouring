@@ -48,11 +48,7 @@ struct RootView: View {
                     case .modeHome(let mode):
                         ModeFoldersView(mode: mode)
                     case .folder(let group, let mode):
-                        if group == .characters {
-                            ThemeFoldersView(family: nil, mode: mode)
-                        } else {
-                            SheetGridView(group: group, mode: mode)
-                        }
+                        ThemeFoldersView(group: group, family: nil, mode: mode)
                     case .family(let name, let mode):
                         ThemeFoldersView(family: name, mode: mode)
                     case .theme(let id, let mode):
@@ -85,5 +81,21 @@ struct RootView: View {
                     }
                 }
         }
+        // Home: jumps straight to the main menu from deep screens, left of the Back button (top right).
+        // The drawing screen has its own Home button in its function column.
+        .overlay(alignment: .topTrailing) {
+            if router.path.count >= 2, !showsOwnHome {
+                RoundIconButton(symbol: "house.fill") { Speech.stop(); router.home() }
+                    .accessibilityIdentifier("home")
+                    .padding(.trailing, 28 + 72 + 16)
+                    .padding(.top, 20)
+                    .transition(.opacity)
+            }
+        }
+    }
+
+    private var showsOwnHome: Bool {
+        if case .colouring = router.path.last { return true }
+        return false
     }
 }

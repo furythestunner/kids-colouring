@@ -66,9 +66,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   voice reads the word, the child taps the first letter, then the party.
 - Home screen: the game cards, then two folders: Rajzolás (blank paper, mirror drawing, scratch picture, finished
   drawings) and Feladatok (numbers, letters, pixel). Each card has a small title. A game card opens "Egyszerű rajzok"
-  (all simple-pictures sheets in one list) and "Mesehősök" (a "Disney" folder (Hercegnők, Jégvarázs) and one folder per
+  (one folder per topic: Háziállatok, Vadállatok, Mozaik; a topic folder opens its own sheets) and "Mesehősök" (a "Disney" folder (Hercegnők, Jégvarázs) and one folder per
   other theme (Bluey); a theme folder opens its own sheets). Folders with no sheet for the game are hidden. The brand
-  comes from theme.json "family" or a built-in list. Files: `HomeView`, `ModeFoldersView` (in `ThemeFoldersView.swift`),
+  comes from theme.json "family" or a built-in list. Cover rule (Balázs, 2026-12-15): a folder shows its most
+  recognisable character. `Theme.coverSheets` names the cover sheet per theme (Jégvarázs: Elsa; Hercegnők: Belle; Bluey), `Theme.brandCoverTheme` the theme whose cover the Disney folder (and Mesehősök) shows. Files: `HomeView`, `ModeFoldersView` (in `ThemeFoldersView.swift`),
   `SheetGridView`, `Router`.
 - Learning: trace digits 0 to 9 and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
 
@@ -119,7 +120,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 ## Themes
 - About 20 sheets per theme. First: Elsa, Cars, Bluey, Paw Patrol, Winnie the Pooh, Mickey & Minnie,
   Disney Princesses, Toy Story, Lion King.
-- Two themes of original line art are built in, Háziállatok (20 sheets) and Vadállatok (17), made with FLUX (`tools/gen_sheets.py --backend cloudflare`, 2026-12-14); they replace the old starter sheets (works offline on first open). They have no colour map yet. Six more built-in themes are planned (ids viz, jarmu, gyumi, otthon, kert, mese; never the retired ids below), two a day because of the free daily limit. Character sheets: the
+- Four themes of original line art are built in, Háziállatok (20 sheets), Vadállatok (17), Tenger (15) and Járművek (22), made with FLUX (`tools/gen_sheets.py --backend cloudflare`, 2026-12-14); they replace the old starter sheets (works offline on first open). They have no colour map yet. Four more built-in themes are planned (ids gyumi, otthon, kert, mese; never the retired ids below), two a day because of the free daily limit. Character sheets: the
   user downloads them into inbox/<theme>/, tools/make_theme.py cleans them. Themes live in a private repo; the app downloads new
   themes itself on Wi-Fi.
 - Colour maps: tools/colour_map.py finds the same areas as the app on each sheet (`areas`, a numbered picture)
@@ -163,3 +164,4 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 5. Theme download, the other 8 themes, sounds, save to Photos, parent lock.
 
 - Colour panel: 24 big swatches (76 px cells) and, under them, a gradient square (hue left to right, white at the top, black at the bottom) for any colour. The Szín button is pinned to the bottom-left corner of the landscape tool column; the tools stay at the top.
+- Home button (house icon): on every screen two or more levels deep it sits left of the Back button (top right) and jumps straight to the main menu. The drawing screen has it in the function column under Back. Not on the main menu.

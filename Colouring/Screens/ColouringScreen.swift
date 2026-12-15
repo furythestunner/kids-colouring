@@ -247,6 +247,7 @@ struct ColouringBoard: View {
     private var topBar: some View {
         HStack(alignment: .top, spacing: 14) {
             backButton
+            homeButton
             speakerButton
             Spacer(minLength: 0)
             if !controller.numbersActive {
@@ -317,6 +318,12 @@ struct ColouringBoard: View {
 
     // MARK: Function buttons
 
+    /// Straight to the main menu, without stepping back through the folders.
+    private var homeButton: some View {
+        RoundIconButton(symbol: "house.fill", size: 60) { controller.saveNow(); router.home() }
+            .accessibilityIdentifier("home")
+    }
+
     private var backButton: some View {
         FnButton(glyph: "fn_back", fill: Cartoon.back, label: "Vissza", id: "back") { router.back() }
     }
@@ -381,6 +388,7 @@ struct ColouringBoard: View {
     private var rightRail: some View {
         VStack(spacing: 14) {
             backButton
+            homeButton
             speakerButton
             if !controller.numbersActive {
                 VStack(spacing: 14) {
