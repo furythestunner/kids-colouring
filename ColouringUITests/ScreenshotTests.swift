@@ -335,6 +335,37 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// Learning: trace the digit 3 and count 3 things, trace the letter A.
+    /// "Mennyi van?": tap every thing, then a wrong and the right number; a new round starts.
+    func testCountGame() {
+        openMenu("menu-tasks")
+        let card = app.buttons["count-game"]
+        scrollTo(card, in: app)
+        card.tap()
+        XCTAssertTrue(app.buttons["count-0"].waitForExistence(timeout: 5), "no things to count")
+        shot("70-count-game-start")
+        var total = 0
+        while app.buttons["count-\(total)"].exists { total += 1 }
+        let screen = app.windows.firstMatch.frame
+        for id in ["count-0", "back"] {
+            let f = app.buttons[id].firstMatch.frame
+            XCTAssertTrue(screen.insetBy(dx: 4, dy: 4).contains(f), "\(id) is off the screen: \(f)")
+        }
+        for i in 0..<total {
+            app.buttons["count-\(i)"].tap()
+            pause(0.4)
+        }
+        shot("71-count-game-pick")
+        let wrong = (1...10).first { $0 != total && app.buttons["count-pick-\($0)"].exists }
+        if let wrong { app.buttons["count-pick-\(wrong)"].tap(); pause(0.3) }
+        XCTAssertTrue(app.buttons["count-pick-\(total)"].exists, "right number missing")
+        app.buttons["count-pick-\(total)"].tap()
+        sleep(1)
+        shot("72-count-game-party")
+        sleep(6)
+        XCTAssertTrue(app.buttons["count-0"].waitForExistence(timeout: 5), "no next round")
+        app.buttons["back"].firstMatch.tap()
+    }
+
     func testLearning() {
         openMenu("menu-tasks")
         shot("50-tasks-menu")
