@@ -104,7 +104,7 @@ struct ColouringBoard: View {
                 if portrait {
                     colourPanel
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: leftHanded ? .bottomTrailing : .bottomLeading)
-                        .padding(.bottom, 130)
+                        .padding(.bottom, 135)
                         .padding(.horizontal, 20)
                 } else {
                     colourPanel
@@ -120,7 +120,7 @@ struct ColouringBoard: View {
                 if portrait {
                     stickerPanel
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                        .padding(.bottom, 230)
+                        .padding(.bottom, 340)
                 } else {
                     stickerPanel
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: toolSide)
@@ -196,12 +196,12 @@ struct ColouringBoard: View {
         .animation(.easeInOut(duration: 0.4), value: hideTools)
     }
 
-    /// The portrait tool strip: 6 x 2, no labels. Colour by number and the dot games hide the tools; the
+    /// The portrait tool strip: 6 x 2. Colour by number and the dot games hide the tools; the
     /// numbers take their place.
     private var toolStrip: some View {
         ZStack {
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(66), spacing: 10), count: 6), spacing: 12) {
-                ForEach(toolList) { tool in toolButton(tool, label: false) }
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(90), spacing: 10), count: 6), spacing: 10) {
+                ForEach(toolList) { tool in toolButton(tool) }
             }
             .opacity(hideTools ? 0 : 1)
             .allowsHitTesting(!hideTools)
@@ -211,7 +211,7 @@ struct ColouringBoard: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 160)
+        .frame(height: 205)
         .animation(.easeInOut(duration: 0.4), value: hideTools)
     }
 
