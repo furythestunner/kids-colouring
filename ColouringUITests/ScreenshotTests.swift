@@ -265,7 +265,7 @@ final class ScreenshotTests: XCTestCase {
         for _ in 0..<40 where (canvas.value as? String ?? "").isEmpty { sleep(1) }
         sleep(2)
         var shown = 0
-        for part in 0..<10 {
+        for part in 0..<3 { // three parts are enough to prove the game; more only burn the 3 minute limit
             let value = canvas.value as? String ?? ""
             let dots = value.split(separator: ";").compactMap { pair -> CGVector? in
                 let c = pair.split(separator: ",")
