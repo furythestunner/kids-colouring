@@ -76,14 +76,12 @@ struct ThemeFoldersView: View {
         case .brand(let name, let first):
             FolderCard(title: name, tint: tint, id: entry.id,
                        action: { router.go(.family(name, mode)) }) {
-                ThumbView(url: first.url(for: first.cover), onColour: true)
-                    .padding(6)
+                ThumbView(url: first.url(for: first.cover))
             }
         case .theme(let theme):
             FolderCard(title: theme.name, tint: tint, id: entry.id,
                        action: { router.go(.theme(theme.id, mode)) }) {
-                ThumbView(url: theme.url(for: theme.cover), onColour: true)
-                    .padding(6)
+                ThumbView(url: theme.url(for: theme.cover))
             }
         }
     }
@@ -139,8 +137,7 @@ struct ModeFoldersView: View {
         if let first = library.themes.first(where: { $0.group == group && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }) {
             FolderCard(title: title, tint: tint, id: "folder-\(group.rawValue)",
                        action: { router.go(.folder(group, mode)) }) {
-                ThumbView(url: first.url(for: first.cover), onColour: true)
-                    .padding(6)
+                ThumbView(url: first.url(for: first.cover))
             }
         }
     }
