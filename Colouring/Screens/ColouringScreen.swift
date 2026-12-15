@@ -411,7 +411,7 @@ struct ColouringBoard: View {
                 Button { controller.pickColour(i) } label: {
                     Circle()
                         .fill(Palette.colors[i])
-                        .frame(width: 40, height: 40)
+                        .frame(width: 44, height: 44)
                         .overlay(Circle().strokeBorder(Color.white, lineWidth: 3))
                         .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: picked ? 3 : 2.5).padding(-2.5))
                         .background(Circle().fill(Cartoon.selected).padding(picked ? -7 : 0).opacity(picked ? 1 : 0))

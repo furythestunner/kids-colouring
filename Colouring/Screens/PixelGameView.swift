@@ -16,6 +16,7 @@ struct PixelListView: View {
             }
             .padding(.horizontal, 28)
             .padding(.top, 20)
+            .padding(.bottom, 14) // the list starts below the buttons, not under them
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
