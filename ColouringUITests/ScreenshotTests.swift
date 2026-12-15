@@ -366,6 +366,44 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["back"].firstMatch.tap()
     }
 
+    /// Matching game: a wrong pair shakes, a right pair joins; three pairs start the next round.
+    func testPairsGame() {
+        openMenu("menu-tasks")
+        let card = app.buttons["pairs-game"]
+        scrollTo(card, in: app)
+        card.tap()
+        let first = app.descendants(matching: .any)["pairs-L-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "no matching cards")
+        shot("90-pairs-start")
+        func el(_ side: String, _ i: Int) -> XCUIElement { app.descendants(matching: .any)["pairs-\(side)-\(i)"] }
+        let screen = app.windows.firstMatch.frame
+        for id in ["pairs-L-0", "pairs-R-2", "back"] {
+            let f = app.descendants(matching: .any)[id].firstMatch.frame
+            XCTAssertTrue(screen.insetBy(dx: 4, dy: 4).contains(f), "\(id) is off the screen: \(f)")
+        }
+        // The back button sits top right.
+        XCTAssertGreaterThan(app.buttons["back"].firstMatch.frame.midX, screen.midX, "back must be on the right")
+        // Find the right partner of left card 0 by trying (a wrong try only shakes).
+        var matched = 0
+        for l in 0..<3 {
+            for r in 0..<3 where el("L", l).value as? String == "open" && el("R", r).value as? String == "open" {
+                el("L", l).tap()
+                el("R", r).tap()
+                pause(0.5)
+                if l == 0 && matched == 0 { shot("91-pairs-after-try") }
+                if el("L", l).value as? String == "done" { matched += 1; break }
+            }
+        }
+        XCTAssertEqual(matched, 3, "all three pairs must be found by trying")
+        shot("92-pairs-all-joined")
+        // The next round comes by itself.
+        let deadline = Date().addingTimeInterval(10)
+        while el("L", 0).value as? String == "done" && Date() < deadline { pause(0.5) }
+        XCTAssertEqual(el("L", 0).value as? String, "open", "no next round")
+        shot("93-pairs-next")
+        app.buttons["back"].firstMatch.tap()
+    }
+
     func testLearning() {
         openMenu("menu-tasks")
         shot("50-tasks-menu")

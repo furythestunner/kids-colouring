@@ -74,6 +74,8 @@ struct RootView: View {
                             .id(text) // "next" builds a fresh screen
                     case .countGame:
                         CountGameView()
+                    case .pairs:
+                        ParosView()
                     case .scratch:
                         ScratchView()
                     case .letterHunt:

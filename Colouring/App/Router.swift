@@ -28,6 +28,8 @@ enum Route: Hashable {
     case letterHunt
     /// The "Mennyi van?" counting game.
     case countGame
+    /// The matching game (Párosító): number and dots, letter and picture.
+    case pairs
     /// The mirror drawing menu: X2, X4 and X6 cards that open white paper with that mirror on.
     case mirrorMenu
 }

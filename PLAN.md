@@ -79,6 +79,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   stay inside a narrow portrait iPad.
 - "Mennyi van?" (Feladatok folder, `CountGameView`): 1 to 10 things (random emoji); the child taps each, the voice counts
   (1, 2, 3...), then three big number buttons appear. A wrong number only wiggles; the right one starts a party, then a new round.
+- Matching game "Párosító" (Feladatok folder, `Screens/ParosView.swift`, 2026-12-15): three cards left, three right. The child drags a line
+  from one card to its pair, or taps one and then the other. A number goes with that many dots (1 to 10); a letter goes with a picture
+  that starts with it (A, alma). A wrong pair only shakes; a right pair keeps a coloured line and the voice says the number or the letter and word.
+  All three joined: fanfare, then a new round (the two kinds alternate). Stuck for 10 s: one card hops. No score, no timer, no penalty. Back button top right.
 - No sticker book (removed 2026-12-14: no unlock progress). Finished digits and letters keep a tick in their list.
 - Blank paper: white, black, blue, pink or yellow paper for free drawing. Scratch picture: rub off a night
   sky with a thin scratch (it takes a while) to find a character sheet (Disney, Bluey etc.; simple sheets
