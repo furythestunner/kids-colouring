@@ -6,6 +6,9 @@ import UIKit
 final class ColouringController: ObservableObject {
     @Published var tool: Tool = .crayon { didSet { toolChanged() } }
     @Published private(set) var colourIndex: Int = 0
+    /// A colour picked on the gradient (nil: the swatch `colourIndex` is in use). `customPoint` is where, 0...1 each way.
+    @Published private(set) var customColour: UIColor?
+    @Published private(set) var customPoint: CGPoint?
     @Published var showColours = false
     @Published var showStickers = false
     @Published private(set) var sticker: String = Stickers.all[0]
@@ -48,8 +51,12 @@ final class ColouringController: ObservableObject {
 
     var colour: Color {
         if numbersActive, numberColours.indices.contains(numberPick - 1) { return numberColours[numberPick - 1] }
+        if let customColour { return Color(uiColor: customColour) }
         return Palette.colors[colourIndex]
     }
+
+    /// The colour the canvas draws with when no number is active.
+    private var currentUIColor: UIColor { customColour ?? Palette.uiColors[colourIndex] }
     private var wordShown = false
 
     init?(ref: ColouringRef, library: ThemeLibrary, store: ArtworkStore) {
@@ -185,7 +192,7 @@ final class ColouringController: ObservableObject {
     /// All numbered areas are coloured: back to the normal colours and tools.
     private func numbersFinished() {
         numbersActive = false
-        canvas.color = Palette.uiColors[colourIndex]
+        canvas.color = currentUIColor
     }
 
     func nextBrushSize() {
@@ -203,9 +210,27 @@ final class ColouringController: ObservableObject {
         Sound.colour.play()
         Speech.cue(Palette.names[index])
         colourIndex = index
+        customColour = nil
+        customPoint = nil
         canvas.color = Palette.uiColors[index]
         showColours = false
         if !tool.usesColour { tool = lastColourTool }
+    }
+
+    /// A colour from the gradient square: x is the hue, y goes from white over the pure colour to black.
+    /// `final` is true when the finger lifts: then the panel closes.
+    func pickGradient(x: CGFloat, y: CGFloat, final: Bool) {
+        let px = min(max(x, 0), 1), py = min(max(y, 0), 1)
+        let sat = min(1, py * 2), bri = min(1, 2 - py * 2)
+        let c = UIColor(hue: px, saturation: sat, brightness: bri, alpha: 1)
+        if customColour == nil { Sound.colour.play() }
+        customColour = c
+        customPoint = CGPoint(x: px, y: py)
+        if !numbersActive { canvas.color = c }
+        if final {
+            showColours = false
+            if !tool.usesColour { tool = lastColourTool }
+        }
     }
 
     func pickSticker(_ emoji: String) {
