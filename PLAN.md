@@ -41,8 +41,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).
   Mirror drawing menu (Tükörrajz folder in the drawing group): X2, X4 and X6 cards with an example picture each;
   a card opens white paper with that mirror already on.
-- Voice (iPad's Hungarian voice, parent switch): says each dot's number, counts all dots again at the end
-  (up to 15), colour names, pixel marks, numbers, letters and words. While drawing it never cuts a number
+- Voice (iPad's Hungarian voice, parent switch): colour names, pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; a speaker button under "back" mutes
   music, sound effects and the drawing voice all at once (remembered). Stuck for 12 s: the next dot or number hops once, silently.
 - Background music: 5 original songs of about 2 minutes (tools/make_music.py: 8-bar sections A A B A B' A with a
