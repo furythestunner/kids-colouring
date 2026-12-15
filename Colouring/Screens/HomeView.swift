@@ -88,6 +88,10 @@ struct HomeView: View {
                         HStack(spacing: 6) { Text("🍎"); Text("🍎"); Text("🍎") }
                             .font(.system(size: 54))
                     }
+                    folder(title: "Párosító", tint: Color(red: 0.86, green: 0.80, blue: 0.98), id: "pairs-game",
+                           action: { router.go(.pairs) }) {
+                        pairsCover
+                    }
                     folder(title: "Pixel", tint: Color(red: 0.70, green: 0.90, blue: 0.75), id: "pixel",
                            action: { router.go(.pixelList) }) {
                         if let cover = PixelLibrary.all.first(where: { $0.id == "fox" }) ?? PixelLibrary.all.first {
@@ -162,6 +166,22 @@ struct HomeView: View {
                     .font(.system(size: 76, weight: .heavy, design: .rounded))
                     .foregroundStyle(LearnKind.tint(i))
                     .rotationEffect(.degrees(i % 2 == 0 ? -6 : 6))
+            }
+        }
+        .shadow(color: .white, radius: 2)
+    }
+
+    /// A digit, a line and its dots.
+    private var pairsCover: some View {
+        HStack(spacing: 8) {
+            Text("3")
+                .font(.system(size: 70, weight: .heavy, design: .rounded))
+                .foregroundStyle(LearnKind.tint(1))
+            Capsule().fill(Color.black.opacity(0.55)).frame(width: 34, height: 8)
+            HStack(spacing: 5) {
+                ForEach(0..<3, id: \.self) { _ in
+                    Circle().fill(LearnKind.tint(3)).frame(width: 22, height: 22)
+                }
             }
         }
         .shadow(color: .white, radius: 2)
