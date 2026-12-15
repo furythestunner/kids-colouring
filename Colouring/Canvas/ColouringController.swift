@@ -189,10 +189,16 @@ final class ColouringController: ObservableObject {
         if canvas.numberColors.indices.contains(numberPick - 1) { canvas.color = canvas.numberColors[numberPick - 1] }
     }
 
-    /// All numbered areas are coloured: back to the normal colours and tools.
+    /// All numbered areas are coloured: the picture is done. No painting on top; after the burst the normal finish
+    /// (word card or party, then the picture closes) runs, as after the green "done" button.
     private func numbersFinished() {
-        numbersActive = false
-        canvas.color = currentUIColor
+        canvas.isUserInteractionEnabled = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            guard let self else { return }
+            self.numbersActive = false
+            self.canvas.color = self.currentUIColor
+            self.finish()
+        }
     }
 
     func nextBrushSize() {
