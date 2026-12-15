@@ -48,11 +48,7 @@ struct RootView: View {
                     case .modeHome(let mode):
                         ModeFoldersView(mode: mode)
                     case .folder(let group, let mode):
-                        if group == .characters {
-                            ThemeFoldersView(family: nil, mode: mode)
-                        } else {
-                            SheetGridView(group: group, mode: mode)
-                        }
+                        ThemeFoldersView(group: group, family: nil, mode: mode)
                     case .family(let name, let mode):
                         ThemeFoldersView(family: name, mode: mode)
                     case .theme(let id, let mode):

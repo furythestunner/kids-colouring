@@ -1,16 +1,21 @@
 import SwiftUI
 
-/// Folders inside the characters folder. `family == nil`: one folder per brand (e.g. "Disney") and one per
+/// Folders inside a home folder. Characters, `family == nil`: one folder per brand (e.g. "Disney") and one per
 /// character theme without a brand. `family != nil`: one folder per character theme of that brand.
+/// Simple drawings (`group == .basic`): one folder per topic (Háziállatok, Vadállatok, ...).
 /// Each folder has a small title under it, like the home folders.
+/// The cover of a folder is the most recognisable character of it (`Theme.coverSheets`).
 struct ThemeFoldersView: View {
+    var group: ThemeGroup = .characters
     let family: String?
     /// The game picked on the home screen; folders without a sheet for it are hidden.
     let mode: GameMode
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var router: Router
 
-    private let tint = Color(red: 0.82, green: 0.72, blue: 1.0)
+    private var tint: Color {
+        group == .basic ? Color(red: 1.0, green: 0.80, blue: 0.55) : Color(red: 0.82, green: 0.72, blue: 1.0)
+    }
     private let columns = [GridItem(.adaptive(minimum: 260), spacing: 36)]
 
     private enum Entry: Identifiable {
@@ -25,9 +30,9 @@ struct ThemeFoldersView: View {
         }
     }
 
-    /// Character themes, in library order.
+    /// The themes of this home folder, in library order.
     private var characterThemes: [Theme] {
-        library.themes.filter { $0.group == .characters && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }
+        library.themes.filter { $0.group == group && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }
     }
 
     /// The folders to show, in the library order of each folder's first theme.
@@ -76,12 +81,15 @@ struct ThemeFoldersView: View {
         case .brand(let name, let first):
             FolderCard(title: name, tint: tint, id: entry.id,
                        action: { router.go(.family(name, mode)) }) {
-                ThumbView(url: first.url(for: first.cover))
+                let coverTheme = Theme.brandCoverTheme[name].flatMap { id in
+                    library.themes.first { $0.id == id && $0.family == name }
+                } ?? first
+                ThumbView(url: coverTheme.url(for: coverTheme.coverFile))
             }
         case .theme(let theme):
             FolderCard(title: theme.name, tint: tint, id: entry.id,
                        action: { router.go(.theme(theme.id, mode)) }) {
-                ThumbView(url: theme.url(for: theme.cover))
+                ThumbView(url: theme.url(for: theme.coverFile))
             }
         }
     }
@@ -131,13 +139,16 @@ struct ModeFoldersView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    /// A folder of themes; hidden when no theme in the group has a sheet for this game. The cover is the first theme's cover.
+    /// A folder of themes; hidden when no theme in the group has a sheet for this game. The cover is the first theme's cover
+/// (Mesehősök: the Disney brand cover, see `Theme.brandCoverTheme`).
     @ViewBuilder
     private func folder(_ group: ThemeGroup, title: String, tint: Color) -> some View {
-        if let first = library.themes.first(where: { $0.group == group && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }) {
+        let shown = library.themes.filter { $0.group == group && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }
+        let preferred = Theme.brandCoverTheme.values.compactMap { id in shown.first { $0.id == id } }.first
+        if let first = preferred ?? shown.first {
             FolderCard(title: title, tint: tint, id: "folder-\(group.rawValue)",
                        action: { router.go(.folder(group, mode)) }) {
-                ThumbView(url: first.url(for: first.cover))
+                ThumbView(url: first.url(for: first.coverFile))
             }
         }
     }

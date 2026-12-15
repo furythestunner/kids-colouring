@@ -63,6 +63,23 @@ struct Theme: Identifiable, Hashable {
         manifest.family ?? builtInFamilies[manifest.id]
     }
 
+    /// The cover of each theme folder: the most recognisable character of the theme (Balázs's rule, 2026-12-15).
+    /// Sheet id per theme id; a theme not listed here uses the `cover` of its theme.json.
+    static let coverSheets: [String: String] = [
+        "jegvarazs": "jegvarazs-08",  // Elsa
+        "hercegnok": "hercegnok-02",  // Belle
+        "bluey": "bluey-04",          // Bluey
+    ]
+
+    /// The brand folders show the cover of one theme: the most recognisable theme of the brand.
+    static let brandCoverTheme: [String: String] = ["Disney": "jegvarazs"]
+
+    /// The cover picture file of this theme (a thumb).
+    var coverFile: String {
+        if let sheetID = Self.coverSheets[id], let sheet = sheet(id: sheetID) { return sheet.thumb }
+        return cover
+    }
+
     func url(for file: String) -> URL { folder.appendingPathComponent(file) }
     func sheet(id: String) -> SheetInfo? { sheets.first { $0.id == id } }
 }
