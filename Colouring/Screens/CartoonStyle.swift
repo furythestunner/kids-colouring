@@ -156,7 +156,7 @@ extension View {
         return self
             .background(
                 ZStack {
-                    shape.fill(Cartoon.ink).offset(x: 7, y: 7)
+                    shape.fill(Cartoon.ink).offset(x: 8, y: 8)
                     shape.fill(Color.white)
                     shape.strokeBorder(Cartoon.ink, lineWidth: 3)
                 }

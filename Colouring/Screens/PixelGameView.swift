@@ -439,7 +439,7 @@ private struct PixelBoard: View {
 
     private var clearCheck: some View {
         ZStack {
-            Color.black.opacity(0.3)
+            Cartoon.ink.opacity(0.42)
                 .ignoresSafeArea()
                 .onTapGesture { askClear = false }
             HStack(spacing: 40) {
@@ -448,7 +448,7 @@ private struct PixelBoard: View {
                     .accessibilityIdentifier("pixel-clear-yes")
             }
             .padding(36)
-            .background(RoundedRectangle(cornerRadius: 40).fill(Color.white))
+            .cartoonPanel(radius: 28)
             .transition(.scale(scale: 0.7).combined(with: .opacity))
         }
     }
