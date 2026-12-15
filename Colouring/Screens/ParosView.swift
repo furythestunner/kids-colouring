@@ -233,7 +233,8 @@ struct ParosView: View {
     private func dots(_ n: Int, _ card: CGSize) -> some View {
         let perRow = 5
         let rows = n > perRow ? 2 : 1
-        let d = min(card.width / 5.8, card.height / (rows == 2 ? 2.7 : 2.0))
+        // Five dots and four gaps are 6.2 dots wide: keep them inside the card with padding (corners are round).
+        let d = min(card.width * 0.78 / 6.2, card.height * 0.66 / (rows == 2 ? 2.3 : 1.0))
         let first = min(n, perRow)
         return VStack(spacing: d * 0.3) {
             HStack(spacing: d * 0.3) { ForEach(0..<first, id: \.self) { _ in dot(d) } }

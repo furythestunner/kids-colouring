@@ -8,8 +8,8 @@ import UIKit
 struct LetterHuntView: View {
     @EnvironmentObject private var router: Router
 
-    /// Plain letters only (no accents, no digraphs, no Q, W, X, Y), so a 3 to 5 year old sees clear differences.
-    static let pool: [String] = "ABCDEFGHIJKLMNOPRSTUVZ".map { String($0) }
+    /// Every single-sign letter of the alphabet, accents included (no digraphs: they would not fit a hiding place).
+    static let pool: [String] = Alphabet.all.map(\.text).filter { $0.count == 1 }
 
     /// One hiding place: where it sits (0...1 of the scene), what it looks like, and its size and tilt.
     struct Spot: Hashable {
