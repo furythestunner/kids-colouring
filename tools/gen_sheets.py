@@ -4,8 +4,9 @@ The key is read from the environment variable GEMINI_API_KEY. It is never writte
 In a cloud session whose environment holds a network secret for generativelanguage.googleapis.com, the proxy adds the
 key by itself: leave GEMINI_API_KEY unset and the tool sends no key.
 
-Backend: --backend gemini (default; the free tier has no image quota, billing is needed) or --backend cloudflare
-(Workers AI, free; needs CLOUDFLARE_ACCOUNT_ID, and the token as a network secret or CLOUDFLARE_API_TOKEN).
+Backend: --backend gemini (default; the free tier has no image quota, billing is needed), --backend cloudflare
+(Workers AI, free; needs CLOUDFLARE_ACCOUNT_ID, and the token as a network secret or CLOUDFLARE_API_TOKEN) or
+--backend local (FLUX schnell on the PC with stable-diffusion.cpp: free, no daily limit; see generate_local).
 
 Run (one theme):
   uv run --with pillow --with pymupdf --with numpy --with scipy python -I tools/gen_sheets.py \
@@ -127,6 +128,32 @@ def generate(idea: str, shape: str, model: str, key: str) -> Image.Image:
     raise RuntimeError(f"Gemini failed for '{idea}': {last}")
 
 
+LOCAL_FILES = {  # file names inside <sd dir>/models, as the spike on the PC used them (2026-12-15)
+    "diffusion": "flux1-schnell-Q4_K_S.gguf", "vae": "ae.safetensors",
+    "clip_l": "clip_l.safetensors", "t5xxl": "t5xxl_fp8_e4m3fn.safetensors"}
+
+
+def generate_local(idea: str, sd_dir: Path, size: int, threads: int) -> Image.Image:
+    """FLUX schnell on this PC with stable-diffusion.cpp (Vulkan, AMD or any GPU; no ROCm). Free, no daily limit.
+    <sd dir>/bin/sd-cli(.exe) and <sd dir>/models/ hold the program and the model files (LOCAL_FILES).
+    About 47 s a 768 px picture on an RX 9070 XT. It runs at below-normal priority so the PC stays usable."""
+    exe = next((p for p in (sd_dir / "bin" / "sd-cli.exe", sd_dir / "bin" / "sd-cli") if p.exists()), None)
+    if exe is None:
+        sys.exit(f"sd-cli not found in {sd_dir / 'bin'} (set --sd-dir or SD_DIR).")
+    models = sd_dir / "models"
+    out = sd_dir / "_last.png"
+    out.unlink(missing_ok=True)
+    cmd = [str(exe), "--diffusion-model", str(models / LOCAL_FILES["diffusion"]), "--vae", str(models / LOCAL_FILES["vae"]),
+           "--clip_l", str(models / LOCAL_FILES["clip_l"]), "--t5xxl", str(models / LOCAL_FILES["t5xxl"]),
+           "-p", CF_STYLE.format(idea=idea), "--cfg-scale", "1.0", "--sampling-method", "euler", "--steps", "4",
+           "-W", str(size), "-H", str(size), "-t", str(threads), "-o", str(out)]
+    flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0) if os.name == "nt" else 0
+    r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, creationflags=flags)
+    if r.returncode != 0 or not out.exists():
+        raise RuntimeError(f"sd-cli failed for '{idea}': exit {r.returncode} {r.stderr.strip()[-200:]}")
+    return Image.open(out).convert("RGB")
+
+
 def run_quality(work: Path, theme_id: str, name: str) -> list:
     out = work / "out"
     for sub in ("out", "report"):
@@ -145,12 +172,18 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--prompts", required=True, type=Path)
     ap.add_argument("--work", required=True, type=Path)
-    ap.add_argument("--backend", choices=("gemini", "cloudflare"), default="gemini")
+    ap.add_argument("--backend", choices=("gemini", "cloudflare", "local"), default="gemini")
     ap.add_argument("--model", default=None, help="default: gemini-2.5-flash-image or the Cloudflare FLUX model")
     ap.add_argument("--tries", type=int, default=3)
+    ap.add_argument("--sd-dir", type=Path, default=Path(os.environ.get("SD_DIR", "_sd-test")),
+                    help="local backend: folder with bin/ and models/ (default: env SD_DIR or _sd-test)")
+    ap.add_argument("--size", type=int, default=768, help="local backend: picture side in pixels")
+    ap.add_argument("--threads", type=int, default=6, help="local backend: CPU threads (fewer keeps the PC responsive)")
     args = ap.parse_args()
     key = api_key()
     model = args.model or (MODEL if args.backend == "gemini" else CF_MODEL)
+    if args.backend == "local":
+        model = "flux1-schnell-Q4_K_S (local)"
 
     ideas = []
     for line in args.prompts.read_text(encoding="utf-8").splitlines():
@@ -168,8 +201,12 @@ def main():
     for attempt in range(1, args.tries + 1):
         for i in todo:
             try:
-                img = (generate(*ideas[i], model, key) if args.backend == "gemini"
-                       else generate_cloudflare(ideas[i][0], model, key))
+                if args.backend == "gemini":
+                    img = generate(*ideas[i], model, key)
+                elif args.backend == "cloudflare":
+                    img = generate_cloudflare(ideas[i][0], model, key)
+                else:
+                    img = generate_local(ideas[i][0], args.sd_dir, args.size, args.threads)
                 img.save(inbox / f"{i + 1:02d}.png")
                 print(f"sheet {i + 1} try {attempt}: generated")
             except RuntimeError as e:

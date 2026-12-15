@@ -147,6 +147,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   sheet that needs a look is generated again (3 tries). No colour map yet and nothing is published (issue #44).
   `--backend cloudflare` uses the free Workers AI model FLUX schnell (env `CLOUDFLARE_ACCOUNT_ID` plus a token as network
   secret or `CLOUDFLARE_API_TOKEN`). Tested 2026-12-14: cat, elephant, fish, house are usable; butterflies come out busy.
+  `--backend local` runs FLUX schnell on Balázs's PC (stable-diffusion.cpp, Vulkan, below-normal priority; `--sd-dir`, `--size`, `--threads`): free, no daily limit, about 47 s per 768 px sheet on the RX 9070 XT (2026-12-15). Needs the files in `<sd dir>/bin` and `<sd dir>/models`; the program is for the PC only.
 
 ## Odd cases
 - Download fails: keep current themes, retry next open, no message to the child.
