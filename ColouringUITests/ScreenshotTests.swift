@@ -613,6 +613,38 @@ final class ScreenshotTests: XCTestCase {
         shot("70-scratch-done")
     }
 
+    /// Letter hunt: the asked letter hides twice; a wrong one wiggles, the right ones light up, the next letter comes.
+    func testLetterHunt() {
+        let card = app.buttons["letter-hunt"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "no letter hunt card")
+        scrollTo(card, in: app)
+        shot("80-hunt-card")
+        card.tap()
+        let target = app.descendants(matching: .any)["hunt-target"]
+        XCTAssertTrue(target.waitForExistence(timeout: 5), "no asked letter")
+        let first = target.label
+        shot("81-hunt-start")
+        func spots(_ value: String) -> [XCUIElement] {
+            (0..<11).map { app.descendants(matching: .any)["hunt-spot-\($0)"] }
+                .filter { $0.exists && ($0.value as? String) == value }
+        }
+        XCTAssertEqual(spots("target").count, 2, "the asked letter must hide twice")
+        spots("other").first?.tap()
+        pause(0.6)
+        shot("82-hunt-wrong")
+        spots("target")[0].tap()
+        pause(0.8)
+        shot("83-hunt-one-found")
+        spots("target")[1].tap()
+        pause(1.0)
+        shot("84-hunt-both-found")
+        // The next letter comes by itself.
+        let deadline = Date().addingTimeInterval(15)
+        while target.label == first && Date() < deadline { pause(0.5) }
+        XCTAssertNotEqual(target.label, first, "no next letter")
+        shot("85-hunt-next")
+    }
+
     /// Presses back until the home screen shows (its drawing folder card is there).
     private func goHome() {
         var tries = 0

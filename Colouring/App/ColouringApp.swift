@@ -74,6 +74,8 @@ struct RootView: View {
                         CountGameView()
                     case .scratch:
                         ScratchView()
+                    case .letterHunt:
+                        LetterHuntView()
                     case .mirrorMenu:
                         MirrorMenuView()
                     }

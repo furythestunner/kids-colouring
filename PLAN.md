@@ -89,6 +89,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   sheet into its closed areas, zooms to one part at a time (highest big part first, then its neighbours),
   and each part gets its own dots 1..n; the joined line follows the outline, so it curves.
 
+- Letter hunt (home card "Betűvadászat", 2026-12-15, `Screens/LetterHuntView.swift`): a meadow with balloons, clouds, flowers
+  and mushrooms; letters hide on 8 of 11 places. The voice asks "Keresd meg az A betűt!" (speaker button asks again; the big
+  letter shows on top). The asked letter hides twice; a right tap lights it up and the voice cheers, a wrong tap wiggles and the voice
+  says which letter it is. Both found: fanfare, next letter after a moment (random order, plain letters only). Stuck for 10 s: one
+  asked letter hops. No score, no timer, no penalty.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop
