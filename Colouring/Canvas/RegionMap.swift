@@ -208,7 +208,6 @@ final class RegionMap {
             if l != 0, hexOf[l] == nil { hexOf[l] = hex }
         }
         var size = [Int](repeating: 0, count: count + 1)
-        for l in labels where l != 0 { size[Int(l)] += 1 }
         let limit = n / sameColourShare
         var parent = Array(0...count)
         func root(_ a: Int) -> Int {
@@ -217,19 +216,32 @@ final class RegionMap {
             return a
         }
         var joined = false
-        func consider(_ p: Int32, _ q: Int32) {
-            guard p != q, p != 0, q != 0 else { return }
-            let a = Int(p), b = Int(q)
-            guard let ha = hexOf[a], let hb = hexOf[b], ha == hb, size[a] < limit, size[b] < limit else { return }
-            let ra = root(a), rb = root(b)
-            if ra != rb { parent[ra] = rb; joined = true }
-        }
-        for y in 0..<h {
-            let row = y * w
-            for x in 0..<w {
-                let l = labels[row + x]
-                if x + 1 < w { consider(l, labels[row + x + 1]) }
-                if y + 1 < h { consider(l, labels[row + w + x]) }
+        // Plain buffers and one cheap compare per pixel: the sheet has millions of pixels, and almost every
+        // neighbour pair is the same area (a debug build on the simulator made the old loop slow).
+        labels.withUnsafeBufferPointer { lab in
+            for i in 0..<n where lab[i] != 0 { size[Int(lab[i])] += 1 }
+            hexOf.withUnsafeBufferPointer { hex in
+                func consider(_ p: Int32, _ q: Int32) {
+                    let a = Int(p), b = Int(q)
+                    guard let ha = hex[a], let hb = hex[b], ha == hb, size[a] < limit, size[b] < limit else { return }
+                    let ra = root(a), rb = root(b)
+                    if ra != rb { parent[ra] = rb; joined = true }
+                }
+                for y in 0..<h {
+                    let row = y * w
+                    for x in 0..<w {
+                        let l = lab[row + x]
+                        if l == 0 { continue }
+                        if x + 1 < w {
+                            let r = lab[row + x + 1]
+                            if r != l, r != 0 { consider(l, r) }
+                        }
+                        if y + 1 < h {
+                            let d = lab[row + w + x]
+                            if d != l, d != 0 { consider(l, d) }
+                        }
+                    }
+                }
             }
         }
         guard joined else { return }
