@@ -20,15 +20,20 @@ pull request that adds or changes a feature updates its line in `PLAN.md`. `INST
   .ipa on every push to `main` that touches the app.
 - Install and updates: AltStore. `.github/workflows/release.yml` runs `tools/publish_release.py` after a green
   `main` build (full screenshot tour included) and publishes to furythestunner/kids-colouring-releases (the AltStore
-  source). Needs the secret `RELEASES_TOKEN` (INSTALL.md). A branch pull request builds and runs one smoke test; the
-  label `screens` runs the full tour.
+  source). Needs the secret `RELEASES_TOKEN` (INSTALL.md). A branch pull request builds and runs one smoke test.
+  The full tour runs on `main` only. Do not put the label `screens` on a pull request (4 macOS jobs; with 2 pull
+  requests they queue for up to 27 min, audit 2026-12-15). To see one UI change, run only its tests:
+  `gh workflow run build.yml --ref <branch> -f screens=true -f tests=<testName>`.
 - Themes: furythestunner/kids-colouring-themes (private), published by `tools/publish_themes.py`; the app downloads
-  them on Wi-Fi. `tools/make_theme.py` cleans downloaded sheets from `inbox/<theme>/`.
+  them on Wi-Fi. `tools/make_theme.py` cleans downloaded sheets from `inbox/<theme>/`. `publish_themes.py` refuses a
+  theme with a sheet that fails the flood-fill gate (`tools/sheet_floodcheck.py`).
 
 ## Before saying a change is done
 
-- A change to the app: run the build on the feature branch before merging
-  (`gh workflow run build.yml --ref <branch>`) and wait for it to pass.
+- A change to the app: the pull request's own build (smoke test) must pass before merging. Do not start a second
+  run of the same commit by hand.
+- A change to the sheet tools or to theme sheets: `tools/sheet_floodcheck.py` on every affected theme shows no
+  LEAK, and the CHECK pictures (`--out`) are looked at, before merging or publishing.
 - A change the child sees: say what Balázs should try on the iPad after the update, step by step.
 
 ## Hard rules
