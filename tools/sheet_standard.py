@@ -1,6 +1,6 @@
 """One command that makes a theme standard: fix, complete the colours, check again.
 
-  uv run --with pillow --with numpy --with scipy python -I tools/sheet_standard.py --theme <theme folder> --out <folder> [--titles] [--src <originals folder>]
+  uv run --with pillow --with numpy --with scipy python -I tools/sheet_standard.py --theme <theme folder> --out <folder> [--titles] [--drop <sheet id>] [--src <originals folder>]
 
 <folder>/compare-before/  with --src: the untouched theme against the originals; flagged sheets are put back to the original lines
 <folder>/before/   report of the untouched theme (tools/sheet_quality.py check)
@@ -38,6 +38,7 @@ def main():
     p.add_argument("--theme", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--titles", action="store_true")
+    p.add_argument("--drop", action="append", default=[], metavar="SHEET_ID", help="leave this sheet out of the finished theme (its id stays unused)")
     p.add_argument("--src", help="folder with the original PDFs or images: also checks the result against them (sheet_compare.py)")
     a = p.parse_args()
     out = Path(a.out)
@@ -49,6 +50,15 @@ def main():
         source = str(out / "restored" / tid)
     call("sheet_quality.py", "fix", "--theme", source, "--out", str(out / "step1"), *(["--titles"] if a.titles else []))
     call("sheet_colours.py", "--theme", str(out / "step1" / tid), "--out", str(out / "fixed"))
+    if a.drop:
+        tj = out / "fixed" / tid / "theme.json"
+        data = json.loads(tj.read_text(encoding="utf-8"))
+        for sh in [x for x in data["sheets"] if x["id"] in a.drop]:
+            for k in ("image", "thumb", "barrier"):
+                if sh.get(k):
+                    (out / "fixed" / tid / sh[k]).unlink(missing_ok=True)
+        data["sheets"] = [x for x in data["sheets"] if x["id"] not in a.drop]
+        tj.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     call("sheet_quality.py", "check", "--theme", str(out / "fixed" / tid), "--out", str(out / "after"))
     if a.src:
         call("sheet_compare.py", "--theme", str(out / "fixed" / tid), "--src", a.src, "--out", str(out / "compare"))
