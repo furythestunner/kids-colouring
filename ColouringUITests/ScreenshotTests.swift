@@ -247,6 +247,7 @@ final class ScreenshotTests: XCTestCase {
     /// Part game on the built-in sheet 7 (sheep): it zooms to each part, and its dots join along the outline.
     func testParts() {
         let pick = app.buttons["mode-parts"]
+        scrollTo(pick, in: app)
         XCTAssertTrue(pick.waitForExistence(timeout: 10), "no part game card")
         pick.tap()
         app.buttons["folder-basic"].tap()
@@ -282,6 +283,7 @@ final class ScreenshotTests: XCTestCase {
     /// Pixel game: the heart. Swipe every row with the first colour, then again with the second.
     func testPixel() {
         let card = app.buttons["pixel"]
+        scrollTo(card, in: app)
         XCTAssertTrue(card.waitForExistence(timeout: 10), "no pixel card")
         card.tap()
         shot("31-pixel-list")
@@ -485,6 +487,7 @@ final class ScreenshotTests: XCTestCase {
     /// Colour by number on the built-in sheet 7 (sheep) (many small parts): every part gets a number, and all of them can be coloured.
     func testNumbersAllParts() {
         let pick = app.buttons["mode-numbers"]
+        scrollTo(pick, in: app)
         XCTAssertTrue(pick.waitForExistence(timeout: 10), "no numbers card")
         pick.tap()
         app.buttons["folder-basic"].tap()
@@ -514,6 +517,7 @@ final class ScreenshotTests: XCTestCase {
     /// (only its open areas are light) and the finished areas keep their colour.
     func testNumbersVeilSwitch() {
         let pick = app.buttons["mode-numbers"]
+        scrollTo(pick, in: app)
         XCTAssertTrue(pick.waitForExistence(timeout: 10), "no numbers card")
         pick.tap()
         app.buttons["folder-basic"].tap()
@@ -651,8 +655,8 @@ final class ScreenshotTests: XCTestCase {
     /// Letter hunt: the asked letter hides twice; a wrong one wiggles, the right ones light up, the next letter comes.
     func testLetterHunt() {
         let card = app.buttons["letter-hunt"]
-        XCTAssertTrue(card.waitForExistence(timeout: 10), "no letter hunt card")
         scrollTo(card, in: app)
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "no letter hunt card")
         shot("80-hunt-card")
         card.tap()
         let target = app.descendants(matching: .any)["hunt-target"]
@@ -687,7 +691,7 @@ final class ScreenshotTests: XCTestCase {
     /// Presses back until the home screen shows (its drawing folder card is there).
     private func goHome() {
         var tries = 0
-        while !app.buttons["menu-tasks"].exists && tries < 6 {
+        while !app.buttons["parent"].exists && tries < 6 {
             let back = app.buttons["back"].firstMatch
             if !back.waitForExistence(timeout: 3) { break }
             back.tap()
@@ -706,6 +710,7 @@ final class ScreenshotTests: XCTestCase {
     /// Taps a first-level home folder (drawing or tasks).
     private func openMenu(_ id: String) {
         let menu = app.buttons[id]
+        scrollTo(menu, in: app) // the home grid is lazy: cards below the fold do not exist yet
         XCTAssertTrue(menu.waitForExistence(timeout: 10), "no \(id) folder")
         menu.tap()
         pause(0.5)
@@ -803,8 +808,13 @@ final class ScreenshotTests: XCTestCase {
     /// Lazy grids build cards only near the screen: swipe up until the element exists and can be tapped.
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
         var tries = 0
-        while !(element.exists && element.isHittable) && tries < 10 {
+        while !(element.exists && element.isHittable) && tries < 6 {
             app.swipeUp()
+            tries += 1
+        }
+        tries = 0
+        while !(element.exists && element.isHittable) && tries < 12 {
+            app.swipeDown() // the list may have been scrolled past it
             tries += 1
         }
     }
