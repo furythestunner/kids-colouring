@@ -225,7 +225,7 @@ struct HomeView: View {
     }
 
     /// The games that open picture folders, in the order of the cards.
-    private static let drawingModes: Set<GameMode> = [.free, .tapFill, .assisted, .parts]
+    private static let drawingModes: Set<GameMode> = [.free, .tapFill, .assisted, .parts, .numbers, .trace]
     private static let modes: [GameMode] = GameMode.available + [.parts]
 
     private static func icon(_ mode: GameMode) -> String {
