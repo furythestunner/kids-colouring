@@ -51,17 +51,20 @@ struct RoundIconButton: View {
 struct ThumbView: View {
     let url: URL
     var version: Date?
+    /// On a coloured card window: the white of the picture takes the window colour (no white box).
+    var onColour = false
 
     @State private var image: UIImage?
 
     var body: some View {
         ZStack {
-            Color.white
+            if !onColour { Color.white }
             if let image {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
-                    .padding(8)
+                    .padding(onColour ? 4 : 8)
+                    .blendMode(onColour ? .multiply : .normal)
             }
         }
         .task(id: "\(url.path)|\(version?.timeIntervalSince1970 ?? 0)") {
