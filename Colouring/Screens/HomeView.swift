@@ -36,6 +36,10 @@ struct HomeView: View {
                     ForEach(Self.modes.filter { Self.drawingModes.contains($0) && $0 != .free }, id: \.self) { mode in
                         modeCard(mode)
                     }
+                    folder(title: "Pixel", tint: Color(rgb: 0xCDEFC9), id: "pixel",
+                           action: { router.go(.pixelList) }) {
+                        menuIcon("menu_pixel")
+                    }
                 }
                 Rectangle()
                     .fill(Cartoon.ink)
@@ -49,14 +53,18 @@ struct HomeView: View {
                            action: { router.go(.menu(.tasks)) }) {
                         menuIcon("menu_tasks")
                     }
-                    folder(title: "Pixel", tint: Color(rgb: 0xCDEFC9), id: "pixel",
-                           action: { router.go(.pixelList) }) {
-                        menuIcon("menu_pixel")
-                    }
                     folder(title: "Betűvadászat", tint: Color(rgb: 0xBFE6F8), id: "letter-hunt",
                            action: { router.go(.letterHunt) }) {
                         menuIcon("menu_hunt")
                     }
+                }
+                // The child's finished drawings sit alone at the bottom, behind one more line.
+                Rectangle()
+                    .fill(Cartoon.ink)
+                    .frame(height: 3)
+                    .accessibilityHidden(true)
+                LazyVGrid(columns: columns, spacing: 50) {
+                    galleryFolder
                 }
             } else {
             LazyVGrid(columns: columns, spacing: 50) {
@@ -285,7 +293,10 @@ struct HomeView: View {
                            action: { router.go(.scratch) }) {
                         scratchCover
                     }
-                    folder(title: "Kész rajzok", tint: Color(red: 0.55, green: 0.80, blue: 1.0), id: "gallery",
+    }
+
+    private var galleryFolder: some View {
+        folder(title: "Kész rajzok", tint: Color(red: 0.55, green: 0.80, blue: 1.0), id: "gallery",
                            action: { router.go(.gallery) }) {
                         if let latest = store.artworks.first {
                             ThumbView(url: store.thumbURL(latest.id), version: latest.updated)
