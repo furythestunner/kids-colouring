@@ -74,8 +74,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Blank paper: white, black, blue, pink or yellow paper for free drawing. Scratch picture: rub off a night
   sky with a thin scratch (it takes a while) to find a character sheet (Disney, Bluey etc.; simple sheets
   only when no character theme is downloaded) in rainbow colours. It counts as found when 90% of the sky is
-  gone; the next sheet appears already covered. The board keeps the sheet's own proportions (no stretching) and
-  uses the full width; the back and next buttons sit in a row above it. Pixel and tracing games also keep
+  gone; the next sheet appears already covered. The board keeps the sheet's own proportions (no stretching), is centred
+  and has no white panel behind it; the back and next buttons sit in a row above it. Pixel and tracing games also keep
   the back button (and tracing its again/next buttons) in a row above the board.
 - Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
   left-handed layout (tools on the right), reset of the traced numbers and letters (their stickers go too).

@@ -185,6 +185,9 @@ struct ScratchView: View {
                         party = Celebration.random()
                     }
                     .id(round)
+                    // The board has exactly the sheet's shape, centred: no wide panel behind the picture.
+                    .aspectRatio(ScratchSurface.aspect(of: line), contentMode: .fit)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     // A new sheet replaces the old one at once: no fade, so no picture shows before its cover.
                     .transition(.identity)
                     .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
@@ -249,16 +252,24 @@ final class ScratchSurface: UIView {
     /// Share of the cover that must be gone before the picture counts as found.
     private static let doneShare = 0.90
 
+    /// Height of the board bitmap for a sheet, 1024 wide.
+    private static func boardHeight(of lineArt: CGImage) -> CGFloat {
+        let ratio = CGFloat(lineArt.height) / CGFloat(max(lineArt.width, 1))
+        return min(max((1024 * ratio).rounded(), 512), 1536)
+    }
+
+    /// Width over height of the board, for laying it out.
+    static func aspect(of lineArt: CGImage) -> CGFloat { 1024 / boardHeight(of: lineArt) }
+
     init(lineArt: CGImage, onReveal: @escaping () -> Void) {
         self.onReveal = onReveal
-        let ratio = CGFloat(lineArt.height) / CGFloat(max(lineArt.width, 1))
-        let h = min(max((1024 * ratio).rounded(), 512), 1536)
+        let h = Self.boardHeight(of: lineArt)
         size = CGSize(width: 1024, height: h)
         ctx = CGContext(data: nil, width: 1024, height: Int(h), bitsPerComponent: 8, bytesPerRow: 1024 * 4,
                         space: CGColorSpace(name: CGColorSpace.sRGB)!,
                         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         super.init(frame: .zero)
-        backgroundColor = .white
+        backgroundColor = .clear
         isMultipleTouchEnabled = false
         picture.contents = Self.rainbowPicture(lineArt: lineArt, size: size)
         picture.contentsGravity = .resizeAspect
