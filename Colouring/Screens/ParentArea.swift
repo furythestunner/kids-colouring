@@ -32,14 +32,14 @@ struct ParentGate: View {
                 .accessibilityIdentifier("parent-close")
             }
             Text("\(a) + \(b) = \(answer.isEmpty ? "?" : answer)")
-                .font(.fredoka(34, weight: .bold))
+                .font(.fredoka(34, .bold))
                 .foregroundStyle(Cartoon.ink)
             let keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"]
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(96), spacing: 16), count: 3), spacing: 16) {
                 ForEach(keys, id: \.self) { key in
                     Button { press(key) } label: {
                         Text(key)
-                            .font(.fredoka(34, weight: .bold))
+                            .font(.fredoka(34, .bold))
                             .foregroundStyle(Cartoon.ink)
                             .frame(width: 96, height: 80)
                     }

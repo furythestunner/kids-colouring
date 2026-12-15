@@ -98,7 +98,7 @@ struct CountGameView: View {
     private func numberButton(_ n: Int) -> some View {
         Button { pick(n) } label: {
             Text("\(n)")
-                .font(.fredoka(62, weight: .bold))
+                .font(.fredoka(62, .bold))
                 .foregroundStyle(Cartoon.ink)
                 .frame(width: 130, height: 120)
                 .rotationEffect(.degrees(wrongPick == n ? (wiggle ? 6 : -6) : 0))
