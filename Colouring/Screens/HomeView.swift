@@ -35,10 +35,7 @@ struct HomeView: View {
                             menuIcon(Self.icon(mode))
                         }
                     }
-                    folder(title: "Rajzolás", tint: Color(rgb: 0xFFCF96), id: "menu-drawing",
-                           action: { router.go(.menu(.drawing)) }) {
-                        menuIcon("menu_drawing")
-                    }
+                    drawingFolders
                     folder(title: "Feladatok", tint: Color(rgb: 0xD6DFFD), id: "menu-tasks",
                            action: { router.go(.menu(.tasks)) }) {
                         menuIcon("menu_tasks")
@@ -52,31 +49,7 @@ struct HomeView: View {
                         menuIcon("menu_hunt")
                     }
                 } else if section == .drawing {
-                    folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
-                        paperCover
-                    }
-                    folder(title: "Tükörrajz", tint: Color(red: 0.93, green: 0.88, blue: 1.0), id: "mirror-menu",
-                           action: { router.go(.mirrorMenu) }) {
-                        MirrorPreview(fold: 6)
-                            .padding(14)
-                    }
-                    folder(title: "Kaparós kép", tint: Color(red: 0.15, green: 0.10, blue: 0.28), id: "scratch",
-                           action: { router.go(.scratch) }) {
-                        scratchCover
-                    }
-                    folder(title: "Kész rajzok", tint: Color(red: 0.55, green: 0.80, blue: 1.0), id: "gallery",
-                           action: { router.go(.gallery) }) {
-                        if let latest = store.artworks.first {
-                            ThumbView(url: store.thumbURL(latest.id), version: latest.updated)
-                                .padding(22)
-                                .rotationEffect(.degrees(-3))
-                        } else {
-                            Image(systemName: "photo.on.rectangle.angled")
-                                .font(.system(size: 70, weight: .bold))
-                                .foregroundStyle(.white)
-                                .shadow(radius: 4)
-                        }
-                    }
+                    drawingFolders
                 } else {
                     folder(title: "Számok", tint: Color(red: 1.0, green: 0.88, blue: 0.70), id: "learn-numbers",
                            action: { router.go(.learn(.numbers)) }) {
@@ -271,6 +244,35 @@ struct HomeView: View {
         case .free: return Color(rgb: 0xFFF1B0)
         case .parts: return Color(rgb: 0xC4ECE6)
         }
+    }
+
+    @ViewBuilder
+    private var drawingFolders: some View {
+        folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
+                        paperCover
+                    }
+                    folder(title: "Tükörrajz", tint: Color(red: 0.93, green: 0.88, blue: 1.0), id: "mirror-menu",
+                           action: { router.go(.mirrorMenu) }) {
+                        MirrorPreview(fold: 6)
+                            .padding(14)
+                    }
+                    folder(title: "Kaparós kép", tint: Color(red: 0.15, green: 0.10, blue: 0.28), id: "scratch",
+                           action: { router.go(.scratch) }) {
+                        scratchCover
+                    }
+                    folder(title: "Kész rajzok", tint: Color(red: 0.55, green: 0.80, blue: 1.0), id: "gallery",
+                           action: { router.go(.gallery) }) {
+                        if let latest = store.artworks.first {
+                            ThumbView(url: store.thumbURL(latest.id), version: latest.updated)
+                                .padding(22)
+                                .rotationEffect(.degrees(-3))
+                        } else {
+                            Image(systemName: "photo.on.rectangle.angled")
+                                .font(.system(size: 70, weight: .bold))
+                                .foregroundStyle(.white)
+                                .shadow(radius: 4)
+                        }
+                    }
     }
 
     private func folder<Cover: View>(title: String, tint: Color, id: String, action: @escaping () -> Void,

@@ -588,7 +588,6 @@ final class ScreenshotTests: XCTestCase {
 
     /// The mirror drawing menu: three cards; X6 opens white paper with the kaleidoscope already on (#27).
     func testMirrorMenu() {
-        openMenu("menu-drawing")
         let menu = app.buttons["mirror-menu"]
         scrollTo(menu, in: app)
         menu.tap()
@@ -605,7 +604,6 @@ final class ScreenshotTests: XCTestCase {
 
     /// Blank black paper with mirror drawing, then a scratch picture.
     func testPaperAndScratch() {
-        openMenu("menu-drawing")
         let paper = app.buttons["paper"]
         scrollTo(paper, in: app)
         paper.tap()
@@ -689,7 +687,7 @@ final class ScreenshotTests: XCTestCase {
     /// Presses back until the home screen shows (its drawing folder card is there).
     private func goHome() {
         var tries = 0
-        while !app.buttons["menu-drawing"].exists && tries < 6 {
+        while !app.buttons["menu-tasks"].exists && tries < 6 {
             let back = app.buttons["back"].firstMatch
             if !back.waitForExistence(timeout: 3) { break }
             back.tap()
@@ -701,7 +699,6 @@ final class ScreenshotTests: XCTestCase {
     /// Home, then the drawing folder, then the gallery card.
     private func openGallery() {
         goHome()
-        openMenu("menu-drawing")
         scrollTo(app.buttons["gallery"], in: app)
         app.buttons["gallery"].tap()
     }
