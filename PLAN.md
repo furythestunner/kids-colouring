@@ -133,6 +133,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   removes big title lettering. Self-test: `tools/test_sheet_quality.py`. Run it on every new sheet before publishing.
   Since 2026-12-14 it keeps detail: only pinholes under 25 px are filled (eyes and shine stay), a thin line is thickened by one step at most,
   a solid black bar (footer strip) is removed, and a figure under 60% of the page is enlarged (at most 2.5x).
+- Declutter tool: `tools/sheet_declutter.py --theme <folder> --out <folder>` removes everything that is not the figure (title lettering, logos, flourishes, arrows, floating lines, bottom caption), keeps companions like Meeko; `<out>/removed.png` shows kept ink black and removed ink red. Sheets the rule cannot split get a box in `MANUAL`. Run it, look at the picture, then `tools/sheet_floodcheck.py`.
 - One command for a whole theme: `tools/sheet_standard.py --theme <folder> --out <folder> [--src <originals folder>]` runs
   `sheet_quality.py fix`, then `tools/sheet_colours.py` (every area gets a colour: unnamed areas take the nearest named colour; a sheet with
   no colour map gets one from its subject word, e.g. `hazi-01-kutya`, table SUBJECTS), then a final check. Writes before/ and after/ reports,
