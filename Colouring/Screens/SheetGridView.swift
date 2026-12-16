@@ -111,6 +111,8 @@ struct SheetGridView: View {
             let ok = await PartsCheck.run(theme: item.theme.id, sheet: item.sheet.id, url: item.theme.url(for: item.sheet.image))
             if ok { withAnimation { _ = partsOK.insert(item.key) } }
         }
+        // Nothing simple in this folder (e.g. a mosaic): do not leave a white page.
+        if partsOK.isEmpty, !Task.isCancelled { router.back() }
     }
 
     private var favouriteItems: [(index: Int, theme: Theme, sheet: SheetInfo, key: String)] {
@@ -150,6 +152,17 @@ enum PartsCheck {
 
     static func cached(theme: String, sheet: String) -> Bool? {
         UserDefaults.standard.object(forKey: key(theme, sheet)) as? Bool
+    }
+
+    /// Checks the themes one by one, each until its first simple sheet (answers are kept), so busy themes
+    /// (mosaic) drop out of the folder lists. `done` runs on the main actor after each theme.
+    static func scan(themes: [Theme], done: @MainActor () -> Void) async {
+        for theme in themes {
+            for sheet in theme.sheets {
+                if await run(theme: theme.id, sheet: sheet.id, url: theme.url(for: sheet.image)) { break }
+            }
+            await done()
+        }
     }
 
     static func run(theme: String, sheet: String, url: URL) async -> Bool {

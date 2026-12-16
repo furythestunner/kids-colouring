@@ -17,7 +17,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   (fill, colour by number, inside the lines, dot connect, trace, free drawing, part game), each with its example picture;
   a card opens the picture folders for that game, then the sheets, and a tap on a sheet starts it (no second choice;
   back goes up one level). Colour by number shows only sheets with a colour map (every theme has one now, built-in hazi, vad, jarmu, viz included; the mosaic sheets have none);
-  the part game shows only sheets simple enough for it (checked in the background, kept).
+  the part game shows only sheets simple enough for it (checked in the background, kept). A folder with no simple sheet (the Mozaik folder: over 100 areas per sheet) is hidden for this game; an empty folder goes back instead of showing a white page.
 - Game types: dot connect (dots made from each sheet's outline, default 1-10, parent can raise to 20),
   tap fill, colour by number, assisted colouring (paint stays in the area first touched), trace the picture
   (the lines show faint grey with darker dots; the child goes over them, the rainbow pen first), free colouring.
