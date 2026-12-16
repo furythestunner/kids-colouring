@@ -159,8 +159,7 @@ struct ModeFoldersView: View {
 /// (Mesehősök: the Disney brand cover, see `Theme.brandCoverTheme`).
     @ViewBuilder
     private func folder(_ group: ThemeGroup, title: String, tint: Color) -> some View {
-        _ = scanned
-        let shown = library.themes.filter { $0.group == group && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }
+        let shown = library.themes.filter { _ in scanned >= 0 }.filter { $0.group == group && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }
         let preferred = Theme.brandCoverTheme.values.compactMap { id in shown.first { $0.id == id } }.first
         if let first = preferred ?? shown.first {
             FolderCard(title: title, tint: tint, id: "folder-\(group.rawValue)",
