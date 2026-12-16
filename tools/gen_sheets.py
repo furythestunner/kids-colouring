@@ -14,6 +14,8 @@ Run (one theme):
 
 prompts.txt: one idea per line, in English or Hungarian, e.g. "a smiling cat sitting".
   Add "| portrait" or "| landscape" at the end of a line to force the page shape (default: landscape).
+  Add "| simple" or "| character" to pick the FLUX prompt template for that line (default: --mode, simple).
+    simple: plain subjects, solid black eyes, a simple background. character: white eyes with black pupil, no background.
 
 What it does:
   1. Wraps each idea in a fixed kid-style prompt (thick black outline, white page, no text, big closed shapes).
@@ -61,21 +63,46 @@ CF_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 
 
 # FLUX ignores "no detail" in long prompts and draws thin, busy lines; a short, blunt prompt works better.
-CF_STYLE = (
-    "Very simple colouring book page for a toddler: {idea}. Bold thick black outline, white background. "
-    "Only a few big closed shapes. No whiskers, no fur, no patterns, no stripes, no hatching, no small details. "
-    "No text, no letters, no shading, no grey, no colour. Whole subject centred, white margin."
+# FLUX schnell has no negative prompt (cfg 1.0), so every rule is written as a positive "draw X" sentence.
+# Two modes (Balázs, 2026-12-16): "simple" for animals, vehicles and other plain subjects; "character" for cartoon
+# characters. Pick one per line in prompts.txt ("| character") or for all lines with --mode.
+COMMON = (
+    "Colouring book page for a toddler. Pure white paper. One even, thick, smooth black outline, the same width "
+    "everywhere. Only a few big closed shapes, like a sticker. Inside the shapes only white, no grey, no shading, "
+    "no colour, no hatching, no patterns. Any whiskers are a few thick short lines. "
+    "No fur tufts, no sparkles, no tiny details, no text, no letters, no border. "
 )
+STYLES = {
+    # Plain subjects: there is little to draw, so a simple background fills the page. Solid black eyes and nose are fine.
+    "simple": (
+        COMMON + "Subject: {idea}. The eyes and the nose are small solid black dots. "
+        "Simple background: a ground line, a few grass tufts as big round shapes, one or two big outlined clouds or a sun. "
+        "Subject centred and large, white margin."
+    ),
+    # Cartoon characters: recognisable face, no background. The eye is white inside, with a black pupil and a closed
+    # outline, so the child cannot colour it (the sheet tools keep the eye white, see sheet_standard.py).
+    "character": (
+        COMMON + "Subject: {idea}, in the original cartoon look, easy to recognise. "
+        "Each eye is a big white oval with a thick closed outline and one large solid black pupil inside, "
+        "the eye is not split into parts. Nose and mouth are simple thick shapes. "
+        "No background, no ground, nothing else on the page. Character centred and large, white margin."
+    ),
+}
+CF_STYLE = STYLES["simple"]  # kept for older callers
 
 
-def generate_cloudflare(idea: str, model: str, key: str) -> Image.Image:
+def build_prompt(idea: str, mode: str = "simple") -> str:
+    return STYLES[mode].format(idea=idea)
+
+
+def generate_cloudflare(idea: str, model: str, key: str, mode: str = "simple") -> Image.Image:
     """Cloudflare Workers AI (free 10,000 neurons a day). The token is CLOUDFLARE_API_TOKEN, or the proxy adds it.
     The account id (not a secret) is CLOUDFLARE_ACCOUNT_ID. FLUX makes square pictures; the page shape is not set."""
     account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
     if not account:
         sys.exit("Set CLOUDFLARE_ACCOUNT_ID (the account id is not a secret).")
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
-    body = {"prompt": CF_STYLE.format(idea=idea), "steps": 8}
+    body = {"prompt": build_prompt(idea, mode), "steps": 8}
     req = urllib.request.Request(CF_URL.format(account=account, model=model), data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", **({"Authorization": f"Bearer {token}"} if token else {})})
     last = None
@@ -133,7 +160,7 @@ LOCAL_FILES = {  # file names inside <sd dir>/models, as the spike on the PC use
     "clip_l": "clip_l.safetensors", "t5xxl": "t5xxl_fp8_e4m3fn.safetensors"}
 
 
-def generate_local(idea: str, sd_dir: Path, size: int, threads: int) -> Image.Image:
+def generate_local(idea: str, sd_dir: Path, size: int, threads: int, mode: str = "simple") -> Image.Image:
     """FLUX schnell on this PC with stable-diffusion.cpp (Vulkan, AMD or any GPU; no ROCm). Free, no daily limit.
     <sd dir>/bin/sd-cli(.exe) and <sd dir>/models/ hold the program and the model files (LOCAL_FILES).
     About 47 s a 768 px picture on an RX 9070 XT. It runs at below-normal priority so the PC stays usable."""
@@ -145,7 +172,7 @@ def generate_local(idea: str, sd_dir: Path, size: int, threads: int) -> Image.Im
     out.unlink(missing_ok=True)
     cmd = [str(exe), "--diffusion-model", str(models / LOCAL_FILES["diffusion"]), "--vae", str(models / LOCAL_FILES["vae"]),
            "--clip_l", str(models / LOCAL_FILES["clip_l"]), "--t5xxl", str(models / LOCAL_FILES["t5xxl"]),
-           "-p", CF_STYLE.format(idea=idea), "--cfg-scale", "1.0", "--sampling-method", "euler", "--steps", "4",
+           "-p", build_prompt(idea, mode), "--cfg-scale", "1.0", "--sampling-method", "euler", "--steps", "4",
            "-W", str(size), "-H", str(size), "-t", str(threads), "-o", str(out)]
     flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0) if os.name == "nt" else 0
     r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, creationflags=flags)
@@ -174,6 +201,8 @@ def main():
     ap.add_argument("--work", required=True, type=Path)
     ap.add_argument("--backend", choices=("gemini", "cloudflare", "local"), default="gemini")
     ap.add_argument("--model", default=None, help="default: gemini-2.5-flash-image or the Cloudflare FLUX model")
+    ap.add_argument("--mode", choices=sorted(STYLES), default="simple",
+                    help="FLUX prompt template for lines without a mode tag: simple (plain subjects, with background) or character")
     ap.add_argument("--tries", type=int, default=3)
     ap.add_argument("--sd-dir", type=Path, default=Path(os.environ.get("SD_DIR", "_sd-test")),
                     help="local backend: folder with bin/ and models/ (default: env SD_DIR or _sd-test)")
@@ -190,8 +219,10 @@ def main():
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        idea, _, shape = line.partition("|")
-        ideas.append((idea.strip(), shape.strip().lower() or "landscape"))
+        idea, *tags = [t.strip().lower() for t in line.split("|")]
+        shape = next((t for t in tags if t in ("portrait", "landscape")), "landscape")
+        mode = next((t for t in tags if t in STYLES), args.mode)
+        ideas.append((idea, shape, mode))
 
     inbox = args.work / "inbox" / args.id
     inbox.mkdir(parents=True, exist_ok=True)
@@ -202,11 +233,11 @@ def main():
         for i in todo:
             try:
                 if args.backend == "gemini":
-                    img = generate(*ideas[i], model, key)
+                    img = generate(*ideas[i][:2], model, key)
                 elif args.backend == "cloudflare":
-                    img = generate_cloudflare(ideas[i][0], model, key)
+                    img = generate_cloudflare(ideas[i][0], model, key, ideas[i][2])
                 else:
-                    img = generate_local(ideas[i][0], args.sd_dir, args.size, args.threads)
+                    img = generate_local(ideas[i][0], args.sd_dir, args.size, args.threads, ideas[i][2])
                 img.save(inbox / f"{i + 1:02d}.png")
                 print(f"sheet {i + 1} try {attempt}: generated")
             except RuntimeError as e:
