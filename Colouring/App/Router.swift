@@ -43,7 +43,13 @@ final class Router: ObservableObject {
 
     /// Swaps the screen on top for another (the "next letter" button), so back still goes to the list.
     func replaceTop(_ route: Route) {
-        if !path.isEmpty { path.removeLast() }
-        path.append(route)
+        // No push animation: the old and the new screen would both show for a moment, so the
+        // buttons in the top row look doubled (Balázs, 2026-12-16, letter screen).
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            if !path.isEmpty { path.removeLast() }
+            path.append(route)
+        }
     }
 }
