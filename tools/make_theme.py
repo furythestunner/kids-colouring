@@ -131,6 +131,9 @@ def to_line_art(page: Image.Image) -> Image.Image | None:
     target = MAX_LANDSCAPE if w >= h else MAX_PORTRAIT
     scale = min((target[0] - 2 * MARGIN) / w, (target[1] - 2 * MARGIN) / h)
     alpha = alpha.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.LANCZOS)
+    if scale > 1.3:  # a small source (FLUX, 768 px) would show stair steps: blur the edge, then make it crisp again
+        alpha = alpha.filter(ImageFilter.GaussianBlur(scale * 0.6))
+        alpha = alpha.point(lambda v: 0 if v <= 96 else (255 if v >= 160 else (v - 96) * 255 // 64))
     sheet = Image.new("RGBA", target, (0, 0, 0, 0))
     ink = Image.new("RGBA", alpha.size, (0, 0, 0, 255))
     ink.putalpha(alpha)

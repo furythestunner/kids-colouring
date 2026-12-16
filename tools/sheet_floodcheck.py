@@ -77,11 +77,24 @@ def check_sheet(art: Image.Image, barrier: Image.Image | None) -> dict:
     return {"leak": leak, "split": split, "status": status, "leak_mask": leak_mask}
 
 
+def black_reason(art: Image.Image) -> str | None:
+    """Why a sheet or thumbnail is broken: mostly black, or no white paper (a black rectangle on the iPad)."""
+    paper = Image.new("RGBA", art.size, (255, 255, 255, 255))
+    g = np.asarray(Image.alpha_composite(paper, art.convert("RGBA")).convert("L"))
+    dark, white = float((g < 128).mean()), float((g > 230).mean())
+    return f"{dark:.0%} dark, {white:.0%} white" if dark > 0.35 or white < 0.4 else None
+
+
 def check_theme(folder: Path, out: Path | None = None) -> list[tuple[str, dict]]:
     data = json.loads((folder / "theme.json").read_text(encoding="utf-8"))
     results = []
     for sh in data.get("sheets", []):
         res = check_sheet(cm.load_art(folder / sh["image"]), cm.load_barrier(folder, sh))
+        for key in ("image", "thumb"):
+            why = sh.get(key) and black_reason(Image.open(folder / sh[key]))
+            if why:
+                res["status"] = "LEAK"
+                print(f"{sh['id']}: BLACK {key}, {why}")
         results.append((sh["id"], res))
         if out is not None and res["status"] != "ok":
             out.mkdir(parents=True, exist_ok=True)
@@ -130,6 +143,10 @@ def self_test() -> int:
         ok = got["status"] == want
         fails += not ok
         print(f"self-test {name}: want {want}, got {got['status']} {'PASS' if ok else 'FAIL'}")
+    for name, col, want in (("black", "black", True), ("white", "white", False)):
+        ok = bool(black_reason(Image.new("RGBA", (100, 100), col))) == want
+        fails += not ok
+        print(f"self-test {name} thumbnail: {'PASS' if ok else 'FAIL'}")
     return 1 if fails else 0
 
 
