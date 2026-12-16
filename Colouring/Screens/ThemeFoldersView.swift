@@ -12,6 +12,8 @@ struct ThemeFoldersView: View {
     let mode: GameMode
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var router: Router
+    /// Part game: counts finished sheet checks, so the folder list updates when a theme turns out too busy.
+    @State private var scanned = 0
 
     private var tint: Color {
         group == .basic ? Color(red: 1.0, green: 0.80, blue: 0.55) : Color(red: 0.82, green: 0.72, blue: 1.0)
@@ -32,7 +34,8 @@ struct ThemeFoldersView: View {
 
     /// The themes of this home folder, in library order.
     private var characterThemes: [Theme] {
-        library.themes.filter { $0.group == group && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }
+        _ = scanned
+        return library.themes.filter { $0.group == group && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }
     }
 
     /// The folders to show, in the library order of each folder's first theme.
@@ -73,6 +76,10 @@ struct ThemeFoldersView: View {
                 .padding(.top, 20)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .task(id: mode) {
+            guard mode == .parts else { return }
+            await PartsCheck.scan(themes: library.themes.filter { $0.group == group }) { scanned += 1 }
+        }
     }
 
     @ViewBuilder
@@ -106,7 +113,11 @@ enum SheetFilter {
     }
 
     static func hasSheets(for mode: GameMode, theme: Theme, library: ThemeLibrary) -> Bool {
-        theme.sheets.contains { shows(mode, sheet: $0, library: library) }
+        // Part game: a theme whose sheets were all found too busy (mosaic) has nothing to play with.
+        if mode == .parts {
+            return theme.sheets.contains { PartsCheck.cached(theme: theme.id, sheet: $0.id) != false }
+        }
+        return theme.sheets.contains { shows(mode, sheet: $0, library: library) }
     }
 }
 
@@ -118,6 +129,7 @@ struct ModeFoldersView: View {
     @EnvironmentObject private var router: Router
 
     private let columns = [GridItem(.adaptive(minimum: 260), spacing: 36)]
+    @State private var scanned = 0
 
     var body: some View {
         ScrollView {
@@ -137,12 +149,17 @@ struct ModeFoldersView: View {
                 .padding(.top, 20)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .task(id: mode) {
+            guard mode == .parts else { return }
+            await PartsCheck.scan(themes: library.themes) { scanned += 1 }
+        }
     }
 
     /// A folder of themes; hidden when no theme in the group has a sheet for this game. The cover is the first theme's cover
 /// (Mesehősök: the Disney brand cover, see `Theme.brandCoverTheme`).
     @ViewBuilder
     private func folder(_ group: ThemeGroup, title: String, tint: Color) -> some View {
+        _ = scanned
         let shown = library.themes.filter { $0.group == group && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }
         let preferred = Theme.brandCoverTheme.values.compactMap { id in shown.first { $0.id == id } }.first
         if let first = preferred ?? shown.first {
