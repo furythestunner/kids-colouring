@@ -84,7 +84,7 @@ STYLES = {
         COMMON + "Subject: {idea}. The subject fills about 70 percent of the page. "
         "Animals have two solid black filled round dots as eyes and a solid black nose; never a smiling line as an eye. "
         "Vehicles and objects have no eyes and no face, no bolts, no grille, no window panes. "
-        "Background: only a ground line, one big sun and one big cloud, all simple big shapes."
+        "Background: {background}, all simple big shapes."
     ),
     # Cartoon characters: recognisable face, no background. The eye is white inside, with a black pupil and a closed
     # outline, so the child cannot colour it (the sheet tools keep the eye white, see sheet_standard.py).
@@ -101,18 +101,32 @@ STYLES = {
 CF_STYLE = STYLES["simple"]  # kept for older callers
 
 
-def build_prompt(idea: str, mode: str = "simple") -> str:
-    return STYLES[mode].format(idea=idea)
+# Simple mode: the background changes from sheet to sheet (Balázs, 2026-12-16: sun, cloud and ground were all alike).
+# The sheet number picks one, so a theme gets a mix and a re-run gives the same pictures.
+BACKGROUNDS = (
+    "a ground line, a big round sun in the top left corner and one big cloud on the right",
+    "a ground line, two big fluffy clouds and a big flying bird far above the subject",
+    "a gentle big hill behind the subject, a big sun peeking over the hill and a big round tree on the left",
+    "a ground line, a big flower on each side of the subject and a big cloud in the top right corner",
+    "a wavy ground line, a big crescent moon and three big stars in the sky",
+    "a ground line, one big round tree on the right, a big butterfly in the air and a small cloud",
+    "two big hills behind the subject, a big sun in the top right corner and a big rainbow arc",
+    "a ground line, a big house far behind on the left and a big cloud on the right",
+)
 
 
-def generate_cloudflare(idea: str, model: str, key: str, mode: str = "simple") -> Image.Image:
+def build_prompt(idea: str, mode: str = "simple", index: int = 0) -> str:
+    return STYLES[mode].format(idea=idea, background=BACKGROUNDS[index % len(BACKGROUNDS)])
+
+
+def generate_cloudflare(idea: str, model: str, key: str, mode: str = "simple", index: int = 0) -> Image.Image:
     """Cloudflare Workers AI (free 10,000 neurons a day). The token is CLOUDFLARE_API_TOKEN, or the proxy adds it.
     The account id (not a secret) is CLOUDFLARE_ACCOUNT_ID. FLUX makes square pictures; the page shape is not set."""
     account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
     if not account:
         sys.exit("Set CLOUDFLARE_ACCOUNT_ID (the account id is not a secret).")
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
-    body = {"prompt": build_prompt(idea, mode), "steps": 8}
+    body = {"prompt": build_prompt(idea, mode, index), "steps": 8}
     req = urllib.request.Request(CF_URL.format(account=account, model=model), data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", **({"Authorization": f"Bearer {token}"} if token else {})})
     last = None
@@ -170,7 +184,7 @@ LOCAL_FILES = {  # file names inside <sd dir>/models, as the spike on the PC use
     "clip_l": "clip_l.safetensors", "t5xxl": "t5xxl_fp8_e4m3fn.safetensors"}
 
 
-def generate_local(idea: str, sd_dir: Path, size: int, threads: int, mode: str = "simple") -> Image.Image:
+def generate_local(idea: str, sd_dir: Path, size: int, threads: int, mode: str = "simple", index: int = 0) -> Image.Image:
     """FLUX schnell on this PC with stable-diffusion.cpp (Vulkan, AMD or any GPU; no ROCm). Free, no daily limit.
     <sd dir>/bin/sd-cli(.exe) and <sd dir>/models/ hold the program and the model files (LOCAL_FILES).
     About 47 s a 768 px picture on an RX 9070 XT. It runs at below-normal priority so the PC stays usable."""
@@ -182,7 +196,7 @@ def generate_local(idea: str, sd_dir: Path, size: int, threads: int, mode: str =
     out.unlink(missing_ok=True)
     cmd = [str(exe), "--diffusion-model", str(models / LOCAL_FILES["diffusion"]), "--vae", str(models / LOCAL_FILES["vae"]),
            "--clip_l", str(models / LOCAL_FILES["clip_l"]), "--t5xxl", str(models / LOCAL_FILES["t5xxl"]),
-           "-p", build_prompt(idea, mode), "--cfg-scale", "1.0", "--sampling-method", "euler", "--steps", "4",
+           "-p", build_prompt(idea, mode, index), "--cfg-scale", "1.0", "--sampling-method", "euler", "--steps", "4",
            "-W", str(size), "-H", str(size), "-t", str(threads), "-o", str(out)]
     flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0) if os.name == "nt" else 0
     r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, creationflags=flags)
@@ -245,9 +259,9 @@ def main():
                 if args.backend == "gemini":
                     img = generate(*ideas[i][:2], model, key)
                 elif args.backend == "cloudflare":
-                    img = generate_cloudflare(ideas[i][0], model, key, ideas[i][2])
+                    img = generate_cloudflare(ideas[i][0], model, key, ideas[i][2], i)
                 else:
-                    img = generate_local(ideas[i][0], args.sd_dir, args.size, args.threads, ideas[i][2])
+                    img = generate_local(ideas[i][0], args.sd_dir, args.size, args.threads, ideas[i][2], i)
                 img.save(inbox / f"{i + 1:02d}.png")
                 print(f"sheet {i + 1} try {attempt}: generated")
             except RuntimeError as e:

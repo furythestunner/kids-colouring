@@ -147,7 +147,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Gemini sheet generator: `tools/gen_sheets.py --id <id> --name <name> --prompts <file> --work <folder>` makes kid-style line art
   from one idea per line (key in env `GEMINI_API_KEY`, never in git), builds a theme and runs the sheet quality tool; a
   sheet that needs a look is generated again (3 tries). No colour map yet and nothing is published (issue #44).
-  Two FLUX prompt templates (2026-12-16): `simple` (plain subjects, solid black eyes, simple background) and `character` (white eye with black pupil, no background); pick with `--mode` or a `| character` tag on a prompt line.
+  Two FLUX prompt templates (2026-12-16): `simple` (plain subjects, solid black eyes, a simple background that changes by sheet number: sun, clouds, hills, trees, flowers, moon) and `character` (white eye with black pupil, no background); pick with `--mode` or a `| character` tag on a prompt line.
   `--backend cloudflare` uses the free Workers AI model FLUX schnell (env `CLOUDFLARE_ACCOUNT_ID` plus a token as network
   secret or `CLOUDFLARE_API_TOKEN`). Tested 2026-12-14: cat, elephant, fish, house are usable; butterflies come out busy.
   `--backend local` runs FLUX schnell on Balázs's PC (stable-diffusion.cpp, Vulkan, below-normal priority; `--sd-dir`, `--size`, `--threads`): free, no daily limit, about 47 s per 768 px sheet on the RX 9070 XT (2026-12-15). Needs the files in `<sd dir>/bin` and `<sd dir>/models`; the program is for the PC only.
