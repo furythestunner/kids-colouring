@@ -71,6 +71,8 @@ COMMON = (
     "everywhere. Only a few big closed shapes, like a sticker. Inside the shapes only white, no grey, no shading, "
     "no colour, no hatching, no patterns. Any whiskers are a few thick short lines. "
     "No fur tufts, no sparkles, no tiny details, no text, no letters, no border. "
+    "Every line is joined to the next one, no gap, no loose line ends. Lines never overlap or touch to leave thin slivers. "
+    "Stars, crowns, jewels and other ornaments are few, big and smooth. "
 )
 STYLES = {
     # Plain subjects: there is little to draw, so a simple background fills the page. Solid black eyes and nose are fine.
@@ -85,6 +87,7 @@ STYLES = {
         COMMON + "Subject: {idea}, in the original cartoon look, easy to recognise. "
         "Each eye is a big white oval with a thick closed outline and one large solid black pupil inside, "
         "the eye is not split into parts. Nose and mouth are simple thick shapes. "
+        "The head is a separate shape from the body, with a clear closed line between them; hair is a few big shapes. "
         "No background, no ground, nothing else on the page. Character centred and large, white margin."
     ),
 }
