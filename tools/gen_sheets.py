@@ -26,6 +26,8 @@ What it does:
 Nothing is published. The result goes to the private themes repo by hand (tools/publish_themes.py).
 
 Do not put copyrighted characters in the ideas for a theme that will be published.
+Character mode: FLUX knows few characters by name, so write the look after the name, e.g.
+"Bluey, a blue heeler puppy with a dark blue back, cream muzzle and long tail".
 """
 import argparse
 import base64
@@ -67,29 +69,34 @@ CF_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 # Two modes (Balázs, 2026-12-16): "simple" for animals, vehicles and other plain subjects; "character" for cartoon
 # characters. Pick one per line in prompts.txt ("| character") or for all lines with --mode.
 COMMON = (
-    "Colouring book page for a toddler. Pure white paper. One even, thick, smooth black outline, the same width "
-    "everywhere. Only a few big closed shapes, like a sticker. Inside the shapes only white, no grey, no shading, "
-    "no colour, no hatching, no patterns. Any whiskers are a few thick short lines. "
-    "No fur tufts, no sparkles, no tiny details, no text, no letters, no border. "
+    "Colouring book page for a toddler. Pure white paper. One very thick, even, smooth black marker outline, "
+    "thicker than any detail, the same width everywhere. Only a few big closed shapes, like a sticker. "
+    "Inside the shapes only white: no grey, no shading, no colour, no hatching, no patterns. "
+    "Any whiskers are a few thick short lines. No fur tufts, no sparkles, no tiny details, no necklaces, "
+    "no text, no letters, no logos, no border. "
     "Every line is joined to the next one, no gap, no loose line ends. Lines never overlap or touch to leave thin slivers. "
     "Stars, crowns, jewels and other ornaments are few, big and smooth; a complex ornament becomes a simple bow or circle. "
-    "The whole subject is drawn complete inside the page, no line runs off the page edge, no straight cut-off lines. "
+    "The whole subject, feet and hem included, is drawn complete inside the page with a white margin, "
+    "no line runs off the page edge, no straight cut-off lines. "
 )
 STYLES = {
     # Plain subjects: there is little to draw, so a simple background fills the page. Solid black eyes and nose are fine.
     "simple": (
-        COMMON + "Subject: {idea}. The eyes and the nose are small solid black dots. "
-        "Simple background: a ground line, a few grass tufts as big round shapes, one or two big outlined clouds or a sun. "
-        "Subject centred and large, white margin."
+        COMMON + "Subject: {idea}. The subject fills about 70 percent of the page. "
+        "Animals have two solid black filled round dots as eyes and a solid black nose; never a smiling line as an eye. "
+        "Vehicles and objects have no eyes and no face, no bolts, no grille, no window panes. "
+        "Background: only a ground line, one big sun and one big cloud, all simple big shapes."
     ),
     # Cartoon characters: recognisable face, no background. The eye is white inside, with a black pupil and a closed
     # outline, so the child cannot colour it (the sheet tools keep the eye white, see sheet_standard.py).
+    # FLUX does not know the characters well: describe the look next to the name in prompts.txt.
     "character": (
-        COMMON + "Subject: {idea}, in the original cartoon look, easy to recognise. "
-        "Each eye is a big white oval with a thick closed outline and one large solid black pupil inside, "
-        "the eye is not split into parts. Nose and mouth are simple thick shapes. "
-        "The head is a separate shape from the body, with a clear closed line between them; hair is one big shape, braids and curls are drawn inside it as big shapes, not as many thin strands. The dress is one big shape. "
-        "No background, no ground, nothing else on the page. Character centred and large, white margin."
+        COMMON + "Subject: {idea}, full body, in the original cartoon look, easy to recognise. "
+        "Each eye is a large round white oval with a thick closed outline and one big solid black pupil inside, "
+        "no eyelashes, no sparkle highlight, the eye is not split into parts. Nose and mouth are simple thick shapes. "
+        "The head is a separate shape from the body, with a clear closed line between them; "
+        "hair is one big shape, braids and curls are drawn inside it as big shapes, not as many thin strands. The dress is one big shape. "
+        "No background, no ground, nothing else on the page."
     ),
 }
 CF_STYLE = STYLES["simple"]  # kept for older callers
