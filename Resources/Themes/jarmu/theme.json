@@ -171,7 +171,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "jarmu-01-auto.pdf"
     },
     {
       "id": "jarmu-02-vonat",
@@ -486,7 +487,8 @@
           ],
           "hex": "3B3B3B"
         }
-      ]
+      ],
+      "vector": "jarmu-02-vonat.pdf"
     },
     {
       "id": "jarmu-03-repulo",
@@ -731,7 +733,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "jarmu-03-repulo.pdf"
     },
     {
       "id": "jarmu-04-hajo",
@@ -836,7 +839,8 @@
           ],
           "hex": "3D6FE0"
         }
-      ]
+      ],
+      "vector": "jarmu-04-hajo.pdf"
     },
     {
       "id": "jarmu-05-traktor",
@@ -1340,7 +1344,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-05-traktor.pdf"
     },
     {
       "id": "jarmu-06-tuzolto",
@@ -1992,7 +1997,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-06-tuzolto.pdf"
     },
     {
       "id": "jarmu-07-busz",
@@ -2405,7 +2411,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-07-busz.pdf"
     },
     {
       "id": "jarmu-08-bicikli",
@@ -2636,7 +2643,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-08-bicikli.pdf"
     },
     {
       "id": "jarmu-09-helikopter",
@@ -2783,7 +2791,8 @@
           ],
           "hex": "81D4FA"
         }
-      ]
+      ],
+      "vector": "jarmu-09-helikopter.pdf"
     },
     {
       "id": "jarmu-10-raketa",
@@ -2958,7 +2967,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "jarmu-10-raketa.pdf"
     },
     {
       "id": "jarmu-11-teherauto",
@@ -3399,7 +3409,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-11-teherauto.pdf"
     },
     {
       "id": "jarmu-12-mento",
@@ -3707,7 +3718,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-12-mento.pdf"
     },
     {
       "id": "jarmu-13-motor",
@@ -5247,7 +5259,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-13-motor.pdf"
     },
     {
       "id": "jarmu-14-ballon",
@@ -5562,7 +5575,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "jarmu-14-ballon.pdf"
     },
     {
       "id": "jarmu-15-tengeralattjaro",
@@ -5681,7 +5695,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-15-tengeralattjaro.pdf"
     },
     {
       "id": "jarmu-16-kotro",
@@ -5835,7 +5850,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-16-kotro.pdf"
     },
     {
       "id": "jarmu-17-villamos",
@@ -6689,7 +6705,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-17-villamos.pdf"
     },
     {
       "id": "jarmu-18-roller",
@@ -7152,7 +7169,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-18-roller.pdf"
     },
     {
       "id": "jarmu-19-billenos",
@@ -7467,7 +7485,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-19-billenos.pdf"
     },
     {
       "id": "jarmu-20-gozmozdony",
@@ -8090,7 +8109,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "jarmu-20-gozmozdony.pdf"
     },
     {
       "id": "jarmu-21-hajo",
@@ -8440,7 +8460,8 @@
           ],
           "hex": "3D6FE0"
         }
-      ]
+      ],
+      "vector": "jarmu-21-hajo.pdf"
     },
     {
       "id": "jarmu-22-iskolabusz",
@@ -8664,7 +8685,8 @@
           ],
           "hex": "F7CD2E"
         }
-      ]
+      ],
+      "vector": "jarmu-22-iskolabusz.pdf"
     }
   ]
 }

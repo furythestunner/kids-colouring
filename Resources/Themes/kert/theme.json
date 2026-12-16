@@ -86,7 +86,8 @@
           ],
           "hex": "3FB35C"
         }
-      ]
+      ],
+      "vector": "kert-01-virag.pdf"
     },
     {
       "id": "kert-02-fa",
@@ -191,7 +192,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "kert-02-fa.pdf"
     },
     {
       "id": "kert-03-katica",
@@ -352,7 +354,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "kert-03-katica.pdf"
     },
     {
       "id": "kert-04-meh",
@@ -415,7 +418,8 @@
           ],
           "hex": "F7CD2E"
         }
-      ]
+      ],
+      "vector": "kert-04-meh.pdf"
     },
     {
       "id": "kert-05-csiga",
@@ -464,7 +468,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "kert-05-csiga.pdf"
     },
     {
       "id": "kert-06-pillango",
@@ -688,7 +693,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "kert-06-pillango.pdf"
     },
     {
       "id": "kert-07-napraforgo",
@@ -1178,7 +1184,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "kert-07-napraforgo.pdf"
     },
     {
       "id": "kert-08-tulipan",
@@ -1333,7 +1340,8 @@
           ],
           "hex": "3FB35C"
         }
-      ]
+      ],
+      "vector": "kert-08-tulipan.pdf"
     },
     {
       "id": "kert-09-hernyo",
@@ -1473,7 +1481,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "kert-09-hernyo.pdf"
     },
     {
       "id": "kert-10-szitakoto",
@@ -1858,7 +1867,8 @@
           ],
           "hex": "3D6FE0"
         }
-      ]
+      ],
+      "vector": "kert-10-szitakoto.pdf"
     },
     {
       "id": "kert-11-hangya",
@@ -2390,7 +2400,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "kert-11-hangya.pdf"
     },
     {
       "id": "kert-12-kanna",
@@ -2516,7 +2527,8 @@
           ],
           "hex": "3D6FE0"
         }
-      ]
+      ],
+      "vector": "kert-12-kanna.pdf"
     },
     {
       "id": "kert-13-feszek",
@@ -2789,7 +2801,8 @@
           ],
           "hex": "3FB35C"
         }
-      ]
+      ],
+      "vector": "kert-13-feszek.pdf"
     },
     {
       "id": "kert-14-madar",
@@ -3076,7 +3089,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "kert-14-madar.pdf"
     },
     {
       "id": "kert-15-szivarvany",
@@ -3174,7 +3188,8 @@
           ],
           "hex": "FFFFFF"
         }
-      ]
+      ],
+      "vector": "kert-15-szivarvany.pdf"
     },
     {
       "id": "kert-16-nap",
@@ -3321,7 +3336,8 @@
           ],
           "hex": "F39A1E"
         }
-      ]
+      ],
+      "vector": "kert-16-nap.pdf"
     },
     {
       "id": "kert-17-level",
@@ -4309,7 +4325,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "kert-17-level.pdf"
     },
     {
       "id": "kert-18-pok",
@@ -4953,7 +4970,8 @@
           ],
           "hex": "FFFFFF"
         }
-      ]
+      ],
+      "vector": "kert-18-pok.pdf"
     },
     {
       "id": "kert-19-saska",
@@ -5296,7 +5314,8 @@
           ],
           "hex": "3FB35C"
         }
-      ]
+      ],
+      "vector": "kert-19-saska.pdf"
     },
     {
       "id": "kert-20-talicska",
@@ -5485,7 +5504,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "kert-20-talicska.pdf"
     },
     {
       "id": "kert-21-torpe",
@@ -5737,7 +5757,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "kert-21-torpe.pdf"
     }
   ]
 }

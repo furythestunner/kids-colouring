@@ -107,7 +107,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "viz-01-hal.pdf"
     },
     {
       "id": "viz-02-teknos",
@@ -464,7 +465,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "viz-02-teknos.pdf"
     },
     {
       "id": "viz-03-rak",
@@ -674,7 +676,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "viz-03-rak.pdf"
     },
     {
       "id": "viz-04-tengericsillag",
@@ -891,7 +894,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "viz-04-tengericsillag.pdf"
     },
     {
       "id": "viz-05-polip",
@@ -1066,7 +1070,8 @@
           ],
           "hex": "8C55D6"
         }
-      ]
+      ],
+      "vector": "viz-05-polip.pdf"
     },
     {
       "id": "viz-06-csikohal",
@@ -1115,7 +1120,8 @@
           ],
           "hex": "F7CD2E"
         }
-      ]
+      ],
+      "vector": "viz-06-csikohal.pdf"
     },
     {
       "id": "viz-07-medusza",
@@ -1199,7 +1205,8 @@
           ],
           "hex": "F8BBD0"
         }
-      ]
+      ],
+      "vector": "viz-07-medusza.pdf"
     },
     {
       "id": "viz-08-kagylo",
@@ -1262,7 +1269,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "viz-08-kagylo.pdf"
     },
     {
       "id": "viz-09-vilagitoto",
@@ -1458,7 +1466,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "viz-09-vilagitoto.pdf"
     },
     {
       "id": "viz-10-gombahal",
@@ -1549,7 +1558,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "viz-10-gombahal.pdf"
     },
     {
       "id": "viz-11-bohochal",
@@ -1689,7 +1699,8 @@
           ],
           "hex": "FFFFFF"
         }
-      ]
+      ],
+      "vector": "viz-11-bohochal.pdf"
     },
     {
       "id": "viz-12-siraly",
@@ -1787,7 +1798,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "viz-12-siraly.pdf"
     },
     {
       "id": "viz-13-kalozhajo",
@@ -2186,7 +2198,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "viz-13-kalozhajo.pdf"
     },
     {
       "id": "viz-14-hattyu",
@@ -2228,7 +2241,8 @@
           ],
           "hex": "FFFFFF"
         }
-      ]
+      ],
+      "vector": "viz-14-hattyu.pdf"
     },
     {
       "id": "viz-15-capa",
@@ -2249,7 +2263,8 @@
           ],
           "hex": "9E9E9E"
         }
-      ]
+      ],
+      "vector": "viz-15-capa.pdf"
     }
   ]
 }

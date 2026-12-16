@@ -184,7 +184,8 @@
           ],
           "hex": "7C8794"
         }
-      ]
+      ],
+      "vector": "vad-01-elefant.pdf"
     },
     {
       "id": "vad-02-oroszlan",
@@ -303,7 +304,8 @@
           ],
           "hex": "F39A1E"
         }
-      ]
+      ],
+      "vector": "vad-02-oroszlan.pdf"
     },
     {
       "id": "vad-03-zsiraf",
@@ -660,7 +662,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "vad-03-zsiraf.pdf"
     },
     {
       "id": "vad-04-majom",
@@ -800,7 +803,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "vad-04-majom.pdf"
     },
     {
       "id": "vad-05-medve",
@@ -891,7 +895,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "vad-05-medve.pdf"
     },
     {
       "id": "vad-06-zebra",
@@ -1283,7 +1288,8 @@
           ],
           "hex": "3B3B3B"
         }
-      ]
+      ],
+      "vector": "vad-06-zebra.pdf"
     },
     {
       "id": "vad-07-vizilo",
@@ -1416,7 +1422,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "vad-07-vizilo.pdf"
     },
     {
       "id": "vad-08-orrszarvu",
@@ -1619,7 +1626,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "vad-08-orrszarvu.pdf"
     },
     {
       "id": "vad-09-tigris",
@@ -1766,7 +1774,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "vad-09-tigris.pdf"
     },
     {
       "id": "vad-10-farkas",
@@ -1878,7 +1887,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "vad-10-farkas.pdf"
     },
     {
       "id": "vad-11-szarvas",
@@ -2060,7 +2070,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "vad-11-szarvas.pdf"
     },
     {
       "id": "vad-12-koala",
@@ -2158,7 +2169,8 @@
           ],
           "hex": "6B7480"
         }
-      ]
+      ],
+      "vector": "vad-12-koala.pdf"
     },
     {
       "id": "vad-13-kenguru",
@@ -2354,7 +2366,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "vad-13-kenguru.pdf"
     },
     {
       "id": "vad-14-bagoly",
@@ -2515,7 +2528,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "vad-14-bagoly.pdf"
     },
     {
       "id": "vad-15-teve",
@@ -2571,7 +2585,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "vad-15-teve.pdf"
     },
     {
       "id": "vad-16-mosomedve",
@@ -2746,7 +2761,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "vad-16-mosomedve.pdf"
     },
     {
       "id": "vad-17-beka",
@@ -2809,7 +2825,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "vad-17-beka.pdf"
     }
   ]
 }
