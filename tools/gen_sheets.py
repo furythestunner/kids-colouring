@@ -71,11 +71,10 @@ CF_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 COMMON = (
     "Colouring book page for a toddler. Pure white paper. One very thick, even, smooth black marker outline, "
     "thicker than any detail, the same width everywhere. Only a few big closed shapes, like a sticker. "
-    "Inside the shapes only white: no grey, no shading, no colour, no hatching, no patterns. "
-    "Any whiskers are a few thick short lines. No fur tufts, no sparkles, no tiny details, no necklaces, "
+    "Every shape is filled with plain white, large areas such as ears, body and dress stay white, never black and never grey. No shading, no colour, no hatching, no patterns. "
+    "Any whiskers are a few thick short lines. No fur tufts, no sparkles, no tiny details, no necklaces, no extra decorations that the subject does not need, "
     "no text, no letters, no logos, no border. "
     "Every line is joined to the next one, no gap, no loose line ends. Lines never overlap or touch to leave thin slivers. "
-    "Stars, crowns, jewels and other ornaments are few, big and smooth; a complex ornament becomes a simple bow or circle. "
     "The whole subject, feet and hem included, is drawn complete inside the page with a white margin, "
     "no line runs off the page edge, no straight cut-off lines. "
 )
