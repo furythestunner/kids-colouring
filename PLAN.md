@@ -120,7 +120,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 ## Themes
 - About 20 sheets per theme. First: Elsa, Cars, Bluey, Paw Patrol, Winnie the Pooh, Mickey & Minnie,
   Disney Princesses, Toy Story, Lion King.
-- Four themes of original line art are built in, Háziállatok (20 sheets), Vadállatok (17), Tenger (15) and Járművek (22), made with FLUX (`tools/gen_sheets.py --backend cloudflare`, 2026-12-14); they replace the old starter sheets (works offline on first open). Their colour maps use the cartoon palette of the colour panel (no muddy greys or beiges; `SNAP` in tools/sheet_colours.py, 2026-12-16). Four more built-in themes are planned (ids gyumi, otthon, kert, mese; never the retired ids below), two a day because of the free daily limit. Character sheets: the
+- Four themes of original line art are built in, Háziállatok (20 sheets), Vadállatok (17), Tenger (15) and Járművek (22), made with FLUX (`tools/gen_sheets.py --backend cloudflare`, 2026-12-14); they replace the old starter sheets (works offline on first open). Their colour maps use the cartoon palette of the colour panel (no muddy greys or beiges; `SNAP` in tools/sheet_colours.py, 2026-12-16). Built in since 2026-12-16 too: Gyümölcs és zöldség, Otthon, Kert (ids gyumi, otthon, kert; FLUX on the PC). Mese (id mese) is still planned; never the retired ids below. Character sheets: the
   user downloads them into inbox/<theme>/, tools/make_theme.py cleans them. Themes live in a private repo; the app downloads new
   themes itself on Wi-Fi.
 - Colour maps: tools/colour_map.py finds the same areas as the app on each sheet (`areas`, a numbered picture)
