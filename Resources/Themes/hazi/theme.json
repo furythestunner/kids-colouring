@@ -86,7 +86,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "hazi-01-kutya.pdf"
     },
     {
       "id": "hazi-02-cica",
@@ -219,7 +220,8 @@
           ],
           "hex": "F39A1E"
         }
-      ]
+      ],
+      "vector": "hazi-02-cica.pdf"
     },
     {
       "id": "hazi-03-nyuszi",
@@ -303,7 +305,8 @@
           ],
           "hex": "F8BBD0"
         }
-      ]
+      ],
+      "vector": "hazi-03-nyuszi.pdf"
     },
     {
       "id": "hazi-04-malac",
@@ -422,7 +425,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "hazi-04-malac.pdf"
     },
     {
       "id": "hazi-05-tehen",
@@ -632,7 +636,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "hazi-05-tehen.pdf"
     },
     {
       "id": "hazi-06-lo",
@@ -793,7 +798,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "hazi-06-lo.pdf"
     },
     {
       "id": "hazi-07-birka",
@@ -926,7 +932,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "hazi-07-birka.pdf"
     },
     {
       "id": "hazi-08-kecske",
@@ -1150,7 +1157,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "hazi-08-kecske.pdf"
     },
     {
       "id": "hazi-09-kacsa",
@@ -1213,7 +1221,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "hazi-09-kacsa.pdf"
     },
     {
       "id": "hazi-10-tyuk",
@@ -1318,7 +1327,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "hazi-10-tyuk.pdf"
     },
     {
       "id": "hazi-11-kakas",
@@ -1458,7 +1468,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "hazi-11-kakas.pdf"
     },
     {
       "id": "hazi-12-cica",
@@ -1990,7 +2001,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "hazi-12-cica.pdf"
     },
     {
       "id": "hazi-13-szamar",
@@ -2165,7 +2177,8 @@
           ],
           "hex": "6B6B6B"
         }
-      ]
+      ],
+      "vector": "hazi-13-szamar.pdf"
     },
     {
       "id": "hazi-14-pulyka",
@@ -2424,7 +2437,8 @@
           ],
           "hex": "E0AC69"
         }
-      ]
+      ],
+      "vector": "hazi-14-pulyka.pdf"
     },
     {
       "id": "hazi-15-horcsog",
@@ -2494,7 +2508,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "hazi-15-horcsog.pdf"
     },
     {
       "id": "hazi-16-tengerimalac",
@@ -2739,7 +2754,8 @@
           ],
           "hex": "F7CD2E"
         }
-      ]
+      ],
+      "vector": "hazi-17-csibe.pdf"
     },
     {
       "id": "hazi-18-barany",
@@ -2830,7 +2846,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "hazi-18-barany.pdf"
     },
     {
       "id": "hazi-19-poni",
@@ -2963,7 +2980,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "hazi-19-poni.pdf"
     },
     {
       "id": "hazi-20-aranyhal",
@@ -3068,7 +3086,8 @@
           ],
           "hex": "F39A1E"
         }
-      ]
+      ],
+      "vector": "hazi-20-aranyhal.pdf"
     }
   ]
 }

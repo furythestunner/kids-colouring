@@ -37,7 +37,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "gyumi-01-alma.pdf"
     },
     {
       "id": "gyumi-02-korte",
@@ -65,7 +66,8 @@
           ],
           "hex": "8CCF3F"
         }
-      ]
+      ],
+      "vector": "gyumi-02-korte.pdf"
     },
     {
       "id": "gyumi-03-repa",
@@ -107,7 +109,8 @@
           ],
           "hex": "F39A1E"
         }
-      ]
+      ],
+      "vector": "gyumi-03-repa.pdf"
     },
     {
       "id": "gyumi-04-eper",
@@ -233,7 +236,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "gyumi-04-eper.pdf"
     },
     {
       "id": "gyumi-05-szolo",
@@ -527,7 +531,8 @@
           ],
           "hex": "8C55D6"
         }
-      ]
+      ],
+      "vector": "gyumi-05-szolo.pdf"
     },
     {
       "id": "gyumi-06-cseresznye",
@@ -590,7 +595,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "gyumi-06-cseresznye.pdf"
     },
     {
       "id": "gyumi-07-ananasz",
@@ -1080,7 +1086,8 @@
           ],
           "hex": "3FB35C"
         }
-      ]
+      ],
+      "vector": "gyumi-07-ananasz.pdf"
     },
     {
       "id": "gyumi-08-dinnye",
@@ -1136,7 +1143,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "gyumi-08-dinnye.pdf"
     },
     {
       "id": "gyumi-09-paradicsom",
@@ -1255,7 +1263,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "gyumi-09-paradicsom.pdf"
     },
     {
       "id": "gyumi-10-tok",
@@ -1346,7 +1355,8 @@
           ],
           "hex": "F39A1E"
         }
-      ]
+      ],
+      "vector": "gyumi-10-tok.pdf"
     },
     {
       "id": "gyumi-11-kukorica",
@@ -1633,7 +1643,8 @@
           ],
           "hex": "3FB35C"
         }
-      ]
+      ],
+      "vector": "gyumi-11-kukorica.pdf"
     },
     {
       "id": "gyumi-12-paprika",
@@ -1696,7 +1707,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "gyumi-12-paprika.pdf"
     },
     {
       "id": "gyumi-13-gomba",
@@ -2011,7 +2023,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "gyumi-13-gomba.pdf"
     },
     {
       "id": "gyumi-14-uborka",
@@ -2046,7 +2059,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "gyumi-14-uborka.pdf"
     },
     {
       "id": "gyumi-15-krumpli",
@@ -2060,7 +2074,8 @@
           ],
           "hex": "E0AC69"
         }
-      ]
+      ],
+      "vector": "gyumi-15-krumpli.pdf"
     },
     {
       "id": "gyumi-16-hagyma",
@@ -2214,7 +2229,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "gyumi-16-hagyma.pdf"
     },
     {
       "id": "gyumi-17-retek",
@@ -2249,7 +2265,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "gyumi-17-retek.pdf"
     },
     {
       "id": "gyumi-18-kosar",
@@ -2893,7 +2910,8 @@
           ],
           "hex": "E0AC69"
         }
-      ]
+      ],
+      "vector": "gyumi-18-kosar.pdf"
     },
     {
       "id": "gyumi-19-brokkoli",
@@ -3005,7 +3023,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "gyumi-19-brokkoli.pdf"
     }
   ]
 }

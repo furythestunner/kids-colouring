@@ -16,6 +16,9 @@ struct SheetInfo: Codable, Hashable, Identifiable {
     /// Optional fill barrier, a picture the size of the sheet: black pixels stop the fill like a drawn line
     /// but are never shown (closes open outlines). Missing: only the drawn lines stop the fill.
     let barrier: String?
+    /// Optional vector copy of the line art (a one-page PDF with the sheet's proportions), drawn
+    /// instead of the picture so the lines stay sharp when zoomed. The picture still gives the areas.
+    let vector: String?
 }
 
 struct ThemeManifest: Codable {

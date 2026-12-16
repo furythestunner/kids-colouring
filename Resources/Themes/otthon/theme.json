@@ -86,7 +86,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "otthon-01-haz.pdf"
     },
     {
       "id": "otthon-02-maci",
@@ -219,7 +220,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "otthon-02-maci.pdf"
     },
     {
       "id": "otthon-03-baba",
@@ -653,7 +655,8 @@
           ],
           "hex": "F7CD2E"
         }
-      ]
+      ],
+      "vector": "otthon-03-baba.pdf"
     },
     {
       "id": "otthon-04-lufi",
@@ -709,7 +712,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "otthon-04-lufi.pdf"
     },
     {
       "id": "otthon-05-sarkany",
@@ -933,7 +937,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "otthon-05-sarkany.pdf"
     },
     {
       "id": "otthon-06-torony",
@@ -1179,7 +1184,8 @@
           ],
           "hex": "3D6FE0"
         }
-      ]
+      ],
+      "vector": "otthon-06-torony.pdf"
     },
     {
       "id": "otthon-07-hinta",
@@ -1326,7 +1332,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "otthon-07-hinta.pdf"
     },
     {
       "id": "otthon-08-agy",
@@ -1431,7 +1438,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "otthon-08-agy.pdf"
     },
     {
       "id": "otthon-09-szek",
@@ -1536,7 +1544,8 @@
           ],
           "hex": "F7CD2E"
         }
-      ]
+      ],
+      "vector": "otthon-09-szek.pdf"
     },
     {
       "id": "otthon-10-bogre",
@@ -1739,7 +1748,8 @@
           ],
           "hex": "3D6FE0"
         }
-      ]
+      ],
+      "vector": "otthon-10-bogre.pdf"
     },
     {
       "id": "otthon-11-lampa",
@@ -1865,7 +1875,8 @@
           ],
           "hex": "F7CD2E"
         }
-      ]
+      ],
+      "vector": "otthon-11-lampa.pdf"
     },
     {
       "id": "otthon-12-esernyo",
@@ -2082,7 +2093,8 @@
           ],
           "hex": "8A5A3B"
         }
-      ]
+      ],
+      "vector": "otthon-12-esernyo.pdf"
     },
     {
       "id": "otthon-13-csizma",
@@ -2131,7 +2143,8 @@
           ],
           "hex": "F7CD2E"
         }
-      ]
+      ],
+      "vector": "otthon-13-csizma.pdf"
     },
     {
       "id": "otthon-14-kalap",
@@ -2229,7 +2242,8 @@
           ],
           "hex": "E0AC69"
         }
-      ]
+      ],
+      "vector": "otthon-14-kalap.pdf"
     },
     {
       "id": "otthon-15-ajandek",
@@ -2390,7 +2404,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "otthon-15-ajandek.pdf"
     },
     {
       "id": "otthon-16-torta",
@@ -2530,7 +2545,8 @@
           ],
           "hex": "F8BBD0"
         }
-      ]
+      ],
+      "vector": "otthon-16-torta.pdf"
     },
     {
       "id": "otthon-17-vonat",
@@ -3013,7 +3029,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "otthon-17-vonat.pdf"
     },
     {
       "id": "otthon-18-hintalo",
@@ -3637,7 +3654,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "otthon-18-hintalo.pdf"
     },
     {
       "id": "otthon-19-vodor",
@@ -3749,7 +3767,8 @@
           ],
           "hex": "3B2F2F"
         }
-      ]
+      ],
+      "vector": "otthon-19-vodor.pdf"
     },
     {
       "id": "otthon-20-robot",
@@ -4435,7 +4454,8 @@
           ],
           "hex": "E2413C"
         }
-      ]
+      ],
+      "vector": "otthon-20-robot.pdf"
     },
     {
       "id": "otthon-21-kacsa",
@@ -4554,7 +4574,8 @@
           ],
           "hex": "F7CD2E"
         }
-      ]
+      ],
+      "vector": "otthon-21-kacsa.pdf"
     }
   ]
 }

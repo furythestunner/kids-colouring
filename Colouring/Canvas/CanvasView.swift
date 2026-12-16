@@ -45,7 +45,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private let sheetInset: CGFloat = 9 // room at the right and bottom for the solid edge
     private let paperLayer = CALayer()
     private let paintLayer = CALayer()
-    private let lineArtLayer = CALayer()
+    /// The picture, or `VectorLineLayer` when the sheet has a vector copy.
+    private let lineArtLayer: CALayer
     /// Trace the picture: a second copy of the line art, cut into dots, over the faint lines.
     private let traceDotsLayer = CALayer()
     private let stickerLayer = CALayer()
@@ -101,9 +102,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode,
           dotCount: Int = 0, partsGame: Bool = false, numbersGame: Bool = false, paper: UIColor = .white,
-          colourMap: [MapColour]? = nil, barrier: CGImage? = nil) {
+          colourMap: [MapColour]? = nil, barrier: CGImage? = nil, vector: URL? = nil) {
         guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
         self.surface = surface
+        let vectorLayer = vector.flatMap { VectorLineLayer(url: $0) }
+        self.lineArtLayer = vectorLayer ?? CALayer()
         self.mode = mode
         self.paperColor = paper
         self.canvasSize = CGSize(width: lineArt.width, height: lineArt.height)
@@ -192,7 +195,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         paperLayer.backgroundColor = paperColor.cgColor
         paintLayer.contentsGravity = .resize
         lineArtLayer.contentsGravity = .resize
-        lineArtLayer.contents = lineArt
+        if let vectorLayer = lineArtLayer as? VectorLineLayer {
+            vectorLayer.setNeedsDisplay()
+        } else {
+            lineArtLayer.contents = lineArt
+        }
         if mode == .trace { setupTraceDots(lineArt: lineArt, bounds: bounds) }
         // Mirror drawing: dashed lines through the middle show where the copies meet.
         mirrorLine.frame = bounds
