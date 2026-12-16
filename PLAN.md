@@ -66,10 +66,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   voice reads the word, the child taps the first letter, then the party.
 - Home screen: the game cards, then two folders: Rajzolás (blank paper, mirror drawing, scratch picture, finished
   drawings) and Feladatok (numbers, letters, pixel). Each card has a small title. A game card opens "Egyszerű rajzok"
-  (one folder per topic: Háziállatok, Vadállatok, Mozaik; a topic folder opens its own sheets) and "Mesehősök" (a "Disney" folder (Hercegnők, Jégvarázs) and one folder per
-  other theme (Bluey); a theme folder opens its own sheets). Folders with no sheet for the game are hidden. The brand
-  comes from theme.json "family" or a built-in list. Cover rule (Balázs, 2026-12-15): a folder shows its most
-  recognisable character. `Theme.coverSheets` names the cover sheet per theme (Jégvarázs: Elsa; Hercegnők: Belle; Bluey), `Theme.brandCoverTheme` the theme whose cover the Disney folder (and Mesehősök) shows. Files: `HomeView`, `ModeFoldersView` (in `ThemeFoldersView.swift`),
+  (one folder per topic: Háziállatok, Vadállatok, Mozaik; a topic folder opens its own sheets) and "Mesehősök" (one folder per theme (Hercegnők, Jégvarázs, Bluey; no Disney folder since 2026-12-16); a theme folder opens its own sheets). Folders with no sheet for the game are hidden. A brand folder appears only if theme.json has "family". Cover rule (Balázs, 2026-12-15): a folder shows its most
+  recognisable character. `Theme.coverSheets` names the cover sheet per theme (Jégvarázs: Elsa; Hercegnők: Belle; Bluey), `Theme.brandCoverTheme` the theme whose cover Mesehősök shows. Files: `HomeView`, `ModeFoldersView` (in `ThemeFoldersView.swift`),
   `SheetGridView`, `Router`.
 - Learning: trace the numbers 0 to 100 (round numbers 10, 20 ... 100 have a coloured tile; Back top right, Home next to it; the board sits on a cartoon panel; the voice says the Hungarian name, 100 = száz) and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
 

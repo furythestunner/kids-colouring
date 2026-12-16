@@ -57,7 +57,7 @@ struct Theme: Identifiable, Hashable {
     /// Brand folder inside the characters folder (e.g. "Disney"); nil: the theme has a folder of its own.
     let family: String?
 
-    private static let builtInFamilies: [String: String] = ["hercegnok": "Disney", "jegvarazs": "Disney"]
+    private static let builtInFamilies: [String: String] = [:]  // no brand folders: Hercegnők and Jégvarázs sit directly in Mesehősök (Balázs, 2026-12-16)
 
     static func familyName(for manifest: ThemeManifest) -> String? {
         manifest.family ?? builtInFamilies[manifest.id]
