@@ -75,6 +75,57 @@ SUBJECTS = {
     "kalozhajo": ("8A5A2B", "F2EFE9", "3B3B3B"), "hattyu": ("F2EFE9", "F28C28", "F2EFE9"),
     "capa": ("9AA5B1", "F2EFE9", "F2EFE9"),
 }
+
+# Muddy tones become the app's cartoon palette (Palette.swift), so the colour-by-number colours look cheerful (2026-12-16).
+SNAP = {
+ "F2EFE9": "FFFFFF",
+ "D9D2C7": "E0AC69",
+ "E9E1D3": "FFFFFF",
+ "DDE3EA": "81D4FA",
+ "CDE8F5": "81D4FA",
+ "9FD3F0": "81D4FA",
+ "F6C928": "F7CD2E",
+ "F6D84A": "F7CD2E",
+ "F2C94C": "F7CD2E",
+ "F28C28": "F39A1E",
+ "E53935": "E2413C",
+ "2E86DE": "3D6FE0",
+ "4DA6E8": "3EC1D3",
+ "2E9E4A": "3FB35C",
+ "6FBF4A": "8CCF3F",
+ "3F8F2A": "1B5E20",
+ "2E7D6B": "3FB35C",
+ "8A5A2B": "8A5A3B",
+ "6B4A2B": "8A5A3B",
+ "A8641F": "8A5A3B",
+ "A8643A": "8A5A3B",
+ "A8703F": "8A5A3B",
+ "A8803F": "8A5A3B",
+ "C9783A": "8A5A3B",
+ "C98B4F": "E0AC69",
+ "B07A45": "E0AC69",
+ "D9B26A": "E0AC69",
+ "E3B06A": "E0AC69",
+ "D9A441": "E0AC69",
+ "E3B58A": "E0AC69",
+ "E3A93C": "F39A1E",
+ "E8A04A": "F39A1E",
+ "C9792B": "F39A1E",
+ "9AA5B1": "9E9E9E",
+ "8F9AA6": "9E9E9E",
+ "A9B2BC": "9E9E9E",
+ "9A9A9A": "9E9E9E",
+ "8A7A66": "8A5A3B",
+ "6E5A4A": "8A5A3B",
+ "8E7FA8": "8C55D6",
+ "6F6288": "8C55D6",
+ "C9A8E8": "CE93D8",
+ "F2A7B8": "F8BBD0",
+ "F4B6C2": "F8BBD0",
+ "E58CA0": "F07BB5",
+ "F2C9B8": "F8BBD0"
+}
+SUBJECTS = {k: tuple(SNAP.get(c, c) for c in v) for k, v in SUBJECTS.items()}
 PAPER_POCKET = 0.015   # share of the sheet: an unnamed area this big on the sheet edge is paper
 TINY_ENCLOSED = 0.004   # share of the sheet: smaller and inside the body = eye or nostril
 BIG = 0.012             # share of the sheet: bigger = body
