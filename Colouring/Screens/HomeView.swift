@@ -149,19 +149,6 @@ struct HomeView: View {
         .accessibilityLabel(title)
     }
 
-    /// Crayons, for the drawing group.
-    private var drawingCover: some View {
-        HStack(spacing: 14) {
-            ForEach(0..<4, id: \.self) { i in
-                Image(systemName: "pencil.tip")
-                    .font(.system(size: 62, weight: .bold))
-                    .foregroundStyle(LearnKind.tint(i))
-                    .rotationEffect(.degrees(180 + Double(i - 2) * 8))
-            }
-        }
-        .shadow(color: .white, radius: 2)
-    }
-
     /// Big coloured digits or letters, each tilted a little.
     private func learnCover(_ text: String) -> some View {
         HStack(spacing: 2) {
@@ -189,24 +176,6 @@ struct HomeView: View {
             }
         }
         .shadow(color: .white, radius: 2)
-    }
-
-    /// Balloons with hiding letters.
-    private var huntCover: some View {
-        HStack(spacing: 6) {
-            ForEach(Array("ABC".enumerated()), id: \.offset) { i, ch in
-                ZStack {
-                    Text("🎈").font(.system(size: 84))
-                    Text(String(ch))
-                        .font(.system(size: 40, weight: .heavy, design: .rounded))
-                        .foregroundStyle(LearnKind.tint(i + 2))
-                        .shadow(color: .white, radius: 1)
-                        .offset(x: -9, y: -19) // the balloon emoji body sits up and to the left of its centre
-                }
-                .rotationEffect(.degrees(i % 2 == 0 ? -8 : 8))
-                .offset(y: i == 1 ? -10 : 6)
-            }
-        }
     }
 
     /// The papers side by side, with a drawing hand.

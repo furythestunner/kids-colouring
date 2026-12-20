@@ -89,17 +89,27 @@ struct LetterHuntView: View {
         .onAppear {
             begin(target: order[0])
         }
-        .onDisappear { Speech.stop() }
+        .onDisappear {
+            speakTask?.cancel()
+            nextTask?.cancel()
+            Speech.stop()
+        }
         .task(id: hintTick) {
             // Stuck for 10 s: one asked letter hops, without a word.
-            try? await Task.sleep(nanoseconds: 10_000_000_000)
-            guard !Task.isCancelled else { return }
+            do { try await Task.sleep(nanoseconds: 10_000_000_000) } catch { return }
+            guard !Task.isCancelled, !advancing else { return }
             hint = round.letters.filter { $0.value == round.target && !found.contains($0.key) }.keys.sorted().first
-            withAnimation(.easeInOut(duration: 0.4).repeatCount(5, autoreverses: true)) { hintPulse.toggle() }
+            hintPulse = false
+            withAnimation(.easeInOut(duration: 0.4).repeatCount(6, autoreverses: true)) { hintPulse = true }
+            do { try await Task.sleep(nanoseconds: 2_400_000_000) } catch { return }
+            guard !Task.isCancelled else { return }
+            hintPulse = false
         }
     }
 
     @State private var hintPulse = false
+    @State private var speakTask: Task<Void, Never>?
+    @State private var nextTask: Task<Void, Never>?
 
     /// The big asked letter and a speaker button; the child may hear the question again.
     private var promptCard: some View {
@@ -220,14 +230,21 @@ struct LetterHuntView: View {
         found = []
         wiggles = [:]
         hint = nil
+        hintPulse = false
         advancing = false
         hintTick += 1
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { ask() }
+        speakTask?.cancel()
+        speakTask = Task {
+            do { try await Task.sleep(nanoseconds: 400_000_000) } catch { return }
+            guard !Task.isCancelled else { return }
+            ask()
+        }
     }
 
     private func tap(_ i: Int) {
         guard !advancing, let letter = round.letters[i], !found.contains(i) else { return }
         hint = nil
+        hintPulse = false
         hintTick += 1
         if letter == round.target {
             Sound.pop.play()
@@ -235,11 +252,20 @@ struct LetterHuntView: View {
             if found.count >= Self.targets {
                 advancing = true
                 Sound.fanfare.play()
+                nextTask?.cancel()
                 Speech.say("Ügyes vagy!") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { next() }
+                    nextTask = Task {
+                        do { try await Task.sleep(nanoseconds: 600_000_000) } catch { return }
+                        guard !Task.isCancelled, advancing else { return }
+                        next()
+                    }
                 }
                 // Safety: if the voice never reports back, the next letter still comes.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 4.5) { if advancing { next() } }
+                nextTask = Task {
+                    do { try await Task.sleep(nanoseconds: 4_500_000_000) } catch { return }
+                    guard !Task.isCancelled, advancing else { return }
+                    next()
+                }
             } else {
                 Sound.twinkle.play()
                 Speech.say("Ez az! Van még egy.")

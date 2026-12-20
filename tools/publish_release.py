@@ -54,8 +54,8 @@ def main():
     version, build, min_os, privacy = read_ipa(ipa)
     if args.skip_existing:
         known = json.loads((CLONE / "apps.json").read_text(encoding="utf-8"))["apps"][0]["versions"]
-        newest = max((int(v["buildVersion"]) for v in known), default=0)
-        if int(build) <= newest:
+        newest = max((int(v["buildVersion"]) for v in known if str(v.get("buildVersion", "")).isdigit()), default=0)
+        if build.isdigit() and int(build) <= newest:
             print(f"Skipping build {build}: the feed already has build {newest}.")
             return
     tag = f"v{version}-{build}"

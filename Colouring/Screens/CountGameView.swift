@@ -12,6 +12,7 @@ struct CountGameView: View {
     @State private var counted = 0
     @State private var options: [Int] = []
     @State private var wrongPick: Int?
+    @State private var wrongToken = 0
     @State private var wiggle = false
     @State private var party: Celebration?
 
@@ -124,9 +125,17 @@ struct CountGameView: View {
             party = Celebration.random()
         } else {
             Sound.tap.play()
+            wrongToken += 1
+            let token = wrongToken
             wrongPick = n
-            withAnimation(.easeInOut(duration: 0.08).repeatCount(5, autoreverses: true)) { wiggle.toggle() }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { wrongPick = nil }
+            wiggle = false
+            withAnimation(.easeInOut(duration: 0.08).repeatCount(6, autoreverses: true)) { wiggle = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                if wrongToken == token {
+                    wrongPick = nil
+                    wiggle = false
+                }
+            }
         }
     }
 

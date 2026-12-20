@@ -339,13 +339,16 @@ struct ColouringBoard: View {
     }
 
     private var clearButton: some View {
-        FnButton(glyph: "fn_delete", fill: Cartoon.delete, label: "Mind törlése", id: "clear") {
+        FnButton(glyph: "fn_delete", fill: Cartoon.delete, label: "Mind törlése", id: "clear",
+                 enabled: !controller.numbersActive) {
             controller.closePanels()
             let v = controller.canvas
             if v.bounds.width > 0 {
                 clearPreview = UIGraphicsImageRenderer(bounds: v.bounds).image { _ in
                     v.drawHierarchy(in: v.bounds, afterScreenUpdates: false)
                 }
+            } else {
+                clearPreview = nil
             }
             controller.askClear = true
         }
@@ -441,7 +444,7 @@ struct ColouringBoard: View {
 
     // MARK: Panels
 
-    /// 12 colours, 6 x 2. The dot is 40, the touch area 60.
+    /// 24 colours, 6 x 4, plus a gradient square below.
     private var colourPanel: some View {
         let cell: CGFloat = 76
         let grid = Array(repeating: GridItem(.fixed(cell), spacing: 0), count: Palette.columns)
@@ -506,7 +509,8 @@ struct ColouringBoard: View {
     }
 
     private var stickerPanel: some View {
-        let grid = Array(repeating: GridItem(.fixed(76), spacing: 6), count: 3)
+        let cols = portrait ? 6 : 3
+        let grid = Array(repeating: GridItem(.fixed(76), spacing: 6), count: cols)
         return LazyVGrid(columns: grid, spacing: 6) {
             ForEach(Array(Stickers.all.enumerated()), id: \.offset) { i, emoji in
                 Button { controller.pickSticker(emoji) } label: {

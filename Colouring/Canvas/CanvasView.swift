@@ -99,6 +99,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// Called with true when the picture is zoomed in, false when it fits again.
     var onZoomChange: ((Bool) -> Void)?
     private var displayLink: CADisplayLink?
+    private let veilQueue = DispatchQueue(label: "hu.family.colouring.veil", qos: .userInitiated)
+    private var burstGeneration = 0
 
     init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode,
           dotCount: Int = 0, partsGame: Bool = false, numbersGame: Bool = false, paper: UIColor = .white,
@@ -111,6 +113,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         self.paperColor = paper
         self.canvasSize = CGSize(width: lineArt.width, height: lineArt.height)
         self.grain = SparkleArt.makeGrain(width: lineArt.width, height: lineArt.height)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleMemoryWarning),
+                                               name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
         super.init(frame: .zero)
 
         if let paint { surface.load(paint) }
@@ -252,12 +256,14 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     // MARK: Zoom (two fingers)
 
     private var fitScale: CGFloat {
-        min((bounds.width - sheetInset) / canvasSize.width, (bounds.height - sheetInset) / canvasSize.height)
+        let w = max(1, bounds.width - sheetInset)
+        let h = max(1, bounds.height - sheetInset)
+        return min(w / max(1, canvasSize.width), h / max(1, canvasSize.height))
     }
 
     /// Scales the sheet to fit, times the zoom, and keeps it from sliding off the screen.
     private func applyTransform(animated: Bool, duration: CFTimeInterval = 0.25) {
-        guard bounds.width > 0, bounds.height > 0 else { return }
+        guard bounds.width > sheetInset, bounds.height > sheetInset else { return }
         let s = fitScale * zoom
         let limitX = max(0, (canvasSize.width * s - (bounds.width - sheetInset)) / 2)
         let limitY = max(0, (canvasSize.height * s - (bounds.height - sheetInset)) / 2)
@@ -345,11 +351,15 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         }
     }
 
+    @objc private func handleMemoryWarning() {
+        trimUndo(limitBytes: 30_000_000)
+    }
+
     fileprivate func tick() {
         sprayStill()
         if paintNeedsRefresh { refreshPaint() }
         let now = CACurrentMediaTime()
-        twinkles.update(points: glitterPoints, now: now)
+        if !glitterPoints.isEmpty { twinkles.update(points: glitterPoints, now: now) }
         // One silent hop after 12 s of no touch; it does not repeat until the child touches again.
         if (dotsActive || numbersActive), strokeTouch == nil, !hintShown, now - lastTouch > 12 {
             hintShown = true
@@ -445,7 +455,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         Sound.scrubEnd()
         lastPoint = nil
         stopEmitter()
-        if let patch = surface.patch(for: dirtyRect) { surface.restore(patch) }
+        surface.restoreSnapshot(dirtyRect)
         glitterPoints = glitterAtStart
         for (index, item) in removedInStroke.reversed() {
             stickers.insert(item, at: index)
@@ -627,14 +637,26 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 boxes.append(Self.segmentBox(a.applying(t), b.applying(t), w))
             }
             let whole = strokePath.boundingBoxOfPath.insetBy(dx: -w, dy: -w)
-            // Each box on its own (the two halves can be far apart): restore it, then redraw both halves in it.
+            // Merge overlapping boxes first so mirror X6 near the center redraws each region once, not 6 times.
+            var merged: [CGRect] = []
             for box in boxes {
-                let r = box.insetBy(dx: -2, dy: -2).integral.intersection(CGRect(origin: .zero, size: canvasSize))
+                var r = box.insetBy(dx: -2, dy: -2).integral.intersection(CGRect(origin: .zero, size: canvasSize))
                 guard !r.isNull else { continue }
+                var idx = 0
+                while idx < merged.count {
+                    if merged[idx].intersects(r) {
+                        r = r.union(merged.remove(at: idx))
+                        idx = 0
+                    } else {
+                        idx += 1
+                    }
+                }
+                merged.append(r)
+            }
+            // Each box on its own (far-apart halves stay separate): restore it, then redraw copies that touch it.
+            for r in merged {
                 dirtyRect = dirtyRect.union(r)
                 surface.restoreSnapshot(r)
-                // Only the copies whose stroke so far reaches this box: X6 would otherwise redraw 36 paths.
-                // (The restore wipes this box, so every copy that passes through it is drawn again.)
                 if whole.intersects(r) { strokeWhole(clip: strokeClip, in: r, width: w, transform: nil) }
                 for (k, t) in copies.enumerated() where whole.applying(t).intersects(r) {
                     strokeWhole(clip: k == 0 ? mirrorClip : nil, in: r, width: w, transform: t)
@@ -1035,7 +1057,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             t.fontSize = fontSize
             t.alignmentMode = .center
             t.foregroundColor = UIColor.black.cgColor
-            t.contentsScale = max(2, UIScreen.main.scale * fitScale * zoom * 1.2)
+            t.contentsScale = max(2, (window?.screen.scale ?? traitCollection.displayScale) * fitScale * zoom * 1.2)
             t.frame = CGRect(x: 0, y: dotRadius - fontSize * 0.64, width: dotRadius * 2, height: fontSize * 1.28)
             d.addSublayer(t)
             dotsLayer.addSublayer(d)
@@ -1369,14 +1391,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         veilGeneration += 1
         let generation = veilGeneration
         // Off the main thread: the finger must never wait for the veil.
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        veilQueue.async { [weak self] in
             let image = map.veilImage(open: clear)
             DispatchQueue.main.async {
                 guard let self, self.veilGeneration == generation, self.numbersActive else { return }
                 CATransaction.begin()
                 CATransaction.setAnimationDuration(0.2)
                 self.veilLayer.contents = image
-                self.accessibilityLabel = "veil pick=\(self.numberPick) open=\(open.count) done=\(done.count)"
                 CATransaction.commit()
             }
         }
@@ -1410,17 +1431,18 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         // The colour of each area: the first entry that lands in it wins.
         var hexOfLabel: [Int32: UInt32] = [:]
         for entry in colourMap {
-            guard entry.at.count == 2, let hex = UInt32(entry.hex, radix: 16) else { continue }
-            let p = CGPoint(x: CGFloat(entry.at[0]) * CGFloat(map.width), y: CGFloat(entry.at[1]) * CGFloat(map.height))
-            let label = map.label(at: p)
+            guard let hex = UInt32(entry.hex, radix: 16),
+                  let (px, py) = RegionMap.mapPixel(for: entry, width: map.width, height: map.height) else { continue }
+            let label = map.label(at: CGPoint(x: px, y: py))
             guard label != 0, label != background, hexOfLabel[label] == nil else { continue }
             hexOfLabel[label] = hex
         }
         // A big area the map does not name (a dress the old map took for paper, now closed by the sheet's
         // barrier) gets the colour of the nearest named point: neighbouring parts mostly share a colour.
         let named: [(p: CGPoint, hex: UInt32)] = colourMap.compactMap { entry in
-            guard entry.at.count == 2, let hex = UInt32(entry.hex, radix: 16) else { return nil }
-            let p = CGPoint(x: CGFloat(entry.at[0]) * CGFloat(map.width), y: CGFloat(entry.at[1]) * CGFloat(map.height))
+            guard let hex = UInt32(entry.hex, radix: 16),
+                  let (px, py) = RegionMap.mapPixel(for: entry, width: map.width, height: map.height) else { return nil }
+            let p = CGPoint(x: px, y: py)
             let label = map.label(at: p)
             return label != 0 && label != background ? (p, hex) : nil
         }
@@ -1445,7 +1467,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             if i < map.pixelCount.count { pixelsOfHex[hex, default: 0] += Int(map.pixelCount[i]) }
         }
         let hexes = pixelsOfHex.keys.sorted {
-            pixelsOfHex[$0]! != pixelsOfHex[$1]! ? pixelsOfHex[$0]! > pixelsOfHex[$1]! : $0 < $1
+            let lhs = pixelsOfHex[$0, default: 0], rhs = pixelsOfHex[$1, default: 0]
+            return lhs != rhs ? lhs > rhs : $0 < $1
         }
         let numbered = Array(hexes.prefix(8))
         let colors = numbered.map { UIColor(hex: $0) }
@@ -1511,7 +1534,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             t.fontSize = fontSize
             t.alignmentMode = .center
             t.foregroundColor = UIColor(white: 0.2, alpha: 1).cgColor
-            t.contentsScale = 3
+            t.contentsScale = min(3, max(2, window?.screen.scale ?? traitCollection.displayScale))
             t.frame = CGRect(x: 0, y: size / 2 - fontSize * 0.64, width: size, height: fontSize * 1.28)
             badge.addSublayer(t)
             numbersLayer.addSublayer(badge)
@@ -1553,8 +1576,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         l.opacity = 0
         l.transform = CATransform3DMakeScale(1.6, 1.6, 1)
         CATransaction.commit()
-        updateNumberFocus()
-        if !numberTargets.contains(where: { $0.number == target.number }) { onNumbersChanged?() }
+        if !numberTargets.contains(where: { $0.number == target.number }) {
+            onNumbersChanged?()
+        } else {
+            updateNumberFocus()
+        }
         if numberTargets.isEmpty {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
                 self?.fillTinyAreas()
@@ -1632,8 +1658,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             ctx.setBlendMode(.clear)
             ctx.fill(r)
         case .rainbow:
-            let colors = stride(from: 0.0, through: 0.85, by: 0.85 / 6).map {
-                UIColor(hue: $0, saturation: 0.85, brightness: 0.97, alpha: 1).cgColor
+            let colors = (0...6).map {
+                UIColor(hue: CGFloat($0) * (0.85 / 6.0), saturation: 0.85, brightness: 0.97, alpha: 1).cgColor
             }
             if let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
                                          colors: colors as CFArray, locations: nil) {
@@ -1647,7 +1673,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         case .glitter:
             ctx.setFillColor(color.cgColor)
             ctx.fill(r)
-            let pixels = Int(map.pixelCount[Int(area)])
+            let areaIndex = Int(area)
+            let pixels = map.pixelCount.indices.contains(areaIndex) ? Int(map.pixelCount[areaIndex]) : 0
             for _ in 0..<min(pixels / 60, 8000) {
                 let x = CGFloat.random(in: r.minX..<r.maxX), y = CGFloat.random(in: r.minY..<r.maxY)
                 let s = CGFloat.random(in: 1.5...3.5)
@@ -1762,7 +1789,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     @discardableResult
     private func removeSticker(at index: Int) -> StickerItem {
         let item = stickers.remove(at: index)
-        guard let l = stickerLayer.sublayers?[index] else { return item }
+        guard let subs = stickerLayer.sublayers, subs.indices.contains(index) else { return item }
+        let l = subs[index]
         l.removeFromSuperlayer()
         container.addSublayer(l)
         CATransaction.begin()
@@ -1854,10 +1882,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
 
     private func burst(at p: CGPoint, rainbow: Bool = false) {
+        burstGeneration += 1
+        let gen = burstGeneration
         startEmitter(at: p, rainbow: rainbow)
         emitter.birthRate = 3
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in
-            guard let self, self.lastPoint == nil else { return }
+            guard let self, self.burstGeneration == gen, self.lastPoint == nil else { return }
             self.stopEmitter()
         }
     }
@@ -1907,8 +1937,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         onChange?()
     }
 
-    /// Keeps undo memory under about 150 MB on the 2 GB iPad.
-    private func trimUndo() {
+    /// Keeps undo memory under about 100 MB on the 2 GB iPad (or lower on memory warnings).
+    private func trimUndo(limitBytes: Int = 100_000_000) {
         var total = 0
         var keepFrom = 0
         for (i, action) in undoStack.enumerated().reversed() {
@@ -1916,7 +1946,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             case .paint(let patch, _, _), .clear(let patch, _, _): total += patch?.bytes.count ?? 0
             case .sticker: break
             }
-            if total > 150_000_000 || undoStack.count - i > 50 {
+            if total > limitBytes || undoStack.count - i > 50 {
                 keepFrom = i + 1
                 break
             }

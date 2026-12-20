@@ -29,6 +29,7 @@ struct ParentGate: View {
                     Image("fn_cancel").resizable().frame(width: 28, height: 28).frame(width: 60, height: 60)
                 }
                 .buttonStyle(CartoonButtonStyle(fill: .white, radius: 22))
+                .accessibilityLabel("Bezár")
                 .accessibilityIdentifier("parent-close")
             }
             Text("\(a) + \(b) = \(answer.isEmpty ? "?" : answer)")
@@ -54,6 +55,7 @@ struct ParentGate: View {
     }
 
     private func press(_ key: String) {
+        Sound.tap.play()
         switch key {
         case "⌫":
             if !answer.isEmpty { answer.removeLast() }
@@ -66,7 +68,7 @@ struct ParentGate: View {
                 b = Int.random(in: 3...9)
             }
         default:
-            if answer.count < 3 { answer += key }
+            if answer.count < 2 { answer += key }
         }
     }
 }
@@ -82,6 +84,7 @@ struct ParentSettings: View {
     @AppStorage("music.volume") private var musicVolume = 0.18
     @AppStorage("pixel.keys") private var pixelKeys = PixelKeys.shapes.rawValue
     @State private var askResetLearning = false
+    @State private var askRemoveToken = false
     @State private var tracedCount = StickerBook.items.filter { $0.hasPrefix("trace:") }.count
     @AppStorage("hand.left") private var leftHanded = false
     @StateObject private var update = UpdateCheck()
@@ -106,13 +109,22 @@ struct ParentSettings: View {
                                        value: last.formatted(date: .abbreviated, time: .shortened))
                     }
                     if sync.hasToken {
-                        Button("Kulcs törlése", role: .destructive) { sync.removeToken() }
+                        Button("Kulcs törlése", role: .destructive) { askRemoveToken = true }
+                            .confirmationDialog("Biztosan törlöd a kulcsot?", isPresented: $askRemoveToken,
+                                                titleVisibility: .visible) {
+                                Button("Kulcs törlése", role: .destructive) { sync.removeToken() }
+                            }
                     }
                 }
                 Section("Hangok") {
                     Toggle("Hangeffektek", isOn: $soundOn)
                     Toggle("Beszéd (számok, betűk, színek)", isOn: $voiceOn)
                         .accessibilityIdentifier("voice-on")
+                    if voiceOn && !Speech.hasHungarianVoice {
+                        Text("Nincs magyar hang telepítve. Beállítások > Kisegítő lehetőségek > Hangos tartalom > Hangok > Magyar.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                     Toggle("Háttérzene", isOn: $musicOn)
                         .onChange(of: musicOn) { _, _ in Music.settingsChanged() }
                         .accessibilityIdentifier("music-on")
@@ -199,6 +211,7 @@ struct ParentSettings: View {
             }
             .navigationTitle("Szülői beállítások")
             .task { update.run() }
+            .onDisappear { update.cancel() }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Kész") { onClose() }

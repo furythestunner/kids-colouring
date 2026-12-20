@@ -16,16 +16,20 @@ final class UpdateCheck: ObservableObject {
     }
 
     @Published private(set) var state: State = .idle
+    private var task: Task<Void, Never>?
 
     static let feed = URL(string: "https://raw.githubusercontent.com/furythestunner/kids-colouring-releases/main/apps.json")!
     static let altStore = URL(string: "altstore://")!
 
-    static var installedBuild: Int {
-        Int(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0
+    static var installedBuild: Int? {
+        Int(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "")
     }
 
     private struct Feed: Decodable {
-        struct App: Decodable { let versions: [Version] }
+        struct App: Decodable {
+            let bundleIdentifier: String?
+            let versions: [Version]
+        }
         struct Version: Decodable {
             let version: String
             let buildVersion: String
@@ -34,22 +38,35 @@ final class UpdateCheck: ObservableObject {
         let apps: [App]
     }
 
+    func cancel() {
+        task?.cancel()
+        task = nil
+        if case .checking = state { state = .idle }
+    }
+
     func run() {
         if case .checking = state { return }
+        guard let installed = Self.installedBuild else { state = .failed; return }
         state = .checking
-        Task {
+        task = Task {
+            defer { task = nil }
             do {
                 var request = URLRequest(url: Self.feed)
                 request.cachePolicy = .reloadIgnoringLocalCacheData
                 request.timeoutInterval = 20
                 let (data, response) = try await URLSession.shared.data(for: request)
-                guard (response as? HTTPURLResponse)?.statusCode == 200,
-                      let top = try JSONDecoder().decode(Feed.self, from: data).apps.first?.versions.first,
-                      let build = Int(top.buildVersion)
-                else { state = .failed; return }
-                state = build > Self.installedBuild
-                    ? .available(Latest(version: top.version, build: build, notes: top.localizedDescription ?? ""))
-                    : .upToDate
+                try Task.checkCancellation()
+                guard (response as? HTTPURLResponse)?.statusCode == 200 else { state = .failed; return }
+                let feed = try JSONDecoder().decode(Feed.self, from: data)
+                let bundleID = Bundle.main.bundleIdentifier
+                let app = feed.apps.first { $0.bundleIdentifier == bundleID } ?? feed.apps.first
+                guard let best = app?.versions.compactMap({ v -> Latest? in
+                    guard let build = Int(v.buildVersion) else { return nil }
+                    return Latest(version: v.version, build: build, notes: v.localizedDescription ?? "")
+                }).max(by: { $0.build < $1.build }) else { state = .failed; return }
+                state = best.build > installed ? .available(best) : .upToDate
+            } catch is CancellationError {
+                state = .idle
             } catch {
                 state = .failed
             }

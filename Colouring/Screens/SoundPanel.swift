@@ -7,25 +7,30 @@ struct SoundPanel: View {
     @Binding var effectsMuted: Bool
     let close: () -> Void
 
+    private var parentMusicOff: Bool { !(UserDefaults.standard.object(forKey: "music.on") as? Bool ?? true) }
+    private var parentSoundOff: Bool { !(UserDefaults.standard.object(forKey: "sound.on") as? Bool ?? true) }
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.3)
                 .ignoresSafeArea()
                 .onTapGesture { close() }
             HStack(spacing: 28) {
-                switchTile(symbol: "music.note", muted: musicMuted, id: "sound-music") {
+                switchTile(symbol: "music.note", muted: musicMuted || parentMusicOff, id: "sound-music") {
                     musicMuted.toggle()
                     Sound.setMusicMuted(musicMuted)
                     Music.settingsChanged()
                     Sound.tap.play()
                 }
-                switchTile(symbol: effectsMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", muted: effectsMuted,
-                           id: "sound-effects", slash: false) {
+                .disabled(parentMusicOff)
+                switchTile(symbol: (effectsMuted || parentSoundOff) ? "speaker.slash.fill" : "speaker.wave.2.fill",
+                           muted: effectsMuted || parentSoundOff, id: "sound-effects", slash: false) {
                     effectsMuted.toggle()
                     Sound.setEffectsMuted(effectsMuted)
                     if effectsMuted { Speech.stop() }
                     Sound.tap.play() // silent when muted
                 }
+                .disabled(parentSoundOff)
                 Button { Sound.tap.play(); close() } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 30, weight: .heavy))

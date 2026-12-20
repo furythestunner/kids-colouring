@@ -32,9 +32,16 @@ struct ParosView: View {
     private static let letterPool: [String] = "ABCDEFGHKLMNRSTVZ".map { String($0) }
     private static let rainbow: [UInt32] = [0xE53935, 0x1E88E5, 0x43A047, 0xFB8C00, 0x8E24AA, 0x00897B]
 
-    @State private var kind: Kind = Bool.random() ? .numberDots : .letterPicture
-    @State private var round: Round = ParosView.makeRound(.numberDots)
+    @State private var kind: Kind
+    @State private var round: Round
     @State private var roundNo = 0
+    @State private var nextTask: Task<Void, Never>?
+
+    init() {
+        let initial: Kind = Bool.random() ? .numberDots : .letterPicture
+        _kind = State(initialValue: initial)
+        _round = State(initialValue: ParosView.makeRound(initial))
+    }
     /// Matched pairs, in the order they were joined.
     @State private var done: [Int] = []
     /// The line that follows the finger: from this piece to this point.
@@ -86,14 +93,21 @@ struct ParosView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { begin(kind) }
-        .onDisappear { Speech.stop() }
+        .onAppear { hintTick += 1 }
+        .onDisappear {
+            nextTask?.cancel()
+            Speech.stop()
+        }
         .task(id: hintTick) {
             // Stuck for 10 s: one open piece on the left hops, without a word.
-            try? await Task.sleep(nanoseconds: 10_000_000_000)
+            do { try await Task.sleep(nanoseconds: 10_000_000_000) } catch { return }
             guard !Task.isCancelled, !advancing else { return }
             hint = round.left.firstIndex { !done.contains($0.pair) }
-            withAnimation(.easeInOut(duration: 0.4).repeatCount(5, autoreverses: true)) { hintPulse.toggle() }
+            hintPulse = false
+            withAnimation(.easeInOut(duration: 0.4).repeatCount(6, autoreverses: true)) { hintPulse = true }
+            do { try await Task.sleep(nanoseconds: 2_400_000_000) } catch { return }
+            guard !Task.isCancelled else { return }
+            hintPulse = false
         }
     }
 
@@ -260,6 +274,7 @@ struct ParosView: View {
         selected = nil
         shakes = [:]
         hint = nil
+        hintPulse = false
         advancing = false
         hintTick += 1
     }
@@ -297,7 +312,12 @@ struct ParosView: View {
             if done.count >= Self.pairs {
                 advancing = true
                 Sound.fanfare.play()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { next() }
+                nextTask?.cancel()
+                nextTask = Task {
+                    do { try await Task.sleep(nanoseconds: 2_200_000_000) } catch { return }
+                    guard !Task.isCancelled else { return }
+                    next()
+                }
             }
         } else {
             Sound.tap.play()

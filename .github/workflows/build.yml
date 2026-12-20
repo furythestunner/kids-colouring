@@ -36,8 +36,14 @@ concurrency:
   group: build-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'screens' && 'label' || 'run' }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
 env:
-  XCODEGEN_URL: https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+  # Pin XcodeGen to avoid sudden upstream breakage.
+  XCODEGEN_URL: https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
 
 jobs:
   build:
@@ -107,8 +113,8 @@ jobs:
             BASE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
             if [ -n "$BASE" ] && FILES=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$GITHUB_SHA" --paginate --jq '.files[].filename'); then
               echo "Changed since $BASE:"; echo "$FILES" | head -n 40
-              if ! echo "$FILES" | grep -qE '^(Colouring/|ColouringUITests/|project\.yml$|\.github/workflows/build\.yml$)'; then
-                FULL=false; echo "No app or test file changed: smoke test only."
+              if ! echo "$FILES" | grep -qE '^(Colouring/|ColouringUITests/|Resources/|project\.yml$|\.github/workflows/build\.yml$)'; then
+                FULL=false; echo "No app, resource or test file changed: smoke test only."
               fi
             else
               echo "No base to compare with: full tour."

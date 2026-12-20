@@ -89,6 +89,7 @@ struct TraceView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
 
+    @State private var currentText: String
     @State private var glyph: Glyph?
     @State private var strokeIndex = 0
     @State private var progress = 0
@@ -98,6 +99,14 @@ struct TraceView: View {
     @State private var hops: [Int: Int] = [:]
     @State private var party: Celebration?
     @State private var rewardDone = false
+    @State private var pendingTask: Task<Void, Never>?
+    @State private var speechTask: Task<Void, Never>?
+
+    init(text: String) {
+        self.text = text
+        _currentText = State(initialValue: text)
+        _glyph = State(initialValue: Glyphs.glyph(text))
+    }
 
     private static let rainbow: [Color] = ([0xE53935, 0x1E88E5, 0x43A047, 0xFB8C00, 0x8E24AA] as [UInt32])
         .map { Color(uiColor: UIColor(hex: $0)) }
@@ -114,7 +123,7 @@ struct TraceView: View {
                             .accessibilityIdentifier("trace-again")
                         if let next = nextItem {
                             RoundIconButton(symbol: "arrow.right", size: 90, fill: Color(red: 0.25, green: 0.72, blue: 0.35)) {
-                                router.replaceTop(.trace(next))
+                                goNext(next)
                             }
                             .accessibilityIdentifier("trace-next")
                         }
@@ -154,18 +163,54 @@ struct TraceView: View {
         .toolbar(.hidden, for: .navigationBar)
         .animation(.spring(response: 0.45, dampingFraction: 0.75), value: traced)
         .onAppear {
-            if glyph == nil { glyph = Glyphs.glyph(text) }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { sayIt() }
+            if glyph == nil { glyph = Glyphs.glyph(currentText) }
+            scheduleSpeak()
+        }
+        .onDisappear {
+            cancelTimers()
+            Speech.stop()
         }
     }
 
-    private var letter: Letter? { Alphabet.letter(text) }
-    private var number: Int? { Int(text) }
+    private var letter: Letter? { Alphabet.letter(currentText) }
+    private var number: Int? { Int(currentText) }
 
     private var nextItem: String? {
-        let items = LearnKind.of(text).items
-        guard let i = items.firstIndex(of: text), i + 1 < items.count else { return nil }
+        let items = LearnKind.of(currentText).items
+        guard let i = items.firstIndex(of: currentText), i + 1 < items.count else { return nil }
         return items[i + 1]
+    }
+
+    private func cancelTimers() {
+        pendingTask?.cancel()
+        pendingTask = nil
+        speechTask?.cancel()
+        speechTask = nil
+    }
+
+    private func scheduleSpeak() {
+        speechTask?.cancel()
+        speechTask = Task {
+            do { try await Task.sleep(nanoseconds: 400_000_000) } catch { return }
+            guard !Task.isCancelled else { return }
+            sayIt()
+        }
+    }
+
+    private func goNext(_ next: String) {
+        cancelTimers()
+        Speech.stop()
+        party = nil
+        currentText = next
+        glyph = Glyphs.glyph(next)
+        strokeIndex = 0
+        progress = 0
+        traced = false
+        counted = 0
+        things = []
+        hops = [:]
+        rewardDone = false
+        scheduleSpeak()
     }
 
     private func sayIt() {
@@ -203,22 +248,25 @@ struct TraceView: View {
                                style: StrokeStyle(lineWidth: 20 * scale, lineCap: .round, lineJoin: .round))
                 }
                 // Where to start: a green dot with an arrow the way to go.
-                if strokeIndex < g.strokes.count, let stroke = Optional(g.strokes[strokeIndex]), !stroke.isEmpty {
-                    let here = v(stroke[min(progress, stroke.count - 1)])
-                    let r = (15 + 3 * sin(timeline.date.timeIntervalSinceReferenceDate * 6)) * scale
-                    ctx.fill(Path(ellipseIn: CGRect(x: here.x - r, y: here.y - r, width: 2 * r, height: 2 * r)),
-                             with: .color(Color(red: 0.25, green: 0.72, blue: 0.35)))
-                    let ahead = min(progress + 8, stroke.count - 1)
-                    if ahead > progress {
-                        let a = v(stroke[ahead])
-                        let angle = atan2(a.y - here.y, a.x - here.x)
-                        var arrow = Path()
-                        let tip = CGPoint(x: here.x + cos(angle) * r * 0.7, y: here.y + sin(angle) * r * 0.7)
-                        arrow.move(to: tip)
-                        arrow.addLine(to: CGPoint(x: here.x + cos(angle + 2.5) * r * 0.6, y: here.y + sin(angle + 2.5) * r * 0.6))
-                        arrow.addLine(to: CGPoint(x: here.x + cos(angle - 2.5) * r * 0.6, y: here.y + sin(angle - 2.5) * r * 0.6))
-                        arrow.closeSubpath()
-                        ctx.fill(arrow, with: .color(.white))
+                if strokeIndex < g.strokes.count {
+                    let stroke = g.strokes[strokeIndex]
+                    if !stroke.isEmpty {
+                        let here = v(stroke[min(progress, stroke.count - 1)])
+                        let r = (15 + 3 * sin(timeline.date.timeIntervalSinceReferenceDate * 6)) * scale
+                        ctx.fill(Path(ellipseIn: CGRect(x: here.x - r, y: here.y - r, width: 2 * r, height: 2 * r)),
+                                 with: .color(Color(red: 0.25, green: 0.72, blue: 0.35)))
+                        let ahead = min(progress + 8, stroke.count - 1)
+                        if ahead > progress {
+                            let a = v(stroke[ahead])
+                            let angle = atan2(a.y - here.y, a.x - here.x)
+                            var arrow = Path()
+                            let tip = CGPoint(x: here.x + cos(angle) * r * 0.7, y: here.y + sin(angle) * r * 0.7)
+                            arrow.move(to: tip)
+                            arrow.addLine(to: CGPoint(x: here.x + cos(angle + 2.5) * r * 0.6, y: here.y + sin(angle + 2.5) * r * 0.6))
+                            arrow.addLine(to: CGPoint(x: here.x + cos(angle - 2.5) * r * 0.6, y: here.y + sin(angle - 2.5) * r * 0.6))
+                            arrow.closeSubpath()
+                            ctx.fill(arrow, with: .color(.white))
+                        }
                     }
                 }
             } }
@@ -227,6 +275,7 @@ struct TraceView: View {
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
+                    guard scale > 0 else { return }
                     let p = CGPoint(x: (value.location.x - origin.x) / scale, y: (value.location.y - origin.y) / scale)
                     follow(p, in: g)
                 }
@@ -300,21 +349,27 @@ struct TraceView: View {
     }
 
     private func allTraced() {
-        StickerBook.add("trace:\(text)")
+        StickerBook.add("trace:\(currentText)")
         Sound.fanfare.play()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        cancelTimers()
+        pendingTask = Task {
+            do { try await Task.sleep(nanoseconds: 500_000_000) } catch { return }
+            guard !Task.isCancelled else { return }
             things = Self.makeThings(number ?? 0)
             traced = true
             sayIt()
             if number == nil || number == 0 || (number ?? 0) > 10 {
                 // Letters, zero and numbers over ten (nothing to count): the party comes after a look at the word.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) { party = Celebration.random() }
+                do { try await Task.sleep(nanoseconds: 2_600_000_000) } catch { return }
+                guard !Task.isCancelled else { return }
+                party = Celebration.random()
             }
         }
     }
 
     private func restart() {
         Sound.tap.play()
+        cancelTimers()
         withAnimation {
             strokeIndex = 0
             progress = 0
@@ -337,7 +392,7 @@ struct TraceView: View {
         } else if let letter {
             letterCard(letter)
         } else {
-            Text(text).font(.system(size: 220, weight: .heavy, design: .rounded)).foregroundStyle(Self.rainbow[0])
+            Text(currentText).font(.system(size: 220, weight: .heavy, design: .rounded)).foregroundStyle(Self.rainbow[0])
         }
     }
 
@@ -351,13 +406,13 @@ struct TraceView: View {
     private func bigNumber(_ n: Int) -> some View {
         VStack(spacing: 28) {
             Button { Sound.tap.play(); Speech.say(Speech.word(for: n)) } label: {
-                Text(text)
+                Text(currentText)
                     .font(.fredoka(n == 100 ? 150 : 190, .bold))
                     .foregroundStyle(Cartoon.ink)
                     .padding(.horizontal, 44)
                     .padding(.vertical, 12)
             }
-            .buttonStyle(CartoonButtonStyle(fill: LearnKind.tileFill(text) == .white ? Cartoon.selected : LearnKind.tileFill(text),
+            .buttonStyle(CartoonButtonStyle(fill: LearnKind.tileFill(currentText) == .white ? Cartoon.selected : LearnKind.tileFill(currentText),
                                             radius: 44, edge: 8))
             .accessibilityIdentifier("big-number")
             HStack(spacing: 14) {
@@ -388,7 +443,7 @@ struct TraceView: View {
             // The things shrink to fit the width: five in a row must not push the buttons off a portrait iPad.
             let cell = max(40, min(120, (geo.size.width - gap * CGFloat(cols - 1)) / CGFloat(cols)))
             VStack(spacing: 24) {
-                Text(text)
+                Text(currentText)
                     .font(.system(size: 110, weight: .heavy, design: .rounded))
                     .foregroundStyle(Self.rainbow[n % Self.rainbow.count])
                 let columns = Array(repeating: GridItem(.fixed(cell), spacing: gap), count: cols)
@@ -405,11 +460,10 @@ struct TraceView: View {
                                 if let order = hops[i] {
                                     Text("\(order)")
                                         .font(.system(size: 30, weight: .heavy, design: .rounded))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(Cartoon.ink)
                                         .frame(width: 46, height: 46)
                                         .background(Circle().fill(Cartoon.done))
                                         .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
-                                        .foregroundStyle(Cartoon.ink)
                                         .transition(.scale)
                                 }
                             }
@@ -430,7 +484,12 @@ struct TraceView: View {
         Sound.pop.play()
         Speech.number(counted)
         if counted == n {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { party = Celebration.random() }
+            pendingTask?.cancel()
+            pendingTask = Task {
+                do { try await Task.sleep(nanoseconds: 900_000_000) } catch { return }
+                guard !Task.isCancelled else { return }
+                party = Celebration.random()
+            }
         }
     }
 

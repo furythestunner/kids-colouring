@@ -1,10 +1,9 @@
 import Foundation
 import Security
 
-/// The read-only GitHub key for the private themes repo, kept in the Keychain.
-/// The theme key. Kept in the Keychain and, as a backup, in the app's own data folder:
-/// a reinstall signed differently (AltServer by cable vs AltStore) loses the Keychain item,
-/// but the data folder survives updates.
+/// The read-only GitHub key for the private themes repo. Kept in the Keychain and, as a backup, in
+/// the app's own data folder (excluded from backups): a reinstall signed differently loses the Keychain
+/// item, but the local data folder survives updates.
 enum TokenStore {
     private static let service = "hu.family.colouring.themes"
     private static let account = "github"
@@ -16,14 +15,24 @@ enum TokenStore {
 
     static func save(_ token: String) {
         saveToKeychain(token)
-        let url = backupURL
+        writeBackup(token)
+    }
+
+    private static func writeBackup(_ token: String) {
+        var url = backupURL
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? Data(token.utf8).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? url.setResourceValues(values)
     }
 
     static func load() -> String? {
         if let token = loadFromKeychain(), !token.isEmpty {
-            if (try? Data(contentsOf: backupURL)) == nil { save(token) }
+            let backupData = try? Data(contentsOf: backupURL)
+            if backupData == nil || backupData?.isEmpty == true || String(data: backupData ?? Data(), encoding: .utf8) != token {
+                writeBackup(token)
+            }
             return token
         }
         guard let data = try? Data(contentsOf: backupURL),
@@ -43,7 +52,7 @@ enum TokenStore {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
             kSecValueData as String: Data(token.utf8),
         ]
         SecItemAdd(query as CFDictionary, nil)
@@ -106,6 +115,7 @@ final class ThemeSync: ObservableObject {
     @Published private(set) var status = ""
     @Published private(set) var lastSync: Date? = UserDefaults.standard.object(forKey: "themes.lastSync") as? Date
     @Published private(set) var hasToken = TokenStore.load()?.isEmpty == false
+    private var syncTask: Task<Void, Never>?
 
     func setToken(_ token: String) {
         let clean = token.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -116,6 +126,9 @@ final class ThemeSync: ObservableObject {
     }
 
     func removeToken() {
+        syncTask?.cancel()
+        syncTask = nil
+        running = false
         TokenStore.delete()
         hasToken = false
         status = "Kulcs törölve."
@@ -131,18 +144,18 @@ final class ThemeSync: ObservableObject {
         if !force, let last = lastSync, Date().timeIntervalSince(last) < 600 { return }
         running = true
         status = "Témák ellenőrzése…"
-        Task {
-            let result = await ThemeDownloader(token: token).sync()
+        syncTask = Task {
+            let (changed, failure) = await ThemeDownloader(token: token).sync()
             running = false
-            switch result {
-            case .success(let changed):
+            syncTask = nil
+            if !changed.isEmpty { library.reload() }
+            if let error = failure {
+                status = "Hiba: \(error.localizedDescription)"
+            } else {
                 let now = Date()
                 lastSync = now
                 UserDefaults.standard.set(now, forKey: "themes.lastSync")
                 status = changed.isEmpty ? "Minden téma friss." : "Letöltve: \(changed.joined(separator: ", "))"
-                if !changed.isEmpty { library.reload() }
-            case .failure(let error):
-                status = "Hiba: \(error.localizedDescription)"
             }
         }
     }
@@ -159,25 +172,61 @@ struct ThemeDownloader {
         let config = URLSessionConfiguration.ephemeral
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.timeoutIntervalForRequest = 30
+        config.timeoutIntervalForResource = 120
         return URLSession(configuration: config)
     }()
 
-    func sync() async -> Result<[String], Error> {
+    static func isValidThemeID(_ id: String) -> Bool {
+        guard !id.isEmpty, id.count <= 64, let first = id.unicodeScalars.first else { return false }
+        let isLeadOK = (first.value >= 97 && first.value <= 122) || (first.value >= 48 && first.value <= 57)
+        guard isLeadOK else { return false }
+        return id.unicodeScalars.allSatisfy { s in
+            (s.value >= 97 && s.value <= 122) || (s.value >= 48 && s.value <= 57) || s == "_" || s == "-"
+        }
+    }
+
+    static func isValidFileName(_ name: String) -> Bool {
+        guard !name.isEmpty,
+              name != ".",
+              name != "..",
+              name != "theme.json",
+              name != ".version",
+              !name.contains("/"),
+              !name.contains("\\"),
+              name == URL(fileURLWithPath: name).lastPathComponent,
+              !name.unicodeScalars.contains(where: { $0.value < 32 }) else { return false }
+        return true
+    }
+
+    private static func insideRoot(_ url: URL, root: URL) -> Bool {
+        let rootPath = root.standardizedFileURL.path
+        let targetPath = url.standardizedFileURL.path
+        return targetPath.hasPrefix(rootPath + "/")
+    }
+
+    func sync() async -> ([String], Error?) {
+        var changed: [String] = []
         do {
             let index = try JSONDecoder().decode(RemoteIndex.self, from: try await fetch("index.json"))
-            var changed: [String] = []
-            for entry in index.themes where !ThemeLibrary.retiredIDs.contains(entry.id) && Self.localVersion(entry.id) < entry.version {
+            for entry in index.themes {
+                try Task.checkCancellation()
+                guard Self.isValidThemeID(entry.id) else { throw SyncError.badFileName(entry.id) }
+                guard !ThemeLibrary.retiredIDs.contains(entry.id), Self.localVersion(entry.id) < entry.version else { continue }
                 try await download(entry)
                 changed.append(entry.name)
             }
-            return .success(changed)
+            return (changed, nil)
         } catch {
-            return .failure(error)
+            return (changed, error)
         }
     }
 
     static func localVersion(_ id: String) -> Int {
-        let url = ThemeLibrary.downloadedRoot.appendingPathComponent(id).appendingPathComponent(".version")
+        guard isValidThemeID(id) else { return 0 }
+        let root = ThemeLibrary.downloadedRoot
+        let dir = root.appendingPathComponent(id, isDirectory: true)
+        guard insideRoot(dir, root: root) else { return 0 }
+        let url = dir.appendingPathComponent(".version")
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { return 0 }
         return Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
     }
@@ -200,26 +249,35 @@ struct ThemeDownloader {
 
     /// Downloads into a hidden temp folder, writes theme.json last, then swaps it in.
     private func download(_ entry: RemoteIndex.Entry) async throws {
+        guard Self.isValidThemeID(entry.id) else { throw SyncError.badFileName(entry.id) }
         let fm = FileManager.default
         let root = ThemeLibrary.downloadedRoot
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
         let tmp = root.appendingPathComponent(".tmp-\(entry.id)", isDirectory: true)
+        let dest = root.appendingPathComponent(entry.id, isDirectory: true)
+        guard Self.insideRoot(tmp, root: root), Self.insideRoot(dest, root: root) else {
+            throw SyncError.badFileName(entry.id)
+        }
         try? fm.removeItem(at: tmp)
         try fm.createDirectory(at: tmp, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: tmp) }
 
         let manifestData = try await fetch("themes/\(entry.id)/theme.json")
         let manifest = try JSONDecoder().decode(ThemeManifest.self, from: manifestData)
+        guard manifest.id == entry.id, !manifest.sheets.isEmpty else { throw SyncError.badResponse }
         var files = Set(manifest.sheets.flatMap { [$0.image, $0.thumb] + [$0.barrier, $0.vector].compactMap { $0 } })
         if !manifest.cover.isEmpty { files.insert(manifest.cover) }
         for name in files.sorted() {
-            guard !name.contains("/"), !name.contains(".."), !name.isEmpty else { throw SyncError.badFileName(name) }
+            try Task.checkCancellation()
+            guard Self.isValidFileName(name) else { throw SyncError.badFileName(name) }
+            let target = tmp.appendingPathComponent(name)
+            guard Self.insideRoot(target, root: tmp) else { throw SyncError.badFileName(name) }
             let data = try await fetch("themes/\(entry.id)/\(name)")
-            try data.write(to: tmp.appendingPathComponent(name), options: .atomic)
+            try data.write(to: target, options: .atomic)
         }
         try "\(entry.version)".write(to: tmp.appendingPathComponent(".version"), atomically: true, encoding: .utf8)
         try manifestData.write(to: tmp.appendingPathComponent("theme.json"), options: .atomic)
 
-        let dest = root.appendingPathComponent(entry.id, isDirectory: true)
         if fm.fileExists(atPath: dest.path) {
             _ = try fm.replaceItemAt(dest, withItemAt: tmp)
         } else {

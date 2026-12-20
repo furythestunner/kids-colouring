@@ -110,6 +110,7 @@ final class RegionMap {
                 }
             }
         }
+        wide = []
         guard next > 0 else { return nil }
 
         // 3b. Very tiny areas (gaps in a jewel, ice patterns) are too small for a finger.
@@ -195,15 +196,24 @@ final class RegionMap {
     /// Joins touching areas that the colour map paints in the same colour, when both are small
     /// (see `sameColourShare`). The areas must already have grown into the lines, so touching areas
     /// meet along the line between them.
+    /// Converts normalized colour-map coordinates into valid pixel coordinates, rejecting NaN/Inf/out-of-range.
+    static func mapPixel(for entry: MapColour, width w: Int, height h: Int) -> (x: Int, y: Int)? {
+        guard entry.at.count == 2, w > 0, h > 0,
+              entry.at[0].isFinite, entry.at[1].isFinite,
+              (0..<1).contains(entry.at[0]), (0..<1).contains(entry.at[1]) else { return nil }
+        let x = Int(entry.at[0] * Double(w)), y = Int(entry.at[1] * Double(h))
+        guard x >= 0, y >= 0, x < w, y < h else { return nil }
+        return (x, y)
+    }
+
     private static func joinSameColour(_ labels: inout [Int32], width w: Int, height h: Int, count: Int,
                                        colours: [MapColour]) {
         let n = w * h
         // The colour of each area: the first map point that lands in it wins.
         var hexOf = [UInt32?](repeating: nil, count: count + 1)
         for entry in colours {
-            guard entry.at.count == 2, let hex = UInt32(entry.hex, radix: 16) else { continue }
-            let x = Int(entry.at[0] * Double(w)), y = Int(entry.at[1] * Double(h))
-            guard x >= 0, y >= 0, x < w, y < h else { continue }
+            guard let hex = UInt32(entry.hex, radix: 16),
+                  let (x, y) = mapPixel(for: entry, width: w, height: h) else { continue }
             let l = Int(labels[y * w + x])
             if l != 0, hexOf[l] == nil { hexOf[l] = hex }
         }
@@ -223,9 +233,12 @@ final class RegionMap {
             hexOf.withUnsafeBufferPointer { hex in
                 func consider(_ p: Int32, _ q: Int32) {
                     let a = Int(p), b = Int(q)
-                    guard let ha = hex[a], let hb = hex[b], ha == hb, size[a] < limit, size[b] < limit else { return }
+                    guard let ha = hex[a], let hb = hex[b], ha == hb else { return }
                     let ra = root(a), rb = root(b)
-                    if ra != rb { parent[ra] = rb; joined = true }
+                    guard ra != rb, size[ra] + size[rb] < limit else { return }
+                    parent[ra] = rb
+                    size[rb] += size[ra]
+                    joined = true
                 }
                 for y in 0..<h {
                     let row = y * w
@@ -269,9 +282,8 @@ final class RegionMap {
         var hexOf = [UInt32?](repeating: nil, count: pixelCount.count + 1)
         var any = false
         for entry in colours {
-            guard entry.at.count == 2, let hex = UInt32(entry.hex, radix: 16) else { continue }
-            let x = Int(entry.at[0] * Double(w)), y = Int(entry.at[1] * Double(h))
-            guard x >= 0, y >= 0, x < w, y < h else { continue }
+            guard let hex = UInt32(entry.hex, radix: 16),
+                  let (x, y) = Self.mapPixel(for: entry, width: w, height: h) else { continue }
             let l = Int(labels[y * w + x])
             if l != 0, l < hexOf.count, hexOf[l] == nil { hexOf[l] = hex; any = true }
         }
@@ -338,11 +350,12 @@ final class RegionMap {
         // Premultiplied grey: each channel is grey * alpha / 255.
         let g = UInt8(UInt16(grey) * UInt16(alpha) / 255)
         let veil = UInt32(g) | UInt32(g) << 8 | UInt32(g) << 16 | UInt32(alpha) << 24
-        var pixels = [UInt32](repeating: 0, count: w * h)
+        var data = Data(count: w * h * 4)
         let width = self.width
         labels.withUnsafeBufferPointer { lb in
             isOpen.withUnsafeBufferPointer { open in
-                pixels.withUnsafeMutableBufferPointer { out in
+                data.withUnsafeMutableBytes { raw in
+                    guard let out = raw.bindMemory(to: UInt32.self).baseAddress else { return }
                     for y in 0..<h {
                         let src = y * 2 * width, dst = y * w
                         for x in 0..<w {
@@ -353,7 +366,6 @@ final class RegionMap {
                 }
             }
         }
-        let data = pixels.withUnsafeBufferPointer { Data(buffer: $0) }
         guard let provider = CGDataProvider(data: data as CFData) else { return nil }
         return CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
                        space: CGColorSpace(name: CGColorSpace.sRGB)!,

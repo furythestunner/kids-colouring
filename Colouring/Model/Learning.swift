@@ -102,7 +102,7 @@ enum Words {
     /// Sheet id parts (split at "-") and the Hungarian word for that picture.
     private static let bySheetPart: [String: String] = [
         // Built-in themes Háziállatok and Vadállatok (generated art, 2026-12-14)
-        "cica": "CICA", "malac": "MALAC", "tehen": "TEHÉN", "lo": "LÓ", "birka": "BIRKA", "kecske": "KECSKE", "kacsa": "KACSA", "tyuk": "TYÚK", "kakas": "KAKAS", "szamar": "SZAMÁR", "pulyka": "PULYKA", "horcsog": "HÖRCSÖG", "csibe": "CSIBE", "barany": "BÁRÁNY", "poni": "PONI", "aranyhal": "ARANYHAL", "zsiraf": "ZSIRÁF", "majom": "MAJOM", "medve": "MEDVE", "zebra": "ZEBRA", "vizilo": "VÍZILÓ", "orrszarvu": "ORRSZARVÚ", "tigris": "TIGRIS", "farkas": "FARKAS", "szarvas": "SZARVAS", "koala": "KOALA", "kenguru": "KENGURU", "teve": "TEVE", "mosomedve": "MOSÓMEDVE", "beka": "BÉKA",
+        "cica": "CICA", "malac": "MALAC", "tehen": "TEHÉN", "lo": "LÓ", "birka": "BIRKA", "kecske": "KECSKE", "kacsa": "KACSA", "tyuk": "TYÚK", "kakas": "KAKAS", "szamar": "SZAMÁR", "pulyka": "PULYKA", "horcsog": "HÖRCSÖG", "csibe": "CSIBE", "barany": "BÁRÁNY", "poni": "PÓNI", "aranyhal": "ARANYHAL", "zsiraf": "ZSIRÁF", "majom": "MAJOM", "medve": "MEDVE", "zebra": "ZEBRA", "vizilo": "VÍZILÓ", "orrszarvu": "ORRSZARVÚ", "tigris": "TIGRIS", "farkas": "FARKAS", "szarvas": "SZARVAS", "koala": "KOALA", "kenguru": "KENGURU", "teve": "TEVE", "mosomedve": "MOSÓMEDVE", "beka": "BÉKA",
         // Built-in themes Gyümölcs, Otthon, Kert (generated art)
         "alma": "ALMA", "korte": "KÖRTE", "repa": "RÉPA", "eper": "EPER", "szolo": "SZŐLŐ", "cseresznye": "CSERESZNYE", "ananasz": "ANANÁSZ", "dinnye": "DINNYE", "paradicsom": "PARADICSOM", "tok": "TÖK", "kukorica": "KUKORICA", "paprika": "PAPRIKA", "gomba": "GOMBA", "uborka": "UBORKA", "krumpli": "KRUMPLI", "hagyma": "HAGYMA", "retek": "RETEK", "kosar": "KOSÁR", "brokkoli": "BROKKOLI", "haz": "HÁZ", "maci": "MACI", "baba": "BABA", "lufi": "LUFI", "sarkany": "SÁRKÁNY", "torony": "TORONY", "hinta": "HINTA", "agy": "ÁGY", "szek": "SZÉK", "bogre": "BÖGRE", "lampa": "LÁMPA", "esernyo": "ESERNYŐ", "csizma": "CSIZMA", "kalap": "KALAP", "ajandek": "AJÁNDÉK", "hintalo": "HINTALÓ", "vodor": "VÖDÖR", "robot": "ROBOT", "virag": "VIRÁG", "fa": "FA", "katica": "KATICA", "meh": "MÉH", "csiga": "CSIGA", "pillango": "PILLANGÓ", "napraforgo": "NAPRAFORGÓ", "tulipan": "TULIPÁN", "hernyo": "HERNYÓ", "szitakoto": "SZITAKÖTŐ", "hangya": "HANGYA", "kanna": "KANNA", "feszek": "FÉSZEK", "madar": "MADÁR", "szivarvany": "SZIVÁRVÁNY", "nap": "NAP", "level": "LEVÉL", "pok": "PÓK", "saska": "SÁSKA", "talicska": "TALICSKA", "torpe": "TÖRPE",
         // Built-in themes Tenger and Járművek (generated art)
@@ -207,7 +207,7 @@ enum Glyphs {
         var strokes: [[CGPoint]] = []
         var x: CGFloat = 0
         let gap: CGFloat = 16
-        for ch in text {
+        for ch in text.uppercased() {
             let path: String
             let width: CGFloat
             if let accent = accents[ch], let plain = base[String(accent.0)] {
@@ -230,8 +230,8 @@ enum Glyphs {
     private static func parse(_ path: String) -> [[CGPoint]] {
         path.split(separator: "|").map { stroke in
             var points: [CGPoint] = []
-            for token in stroke.split(separator: " ") where !token.isEmpty {
-                let kind = token.first!
+            for token in stroke.split(separator: " ") {
+                guard let kind = token.first else { continue }
                 let nums = token.dropFirst().split(separator: ",").compactMap { Double($0) }.map { CGFloat($0) }
                 switch kind {
                 case "M", "L":
@@ -255,7 +255,7 @@ enum Glyphs {
 
     /// Points at an even spacing along the stroke, so the finger moves along them smoothly.
     private static func resample(_ points: [CGPoint], step: CGFloat) -> [CGPoint] {
-        guard var last = points.first else { return [] }
+        guard step > 0, var last = points.first else { return [] }
         var out = [last]
         var carry: CGFloat = 0
         for p in points.dropFirst() {
@@ -283,7 +283,6 @@ enum StickerBook {
     private static let key = "book.items"
 
     static var items: [String] { UserDefaults.standard.stringArray(forKey: key) ?? [] }
-    static var count: Int { items.count }
 
     static func add(_ id: String) {
         var list = items
@@ -298,6 +297,7 @@ enum StickerBook {
     static func remove(prefix: String) -> Int {
         let list = items
         let kept = list.filter { !$0.hasPrefix(prefix) }
+        guard kept.count != list.count else { return 0 }
         UserDefaults.standard.set(kept, forKey: key)
         return list.count - kept.count
     }

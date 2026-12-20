@@ -14,30 +14,51 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
     static var drawingOn: Bool { !Sound.muted }
 
     private let synth = AVSpeechSynthesizer()
-    private let voice: AVSpeechSynthesisVoice?
+    private var voice: AVSpeechSynthesisVoice?
     private var done: [ObjectIdentifier: () -> Void] = [:]
-    private var waiting = 0          // texts queued or being said
+    private var active: Set<ObjectIdentifier> = [] // texts queued or being said
     private var lastCue = ""         // the last drawing cue and when it was said
     private var lastCueAt = Date.distantPast
+    private var isDucked = false
+
+    static var hasHungarianVoice: Bool {
+        shared.voice != nil && (shared.voice?.language.hasPrefix("hu") == true)
+    }
 
     private override init() {
         _ = SoundBank.shared // sets up the ambient audio session first
-        let hungarian = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("hu") }
-        voice = hungarian.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "hu-HU")
         super.init()
+        voice = Self.findHungarianVoice()
         synth.usesApplicationAudioSession = true
         synth.delegate = self
     }
 
+    private static func findHungarianVoice() -> AVSpeechSynthesisVoice? {
+        let hungarian = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("hu") }
+        return hungarian.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "hu-HU")
+    }
+
+    static func refreshVoice() { shared.voice = findHungarianVoice() }
+
     /// Says a text. `interrupt` stops what is being said first (quick taps never queue up).
-    /// `then` runs when this text is finished (or right away when the voice is off).
+    /// `then` runs when this text finishes normally (or right away when the voice is off).
+    /// `Speech.stop()` clears `then` so navigation away never triggers delayed callbacks.
     static func say(_ text: String, interrupt: Bool = true, then: (() -> Void)? = nil) {
         shared.speak(text, interrupt: interrupt, then: then)
     }
 
     static func number(_ n: Int, interrupt: Bool = true) { say(word(for: n), interrupt: interrupt) }
 
-    static func stop() { shared.synth.stopSpeaking(at: .immediate) }
+    static func stop() {
+        let s = shared
+        s.done.removeAll()
+        s.active.removeAll()
+        s.isDucked = false
+        if s.synth.isSpeaking { s.synth.stopSpeaking(at: .immediate) }
+        Music.duck(false)
+    }
+
+    static var isDucking: Bool { shared.isDucked }
 
     /// A number or name while drawing: never cuts off the one being said, at most one waits in line,
     /// and the same text is not said again within 2 seconds. Off when the drawing speaker is off.
@@ -45,7 +66,7 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
         guard drawingOn else { return }
         let s = shared
         if text == s.lastCue, Date().timeIntervalSince(s.lastCueAt) < 2 { return }
-        guard s.waiting < 2 else { return }
+        guard s.active.count < 2 else { return }
         s.lastCue = text
         s.lastCueAt = Date()
         s.speak(text, interrupt: false, then: nil)
@@ -58,29 +79,39 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
             then?()
             return
         }
-        if interrupt, synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
-        waiting += 1
+        if voice == nil { voice = Self.findHungarianVoice() }
+        if interrupt, synth.isSpeaking {
+            done.removeAll()
+            active.removeAll()
+            synth.stopSpeaking(at: .immediate)
+        }
         let u = AVSpeechUtterance(string: text)
+        let key = ObjectIdentifier(u)
+        active.insert(key)
         u.voice = voice
         u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.85 // a little slower, for a small child
         u.pitchMultiplier = 1.0 // a raised pitch made the voice sound more robotic
         u.volume = 1
-        if let then { done[ObjectIdentifier(u)] = then }
+        if let then { done[key] = then }
+        isDucked = true
         Music.duck(true)
         synth.speak(u)
     }
 
-    func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { finished(u) }
-    func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { finished(u) }
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { finished(u, cancelled: false) }
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { finished(u, cancelled: true) }
 
-    private func finished(_ u: AVSpeechUtterance) {
+    private func finished(_ u: AVSpeechUtterance, cancelled: Bool) {
         let key = ObjectIdentifier(u)
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             let then = self.done.removeValue(forKey: key)
-            self.waiting = max(0, self.waiting - 1)
-            if !self.synth.isSpeaking { Music.duck(false) }
-            then?()
+            self.active.remove(key)
+            if self.active.isEmpty && !self.synth.isSpeaking {
+                self.isDucked = false
+                Music.duck(false)
+            }
+            if !cancelled { then?() }
         }
     }
 
@@ -97,7 +128,7 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
         default:
             let tens = ["", "", "", "harminc", "negyven", "ötven", "hatvan", "hetven", "nyolcvan", "kilencven"]
             if n == 100 { return "száz" }
-            guard n < 100 else { return "\(n)" }
+            guard n >= 30, n < 100 else { return "\(n)" }
             return tens[n / 10] + ones[n % 10]
         }
     }
@@ -116,6 +147,7 @@ enum Music {
     private static let families: [Set<Int>] = [[3, 9, 15, 16], [6, 12, 17, 18]]
     private static var last = UserDefaults.standard.integer(forKey: "music.last") // 0 = none
     private static var bag: [Int] = []
+    private static var failedStreak = 0
 
     private static func sameTune(_ a: Int, _ b: Int) -> Bool {
         a == b || families.contains { $0.contains(a) && $0.contains(b) }
@@ -141,6 +173,7 @@ enum Music {
         !Sound.musicMuted && (UserDefaults.standard.object(forKey: "music.on") as? Bool ?? true)
     }
     static var volume: Float { Float(UserDefaults.standard.object(forKey: "music.volume") as? Double ?? 0.18) }
+    private static var targetVolume: Float { Speech.isDucking ? volume * 0.3 : volume }
 
     /// Starts the music if it is on and not already playing.
     static func start() {
@@ -155,7 +188,7 @@ enum Music {
         }
         player?.volume = 0
         player?.play()
-        player?.setVolume(volume, fadeDuration: 2)
+        player?.setVolume(targetVolume, fadeDuration: 2)
     }
 
     private static func load(_ name: String) {
@@ -166,9 +199,21 @@ enum Music {
         player = p
     }
 
-    /// The song ended: the next one starts.
-    fileprivate static func songEnded() {
+    /// The song ended: the next one starts (stop retrying after repeated decode errors).
+    fileprivate static func songEnded(successfully: Bool) {
         player = nil
+        if successfully {
+            failedStreak = 0
+            start()
+        } else {
+            failedStreak += 1
+            if failedStreak < 3 { start() }
+        }
+    }
+
+    static func resetAfterMediaReset() {
+        player = nil
+        failedStreak = 0
         start()
     }
 
@@ -184,7 +229,7 @@ enum Music {
     static func settingsChanged() {
         if isOn {
             start()
-            player?.setVolume(volume, fadeDuration: 0.3)
+            player?.setVolume(targetVolume, fadeDuration: 0.3)
         } else if Sound.musicMuted {
             pause()
         } else {
@@ -200,7 +245,7 @@ enum Music {
 
     private final class Loader: NSObject, AVAudioPlayerDelegate {
         func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-            DispatchQueue.main.async { Music.songEnded() }
+            DispatchQueue.main.async { Music.songEnded(successfully: flag) }
         }
     }
 }

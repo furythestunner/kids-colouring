@@ -27,6 +27,7 @@ final class ArtworkStore: ObservableObject {
 
     let root: URL
     private let queue = DispatchQueue(label: "hu.family.colouring.save", qos: .userInitiated)
+    private var pendingDeletes: Set<UUID> = []
 
     init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -44,8 +45,10 @@ final class ArtworkStore: ObservableObject {
         let dirs = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
         let decoder = JSONDecoder()
         let metas = dirs.compactMap { dir -> ArtworkMeta? in
-            guard let data = try? Data(contentsOf: dir.appendingPathComponent("meta.json")) else { return nil }
-            return try? decoder.decode(ArtworkMeta.self, from: data)
+            guard let data = try? Data(contentsOf: dir.appendingPathComponent("meta.json")),
+                  let meta = try? decoder.decode(ArtworkMeta.self, from: data),
+                  !pendingDeletes.contains(meta.id) else { return nil }
+            return meta
         }
         artworks = metas.sorted { $0.updated > $1.updated }
     }
@@ -58,32 +61,44 @@ final class ArtworkStore: ObservableObject {
 
     /// Deletes pictures for good. Runs on the save queue, so a save still in progress finishes first.
     func delete(_ ids: Set<UUID>) {
+        pendingDeletes.formUnion(ids)
         artworks.removeAll { ids.contains($0.id) }
         queue.async { [weak self] in
             guard let self else { return }
             for id in ids { try? FileManager.default.removeItem(at: self.folder(id)) }
-            DispatchQueue.main.async { self.reload() }
+            DispatchQueue.main.async {
+                self.pendingDeletes.subtract(ids)
+                self.reload()
+            }
         }
     }
 
-    /// Writes the files on a background queue, then refreshes the list.
-    func save(meta: ArtworkMeta, paint: CGImage, lineArt: CGImage) {
+    /// Writes the files on a background queue, then refreshes the list and reports success or failure.
+    func save(meta: ArtworkMeta, paint: CGImage, lineArt: CGImage, onDone: ((Bool) -> Void)? = nil) {
         queue.async { [weak self] in
             guard let self else { return }
-            let dir = self.folder(meta.id)
-            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            if let png = UIImage(cgImage: paint).pngData() {
-                try? png.write(to: self.paintURL(meta.id), options: .atomic)
+            var ok = false
+            do {
+                let dir = self.folder(meta.id)
+                try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                if let png = UIImage(cgImage: paint).pngData() {
+                    try png.write(to: self.paintURL(meta.id), options: .atomic)
+                }
+                let thumb = Composer.composite(paint: paint, lineArt: lineArt, stickers: meta.stickers, maxSide: 520,
+                                               paper: meta.paper)
+                if let jpg = thumb.jpegData(compressionQuality: 0.85) {
+                    try jpg.write(to: self.thumbURL(meta.id), options: .atomic)
+                }
+                let data = try JSONEncoder().encode(meta)
+                try data.write(to: self.metaURL(meta.id), options: .atomic)
+                ok = true
+            } catch {
+                ok = false
             }
-            let thumb = Composer.composite(paint: paint, lineArt: lineArt, stickers: meta.stickers, maxSide: 520,
-                                           paper: meta.paper)
-            if let jpg = thumb.jpegData(compressionQuality: 0.85) {
-                try? jpg.write(to: self.thumbURL(meta.id), options: .atomic)
+            DispatchQueue.main.async {
+                if ok { self.reload() }
+                onDone?(ok)
             }
-            if let data = try? JSONEncoder().encode(meta) {
-                try? data.write(to: self.metaURL(meta.id), options: .atomic)
-            }
-            DispatchQueue.main.async { self.reload() }
         }
     }
 }
@@ -93,7 +108,9 @@ enum Composer {
     static func composite(paint: CGImage?, lineArt: CGImage, stickers: [StickerItem], maxSide: CGFloat,
                           paper: UInt32? = nil) -> UIImage {
         let w = CGFloat(lineArt.width), h = CGFloat(lineArt.height)
-        let scale = min(1, maxSide / max(w, h))
+        let largest = max(w, h)
+        guard largest > 0 else { return UIImage() }
+        let scale = min(1, maxSide / largest)
         let size = CGSize(width: (w * scale).rounded(), height: (h * scale).rounded())
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
