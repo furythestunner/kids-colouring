@@ -183,36 +183,39 @@ struct LetterHuntView: View {
         let size = unit * 0.2 * spot.size
         let letter = round.letters[i]
         let isFound = found.contains(i)
-        ZStack {
-            if isFound {
-                Circle().fill(Color.yellow.opacity(0.75))
-                    .frame(width: size * 1.5, height: size * 1.5)
-                    .blur(radius: 6)
-                Image(systemName: "sparkles")
-                    .font(.system(size: size * 0.4, weight: .bold))
-                    .foregroundStyle(.yellow)
-                    .offset(x: size * 0.45, y: -size * 0.45)
+        Button { tap(i) } label: {
+            ZStack {
+                if isFound {
+                    Circle().fill(Color.yellow.opacity(0.75))
+                        .frame(width: size * 1.5, height: size * 1.5)
+                        .blur(radius: 6)
+                    Image(systemName: "sparkles")
+                        .font(.system(size: size * 0.4, weight: .bold))
+                        .foregroundStyle(.yellow)
+                        .offset(x: size * 0.45, y: -size * 0.45)
+                }
+                Text(spot.emoji).font(.system(size: size))
+                if let letter {
+                    Text(letter)
+                        .font(.fredoka(size * 0.48, .bold))
+                        .foregroundStyle(isFound ? Color(red: 0.12, green: 0.62, blue: 0.25)
+                                         : Color(uiColor: UIColor(hex: Self.colours[(i + roundNo) % Self.colours.count])))
+                        .padding(.horizontal, size * 0.12)
+                        .padding(.vertical, size * 0.02)
+                        .background(Capsule().fill(Color.white.opacity(0.88)))
+                        .offset(x: spot.emoji == "🎈" ? -size * 0.11 : 0,
+                                y: spot.emoji == "🎈" ? -size * 0.23 : spot.emoji == "🍄" ? -size * 0.14 : 0)
+                }
             }
-            Text(spot.emoji).font(.system(size: size))
-            if let letter {
-                Text(letter)
-                    .font(.fredoka(size * 0.48, .bold))
-                    .foregroundStyle(isFound ? Color(red: 0.12, green: 0.62, blue: 0.25)
-                                     : Color(uiColor: UIColor(hex: Self.colours[(i + roundNo) % Self.colours.count])))
-                    .padding(.horizontal, size * 0.12)
-                    .padding(.vertical, size * 0.02)
-                    .background(Capsule().fill(Color.white.opacity(0.88)))
-                    .offset(x: spot.emoji == "🎈" ? -size * 0.11 : 0,
-                            y: spot.emoji == "🎈" ? -size * 0.23 : spot.emoji == "🍄" ? -size * 0.14 : 0)
-            }
+            .frame(width: size * 1.5, height: size * 1.5)
+            .contentShape(Circle())
         }
-        .frame(width: size * 1.5, height: size * 1.5)
-        .contentShape(Circle())
+        .buttonStyle(.plain)
         .rotationEffect(.degrees(isFound ? 0 : spot.tilt))
         .scaleEffect(isFound ? 1.3 : (hint == i && hintPulse ? 1.2 : 1))
+        .zIndex(isFound ? 0 : 1)
         .modifier(WiggleEffect(amount: CGFloat(wiggles[i] ?? 0)))
         .animation(.spring(response: 0.35, dampingFraction: 0.55), value: isFound)
-        .onTapGesture { tap(i) }
         // A found spot grows (1.3x, with a glow) and can cover a neighbour: let taps through to the spot below,
         // or the second asked letter cannot be tapped (seen as a flaky testLetterHunt on main, 2026-12-15).
         .allowsHitTesting(!isFound)

@@ -89,9 +89,10 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
         let key = ObjectIdentifier(u)
         active.insert(key)
         u.voice = voice
-        u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.85 // a little slower, for a small child
+        u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.94 // natural Hungarian cadence for a small child
         u.pitchMultiplier = 1.0 // a raised pitch made the voice sound more robotic
         u.volume = 1
+        u.postUtteranceDelay = 0.08
         if let then { done[key] = then }
         isDucked = true
         Music.duck(true)
