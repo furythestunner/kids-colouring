@@ -431,7 +431,7 @@ struct ColouringBoard: View {
             if controller.numbersActive {
                 ScrollView(.vertical, showsIndicators: false) {
                     numberColumn(horizontal: false)
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, 4)
                         .padding(.vertical, 12)
                 }
                 .padding(.top, 4)
@@ -445,22 +445,29 @@ struct ColouringBoard: View {
         .animation(.easeInOut(duration: 0.4), value: hideTools)
     }
 
+    private func isLightFill(_ color: Color) -> Bool {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a) else { return false }
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.78
+    }
+
     /// Colour by number: the numbers that still have an area, each in its colour. A used-up number leaves.
     private func numberColumn(horizontal: Bool) -> some View {
         let many = controller.numbersLeft.count > 5
-        let size: CGFloat = many ? 60 : 70
+        let size: CGFloat = many ? 56 : 64
         let layout = horizontal ? AnyLayout(HStackLayout(spacing: many ? 10 : 14))
                                 : AnyLayout(VStackLayout(spacing: many ? 10 : 14))
         return layout {
             ForEach(controller.numbersLeft, id: \.self) { n in
                 let fill = controller.numberColours.indices.contains(n - 1) ? controller.numberColours[n - 1] : Color.gray
                 let picked = n == controller.numberPick
+                let light = isLightFill(fill)
                 Button { controller.pickNumber(n) } label: {
                     Text("\(n)")
-                        .font(.fredoka(many ? 30 : 36, .bold))
-                        .foregroundStyle(.white)
-                        .shadow(color: Cartoon.ink, radius: 0, x: 0, y: 1.5)
-                        .shadow(color: Cartoon.ink, radius: 0, x: 0, y: -1)
+                        .font(.fredoka(many ? 28 : 34, .bold))
+                        .foregroundStyle(light ? Cartoon.ink : .white)
+                        .shadow(color: light ? .clear : Cartoon.ink, radius: 0, x: 0, y: 1.5)
+                        .shadow(color: light ? .clear : Cartoon.ink, radius: 0, x: 0, y: -1)
                         .frame(width: size, height: size)
                         .overlay(
                             ZStack {

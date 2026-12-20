@@ -782,6 +782,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(screen.contains(CGPoint(x: yellow.frame.maxX - 2, y: yellow.frame.midY)), "paper-yellow clipped")
         shot("70e-portrait-paper")
         white.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["canvas"].waitForExistence(timeout: 10), "no paper canvas")
 
         goHome()
         openMenu("pixel")
