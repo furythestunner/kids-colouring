@@ -940,7 +940,7 @@ final class ScreenshotTests: XCTestCase {
         pause(0.5)
         app.buttons["home"].tap()
 
-        let fill = app.buttons["mode-fill"]
+        let fill = app.buttons["mode-tapFill"]
         scrollTo(fill, in: app)
         XCTAssertTrue(fill.waitForExistence(timeout: 10), "no fill mode card")
         fill.tap()
