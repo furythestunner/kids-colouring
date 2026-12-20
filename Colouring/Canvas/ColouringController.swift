@@ -183,10 +183,14 @@ final class ColouringController: ObservableObject {
     /// The canvas placed its badges, or a number has no area left: update the column.
     /// A used-up pick moves to the next higher number left, else the lowest left (no voice).
     private func numbersChanged() {
+        numbersActive = canvas.numbersActive
         numberColours = canvas.numberColors.map { Color(uiColor: $0) }
         let left = canvas.numbersLeft
         numbersLeft = left
-        guard numbersActive, !left.isEmpty else { return }
+        guard numbersActive, !left.isEmpty else {
+            if !numbersActive { canvas.color = currentUIColor }
+            return
+        }
         if !left.contains(numberPick) {
             numberPick = left.first(where: { $0 > numberPick }) ?? left[0]
         }
@@ -258,7 +262,7 @@ final class ColouringController: ObservableObject {
     }
 
     func undo() {
-        guard canvas.canUndo else { return }
+        guard !numbersActive, canvas.canUndo else { return }
         Sound.undo.play()
         canvas.undo()
     }
@@ -274,6 +278,7 @@ final class ColouringController: ObservableObject {
 
     /// Green check: the picture is done. Saves it and starts a random party; after it the picture closes.
     func finish() {
+        guard wordCard == nil, celebration == nil else { return }
         closePanels()
         saveNow()
         StickerBook.add("art:\(meta.id.uuidString)")

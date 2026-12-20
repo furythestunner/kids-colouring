@@ -17,8 +17,7 @@ struct CountGameView: View {
     @State private var party: Celebration?
 
     private static let emojis = ["🍎", "🍓", "⭐️", "🐞", "🎈", "🐟", "🌸", "🍪", "⚽️", "🚗", "🐥", "🍌"]
-    private static let rainbow: [Color] = ([0xE53935, 0x1E88E5, 0x43A047, 0xFB8C00, 0x8E24AA] as [UInt32])
-        .map { Color(uiColor: UIColor(hex: $0)) }
+    private static let rainbow: [Color] = [Cartoon.back, Cartoon.done, Cartoon.sound, Cartoon.mirror, Cartoon.selected]
 
     private var allCounted: Bool { counted == total && total > 0 }
 
@@ -28,9 +27,7 @@ struct CountGameView: View {
             VStack(spacing: 16) {
                 HStack(spacing: 20) {
                     Spacer()
-                    RoundIconButton(symbol: "house.fill") { Speech.stop(); router.home() }
-                        .accessibilityIdentifier("home")
-                    RoundIconButton(symbol: "chevron.backward") { router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
                         .accessibilityIdentifier("back")
                 }
                 .frame(height: 90)
@@ -80,13 +77,15 @@ struct CountGameView: View {
                             .font(.system(size: cell * 0.62))
                             .frame(width: cell, height: cell)
                             .background(Circle().fill(Color.white))
+                            .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
                             .scaleEffect((hops[i] ?? 0) > 0 ? 1.0 : 0.92)
                         if let order = hops[i] {
                             Text("\(order)")
-                                .font(.system(size: max(22, cell * 0.25), weight: .heavy, design: .rounded))
-                                .foregroundStyle(.white)
+                                .font(.fredoka(max(22, cell * 0.25), .bold))
+                                .foregroundStyle(Cartoon.ink)
                                 .frame(width: max(34, cell * 0.33), height: max(34, cell * 0.33))
-                                .background(Circle().fill(Color(red: 0.25, green: 0.72, blue: 0.35)))
+                                .background(Circle().fill(Cartoon.done))
+                                .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
                                 .transition(.scale)
                         }
                     }
@@ -104,9 +103,9 @@ struct CountGameView: View {
                 .font(.fredoka(62, .bold))
                 .foregroundStyle(Cartoon.ink)
                 .frame(width: 130, height: 120)
-                .rotationEffect(.degrees(wrongPick == n ? (wiggle ? 6 : -6) : 0))
         }
         .buttonStyle(CartoonButtonStyle(fill: Self.rainbow[n % Self.rainbow.count], radius: 36, edge: 7))
+        .rotationEffect(.degrees(wrongPick == n ? (wiggle ? 6 : -6) : 0))
         .accessibilityIdentifier("count-pick-\(n)")
     }
 

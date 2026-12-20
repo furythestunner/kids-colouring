@@ -24,7 +24,7 @@ struct LetterHuntView: View {
         Spot(x: 0.34, y: 0.14, emoji: "☁️", size: 1.20, tilt: 0),
         Spot(x: 0.60, y: 0.24, emoji: "🎈", size: 1.00, tilt: 7),
         Spot(x: 0.86, y: 0.15, emoji: "☁️", size: 1.15, tilt: 0),
-        Spot(x: 0.10, y: 0.62, emoji: "🌼", size: 1.05, tilt: -6),
+        Spot(x: 0.14, y: 0.62, emoji: "🌼", size: 1.05, tilt: -6),
         Spot(x: 0.36, y: 0.52, emoji: "🍄", size: 1.00, tilt: 5),
         Spot(x: 0.64, y: 0.60, emoji: "🌼", size: 1.05, tilt: 8),
         Spot(x: 0.88, y: 0.50, emoji: "🍎", size: 0.95, tilt: -5),
@@ -77,7 +77,7 @@ struct LetterHuntView: View {
                 HStack(alignment: .top, spacing: 20) {
                     promptCard
                     Spacer()
-                    RoundIconButton(symbol: "chevron.backward") { Speech.stop(); router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { Speech.stop(); router.back() }
                         .accessibilityIdentifier("back")
                 }
                 .padding(.horizontal, 28)
@@ -91,7 +91,8 @@ struct LetterHuntView: View {
         }
         .onDisappear {
             speakTask?.cancel()
-            nextTask?.cancel()
+            speakNextTask?.cancel()
+            safetyTask?.cancel()
             Speech.stop()
         }
         .task(id: hintTick) {
@@ -109,24 +110,31 @@ struct LetterHuntView: View {
 
     @State private var hintPulse = false
     @State private var speakTask: Task<Void, Never>?
-    @State private var nextTask: Task<Void, Never>?
+    @State private var speakNextTask: Task<Void, Never>?
+    @State private var safetyTask: Task<Void, Never>?
 
     /// The big asked letter and a speaker button; the child may hear the question again.
     private var promptCard: some View {
         HStack(spacing: 18) {
-            Button { Sound.tap.play(); ask() } label: {
+            Button {
+                guard !advancing else { return }
+                Sound.tap.play()
+                ask()
+            } label: {
                 Image(systemName: "speaker.wave.2.fill")
                     .font(.system(size: 30, weight: .bold))
                     .foregroundStyle(Cartoon.ink)
                     .frame(width: 72, height: 72)
             }
             .buttonStyle(CartoonButtonStyle(fill: Cartoon.sound, radius: 24))
+            .accessibilityLabel("Hallgasd újra")
             .accessibilityIdentifier("hunt-say")
             Text(round.target)
                 .font(.fredoka(84, .bold))
                 .foregroundStyle(Color(uiColor: UIColor(hex: Self.colours[roundNo % Self.colours.count])))
                 .frame(minWidth: 120)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
                 .cartoonPanel(radius: 28)
                 .accessibilityIdentifier("hunt-target")
                 .accessibilityLabel(round.target)
@@ -156,7 +164,8 @@ struct LetterHuntView: View {
                 Ellipse().fill(Color(red: 0.42, green: 0.72, blue: 0.40))
                     .frame(width: geo.size.width * 1.3, height: geo.size.height * 0.62)
                     .position(x: geo.size.width * 0.85, y: geo.size.height * 1.08)
-                Text("☀️").font(.system(size: 90)).position(x: geo.size.width * 0.5, y: geo.size.height * 0.07)
+                Text("☀️").font(.system(size: 90))
+                    .position(x: geo.size.width * (geo.size.height > geo.size.width ? 0.72 : 0.50), y: geo.size.height * 0.08)
                     .opacity(0.9)
                 let unit = min(geo.size.width, geo.size.height)
                 ForEach(Self.spots.indices, id: \.self) { i in
@@ -187,11 +196,12 @@ struct LetterHuntView: View {
             Text(spot.emoji).font(.system(size: size))
             if let letter {
                 Text(letter)
-                    .font(.system(size: size * 0.5, weight: .heavy, design: .rounded))
+                    .font(.fredoka(size * 0.48, .bold))
                     .foregroundStyle(isFound ? Color(red: 0.12, green: 0.62, blue: 0.25)
                                      : Color(uiColor: UIColor(hex: Self.colours[(i + roundNo) % Self.colours.count])))
-                    .shadow(color: .white, radius: 0, x: 1.5, y: 1.5)
-                    .shadow(color: .white, radius: 0, x: -1.5, y: -1.5)
+                    .padding(.horizontal, size * 0.12)
+                    .padding(.vertical, size * 0.02)
+                    .background(Capsule().fill(Color.white.opacity(0.88)))
                     .offset(x: spot.emoji == "🎈" ? -size * 0.11 : 0,
                             y: spot.emoji == "🎈" ? -size * 0.23 : spot.emoji == "🍄" ? -size * 0.14 : 0)
             }
@@ -252,19 +262,22 @@ struct LetterHuntView: View {
             if found.count >= Self.targets {
                 advancing = true
                 Sound.fanfare.play()
-                nextTask?.cancel()
+                speakNextTask?.cancel()
+                safetyTask?.cancel()
+                // Safety: if the voice never reports back, the next letter still comes.
+                safetyTask = Task {
+                    do { try await Task.sleep(nanoseconds: 4_500_000_000) } catch { return }
+                    guard !Task.isCancelled, advancing else { return }
+                    next()
+                }
                 Speech.say("Ügyes vagy!") {
-                    nextTask = Task {
+                    safetyTask?.cancel()
+                    speakNextTask?.cancel()
+                    speakNextTask = Task {
                         do { try await Task.sleep(nanoseconds: 600_000_000) } catch { return }
                         guard !Task.isCancelled, advancing else { return }
                         next()
                     }
-                }
-                // Safety: if the voice never reports back, the next letter still comes.
-                nextTask = Task {
-                    do { try await Task.sleep(nanoseconds: 4_500_000_000) } catch { return }
-                    guard !Task.isCancelled, advancing else { return }
-                    next()
                 }
             } else {
                 Sound.twinkle.play()
@@ -280,6 +293,8 @@ struct LetterHuntView: View {
 
     private func next() {
         guard advancing else { return }
+        speakNextTask?.cancel()
+        safetyTask?.cancel()
         roundNo += 1
         if roundNo >= order.count { order.shuffle(); roundNo = 0 }
         withAnimation(.easeInOut(duration: 0.3)) { begin(target: order[roundNo]) }

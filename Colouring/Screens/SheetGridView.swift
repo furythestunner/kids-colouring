@@ -33,7 +33,7 @@ struct SheetGridView: View {
         VStack(spacing: 0) {
             HStack {
                 Spacer()
-                RoundIconButton(symbol: "chevron.backward") { router.back() }
+                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
                     .accessibilityIdentifier("back")
             }
             .padding(.horizontal, 28)

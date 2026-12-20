@@ -22,6 +22,7 @@ struct RoundIconButton: View {
     let symbol: String
     var size: CGFloat = 72
     var fill: Color = .orange
+    var label: String? = nil
     let action: () -> Void
 
     private var pastel: Color {
@@ -45,6 +46,7 @@ struct RoundIconButton: View {
                 .frame(width: side, height: side)
         }
         .buttonStyle(CartoonButtonStyle(fill: pastel, radius: side * 0.33))
+        .accessibilityLabel(label ?? "")
     }
 }
 

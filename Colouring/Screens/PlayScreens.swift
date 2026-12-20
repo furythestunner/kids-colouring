@@ -21,18 +21,20 @@ struct WordCard: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.3).ignoresSafeArea()
+            Cartoon.ink.opacity(0.42).ignoresSafeArea()
             VStack(spacing: 30) {
                 HStack(spacing: 10) {
                     ForEach(Array(word.letters.enumerated()), id: \.offset) { i, part in
                         Button { tap(i, part) } label: {
                             Text(part)
-                                .font(.system(size: word.letters.count > 7 ? 64 : 92, weight: .heavy, design: .rounded))
+                                .font(.fredoka(word.letters.count > 7 ? 64 : 92, .bold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.45)
                                 .foregroundStyle(i < lit ? Self.colours[i % Self.colours.count] : Color(white: 0.82))
                                 .padding(.horizontal, 6)
                                 .background(
                                     RoundedRectangle(cornerRadius: 18)
-                                        .stroke(Color.orange, lineWidth: i == 0 && ready && !finished ? 6 : 0)
+                                        .stroke(Cartoon.sound, lineWidth: i == 0 && ready && !finished ? 6 : 0)
                                 )
                                 .scaleEffect(i == 0 && ready && hop && !finished ? 1.18 : 1)
                                 .modifier(WiggleEffect(amount: CGFloat(wiggles[i] ?? 0)))
@@ -41,17 +43,24 @@ struct WordCard: View {
                         .accessibilityIdentifier("word-letter-\(i)")
                     }
                 }
-                .padding(.horizontal, 36)
-                .padding(.vertical, 30)
-                .background(RoundedRectangle(cornerRadius: 40, style: .continuous).fill(Color.white))
-                .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
+                .padding(.horizontal, 28)
+                .padding(.vertical, 26)
+                .cartoonPanel(radius: 36)
+                .padding(.horizontal, 16)
 
                 HStack(spacing: 30) {
-                    RoundIconButton(symbol: "speaker.wave.2.fill", size: 72, fill: .blue) {
-                        Speech.say(Words.spoken(word.text))
+                    RoundIconButton(symbol: "speaker.wave.2.fill", size: 72, fill: Cartoon.sound, label: "Hallgasd újra") {
+                        guard !finished else { return }
+                        Speech.say(Words.spoken(word.text)) {
+                            guard !finished else { return }
+                            if !ready && lit >= word.letters.count {
+                                ready = true
+                                withAnimation(.easeInOut(duration: 0.5).repeatForever()) { hop = true }
+                            }
+                        }
                     }
                     .accessibilityIdentifier("word-say")
-                    RoundIconButton(symbol: "xmark", size: 60, fill: .gray) { close() }
+                    RoundIconButton(symbol: "xmark", size: 60, fill: .gray, label: "Bezár") { close() }
                         .accessibilityIdentifier("word-close")
                 }
             }
@@ -115,7 +124,13 @@ struct WordCard: View {
             tasks.append(safety)
         } else {
             withAnimation(.linear(duration: 0.4)) { wiggles[i, default: 0] += 1 }
-            Speech.say(name)
+            Speech.say(name) {
+                guard !finished else { return }
+                if !ready && lit >= word.letters.count {
+                    ready = true
+                    withAnimation(.easeInOut(duration: 0.5).repeatForever()) { hop = true }
+                }
+            }
         }
     }
 
@@ -148,22 +163,24 @@ struct PaperPicker: View {
     let onPick: (String) -> Void
     let onClose: () -> Void
 
+    private static let labels: [String: String] = [
+        "white": "Fehér", "black": "Fekete", "blue": "Kék", "pink": "Rózsaszín", "yellow": "Sárga"
+    ]
+
     var body: some View {
         ZStack {
             Cartoon.ink.opacity(0.42).ignoresSafeArea().onTapGesture(perform: onClose)
-            HStack(spacing: 26) {
+            HStack(spacing: 14) {
                 ForEach(BlankPaper.papers) { paper in
                     Button { Sound.tap.play(); onPick(paper.id) } label: {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(Color(uiColor: UIColor(hex: paper.hex)))
-                            .frame(width: 120, height: 90)
-                            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Cartoon.ink, lineWidth: 3))
+                        Color.clear.frame(width: 108, height: 148)
                     }
-                    .buttonStyle(PressableStyle())
+                    .buttonStyle(CartoonButtonStyle(fill: Color(uiColor: UIColor(hex: paper.hex)), radius: 18, edge: 6))
+                    .accessibilityLabel(Self.labels[paper.id] ?? paper.id)
                     .accessibilityIdentifier("paper-\(paper.id)")
                 }
             }
-            .padding(36)
+            .padding(20)
             .cartoonPanel(radius: 28)
             .transition(.scale(scale: 0.7).combined(with: .opacity))
         }
@@ -188,47 +205,50 @@ struct ScratchView: View {
     var body: some View {
         ZStack {
             AppBackground()
-            // The board is centred in the whole screen; the buttons float at the top right.
-            Group {
-                if let pick, ready, let line = lineArt {
-                    ScratchHost(lineArt: line, picture: coloured) {
-                        revealed = true
-                        StickerBook.add("scratch:\(pick.sheet.id)")
-                        Sound.fanfare.play()
-                        party = Celebration.random()
+            VStack(spacing: 16) {
+                // Header row above the board so scrubbing the top-right corner never taps Back.
+                HStack(spacing: 20) {
+                    Spacer()
+                    if revealed {
+                        RoundIconButton(symbol: "arrow.right", size: 90, fill: Cartoon.done, label: "Következő") {
+                            next()
+                        }
+                        .accessibilityIdentifier("scratch-next")
+                        .transition(.scale.combined(with: .opacity))
                     }
-                    .id(round)
-                    // The board has exactly the sheet's shape, centred, in the same cartoon frame as the other screens.
-                    .aspectRatio(ScratchSurface.aspect(of: line), contentMode: .fit)
-                    // A new sheet replaces the old one at once: no fade, so no picture shows before its cover.
-                    .transition(.identity)
-                    .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                    .accessibilityIdentifier("scratch-board")
-                    .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3).allowsHitTesting(false))
-                    .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Cartoon.ink).offset(x: 8, y: 8).allowsHitTesting(false))
-                } else {
-                    Color.clear
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                        .accessibilityIdentifier("back")
                 }
-            }
-            .padding(.leading, 20)
-            .padding(.trailing, 28)
-            .padding(.vertical, 20)
-            .padding(.bottom, 8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(height: 90)
 
-            VStack(spacing: 14) {
-                RoundIconButton(symbol: "chevron.backward") { router.back() }
-                    .accessibilityIdentifier("back")
-                if revealed {
-                    RoundIconButton(symbol: "arrow.right", size: 90, fill: Color(red: 0.25, green: 0.72, blue: 0.35)) {
-                        next()
+                Group {
+                    if let pick, ready, let line = lineArt {
+                        ScratchHost(lineArt: line, picture: coloured) {
+                            revealed = true
+                            StickerBook.add("scratch:\(pick.sheet.id)")
+                            Sound.fanfare.play()
+                            party = Celebration.random()
+                        }
+                        .id(round)
+                        // The board has exactly the sheet's shape, centred, in the same cartoon frame as the other screens.
+                        .aspectRatio(ScratchSurface.aspect(of: line), contentMode: .fit)
+                        // A new sheet replaces the old one at once: no fade, so no picture shows before its cover.
+                        .transition(.identity)
+                        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        .accessibilityIdentifier("scratch-board")
+                        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3).allowsHitTesting(false))
+                        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Cartoon.ink).offset(x: 8, y: 8).allowsHitTesting(false))
+                    } else {
+                        ProgressView()
+                            .scaleEffect(1.6)
                     }
-                    .accessibilityIdentifier("scratch-next")
-                    .transition(.scale.combined(with: .opacity))
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.bottom, 8)
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .padding(.horizontal, 28)
+            .padding(.top, 20)
+            .padding(.bottom, 16)
 
             if let party {
                 CelebrationOverlay(party: party) { if self.party?.id == party.id { self.party = nil } }

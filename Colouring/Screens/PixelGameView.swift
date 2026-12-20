@@ -11,7 +11,7 @@ struct PixelListView: View {
         VStack(spacing: 0) {
             HStack {
                 Spacer()
-                RoundIconButton(symbol: "chevron.backward") { router.back() }
+                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
                     .accessibilityIdentifier("back")
             }
             .padding(.horizontal, 28)
@@ -48,6 +48,7 @@ struct PixelListView: View {
                 .foregroundStyle(.white)
                 .frame(width: 54, height: 54)
                 .background(Circle().fill(Color(red: 0.25, green: 0.70, blue: 0.45)))
+                .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
                 .accessibilityLabel(label)
             LazyVGrid(columns: columns, spacing: 24) {
                 ForEach(pictures) { picture in
@@ -62,6 +63,7 @@ struct PixelListView: View {
                                         Image(systemName: "checkmark.circle.fill")
                                             .font(.system(size: 40, weight: .bold))
                                             .foregroundStyle(Color.white, Color(red: 0.25, green: 0.72, blue: 0.35))
+                                            .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
                                             .offset(x: 8, y: -8)
                                     }
                                 }
@@ -103,12 +105,26 @@ struct PixelThumb: View {
 /// One pixel picture: pick a colour on the right, tap or swipe over the squares with its shape.
 struct PixelGameView: View {
     let pictureID: String
+    @EnvironmentObject private var router: Router
 
     var body: some View {
         ZStack {
             AppBackground()
             if let picture = PixelLibrary.picture(id: pictureID) {
                 PixelBoard(picture: picture)
+            } else {
+                VStack {
+                    HStack {
+                        Spacer()
+                        RoundIconButton(symbol: "house.fill", fill: .white, label: "Főoldal") { router.home() }
+                            .accessibilityIdentifier("home")
+                        RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                            .accessibilityIdentifier("back")
+                    }
+                    .padding(.horizontal, 28)
+                    .padding(.top, 20)
+                    Spacer()
+                }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -160,50 +176,76 @@ private struct PixelBoard: View {
     }
 
     var body: some View {
-        ZStack {
-            VStack(spacing: 16) {
-                // The back button sits above the board, in its own row.
-                HStack {
-                    Spacer()
-                    RoundIconButton(symbol: "chevron.backward") { router.back() }
-                        .accessibilityIdentifier("back")
-                }
-                .frame(height: 90)
-            HStack(spacing: 20) {
-                VStack {
-                    if zoom > 1.01 {
-                        RoundIconButton(symbol: "arrow.down.right.and.arrow.up.left", size: 64,
-                                        fill: Cartoon.back) { resetZoom() }
-                            .accessibilityIdentifier("pixel-zoom-reset")
-                            .padding(.top, 16)
-                            .transition(.scale.combined(with: .opacity))
+        GeometryReader { outer in
+            let portrait = outer.size.height > outer.size.width
+            ZStack {
+                VStack(spacing: 16) {
+                    // Header row above the board: keeps Home and Back aligned and out of modals.
+                    HStack(spacing: 16) {
+                        if portrait {
+                            RoundIconButton(symbol: "trash.fill", size: 64, fill: Cartoon.delete, label: "Mind törlése") {
+                                askClear = true
+                            }
+                            .accessibilityIdentifier("pixel-clear")
+                            if zoom > 1.01 {
+                                RoundIconButton(symbol: "arrow.down.right.and.arrow.up.left", size: 64,
+                                                fill: Cartoon.back, label: "Kicsinyítés") { resetZoom() }
+                                    .accessibilityIdentifier("pixel-zoom-reset")
+                                    .transition(.scale.combined(with: .opacity))
+                            }
+                        }
+                        Spacer()
+                        RoundIconButton(symbol: "house.fill", fill: .white, label: "Főoldal") { router.home() }
+                            .accessibilityIdentifier("home")
+                        RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                            .accessibilityIdentifier("back")
                     }
-                    Spacer()
-                    RoundIconButton(symbol: "trash.fill", size: 64, fill: Cartoon.delete) {
-                        askClear = true
+                    .frame(height: 80)
+
+                    if portrait {
+                        GeometryReader { geo in
+                            grid(in: geo.size)
+                                .frame(width: geo.size.width, height: geo.size.height)
+                        }
+                        slotRail(horizontal: true)
+                    } else {
+                        HStack(spacing: 20) {
+                            VStack {
+                                if zoom > 1.01 {
+                                    RoundIconButton(symbol: "arrow.down.right.and.arrow.up.left", size: 64,
+                                                    fill: Cartoon.back, label: "Kicsinyítés") { resetZoom() }
+                                        .accessibilityIdentifier("pixel-zoom-reset")
+                                        .padding(.top, 16)
+                                        .transition(.scale.combined(with: .opacity))
+                                }
+                                Spacer()
+                                RoundIconButton(symbol: "trash.fill", size: 64, fill: Cartoon.delete, label: "Mind törlése") {
+                                    askClear = true
+                                }
+                                .accessibilityIdentifier("pixel-clear")
+                            }
+                            .frame(width: 84)
+
+                            GeometryReader { geo in
+                                grid(in: geo.size)
+                                    .frame(width: geo.size.width, height: geo.size.height)
+                            }
+
+                            slotRail(horizontal: false)
+                                .frame(width: picture.colours.count > 6 ? 196 : 136)
+                        }
                     }
-                    .accessibilityIdentifier("pixel-clear")
                 }
-                .frame(width: 84)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
 
-                GeometryReader { geo in
-                    grid(in: geo.size)
-                        .frame(width: geo.size.width, height: geo.size.height)
+                if askClear { clearCheck }
+                if let party {
+                    CelebrationOverlay(party: party) { if self.party?.id == party.id { self.party = nil } }
+                        .id(party.id)
                 }
-
-                VStack(alignment: .trailing) {
-                    slotRail
-                }
-                .frame(width: picture.colours.count > 6 ? 176 : 120)
             }
-            }
-            .padding(20)
-
-            if askClear { clearCheck }
-            if let party {
-                CelebrationOverlay(party: party) { if self.party?.id == party.id { self.party = nil } }
-                    .id(party.id)
-            }
+            .frame(width: outer.size.width, height: outer.size.height)
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: askClear)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: selected)
@@ -284,6 +326,7 @@ private struct PixelBoard: View {
                         updateShift(grid: gridSize, window: window, centre: centre)
                     }
                     .onEnded { _ in
+                        moving = false
                         pinchShift = nil
                         pinchPoint = nil
                         moveStart = nil
@@ -329,6 +372,15 @@ private struct PixelBoard: View {
         baseShift = .zero
     }
 
+    private func isLightColour(_ slot: Int) -> Bool {
+        guard picture.colours.indices.contains(slot) else { return false }
+        let hex = picture.colours[slot]
+        let r = Double((hex >> 16) & 0xFF) / 255.0
+        let g = Double((hex >> 8) & 0xFF) / 255.0
+        let b = Double(hex & 0xFF) / 255.0
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.80
+    }
+
     @ViewBuilder
     private func cellView(_ i: Int, side: CGFloat) -> some View {
         ZStack {
@@ -337,10 +389,11 @@ private struct PixelBoard: View {
                     Rectangle().fill(picture.colour(slot))
                         .transition(.scale(scale: 0.3).combined(with: .opacity))
                 } else {
-                    Rectangle().fill(slot == selected ? picture.colour(slot).opacity(0.18) : Color.white)
+                    let light = isLightColour(slot)
+                    Rectangle().fill(slot == selected ? picture.colour(slot).opacity(light ? 0.45 : 0.18) : Color.white)
                     Image(systemName: PixelShape.symbol(slot, filled: slot == selected))
                         .font(.system(size: side * 0.42, weight: .bold))
-                        .foregroundStyle(picture.colour(slot))
+                        .foregroundStyle(light ? Cartoon.ink.opacity(0.65) : picture.colour(slot))
                 }
             } else {
                 Rectangle().fill(Color.white)
@@ -406,24 +459,40 @@ private struct PixelBoard: View {
 
     // MARK: Colours
 
-    /// Up to 6 colours in one column; more in two columns of smaller buttons.
-    private var slotRail: some View {
+    /// Up to 6 colours in one column (landscape) or row (portrait); more wrap to two columns/rows.
+    private func slotRail(horizontal: Bool) -> some View {
         let count = picture.colours.count
-        let size: CGFloat = count <= 4 ? 96 : count <= 6 ? 80 : 70
-        let columns = Array(repeating: GridItem(.fixed(size), spacing: 16), count: count > 6 ? 2 : 1)
-        return ScrollView(.vertical, showsIndicators: false) {
-            VStack {
-                Spacer(minLength: 0)
-                LazyVGrid(columns: columns, spacing: count > 6 ? 14 : 18) {
-                    // A finished colour leaves the rail (it stays until the next colour is picked), like the numbers.
-                    ForEach((0..<count).filter { !finished && (!slotDone($0) || $0 == selected) }, id: \.self) { slot in
+        let openSlots = (0..<count).filter { !finished && (!slotDone($0) || $0 == selected) }
+        let size: CGFloat = horizontal ? (count <= 6 ? 78 : 68) : (count <= 4 ? 96 : count <= 6 ? 80 : 70)
+        if horizontal {
+            let cols = min(max(openSlots.count, 1), 6)
+            let gridCols = Array(repeating: GridItem(.fixed(size), spacing: 14), count: cols)
+            return AnyView(
+                LazyVGrid(columns: gridCols, spacing: 14) {
+                    ForEach(openSlots, id: \.self) { slot in
                         slotButton(slot, size: size)
                             .transition(.scale.combined(with: .opacity))
                     }
                 }
-                Spacer(minLength: 0)
-            }
+                .padding(12)
+            )
         }
+        let columns = Array(repeating: GridItem(.fixed(size), spacing: 16), count: count > 6 ? 2 : 1)
+        return AnyView(
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack {
+                    Spacer(minLength: 0)
+                    LazyVGrid(columns: columns, spacing: count > 6 ? 14 : 18) {
+                        ForEach(openSlots, id: \.self) { slot in
+                            slotButton(slot, size: size)
+                                .transition(.scale.combined(with: .opacity))
+                        }
+                    }
+                    .padding(12)
+                    Spacer(minLength: 0)
+                }
+            }
+        )
     }
 
     private func slotDone(_ slot: Int) -> Bool {
@@ -432,15 +501,17 @@ private struct PixelBoard: View {
 
     private func slotButton(_ slot: Int, size: CGFloat) -> some View {
         let done = slotDone(slot)
+        let light = isLightColour(slot)
         return Button {
+                    pendingTask?.cancel()
                     Sound.colour.play()
                     Speech.say(PixelShape.spoken(slot))
                     withAnimation(.spring(response: 0.3)) { selected = slot }
                 } label: {
                     Image(systemName: done ? "checkmark" : PixelShape.symbol(slot, filled: true))
                         .font(.system(size: size * 0.42, weight: .heavy))
-                        .foregroundStyle(.white)
-                        .shadow(color: Cartoon.ink.opacity(0.6), radius: 0, x: 1.5, y: 1.5)
+                        .foregroundStyle(light ? Cartoon.ink : .white)
+                        .shadow(color: light ? .clear : Cartoon.ink.opacity(0.6), radius: 0, x: 1.5, y: 1.5)
                         .frame(width: size, height: size)
                         .opacity(done && slot != selected ? 0.6 : 1)
                 }
@@ -456,9 +527,18 @@ private struct PixelBoard: View {
                 .ignoresSafeArea()
                 .onTapGesture { askClear = false }
             HStack(spacing: 40) {
-                RoundIconButton(symbol: "xmark", size: 120, fill: .gray) { askClear = false }
-                RoundIconButton(symbol: "trash.fill", size: 120, fill: .red) { clear() }
-                    .accessibilityIdentifier("pixel-clear-yes")
+                Button { Sound.tap.play(); askClear = false } label: {
+                    Image("fn_cancel").resizable().frame(width: 40, height: 40).frame(width: 96, height: 96)
+                }
+                .buttonStyle(CartoonButtonStyle(fill: .white, radius: 26, edge: 8))
+                .accessibilityLabel("Mégse")
+                .accessibilityIdentifier("pixel-clear-no")
+                Button { clear() } label: {
+                    Image("fn_trash").resizable().frame(width: 40, height: 40).frame(width: 96, height: 96)
+                }
+                .buttonStyle(CartoonButtonStyle(fill: Cartoon.delete, radius: 26, edge: 8))
+                .accessibilityLabel("Törlés")
+                .accessibilityIdentifier("pixel-clear-yes")
             }
             .padding(36)
             .cartoonPanel(radius: 28)

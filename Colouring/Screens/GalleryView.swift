@@ -34,7 +34,7 @@ struct GalleryView: View {
                         .accessibilityIdentifier("select")
                     }
                 }
-                RoundIconButton(symbol: "chevron.backward") { router.back() }
+                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
                     .accessibilityIdentifier("back")
             }
             .padding(.horizontal, 28)
@@ -87,8 +87,9 @@ struct GalleryView: View {
                 .ignoresSafeArea()
                 .onTapGesture { askDelete = false }
             HStack(spacing: 40) {
-                deleteButton(glyph: "fn_cancel", fill: .white, id: "clear-no") { askDelete = false }
-                deleteButton(glyph: "fn_trash", fill: Cartoon.delete, id: "delete-yes") {
+                deleteButton(glyph: "fn_cancel", fill: .white, id: "clear-no", label: "Mégse") { askDelete = false }
+                deleteButton(glyph: "fn_trash", fill: Cartoon.delete, id: "delete-yes", label: "Törlés") {
+                    Sound.clear.play()
                     store.delete(selected)
                     selected = []
                     selecting = false
@@ -101,11 +102,12 @@ struct GalleryView: View {
         }
     }
 
-    private func deleteButton(glyph: String, fill: Color, id: String, action: @escaping () -> Void) -> some View {
-        Button { Sound.tap.play(); action() } label: {
+    private func deleteButton(glyph: String, fill: Color, id: String, label: String, action: @escaping () -> Void) -> some View {
+        Button { if id != "delete-yes" { Sound.tap.play() }; action() } label: {
             Image(glyph).resizable().frame(width: 40, height: 40).frame(width: 96, height: 96)
         }
         .buttonStyle(CartoonButtonStyle(fill: fill, radius: 26, edge: 8))
+        .accessibilityLabel(label)
         .accessibilityIdentifier(id)
     }
 

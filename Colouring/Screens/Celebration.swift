@@ -111,7 +111,9 @@ struct CelebrationOverlay: View {
         }
         .ignoresSafeArea()
         .contentShape(Rectangle())
-        .onTapGesture { onDone() }
+        .onTapGesture {
+            if Date().timeIntervalSince(party.start) > 0.7 { onDone() }
+        }
         .task {
             do {
                 try await Task.sleep(nanoseconds: UInt64(party.kind.duration * 1_000_000_000))
@@ -248,7 +250,8 @@ struct CelebrationOverlay: View {
     // MARK: Balloons: the animal floats up under a bunch of balloons
 
     private func balloons(t: Double, size: CGSize) -> some View {
-        let rise = CGFloat(max(0, t - 0.3)) * 230
+        let speedScale = max(1, size.height / 768)
+        let rise = CGFloat(max(0, t - 0.3)) * 230 * speedScale
         let x = size.width / 2 + CGFloat(sin(t * 2)) * 40
         let y = size.height + 120 - rise
         let tops: [CGPoint] = [CGPoint(x: -70, y: -230), CGPoint(x: 0, y: -260), CGPoint(x: 70, y: -230),
@@ -261,7 +264,7 @@ struct CelebrationOverlay: View {
                     .font(.system(size: b.size))
                     .hueRotation(.degrees(b.spin))
                     .position(x: b.x * size.width + CGFloat(sin(local * 1.5 + b.spin)) * 25,
-                              y: size.height + 80 - CGFloat(local) * b.speed)
+                              y: size.height + 80 - CGFloat(local) * b.speed * speedScale)
             }
             ZStack {
                 Path { p in

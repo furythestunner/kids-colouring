@@ -12,12 +12,14 @@ struct MirrorMenuView: View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 36) {
                 ForEach(Self.folds, id: \.self) { fold in
-                    FolderCard(title: "×\(fold)", tint: .white, id: "mirror-\(fold)", action: {
+                    FolderCard(title: "×\(fold)", tint: Color(rgb: 0xDFD0FF), id: "mirror-\(fold)", action: {
                         router.go(.colouring(.new(themeID: BlankPaper.themeID, sheetID: "white", mode: .free,
                                                   mirror: fold)))
                     }) {
                         MirrorPreview(fold: fold)
-                            .padding(14)
+                            .padding(.horizontal, 14)
+                            .padding(.top, 10)
+                            .padding(.bottom, 26)
                     }
                 }
             }
@@ -27,7 +29,7 @@ struct MirrorMenuView: View {
         }
         .background(AppBackground())
         .overlay(alignment: .topTrailing) {
-            RoundIconButton(symbol: "chevron.backward") { router.back() }
+            RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
                 .accessibilityIdentifier("back")
                 .padding(.horizontal, 28)
                 .padding(.top, 20)
