@@ -113,9 +113,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         self.paperColor = paper
         self.canvasSize = CGSize(width: lineArt.width, height: lineArt.height)
         self.grain = SparkleArt.makeGrain(width: lineArt.width, height: lineArt.height)
+        super.init(frame: .zero)
         NotificationCenter.default.addObserver(self, selector: #selector(handleMemoryWarning),
                                                name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
-        super.init(frame: .zero)
 
         if let paint { surface.load(paint) }
         var points: [CGPoint] = []
