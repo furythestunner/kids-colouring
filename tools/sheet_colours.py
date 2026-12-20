@@ -365,6 +365,7 @@ def process_sheet(folder: Path, sheet: dict):
             if abs(jy - ey) < 0.5 * size2 and abs(jx - ex) < 2.0 * size2 and 0.25 <= a["pixels"] / r["areas"][e]["pixels"] <= 1.5 \
                     and r["background"] not in near.get(j, set()):
                 eyes.add(j)
+    eyes = {i for i in eyes if named.get(i) in (None, "FFFFFF")}
     named = {i: hx for i, hx in named.items() if i not in eyes}   # an eye never gets a colour
     full = complete(r, named) if named else {}
     for i in eyes:                                                 # ... it stays white (the pupil is ink, black)
