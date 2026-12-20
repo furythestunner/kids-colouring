@@ -21,19 +21,12 @@ from scipy import ndimage
 # Sizes in sheet pixels (a sheet is 2048 on its long side).
 MIN_AREA = 500    # a white area smaller than this cannot be coloured
 MIN_HALF = 5      # nor can one whose widest spot is thinner than twice this
-MIN_SPECK = 60    # black dots smaller than this are noise
+MIN_SPECK = 25    # black dots smaller than this are noise
 
 
 def clean(ink: np.ndarray, k: int) -> np.ndarray:
-    """Fills the white areas a child cannot colour and drops black specks. k: mask pixels per sheet pixel."""
+    """Drops tiny black noise specks without filling small white details (eyes, highlights, fingers)."""
     ink = ink.copy()
-    labels, n = ndimage.label(~ink)
-    if n:
-        index = np.arange(1, n + 1)
-        areas = ndimage.sum_labels(np.ones_like(labels, dtype=np.int32), labels, index)
-        width = ndimage.maximum(ndimage.distance_transform_edt(~ink), labels, index)
-        bad = index[(areas < MIN_AREA * k * k) | (width < MIN_HALF * k)]
-        ink[np.isin(labels, bad)] = True
     labels, n = ndimage.label(ink)
     if n:
         sizes = np.bincount(labels.ravel())
@@ -48,10 +41,10 @@ def trace(alpha: Image.Image, size: tuple[int, int], thicken: float = 0.0, k: in
     (width, height). thicken: sheet pixels added to every line's width. Returns the PDF."""
     w, h = size
     big = alpha.resize((w * k, h * k), Image.BICUBIC)
-    # The blur grows with the enlargement, so a small source loses its stair steps.
-    big = big.filter(ImageFilter.GaussianBlur(max(5.0, 0.8 * w * k / alpha.width)))
-    ink = clean(np.asarray(big) > 115, k)
-    paths = potrace.Bitmap(~ink).trace(turdsize=20, alphamax=1.25, opticurve=True, opttolerance=0.6)
+    # Gentle blur removes stair steps on upscaled small sources without bloating crisp character art.
+    big = big.filter(ImageFilter.GaussianBlur(max(1.2, 0.45 * w * k / alpha.width)))
+    ink = clean(np.asarray(big) > 128, k)
+    paths = potrace.Bitmap(~ink).trace(turdsize=8, alphamax=1.1, opticurve=True, opttolerance=0.25)
 
     def p(pt) -> str:
         x, y = (pt.x, pt.y) if hasattr(pt, "x") else pt
