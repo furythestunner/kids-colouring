@@ -58,8 +58,6 @@ struct RootView: View {
                         ThemeFoldersView(family: name, mode: mode)
                     case .theme(let id, let mode):
                         SheetGridView(themeID: id, mode: mode)
-                    case .menu(let section):
-                        HomeView(section: section)
                     case .gallery:
                         GalleryView()
                     case .colouring(let ref):
@@ -90,7 +88,7 @@ struct RootView: View {
         // The drawing screen has its own Home button in its function column.
         .overlay(alignment: .topTrailing) {
             if router.path.count >= 2, !showsOwnHome {
-                RoundIconButton(symbol: "house.fill") { Speech.stop(); router.home() }
+                RoundIconButton(symbol: "house.fill", fill: .white, label: "Főoldal") { Speech.stop(); router.home() }
                     .accessibilityIdentifier("home")
                     .padding(.trailing, 28 + 72 + 16)
                     .padding(.top, 20)
@@ -101,7 +99,7 @@ struct RootView: View {
 
     private var showsOwnHome: Bool {
         switch router.path.last {
-        case .colouring, .trace, .countGame, .learn: return true
+        case .colouring, .trace, .countGame, .learn, .pixel: return true
         default: return false
         }
     }

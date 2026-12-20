@@ -84,7 +84,7 @@ struct ParosView: View {
             VStack {
                 HStack {
                     Spacer()
-                    RoundIconButton(symbol: "chevron.backward") { Speech.stop(); router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { Speech.stop(); router.back() }
                         .accessibilityIdentifier("back")
                 }
                 .padding(.horizontal, 28)
@@ -214,7 +214,11 @@ struct ParosView: View {
                 .fill(Cartoon.ink)
                 .offset(y: 7)
             RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(finished ? lineColour(piece.pair).opacity(0.35) : (picked ? Cartoon.selected : Color.white))
+                .fill(Color.white)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 30, style: .continuous)
+                        .fill(finished ? lineColour(piece.pair).opacity(0.32) : (picked ? Cartoon.selected : Color.white))
+                )
                 .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).stroke(Cartoon.ink, lineWidth: 3))
             content(piece, card)
         }
@@ -240,6 +244,8 @@ struct ParosView: View {
         } else if let n = piece.number {
             Text("\(n)")
                 .font(.fredoka(card.height * 0.72, .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .foregroundStyle(Color(uiColor: UIColor(hex: Self.rainbow[(piece.pair + roundNo) % Self.rainbow.count])))
         }
     }

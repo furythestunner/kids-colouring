@@ -12,7 +12,7 @@ struct SoundPanel: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.3)
+            Cartoon.ink.opacity(0.42)
                 .ignoresSafeArea()
                 .onTapGesture { close() }
             HStack(spacing: 28) {

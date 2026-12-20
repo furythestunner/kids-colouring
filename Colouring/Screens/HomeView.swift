@@ -4,13 +4,7 @@ import SwiftUI
 /// the tasks folder); a game opens the picture folders for that game. Each card has a small title under it
 /// (for the parent; the child goes by the picture).
 /// The two groups of the home screen.
-enum HomeSection: String, Hashable {
-    case drawing, tasks
-}
-
 struct HomeView: View {
-    /// nil: the first level (drawing or tasks).
-    var section: HomeSection? = nil
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var store: ArtworkStore
     @EnvironmentObject private var router: Router
@@ -18,16 +12,11 @@ struct HomeView: View {
     @State private var showParent = false
     @State private var pickPaper = false
 
-    private var columns: [GridItem] {
-        section == nil
-            ? [GridItem(.adaptive(minimum: 250), spacing: 44)]
-            : [GridItem(.adaptive(minimum: 260), spacing: 44)]
-    }
+    private let columns = [GridItem(.adaptive(minimum: 250), spacing: 44)]
 
     var body: some View {
         ScrollView {
             VStack(spacing: 44) {
-            if section == nil {
                 // Drawing and colouring first, a black line, then the learning games.
                 sectionLine("Rajzolás")
                 LazyVGrid(columns: columns, spacing: 50) {
@@ -58,31 +47,13 @@ struct HomeView: View {
                 LazyVGrid(columns: columns, spacing: 50) {
                     galleryFolder
                 }
-            } else {
-            LazyVGrid(columns: columns, spacing: 50) {
-                if section == .drawing {
-                    drawingFolders
-                } else {
-                    taskCards
-                }
             }
-            }
-            }
-            .padding(.horizontal, section == nil ? 60 : 40)
-            .padding(.top, section == nil ? 90 : 100)
-            .padding(.bottom, 40)
+            .padding(.horizontal, 60)
+            .padding(.top, 28)
+            .padding(.bottom, 96)
         }
         .background(AppBackground())
-        .overlay(alignment: .topTrailing) {
-            if section != nil {
-                RoundIconButton(symbol: "chevron.backward") { router.back() }
-                    .accessibilityIdentifier("back")
-                    .padding(.horizontal, 28)
-                    .padding(.top, 20)
-            }
-        }
         .overlay(alignment: .bottomTrailing) {
-            if section == nil {
             // Small white function button (52): the parent area sits behind a sum anyway.
             Button { Sound.tap.play(); showParent = true } label: {
                 Image("fn_parent")
@@ -95,7 +66,6 @@ struct HomeView: View {
             .padding(.trailing, 28)
             .padding(.bottom, 28)
             .accessibilityIdentifier("parent")
-            }
         }
         .overlay {
             if pickPaper {
@@ -154,28 +124,29 @@ struct HomeView: View {
         HStack(spacing: 2) {
             ForEach(Array(text.enumerated()), id: \.offset) { i, ch in
                 Text(String(ch))
-                    .font(.system(size: 76, weight: .heavy, design: .rounded))
+                    .font(.fredoka(76, .bold))
                     .foregroundStyle(LearnKind.tint(i))
                     .rotationEffect(.degrees(i % 2 == 0 ? -6 : 6))
             }
         }
-        .shadow(color: .white, radius: 2)
+        .padding(.bottom, 20)
     }
 
     /// A digit, a line and its dots.
     private var pairsCover: some View {
         HStack(spacing: 8) {
             Text("3")
-                .font(.system(size: 70, weight: .heavy, design: .rounded))
+                .font(.fredoka(70, .bold))
                 .foregroundStyle(LearnKind.tint(1))
-            Capsule().fill(Color.black.opacity(0.55)).frame(width: 34, height: 8)
+            Capsule().fill(Cartoon.ink).frame(width: 34, height: 8)
             HStack(spacing: 5) {
                 ForEach(0..<3, id: \.self) { _ in
                     Circle().fill(LearnKind.tint(3)).frame(width: 22, height: 22)
+                        .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 2))
                 }
             }
         }
-        .shadow(color: .white, radius: 2)
+        .padding(.bottom, 20)
     }
 
     /// The papers side by side, with a drawing hand.
@@ -186,14 +157,16 @@ struct HomeView: View {
                     RoundedRectangle(cornerRadius: 10)
                         .fill(Color(uiColor: UIColor(hex: paper.hex)))
                         .frame(width: 54, height: 72)
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.black.opacity(0.15), lineWidth: 2))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Cartoon.ink, lineWidth: 3))
                 }
             }
+            .padding(.bottom, 18)
             Image(systemName: "hand.draw.fill")
-                .font(.system(size: 44, weight: .bold))
-                .foregroundStyle(.purple)
+                .font(.system(size: 40, weight: .bold))
+                .foregroundStyle(Cartoon.ink)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(16)
+                .padding(.trailing, 16)
+                .padding(.bottom, 28)
         }
     }
 
@@ -267,7 +240,10 @@ struct HomeView: View {
         folder(title: "Tükörrajz", tint: Color(red: 0.93, green: 0.88, blue: 1.0), id: "mirror-menu",
                            action: { router.go(.mirrorMenu) }) {
                         MirrorPreview(fold: 6)
-                            .padding(14)
+                            .blendMode(.multiply)
+                            .padding(.horizontal, 14)
+                            .padding(.top, 10)
+                            .padding(.bottom, 24)
                     }
                     folder(title: "Kaparós kép", tint: Color(red: 0.15, green: 0.10, blue: 0.28), id: "scratch",
                            action: { router.go(.scratch) }) {
@@ -276,17 +252,21 @@ struct HomeView: View {
     }
 
     private var galleryFolder: some View {
-        folder(title: "Kész rajzok", tint: Color(red: 0.55, green: 0.80, blue: 1.0), id: "gallery",
+        folder(title: "Kész rajzok", tint: Cartoon.back, id: "gallery",
                            action: { router.go(.gallery) }) {
                         if let latest = store.artworks.first {
                             ThumbView(url: store.thumbURL(latest.id), version: latest.updated)
-                                .padding(22)
+                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
+                                .padding(.horizontal, 22)
+                                .padding(.top, 16)
+                                .padding(.bottom, 28)
                                 .rotationEffect(.degrees(-3))
                         } else {
                             Image(systemName: "photo.on.rectangle.angled")
                                 .font(.system(size: 70, weight: .bold))
-                                .foregroundStyle(.white)
-                                .shadow(radius: 4)
+                                .foregroundStyle(Cartoon.ink.opacity(0.65))
+                                .padding(.bottom, 18)
                         }
                     }
     }

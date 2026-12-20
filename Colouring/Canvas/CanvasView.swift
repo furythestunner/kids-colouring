@@ -1398,6 +1398,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 CATransaction.begin()
                 CATransaction.setAnimationDuration(0.2)
                 self.veilLayer.contents = image
+                self.accessibilityLabel = "veil pick=\(self.numberPick) open=\(open.count) done=\(done.count)"
                 CATransaction.commit()
             }
         }
@@ -1506,7 +1507,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// Puts a digit in each numbered area.
     private func startNumbers(_ plan: NumberPlan) {
         guard plan.badges.count >= 2 else {
-            finishNumbers(animated: false) // nothing to number: plain tap fill
+            numbersActive = false
+            numbersLayer.removeFromSuperlayer()
+            veilLayer.removeFromSuperlayer()
+            onNumbersChanged?()
             return
         }
         numberColors = plan.colors

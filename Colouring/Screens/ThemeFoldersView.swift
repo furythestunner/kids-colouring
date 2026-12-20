@@ -70,7 +70,7 @@ struct ThemeFoldersView: View {
         }
         .background(AppBackground())
         .overlay(alignment: .topTrailing) {
-            RoundIconButton(symbol: "chevron.backward") { router.back() }
+            RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
                 .accessibilityIdentifier("back")
                 .padding(.horizontal, 28)
                 .padding(.top, 20)
@@ -79,6 +79,7 @@ struct ThemeFoldersView: View {
         .task(id: mode) {
             guard mode == .parts else { return }
             await PartsCheck.scan(themes: library.themes.filter { $0.group == group }) { scanned += 1 }
+            if entries.isEmpty, !Task.isCancelled { router.back() }
         }
     }
 
@@ -143,7 +144,7 @@ struct ModeFoldersView: View {
         }
         .background(AppBackground())
         .overlay(alignment: .topTrailing) {
-            RoundIconButton(symbol: "chevron.backward") { router.back() }
+            RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
                 .accessibilityIdentifier("back")
                 .padding(.horizontal, 28)
                 .padding(.top, 20)

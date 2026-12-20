@@ -52,6 +52,7 @@ struct ParentGate: View {
             Spacer()
         }
         .padding(32)
+        .statusBarHidden(true)
     }
 
     private func press(_ key: String) {
@@ -118,16 +119,32 @@ struct ParentSettings: View {
                 }
                 Section("Hangok") {
                     Toggle("Hangeffektek", isOn: $soundOn)
-                    Toggle("Beszéd (számok, betűk, színek)", isOn: $voiceOn)
+                        .onChange(of: soundOn) { _, on in
+                            if on { Sound.setEffectsMuted(false) }
+                        }
+                    if soundOn && Sound.effectsMuted {
+                        Text("A rajzolás Hang panelján jelenleg némítva van.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    Toggle("Beszéd (számok, betűk, szavak)", isOn: $voiceOn)
                         .accessibilityIdentifier("voice-on")
                     if voiceOn && !Speech.hasHungarianVoice {
-                        Text("Nincs magyar hang telepítve. Beállítások > Kisegítő lehetőségek > Hangos tartalom > Hangok > Magyar.")
+                        Text("Nincs magyar hang telepítve. Beállítások > Kisegítő lehetőségek > Felolvasott tartalom > Hangok > Magyar.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
                     Toggle("Háttérzene", isOn: $musicOn)
-                        .onChange(of: musicOn) { _, _ in Music.settingsChanged() }
+                        .onChange(of: musicOn) { _, on in
+                            if on { Sound.setMusicMuted(false) }
+                            Music.settingsChanged()
+                        }
                         .accessibilityIdentifier("music-on")
+                    if musicOn && Sound.musicMuted {
+                        Text("A rajzolás Hang panelján jelenleg némítva van.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                     if musicOn {
                         HStack {
                             Image(systemName: "speaker.fill").foregroundStyle(.secondary)

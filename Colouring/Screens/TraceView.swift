@@ -12,9 +12,7 @@ struct LearnListView: View {
         VStack(spacing: 0) {
             HStack(spacing: 20) {
                 Spacer()
-                RoundIconButton(symbol: "house.fill") { router.home() }
-                    .accessibilityIdentifier("home")
-                RoundIconButton(symbol: "chevron.backward") { router.back() }
+                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
                     .accessibilityIdentifier("back")
             }
             .padding(.horizontal, 28)
@@ -31,7 +29,7 @@ struct LearnListView: View {
                         } label: {
                             Text(text)
                                 .font(.fredoka(text.count > 2 ? 38 : 50, .bold))
-                                .foregroundStyle(LearnKind.tint(index))
+                                .foregroundStyle(LearnKind.tileFill(text) == .white ? LearnKind.tint(index) : Cartoon.ink)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 116)
                                 .overlay(alignment: .topTrailing) {
@@ -39,6 +37,7 @@ struct LearnListView: View {
                                         Image(systemName: "checkmark.circle.fill")
                                             .font(.system(size: 34, weight: .bold))
                                             .foregroundStyle(Color.white, Color(red: 0.25, green: 0.72, blue: 0.35))
+                                            .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
                                             .offset(x: 8, y: -8)
                                     }
                                 }
@@ -119,20 +118,20 @@ struct TraceView: View {
                 HStack(spacing: 20) {
                     Spacer()
                     if rewardDone {
-                        RoundIconButton(symbol: "arrow.counterclockwise", size: 72, fill: .orange) { restart() }
+                        RoundIconButton(symbol: "arrow.counterclockwise", size: 72, fill: Cartoon.mirror, label: "Újra") { restart() }
                             .accessibilityIdentifier("trace-again")
                         if let next = nextItem {
-                            RoundIconButton(symbol: "arrow.right", size: 90, fill: Color(red: 0.25, green: 0.72, blue: 0.35)) {
+                            RoundIconButton(symbol: "arrow.right", size: 90, fill: Cartoon.done, label: "Következő") {
                                 goNext(next)
                             }
                             .accessibilityIdentifier("trace-next")
                         }
                     }
-                    RoundIconButton(symbol: "speaker.wave.2.fill", size: 72, fill: .blue) { sayIt() }
+                    RoundIconButton(symbol: "speaker.wave.2.fill", size: 72, fill: Cartoon.sound, label: "Hallgasd újra") { sayIt() }
                         .accessibilityIdentifier("say-again")
-                    RoundIconButton(symbol: "house.fill") { Speech.stop(); router.home() }
+                    RoundIconButton(symbol: "house.fill", fill: .white, label: "Főoldal") { Speech.stop(); router.home() }
                         .accessibilityIdentifier("home")
-                    RoundIconButton(symbol: "chevron.backward") { router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
                         .accessibilityIdentifier("back")
                 }
                 .frame(height: 90)
@@ -164,6 +163,8 @@ struct TraceView: View {
         .animation(.spring(response: 0.45, dampingFraction: 0.75), value: traced)
         .onAppear {
             if glyph == nil { glyph = Glyphs.glyph(currentText) }
+            // Recover Again/Next if the child left via letter-colour during the 2.6 s delay before party.
+            if traced && party == nil && !rewardDone { rewardDone = true }
             scheduleSpeak()
         }
         .onDisappear {
@@ -368,7 +369,6 @@ struct TraceView: View {
     }
 
     private func restart() {
-        Sound.tap.play()
         cancelTimers()
         withAnimation {
             strokeIndex = 0
@@ -392,7 +392,7 @@ struct TraceView: View {
         } else if let letter {
             letterCard(letter)
         } else {
-            Text(currentText).font(.system(size: 220, weight: .heavy, design: .rounded)).foregroundStyle(Self.rainbow[0])
+            Text(currentText).font(.fredoka(220, .bold)).foregroundStyle(Self.rainbow[0])
         }
     }
 
@@ -444,7 +444,7 @@ struct TraceView: View {
             let cell = max(40, min(120, (geo.size.width - gap * CGFloat(cols - 1)) / CGFloat(cols)))
             VStack(spacing: 24) {
                 Text(currentText)
-                    .font(.system(size: 110, weight: .heavy, design: .rounded))
+                    .font(.fredoka(110, .bold))
                     .foregroundStyle(Self.rainbow[n % Self.rainbow.count])
                 let columns = Array(repeating: GridItem(.fixed(cell), spacing: gap), count: cols)
                 LazyVGrid(columns: columns, spacing: gap) {
@@ -459,7 +459,7 @@ struct TraceView: View {
                                     .scaleEffect((hops[i] ?? 0) > 0 ? 1.0 : 0.92)
                                 if let order = hops[i] {
                                     Text("\(order)")
-                                        .font(.system(size: 30, weight: .heavy, design: .rounded))
+                                        .font(.fredoka(30, .bold))
                                         .foregroundStyle(Cartoon.ink)
                                         .frame(width: 46, height: 46)
                                         .background(Circle().fill(Cartoon.done))
@@ -497,7 +497,7 @@ struct TraceView: View {
     private func letterCard(_ letter: Letter) -> some View {
         VStack(spacing: 26) {
             Text(letter.text)
-                .font(.system(size: 120, weight: .heavy, design: .rounded))
+                .font(.fredoka(120, .bold))
                 .foregroundStyle(Self.rainbow[0])
             if let word = letter.word {
                 Button { Sound.tap.play(); Speech.say(Words.spoken(word)) } label: {
@@ -506,8 +506,8 @@ struct TraceView: View {
                         HStack(spacing: 4) {
                             ForEach(Array(Alphabet.split(word).enumerated()), id: \.offset) { _, part in
                                 Text(part)
-                                    .font(.system(size: 64, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(part == letter.text ? Self.rainbow[0] : Color(white: 0.3))
+                                    .font(.fredoka(64, .bold))
+                                    .foregroundStyle(part == letter.text ? Self.rainbow[0] : Cartoon.ink)
                             }
                         }
                     }
@@ -517,7 +517,7 @@ struct TraceView: View {
                 .buttonStyle(PressableStyle())
                 .accessibilityIdentifier("letter-word")
                 if let sheet = sheetFor(letter) {
-                    RoundIconButton(symbol: "paintbrush.pointed.fill", size: 84, fill: .purple) {
+                    RoundIconButton(symbol: "paintbrush.pointed.fill", size: 84, fill: Cartoon.mirror, label: "Színezés") {
                         router.go(.colouring(.new(themeID: sheet.0, sheetID: sheet.1, mode: .tapFill)))
                     }
                     .accessibilityIdentifier("letter-colour")

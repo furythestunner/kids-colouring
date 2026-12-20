@@ -48,6 +48,7 @@ final class ScreenshotTests: XCTestCase {
         shot("03b-brush-sizes")
 
         app.buttons["colour-button"].tap()
+        pause(0.4)
         shot("04-colour-panel")
         app.buttons["swatch-4"].tap()
 
@@ -66,6 +67,7 @@ final class ScreenshotTests: XCTestCase {
         draw(canvas, tool: "tool-eraser", from: (0.30, 0.05), to: (0.32, 0.95))
 
         app.buttons["tool-sticker"].tap()
+        pause(0.4)
         shot("05-sticker-panel")
         app.buttons["sticker-3"].tap()
         canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.78, dy: 0.25)).tap()
@@ -516,7 +518,15 @@ final class ScreenshotTests: XCTestCase {
         }
         shot("67-numbers-all-parts-done")
         // The game ends by itself: the word card or the party shows and the picture closes (no normal tools).
-        let ended = app.buttons["word-letter-0"].waitForExistence(timeout: 10) || !canvas.waitForExistence(timeout: 15)
+        var ended = false
+        let deadline = Date().addingTimeInterval(15)
+        while Date() < deadline {
+            if app.buttons["word-letter-0"].exists || !canvas.exists {
+                ended = true
+                break
+            }
+            pause(0.5)
+        }
         XCTAssertTrue(ended, "game did not finish")
     }
 
@@ -713,6 +723,106 @@ final class ScreenshotTests: XCTestCase {
         }
         XCTAssertNotEqual(target.label, first, "no next letter")
         shot("85-hunt-next")
+    }
+
+    /// Number tracing after 20: pressing the green Next arrow loads 21 right away without leaving the screen.
+    func testTraceNextAfter20() {
+        openMenu("learn-numbers")
+        let twenty = app.buttons["learn-20"]
+        scrollTo(twenty, in: app)
+        XCTAssertTrue(twenty.waitForExistence(timeout: 10), "no 20 tile")
+        twenty.tap()
+        let board = app.descendants(matching: .any)["trace-board"]
+        XCTAssertTrue(board.waitForExistence(timeout: 5), "no trace board for 20")
+        trace(board, halfwayShot: "56b-trace-20-halfway")
+        let next = app.buttons["trace-next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 15), "trace-next did not appear after 20")
+        next.tap()
+        XCTAssertTrue(board.waitForExistence(timeout: 5), "trace board missing after tapping Next on 20")
+        let nextValue = board.value as? String ?? ""
+        XCTAssertFalse(nextValue.isEmpty, "21 stroke data missing after tapping Next on 20")
+        shot("56c-trace-21-after-next")
+        app.buttons["say-again"].tap()
+        app.buttons["home"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["parent"].waitForExistence(timeout: 5), "home button did not return to Home")
+    }
+
+    /// Checks portrait layout across drawing, SoundPanel, sticker panel, PaperPicker, Pixel, and Letter Hunt.
+    func testSoundAndPortrait() {
+        XCUIDevice.shared.orientation = .portrait
+        pause(0.8)
+        let screen = app.windows.firstMatch.frame
+        let _ = openSheet(mode: "mode-free")
+        let back = app.buttons["back"].firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "no back button")
+        XCTAssertGreaterThan(back.frame.midX, screen.midX, "portrait back button should stay on the right")
+
+        app.buttons["drawing-voice"].tap()
+        let music = app.buttons["sound-music"]
+        XCTAssertTrue(music.waitForExistence(timeout: 5), "no sound panel")
+        music.tap()
+        app.buttons["sound-effects"].tap()
+        pause(0.3)
+        shot("70c-sound-panel")
+        music.tap()
+        app.buttons["sound-effects"].tap()
+        app.buttons["sound-close"].tap()
+
+        app.buttons["tool-sticker"].tap()
+        pause(0.4)
+        shot("70d-portrait-stickers")
+        app.buttons["sticker-0"].tap()
+
+        goHome()
+        openMenu("paper")
+        let white = app.buttons["paper-white"]
+        let yellow = app.buttons["paper-yellow"]
+        XCTAssertTrue(white.waitForExistence(timeout: 5), "no paper picker")
+        XCTAssertTrue(screen.contains(CGPoint(x: white.frame.minX + 2, y: white.frame.midY)), "paper-white clipped")
+        XCTAssertTrue(screen.contains(CGPoint(x: yellow.frame.maxX - 2, y: yellow.frame.midY)), "paper-yellow clipped")
+        shot("70e-portrait-paper")
+        white.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["canvas"].waitForExistence(timeout: 10), "no paper canvas")
+
+        goHome()
+        openMenu("pixel")
+        let p19 = app.buttons["pixel-19"]
+        scrollTo(p19, in: app)
+        XCTAssertTrue(p19.waitForExistence(timeout: 10), "no pixel-19")
+        p19.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["pixel-grid"].waitForExistence(timeout: 5), "no pixel grid")
+        let colour1 = app.buttons["pixel-colour-1"]
+        if colour1.waitForExistence(timeout: 3) { colour1.tap() }
+        pause(0.4)
+        shot("70f-portrait-pixel")
+
+        goHome()
+        openMenu("letter-hunt")
+        XCTAssertTrue(app.descendants(matching: .any)["hunt-target"].waitForExistence(timeout: 5), "no hunt target")
+        pause(0.4)
+        shot("70g-portrait-hunt")
+    }
+
+    /// Checks ParentGate backspace, wrong sum, close, and ScratchView header clearance.
+    func testParentGateAndScratchNext() {
+        let parent = app.buttons["parent"]
+        XCTAssertTrue(parent.waitForExistence(timeout: 10), "no parent button")
+        parent.tap()
+        XCTAssertTrue(app.buttons["parent-close"].waitForExistence(timeout: 5), "no parent gate")
+        app.buttons["key-1"].tap()
+        app.buttons["key-⌫"].tap()
+        app.buttons["key-0"].tap()
+        app.buttons["key-OK"].tap()
+        XCTAssertTrue(app.buttons["parent-close"].exists, "wrong sum should keep parent gate open")
+        app.buttons["parent-close"].tap()
+
+        goHome()
+        openMenu("scratch")
+        let board = app.descendants(matching: .any)["scratch-board"]
+        XCTAssertTrue(board.waitForExistence(timeout: 10), "no scratch board")
+        let back = app.buttons["back"].firstMatch
+        XCTAssertFalse(back.frame.intersects(board.frame), "scratch back button overlaps board: \(back.frame) vs \(board.frame)")
+        shot("70h-scratch-no-overlap")
     }
 
     /// Presses back until the home screen shows (its drawing folder card is there).
