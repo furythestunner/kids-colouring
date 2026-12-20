@@ -950,7 +950,7 @@ final class ScreenshotTests: XCTestCase {
         first.tap()
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas in fill mode")
         pause(2.5)
-        tap(canvas, at: (0.5, 0.5))
+        tap(canvas, (0.5, 0.5))
         canvas.pinch(withScale: 2.5, velocity: 1.5)
         pause(0.8)
         shot("90-vector-zoom-fill")
