@@ -124,11 +124,11 @@ struct ColouringBoard: View {
             }
             if controller.showStickers {
                 if portrait {
-                    stickerPanel
+                    stickerPanel(portrait: true)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                         .padding(.bottom, 340)
                 } else {
-                    stickerPanel
+                    stickerPanel(portrait: false)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: toolSide)
                         .padding(leftHanded ? .trailing : .leading, margin + toolColumnWidth + 6)
                 }
@@ -508,7 +508,7 @@ struct ColouringBoard: View {
         .accessibilityIdentifier("colour-gradient")
     }
 
-    private var stickerPanel: some View {
+    private func stickerPanel(portrait: Bool) -> some View {
         let cols = portrait ? 6 : 3
         let grid = Array(repeating: GridItem(.fixed(76), spacing: 6), count: cols)
         return LazyVGrid(columns: grid, spacing: 6) {
