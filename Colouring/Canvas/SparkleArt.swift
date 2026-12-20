@@ -55,6 +55,8 @@ enum SparkleArt {
 
     private static var grainCache: [String: CGImage] = [:]
 
+    static func clearGrainCache() { grainCache.removeAll() }
+
     /// Paper grain for the crayon: grey mask, 2x2 px blocks, about 25% low (paper shows through).
     /// Cached by sheet size so opening another sheet does not rebuild 3 MB of noise.
     static func makeGrain(width: Int, height: Int) -> CGImage? {

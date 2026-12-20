@@ -60,9 +60,12 @@ struct ThumbView: View {
     @State private var image: UIImage?
     private static let cache: NSCache<NSString, UIImage> = {
         let c = NSCache<NSString, UIImage>()
-        c.countLimit = 120
+        c.countLimit = 40
+        c.totalCostLimit = 25_000_000
         return c
     }()
+
+    static func clearCache() { cache.removeAllObjects() }
 
     var body: some View {
         ZStack {
@@ -86,7 +89,10 @@ struct ThumbView: View {
                 UIImage(contentsOfFile: path)?.preparingThumbnail(of: CGSize(width: 520, height: 520))
             }.value
             guard !Task.isCancelled else { return }
-            if let loaded { Self.cache.setObject(loaded, forKey: key) }
+            if let loaded {
+                let cost = Int(loaded.size.width * loaded.size.height * loaded.scale * loaded.scale * 4)
+                Self.cache.setObject(loaded, forKey: key, cost: cost)
+            }
             image = loaded
         }
     }
