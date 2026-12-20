@@ -21,7 +21,7 @@ from scipy import ndimage
 # Sizes in sheet pixels (a sheet is 2048 on its long side).
 MIN_AREA = 500    # a white area smaller than this cannot be coloured
 MIN_HALF = 5      # nor can one whose widest spot is thinner than twice this
-MIN_SPECK = 25    # black dots smaller than this are noise
+MIN_SPECK = 20    # black dots smaller than this are noise
 
 
 def clean(ink: np.ndarray, k: int) -> np.ndarray:
@@ -36,15 +36,16 @@ def clean(ink: np.ndarray, k: int) -> np.ndarray:
     return ink
 
 
-def trace(alpha: Image.Image, size: tuple[int, int], thicken: float = 0.0, k: int = 2) -> bytes:
+def trace(alpha: Image.Image, size: tuple[int, int], thicken: float = 0.0, k: int = 3) -> bytes:
     """alpha: the ink of a drawing (255 = line) laid out like the sheet, any resolution. size: the sheet's
     (width, height). thicken: sheet pixels added to every line's width. Returns the PDF."""
     w, h = size
     big = alpha.resize((w * k, h * k), Image.BICUBIC)
-    # Gentle blur removes stair steps on upscaled small sources without bloating crisp character art.
-    big = big.filter(ImageFilter.GaussianBlur(max(1.2, 0.45 * w * k / alpha.width)))
-    ink = clean(np.asarray(big) > 128, k)
-    paths = potrace.Bitmap(~ink).trace(turdsize=8, alphamax=1.1, opticurve=True, opttolerance=0.25)
+    # Minimal blur on full-size sheets keeps eyelashes, fingers and tiara spikes sharp.
+    blur = 0.5 if alpha.width >= w * 0.9 else max(1.2, 0.45 * w * k / alpha.width)
+    big = big.filter(ImageFilter.GaussianBlur(blur))
+    ink = clean(np.asarray(big) > 145, k)
+    paths = potrace.Bitmap(~ink).trace(turdsize=4, alphamax=0.8, opticurve=True, opttolerance=0.15)
 
     def p(pt) -> str:
         x, y = (pt.x, pt.y) if hasattr(pt, "x") else pt
