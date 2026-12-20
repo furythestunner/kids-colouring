@@ -249,7 +249,7 @@ final class ScreenshotTests: XCTestCase {
         shot("29-gallery-after")
     }
 
-    /// Part game on the built-in sheet 7 (sheep): it zooms to each part, and its dots join along the outline.
+    /// Part game on the built-in sheet 1 (dog): it zooms to each part, and its dots join along the outline.
     func testParts() {
         let pick = app.buttons["mode-parts"]
         scrollTo(pick, in: app)
@@ -257,10 +257,10 @@ final class ScreenshotTests: XCTestCase {
         pick.tap()
         app.buttons["folder-basic"].tap()
         app.buttons["theme-hazi"].tap()
-        let sheep = app.buttons["sheet-6"]
-        XCTAssertTrue(sheep.waitForExistence(timeout: 150), "the sheep is not in the part game list")
+        let dog = app.buttons["sheet-0"]
+        XCTAssertTrue(dog.waitForExistence(timeout: 150), "the dog is not in the part game list")
         shot("40-parts-picker")
-        sheep.tap()
+        dog.tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         // The sheet's colour map makes the area map slower to build: wait until the first part shows its dots.
