@@ -72,7 +72,7 @@ COMMON = (
     "Colouring book page for a toddler. Pure white paper. One very thick, even, smooth black marker outline, "
     "thicker than any detail, the same width everywhere. Only a few big closed shapes, like a sticker. "
     "Every shape is filled with plain white, large areas such as ears, body and dress stay white, never black and never grey. No shading, no colour, no hatching, no patterns. "
-    "Any whiskers are a few thick short lines. No fur tufts, no sparkles, no tiny details, no necklaces, no extra decorations that the subject does not need, "
+    "No sparkles, no tiny details, no necklaces, no extra decorations that the subject does not need, "
     "no text, no letters, no logos, no border. "
     "Every line is joined to the next one, no gap, no loose line ends. Lines never overlap or touch to leave thin slivers. "
     "The whole subject, feet and hem included, is drawn complete inside the page with a white margin, "
@@ -82,8 +82,8 @@ STYLES = {
     # Plain subjects: there is little to draw, so a simple background fills the page. Solid black eyes and nose are fine.
     "simple": (
         COMMON + "Subject: {idea}. The subject fills about 70 percent of the page. "
-        "Animals have two solid black filled round dots as eyes and a solid black nose; never a smiling line as an eye. "
-        "Vehicles and objects have no eyes and no face, no bolts, no grille, no window panes. "
+        "Simple round black dot eyes only on living characters; humans have normal round human ears and friendly faces. "
+        "Objects and vehicles are plain clean shapes with smooth panels. "
         "Background: {background}, all simple big shapes."
     ),
     # Cartoon characters: recognisable face, no background. The eye is white inside, with a black pupil and a closed
