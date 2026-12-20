@@ -107,8 +107,12 @@ struct SheetGridView: View {
     /// The part game fits simple sheets only: check them one by one off the main thread (answers are kept).
     private func findPartsSheets() async {
         guard mode == .parts else { return }
+        let cached = Set(allItems.filter { PartsCheck.cached(theme: $0.theme.id, sheet: $0.sheet.id) == true }.map(\.key))
+        if !cached.isEmpty { partsOK.formUnion(cached) }
         for item in allItems {
+            guard !Task.isCancelled else { return }
             let ok = await PartsCheck.run(theme: item.theme.id, sheet: item.sheet.id, url: item.theme.url(for: item.sheet.image))
+            guard !Task.isCancelled else { return }
             if ok { withAnimation { _ = partsOK.insert(item.key) } }
         }
         // Nothing simple in this folder (e.g. a mosaic): do not leave a white page.
@@ -158,7 +162,9 @@ enum PartsCheck {
     /// (mosaic) drop out of the folder lists. `done` runs on the main actor after each theme.
     static func scan(themes: [Theme], done: @MainActor () -> Void) async {
         for theme in themes {
+            guard !Task.isCancelled else { return }
             for sheet in theme.sheets {
+                guard !Task.isCancelled else { return }
                 if await run(theme: theme.id, sheet: sheet.id, url: theme.url(for: sheet.image)) { break }
             }
             await done()

@@ -21,9 +21,14 @@ struct ColouringApp: App {
                 .environmentObject(sync)
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
+                        Speech.refreshVoice()
+                        SoundBank.shared.reactivateSession()
                         sync.run(library: library)
-                        Music.start()
+                    } else if phase == .inactive {
+                        Sound.scrubEnd()
                     } else if phase == .background {
+                        Sound.scrubEnd()
+                        Speech.stop()
                         Music.pause()
                     }
                 }
@@ -95,7 +100,9 @@ struct RootView: View {
     }
 
     private var showsOwnHome: Bool {
-        if case .colouring = router.path.last { return true }
-        return false
+        switch router.path.last {
+        case .colouring, .trace, .countGame, .learn: return true
+        default: return false
+        }
     }
 }

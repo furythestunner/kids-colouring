@@ -64,7 +64,8 @@ jobs:
           SHA=$(jq -r .head_sha <<<"$RUN")
           NOTES="$NOTES_IN"
           [ -n "$NOTES" ] || NOTES=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" --jq '.[0].title // empty' || true)
-          echo "notes<<EOF" >> "$GITHUB_OUTPUT"; echo "$NOTES" >> "$GITHUB_OUTPUT"; echo "EOF" >> "$GITHUB_OUTPUT"
+          DELIM="EOF_$(openssl rand -hex 8)"
+          echo "notes<<${DELIM}" >> "$GITHUB_OUTPUT"; echo "$NOTES" >> "$GITHUB_OUTPUT"; echo "${DELIM}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/download-artifact@v4
         with:
@@ -75,7 +76,8 @@ jobs:
 
       - name: Clone the releases repo
         run: |
-          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/furythestunner/kids-colouring-releases.git" "$RUNNER_TEMP/releases"
+          gh auth setup-git
+          git clone -q "https://github.com/furythestunner/kids-colouring-releases.git" "$RUNNER_TEMP/releases"
           git -C "$RUNNER_TEMP/releases" config user.name "github-actions"
           git -C "$RUNNER_TEMP/releases" config user.email "github-actions@users.noreply.github.com"
 

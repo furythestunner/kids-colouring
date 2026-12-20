@@ -37,9 +37,18 @@ enum Route: Hashable {
 final class Router: ObservableObject {
     @Published var path: [Route] = []
 
-    func go(_ route: Route) { path.append(route) }
-    func back() { if !path.isEmpty { path.removeLast() } }
-    func home() { path.removeAll() }
+    func go(_ route: Route) {
+        if path.last == route { return }
+        path.append(route)
+    }
+    func back() {
+        Speech.stop()
+        if !path.isEmpty { path.removeLast() }
+    }
+    func home() {
+        Speech.stop()
+        path.removeAll()
+    }
 
     /// Swaps the screen on top for another (the "next letter" button), so back still goes to the list.
     func replaceTop(_ route: Route) {

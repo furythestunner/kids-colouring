@@ -183,6 +183,8 @@ struct HeartBadge: View {
                 .contentShape(Circle())
         }
         .buttonStyle(PressableStyle())
+        .accessibilityLabel("Kedvenc")
+        .accessibilityValue(isOn ? "be" : "ki")
     }
 }
 

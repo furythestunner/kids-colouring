@@ -58,6 +58,7 @@ final class ColouringController: ObservableObject {
     /// The colour the canvas draws with when no number is active.
     private var currentUIColor: UIColor { customColour ?? Palette.uiColors[colourIndex] }
     private var wordShown = false
+    private var finishedAlready = false
 
     init?(ref: ColouringRef, library: ThemeLibrary, store: ArtworkStore) {
         var paint: CGImage?
@@ -138,7 +139,9 @@ final class ColouringController: ObservableObject {
         }
         if numbersActive {
             canvas.numberPick = numberPick
-            canvas.color = canvas.numberColors[numberPick - 1]
+            if canvas.numberColors.indices.contains(numberPick - 1) {
+                canvas.color = canvas.numberColors[numberPick - 1]
+            }
         }
     }
 
@@ -194,9 +197,11 @@ final class ColouringController: ObservableObject {
     /// All numbered areas are coloured: the picture is done. No painting on top; after the burst the normal finish
     /// (word card or party, then the picture closes) runs, as after the green "done" button.
     private func numbersFinished() {
+        guard !finishedAlready else { return }
+        finishedAlready = true
         canvas.isUserInteractionEnabled = false
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
-            guard let self else { return }
+            guard let self, self.wordCard == nil, self.celebration == nil else { return }
             self.numbersActive = false
             self.canvas.color = self.currentUIColor
             self.finish()
@@ -219,7 +224,7 @@ final class ColouringController: ObservableObject {
         colourIndex = index
         customColour = nil
         customPoint = nil
-        canvas.color = Palette.uiColors[index]
+        if !numbersActive { canvas.color = Palette.uiColors[index] }
         showColours = false
         if !tool.usesColour { tool = lastColourTool }
     }
@@ -261,6 +266,7 @@ final class ColouringController: ObservableObject {
     func resetZoom() { canvas.resetZoom() }
 
     func clearAll() {
+        guard !numbersActive else { askClear = false; return }
         Sound.clear.play()
         askClear = false
         canvas.clearAll()
@@ -317,6 +323,8 @@ final class ColouringController: ObservableObject {
         meta.updated = Date()
         meta.stickers = canvas.stickers
         meta.glitter = canvas.glitterFlat
-        store.save(meta: meta, paint: paint, lineArt: lineArt)
+        store.save(meta: meta, paint: paint, lineArt: lineArt) { [weak self] ok in
+            if !ok { self?.hasChanges = true }
+        }
     }
 }

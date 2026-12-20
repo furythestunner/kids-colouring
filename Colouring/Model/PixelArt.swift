@@ -28,7 +28,10 @@ struct PixelPicture: Identifiable {
         }
     }
 
-    func colour(_ slot: Int) -> Color { Color(uiColor: UIColor(hex: colours[slot])) }
+    func colour(_ slot: Int) -> Color {
+        guard colours.indices.contains(slot) else { return .clear }
+        return Color(uiColor: UIColor(hex: colours[slot]))
+    }
 }
 
 /// The shape that marks a colour, one per slot (up to 12 colours).
@@ -39,10 +42,10 @@ enum PixelShape {
     private static let shapeNames = ["kör", "csillag", "négyzet", "szív", "háromszög", "rombusz",
                                      "hatszög", "hold", "felhő", "csepp", "villám", "lóhere"]
     private static let letters = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]
-    private static let letterNames = ["a", "bé", "cé", "dé", "e", "ef", "gé", "há", "i", "jé", "ká", "el"]
+    private static let letterNames = ["a", "bé", "cé", "dé", "e", "eff", "gé", "há", "i", "jé", "ká", "ell"]
 
     static func symbol(_ slot: Int, filled: Bool) -> String {
-        let i = slot % shapes.count
+        let i = abs(slot) % shapes.count
         let name: String
         switch PixelKeys.current {
         case .shapes: name = shapes[i]
@@ -54,7 +57,7 @@ enum PixelShape {
 
     /// What the voice says when the child picks this colour.
     static func spoken(_ slot: Int) -> String {
-        let i = slot % shapes.count
+        let i = abs(slot) % shapes.count
         switch PixelKeys.current {
         case .shapes: return shapeNames[i]
         case .numbers: return Speech.word(for: i + 1)
@@ -248,10 +251,5 @@ enum PixelProgress {
 
     static func save(_ picture: PixelPicture, filled: [Bool]) {
         UserDefaults.standard.set(String(filled.map { $0 ? "1" : "0" }), forKey: key(picture.id))
-    }
-
-    static func isDone(_ picture: PixelPicture) -> Bool {
-        let filled = load(picture)
-        return zip(picture.cells, filled).allSatisfy { cell, done in cell == nil || done }
     }
 }

@@ -27,10 +27,9 @@ CLONE = HERE.parent / "kids-colouring-themes"
 
 def theme_hash(folder: Path) -> str:
     h = hashlib.sha256()
-    for f in sorted(folder.iterdir()):
-        if f.is_file():
-            h.update(f.name.encode())
-            h.update(f.read_bytes())
+    for f in sorted(p for p in folder.rglob("*") if p.is_file()):
+        h.update(f.relative_to(folder).as_posix().encode())
+        h.update(f.read_bytes())
     return h.hexdigest()[:16]
 
 

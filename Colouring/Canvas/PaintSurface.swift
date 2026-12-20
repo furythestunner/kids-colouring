@@ -82,7 +82,10 @@ final class PaintSurface {
     }
 
     func restore(_ p: PaintPatch) {
-        guard let base = context.data else { return }
+        guard p.x >= 0, p.y >= 0, p.w > 0, p.h > 0,
+              p.x + p.w <= width, p.y + p.h <= height,
+              p.bytes.count >= p.w * p.h * 4,
+              let base = context.data else { return }
         let bpr = context.bytesPerRow
         p.bytes.withUnsafeBytes { raw in
             guard let src = raw.baseAddress else { return }

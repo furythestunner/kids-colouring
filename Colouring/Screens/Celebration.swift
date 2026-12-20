@@ -55,17 +55,17 @@ struct Celebration: Identifiable {
         self.kind = kind
         switch kind {
         case .runner:
-            animals = [Self.runners.randomElement()!]
+            animals = [Self.runners.randomElement() ?? "🐶"]
         case .parade:
             animals = Array(Self.runners.shuffled().prefix(3))
         case .jumper, .balloons, .fireworks:
-            animals = [Self.faces.randomElement()!]
+            animals = [Self.faces.randomElement() ?? "🐱"]
         }
 
         let confettiCount = kind == .fireworks ? 30 : 60
         confetti = (0..<confettiCount).map { _ in
             Bit(x: .random(in: 0...1), y: 0, delay: .random(in: 0...1.6), speed: .random(in: 180...340),
-                size: .random(in: 14...26), spin: .random(in: -6...6), colour: Self.colours.randomElement()!,
+                size: .random(in: 14...26), spin: .random(in: -6...6), colour: Self.colours.randomElement() ?? .orange,
                 symbol: Int.random(in: 0..<5) == 0 ? "⭐️" : "")
         }
 
@@ -75,7 +75,7 @@ struct Celebration: Identifiable {
             sparks = (0..<6).map { k in
                 Bit(x: .random(in: 0.18...0.82), y: .random(in: 0.15...0.5), delay: 0.3 + Double(k) * 0.55,
                     speed: .random(in: 160...260), size: 18, spin: .random(in: 0...1),
-                    colour: Self.colours.randomElement()!, symbol: "")
+                    colour: Self.colours.randomElement() ?? .yellow, symbol: "")
             }
         case .balloons:
             sparks = (0..<9).map { _ in
@@ -87,7 +87,7 @@ struct Celebration: Identifiable {
             sparks = (0..<16).map { _ in
                 Bit(x: .random(in: -1...1), y: 0, delay: .random(in: 0...1.3), speed: .random(in: 120...220),
                     size: .random(in: 34...54), spin: .random(in: -1...1), colour: .red,
-                    symbol: ["❤️", "💖", "⭐️", "✨"].randomElement()!)
+                    symbol: ["❤️", "💖", "⭐️", "✨"].randomElement() ?? "✨")
             }
         }
     }
@@ -113,7 +113,12 @@ struct CelebrationOverlay: View {
         .contentShape(Rectangle())
         .onTapGesture { onDone() }
         .task {
-            try? await Task.sleep(nanoseconds: UInt64(party.kind.duration * 1_000_000_000))
+            do {
+                try await Task.sleep(nanoseconds: UInt64(party.kind.duration * 1_000_000_000))
+            } catch {
+                return
+            }
+            guard !Task.isCancelled else { return }
             onDone()
         }
         .accessibilityIdentifier("celebration")

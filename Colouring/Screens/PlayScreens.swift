@@ -14,6 +14,7 @@ struct WordCard: View {
     @State private var hop = false
     @State private var wiggles: [Int: Int] = [:]
     @State private var finished = false
+    @State private var tasks: [Task<Void, Never>] = []
 
     private static let colours: [Color] = ([0xE53935, 0xFB8C00, 0x43A047, 0x1E88E5, 0x8E24AA, 0xEC407A] as [UInt32])
         .map { Color(uiColor: UIColor(hex: $0)) }
@@ -57,22 +58,38 @@ struct WordCard: View {
             .transition(.scale(scale: 0.7).combined(with: .opacity))
         }
         .onAppear(perform: start)
+        .onDisappear { cancelTasks() }
+    }
+
+    private func cancelTasks() {
+        for t in tasks { t.cancel() }
+        tasks.removeAll()
     }
 
     private func start() {
+        cancelTasks()
         let count = word.letters.count
         for i in 0..<count {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3 + 0.38 * Double(i)) {
+            let t = Task {
+                let delay = UInt64((0.3 + 0.38 * Double(i)) * 1_000_000_000)
+                do { try await Task.sleep(nanoseconds: delay) } catch { return }
+                guard !Task.isCancelled, !finished else { return }
                 withAnimation(.spring(response: 0.3)) { lit = i + 1 }
                 Sound.dot(i)
             }
+            tasks.append(t)
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + 0.38 * Double(count)) {
+        let speakTask = Task {
+            let delay = UInt64((0.5 + 0.38 * Double(count)) * 1_000_000_000)
+            do { try await Task.sleep(nanoseconds: delay) } catch { return }
+            guard !Task.isCancelled, !finished else { return }
             Speech.say(Words.spoken(word.text)) {
+                guard !finished else { return }
                 ready = true
                 withAnimation(.easeInOut(duration: 0.5).repeatForever()) { hop = true }
             }
         }
+        tasks.append(speakTask)
     }
 
     private func tap(_ i: Int, _ part: String) {
@@ -80,6 +97,7 @@ struct WordCard: View {
         let name = Alphabet.letter(part)?.name ?? part.lowercased()
         if i == 0 {
             finished = true
+            cancelTasks()
             Sound.twinkle.play()
             var left = false
             let leave = {
@@ -89,7 +107,12 @@ struct WordCard: View {
             }
             Speech.say("\(name), mint \(Words.spoken(word.text))") { leave() }
             // Safety: if the voice never reports back, the card still goes away.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { leave() }
+            let safety = Task {
+                do { try await Task.sleep(nanoseconds: 3_500_000_000) } catch { return }
+                guard !Task.isCancelled else { return }
+                leave()
+            }
+            tasks.append(safety)
         } else {
             withAnimation(.linear(duration: 0.4)) { wiggles[i, default: 0] += 1 }
             Speech.say(name)
@@ -99,6 +122,7 @@ struct WordCard: View {
     private func close() {
         guard !finished else { return }
         finished = true
+        cancelTasks()
         Speech.stop()
         onDone()
     }
@@ -156,6 +180,7 @@ struct ScratchView: View {
     @State private var round = 0
     @State private var party: Celebration?
     @State private var revealed = false
+    @State private var lineArt: CGImage?
     /// The sheet's real colours, ready to show under the cover (nil: rainbow bands instead).
     @State private var coloured: CGImage?
     @State private var ready = false
@@ -165,7 +190,7 @@ struct ScratchView: View {
             AppBackground()
             // The board is centred in the whole screen; the buttons float at the top right.
             Group {
-                if let pick, ready, let line = UIImage(contentsOfFile: pick.theme.url(for: pick.sheet.image).path)?.cgImage {
+                if let pick, ready, let line = lineArt {
                     ScratchHost(lineArt: line, picture: coloured) {
                         revealed = true
                         StickerBook.add("scratch:\(pick.sheet.id)")
@@ -223,12 +248,16 @@ struct ScratchView: View {
         let url = pick.theme.url(for: pick.sheet.image)
         let map = pick.sheet.colours
         let barrierURL = pick.sheet.barrier.map { pick.theme.url(for: $0) }
-        let image: CGImage? = await Task.detached(priority: .userInitiated) {
-            guard let map, !map.isEmpty, let line = UIImage(contentsOfFile: url.path)?.cgImage else { return nil }
+        let (line, image): (CGImage?, CGImage?) = await Task.detached(priority: .userInitiated) {
+            guard let line = UIImage(contentsOfFile: url.path)?.cgImage else { return (nil, nil) }
+            guard let map, !map.isEmpty else { return (line, nil) }
             let barrier = barrierURL.flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
-            return RegionMap.build(lineArt: line, barrier: barrier, sameColour: map)?
+            let painted = RegionMap.build(lineArt: line, barrier: barrier, sameColour: map)?
                 .colouredPicture(lineArt: line, colours: map)
+            return (line, painted)
         }.value
+        guard !Task.isCancelled else { return }
+        lineArt = line
         coloured = image
         ready = true
     }
@@ -277,6 +306,8 @@ final class ScratchSurface: UIView {
     private var last: CGPoint?
     private var done = false
     private var movesSinceCheck = 0
+    private var lastCoverUpdate: CFTimeInterval = 0
+    private var coverDirty = false
     /// Share of the cover that must be gone before the picture counts as found.
     private static let doneShare = 0.75
 
@@ -363,12 +394,26 @@ final class ScratchSurface: UIView {
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         last = nil
+        flushCoverIfNeeded(force: true)
         checkDone()
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         last = nil
+        flushCoverIfNeeded(force: true)
         checkDone()
+    }
+
+    private func flushCoverIfNeeded(force: Bool) {
+        guard let ctx, force || coverDirty else { return }
+        let now = CACurrentMediaTime()
+        guard force || now - lastCoverUpdate >= 0.033 else { return }
+        lastCoverUpdate = now
+        coverDirty = false
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        cover.contents = ctx.makeImage()
+        CATransaction.commit()
     }
 
     private func scratch(from a: CGPoint, to b: CGPoint) {
@@ -382,10 +427,8 @@ final class ScratchSurface: UIView {
         ctx.addLine(to: b)
         ctx.strokePath()
         ctx.restoreGState()
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        cover.contents = ctx.makeImage()
-        CATransaction.commit()
+        coverDirty = true
+        flushCoverIfNeeded(force: false)
         movesSinceCheck += 1
         if movesSinceCheck >= 15 { checkDone() }
     }

@@ -21,7 +21,6 @@ struct GalleryView: View {
                             askDelete = true
                         }
                         .disabled(selected.isEmpty)
-                        .opacity(selected.isEmpty ? 0.5 : 1)
                         .accessibilityIdentifier("delete-selected")
                         PillButton(symbol: "xmark", text: "Mégse", color: .white) {
                             selecting = false
@@ -47,7 +46,7 @@ struct GalleryView: View {
                 Spacer()
                 Image(systemName: "photo.on.rectangle.angled")
                     .font(.system(size: 120, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(Cartoon.ink.opacity(0.25))
                 Spacer()
             } else {
                 ScrollView {

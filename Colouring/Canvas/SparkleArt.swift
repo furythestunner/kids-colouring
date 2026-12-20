@@ -32,7 +32,11 @@ enum SparkleArt {
         return image.cgImage!
     }
 
-    private static let emojiCache = NSCache<NSString, UIImage>()
+    private static let emojiCache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 64
+        return cache
+    }()
 
     static func emojiImage(_ emoji: String) -> UIImage {
         if let cached = emojiCache.object(forKey: emoji as NSString) { return cached }
@@ -49,8 +53,14 @@ enum SparkleArt {
         return image
     }
 
+    private static var grainCache: [String: CGImage] = [:]
+
     /// Paper grain for the crayon: grey mask, 2x2 px blocks, about 25% low (paper shows through).
+    /// Cached by sheet size so opening another sheet does not rebuild 3 MB of noise.
     static func makeGrain(width: Int, height: Int) -> CGImage? {
+        guard width > 0, height > 0 else { return nil }
+        let key = "\(width)x\(height)"
+        if let cached = grainCache[key] { return cached }
         var data = Data(count: width * height)
         var seed: UInt64 = 0x9E37_79B9_7F4A_7C15
         data.withUnsafeMutableBytes { raw in
@@ -76,10 +86,15 @@ enum SparkleArt {
             }
         }
         guard let provider = CGDataProvider(data: data as CFData) else { return nil }
-        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: width,
-                       space: CGColorSpaceCreateDeviceGray(),
-                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
-                       provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+        let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: width,
+                            space: CGColorSpaceCreateDeviceGray(),
+                            bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
+                            provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+        if let image {
+            if grainCache.count >= 4 { grainCache.removeAll() }
+            grainCache[key] = image
+        }
+        return image
     }
 }
 

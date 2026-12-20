@@ -143,6 +143,7 @@ private struct PixelBoard: View {
     private let cells: [Int?]
     private let gap: CGFloat = 3
     private let lineColour = Color(red: 0.78, green: 0.84, blue: 0.93)
+    @State private var pendingTask: Task<Void, Never>?
 
     init(picture: PixelPicture) {
         self.picture = picture
@@ -206,6 +207,7 @@ private struct PixelBoard: View {
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: askClear)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: selected)
+        .onDisappear { pendingTask?.cancel() }
     }
 
     // MARK: Grid
@@ -213,9 +215,9 @@ private struct PixelBoard: View {
     private func grid(in size: CGSize) -> some View {
         let cols = picture.width, rows = picture.height
         let g = finished || picture.shaped ? 0 : gap
-        let side = floor(min((size.width - g * CGFloat(cols - 1) - 24) / CGFloat(cols),
-                             (size.height - g * CGFloat(rows - 1) - 24) / CGFloat(rows)))
-        let pitch = side + g
+        let side = max(1, floor(min((size.width - g * CGFloat(cols - 1) - 24) / CGFloat(cols),
+                                    (size.height - g * CGFloat(rows - 1) - 24) / CGFloat(rows))))
+        let pitch = max(1, side + g)
         let gridW = pitch * CGFloat(cols) - g, gridH = pitch * CGFloat(rows) - g
         // Zoomed in, the window grows to the whole space between the rails; the grid stays centred in it.
         let zoomed = zoom > 1.01
@@ -237,7 +239,7 @@ private struct PixelBoard: View {
         .scaleEffect(zoom)
         .offset(shift)
         .frame(width: frameW, height: frameH)
-        .mask(Rectangle().frame(width: viewW, height: viewH))
+        .mask(RoundedRectangle(cornerRadius: 28, style: .continuous).frame(width: viewW, height: viewH))
         .background(
             ZStack {
                 RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Cartoon.ink).offset(x: 8, y: 8)
@@ -380,7 +382,10 @@ private struct PixelBoard: View {
         }
         if let next {
             Sound.twinkle.play()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            pendingTask?.cancel()
+            pendingTask = Task {
+                do { try await Task.sleep(nanoseconds: 400_000_000) } catch { return }
+                guard !Task.isCancelled else { return }
                 withAnimation(.spring(response: 0.3)) { selected = next }
                 Speech.say(PixelShape.spoken(next))
             }
@@ -389,7 +394,10 @@ private struct PixelBoard: View {
             resetZoom()
             withAnimation { finished = true }
             StickerBook.add("pixel:\(picture.id)")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            pendingTask?.cancel()
+            pendingTask = Task {
+                do { try await Task.sleep(nanoseconds: 600_000_000) } catch { return }
+                guard !Task.isCancelled else { return }
                 party = Celebration.random()
                 Sound.fanfare.play()
             }
@@ -403,16 +411,18 @@ private struct PixelBoard: View {
         let count = picture.colours.count
         let size: CGFloat = count <= 4 ? 96 : count <= 6 ? 80 : 70
         let columns = Array(repeating: GridItem(.fixed(size), spacing: 16), count: count > 6 ? 2 : 1)
-        return VStack {
-            Spacer(minLength: 0)
-            LazyVGrid(columns: columns, spacing: count > 6 ? 14 : 18) {
-                // A finished colour leaves the rail (it stays until the next colour is picked), like the numbers.
-                ForEach((0..<count).filter { !finished && (!slotDone($0) || $0 == selected) }, id: \.self) { slot in
-                    slotButton(slot, size: size)
-                        .transition(.scale.combined(with: .opacity))
+        return ScrollView(.vertical, showsIndicators: false) {
+            VStack {
+                Spacer(minLength: 0)
+                LazyVGrid(columns: columns, spacing: count > 6 ? 14 : 18) {
+                    // A finished colour leaves the rail (it stays until the next colour is picked), like the numbers.
+                    ForEach((0..<count).filter { !finished && (!slotDone($0) || $0 == selected) }, id: \.self) { slot in
+                        slotButton(slot, size: size)
+                            .transition(.scale.combined(with: .opacity))
+                    }
                 }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
         }
     }
 
@@ -421,7 +431,7 @@ private struct PixelBoard: View {
     }
 
     private func slotButton(_ slot: Int, size: CGFloat) -> some View {
-        let done = !cells.indices.contains { cells[$0] == slot && !filled[$0] }
+        let done = slotDone(slot)
         return Button {
                     Sound.colour.play()
                     Speech.say(PixelShape.spoken(slot))
@@ -458,11 +468,16 @@ private struct PixelBoard: View {
 
     private func clear() {
         Sound.clear.play()
+        pendingTask?.cancel()
         askClear = false
+        resetZoom()
+        let firstOpen = (0..<picture.colours.count).first { slot in
+            cells.indices.contains { cells[$0] == slot }
+        } ?? 0
         withAnimation {
             filled = Array(repeating: false, count: cells.count)
             finished = false
-            selected = 0
+            selected = firstOpen
         }
         PixelProgress.save(picture, filled: filled)
     }

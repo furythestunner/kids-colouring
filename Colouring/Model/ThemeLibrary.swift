@@ -60,10 +60,8 @@ struct Theme: Identifiable, Hashable {
     /// Brand folder inside the characters folder (e.g. "Disney"); nil: the theme has a folder of its own.
     let family: String?
 
-    private static let builtInFamilies: [String: String] = [:]  // no brand folders: Hercegnők and Jégvarázs sit directly in Mesehősök (Balázs, 2026-12-16)
-
     static func familyName(for manifest: ThemeManifest) -> String? {
-        manifest.family ?? builtInFamilies[manifest.id]
+        manifest.family
     }
 
     /// The cover of each theme folder: the most recognisable character of the theme (Balázs's rule, 2026-12-15).
@@ -83,7 +81,12 @@ struct Theme: Identifiable, Hashable {
         return cover
     }
 
-    func url(for file: String) -> URL { folder.appendingPathComponent(file) }
+    func url(for file: String) -> URL {
+        let candidate = folder.appendingPathComponent(file).standardizedFileURL
+        let rootPath = folder.standardizedFileURL.path
+        if candidate.path.hasPrefix(rootPath + "/") { return candidate }
+        return folder.appendingPathComponent(URL(fileURLWithPath: file).lastPathComponent)
+    }
     func sheet(id: String) -> SheetInfo? { sheets.first { $0.id == id } }
 }
 

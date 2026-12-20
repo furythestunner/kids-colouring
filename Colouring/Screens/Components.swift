@@ -25,14 +25,15 @@ struct RoundIconButton: View {
     let action: () -> Void
 
     private var pastel: Color {
-        if fill == .blue { return Cartoon.back }
-        if fill == .red { return Cartoon.delete }
-        if fill == .purple { return Cartoon.mirror }
-        if fill == .gray { return Cartoon.muted }
-        if fill == .orange { return Cartoon.sound }
+        if fill == .blue || fill == Cartoon.back { return Cartoon.back }
+        if fill == .red || fill == Cartoon.delete { return Cartoon.delete }
+        if fill == .purple || fill == Cartoon.mirror { return Cartoon.mirror }
+        if fill == .gray || fill == Cartoon.muted { return Cartoon.muted }
+        if fill == .orange || fill == Cartoon.sound { return Cartoon.sound }
+        if fill == .yellow || fill == Cartoon.selected { return Cartoon.selected }
         if fill == Color(red: 0.95, green: 0.45, blue: 0.45) { return Cartoon.delete }
-        if fill == Color(red: 0.25, green: 0.72, blue: 0.35) { return Cartoon.done }
-        return Cartoon.sound
+        if fill == Color(red: 0.25, green: 0.72, blue: 0.35) || fill == Cartoon.done { return Cartoon.done }
+        return fill
     }
 
     var body: some View {
@@ -55,6 +56,11 @@ struct ThumbView: View {
     var onColour = false
 
     @State private var image: UIImage?
+    private static let cache: NSCache<NSString, UIImage> = {
+        let c = NSCache<NSString, UIImage>()
+        c.countLimit = 120
+        return c
+    }()
 
     var body: some View {
         ZStack {
@@ -68,24 +74,18 @@ struct ThumbView: View {
             }
         }
         .task(id: "\(url.path)|\(version?.timeIntervalSince1970 ?? 0)") {
+            let key = "\(url.path)|\(version?.timeIntervalSince1970 ?? 0)" as NSString
+            if let cached = Self.cache.object(forKey: key) {
+                image = cached
+                return
+            }
             let path = url.path
             let loaded = await Task.detached(priority: .userInitiated) { () -> UIImage? in
                 UIImage(contentsOfFile: path)?.preparingThumbnail(of: CGSize(width: 520, height: 520))
             }.value
+            guard !Task.isCancelled else { return }
+            if let loaded { Self.cache.setObject(loaded, forKey: key) }
             image = loaded
         }
     }
-}
-
-struct CardShape: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
-            .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(Cartoon.ink).offset(x: 5, y: 7))
-    }
-}
-
-extension View {
-    func card() -> some View { modifier(CardShape()) }
 }
