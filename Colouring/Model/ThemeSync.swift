@@ -211,7 +211,8 @@ struct ThemeDownloader {
             for entry in index.themes {
                 try Task.checkCancellation()
                 guard Self.isValidThemeID(entry.id) else { throw SyncError.badFileName(entry.id) }
-                guard !ThemeLibrary.retiredIDs.contains(entry.id), Self.localVersion(entry.id) < entry.version else { continue }
+                guard !ThemeLibrary.retiredIDs.contains(entry.id),
+                      (Self.localVersion(entry.id) < entry.version || !Self.hasAllFiles(entry.id)) else { continue }
                 try await download(entry)
                 changed.append(entry.name)
             }
@@ -229,6 +230,25 @@ struct ThemeDownloader {
         let url = dir.appendingPathComponent(".version")
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { return 0 }
         return Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
+    }
+
+    static func hasAllFiles(_ id: String) -> Bool {
+        guard isValidThemeID(id) else { return false }
+        let fm = FileManager.default
+        let root = ThemeLibrary.downloadedRoot
+        let dir = root.appendingPathComponent(id, isDirectory: true)
+        guard insideRoot(dir, root: root) else { return false }
+        let manifestURL = dir.appendingPathComponent("theme.json")
+        guard let data = try? Data(contentsOf: manifestURL),
+              let manifest = try? JSONDecoder().decode(ThemeManifest.self, from: data),
+              !manifest.sheets.isEmpty else { return false }
+        var files = Set(manifest.sheets.flatMap { [$0.image, $0.thumb] + [$0.barrier, $0.vector].compactMap { $0 } })
+        if !manifest.cover.isEmpty { files.insert(manifest.cover) }
+        return files.allSatisfy { name in
+            guard isValidFileName(name) else { return false }
+            let target = dir.appendingPathComponent(name)
+            return insideRoot(target, root: dir) && fm.fileExists(atPath: target.path)
+        }
     }
 
     private func fetch(_ path: String) async throws -> Data {

@@ -107,7 +107,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
           colourMap: [MapColour]? = nil, barrier: CGImage? = nil, vector: URL? = nil) {
         guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
         self.surface = surface
-        let vectorLayer = vector.flatMap { VectorLineLayer(url: $0) }
+        let vectorLayer = vector.flatMap { VectorLineLayer.make(url: $0) }
         self.lineArtLayer = vectorLayer ?? CALayer()
         self.mode = mode
         self.paperColor = paper
@@ -351,8 +351,14 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         }
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     @objc private func handleMemoryWarning() {
         trimUndo(limitBytes: 30_000_000)
+        ThumbView.clearCache()
+        SparkleArt.clearGrainCache()
     }
 
     fileprivate func tick() {

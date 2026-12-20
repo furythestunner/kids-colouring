@@ -920,6 +920,44 @@ final class ScreenshotTests: XCTestCase {
         canvas.coordinate(withNormalizedOffset: CGVector(dx: at.0, dy: at.1)).tap()
     }
 
+    /// Vector PDF line art: free draw, fill mode, and pinch zoom in/out must render tiles without crashing.
+    func testVectorZoomAndFill() {
+        let free = app.buttons["mode-free"]
+        scrollTo(free, in: app)
+        XCTAssertTrue(free.waitForExistence(timeout: 10), "no free mode card")
+        free.tap()
+        app.buttons["folder-basic"].tap()
+        app.buttons["theme-hazi"].tap()
+        let first = app.buttons["sheet-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "no hazi sheet-0")
+        first.tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas in free mode")
+        draw(canvas, tool: "tool-crayon", from: (0.35, 0.45), to: (0.65, 0.55))
+        canvas.pinch(withScale: 2.5, velocity: 1.5)
+        pause(0.8)
+        canvas.pinch(withScale: 0.4, velocity: -1.5)
+        pause(0.5)
+        app.buttons["home"].tap()
+
+        let fill = app.buttons["mode-tapFill"]
+        scrollTo(fill, in: app)
+        XCTAssertTrue(fill.waitForExistence(timeout: 10), "no fill mode card")
+        fill.tap()
+        app.buttons["folder-basic"].tap()
+        app.buttons["theme-hazi"].tap()
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "no hazi sheet-0 in fill mode")
+        first.tap()
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas in fill mode")
+        pause(2.5)
+        tap(canvas, (0.5, 0.5))
+        canvas.pinch(withScale: 2.5, velocity: 1.5)
+        pause(0.8)
+        shot("90-vector-zoom-fill")
+        canvas.pinch(withScale: 0.4, velocity: -1.5)
+        pause(0.5)
+    }
+
     private func draw(_ canvas: XCUIElement, tool: String, from a: (CGFloat, CGFloat), to b: (CGFloat, CGFloat)) {
         let button = app.buttons[tool]
         XCTAssertTrue(button.waitForExistence(timeout: 10), "no \(tool) button")
