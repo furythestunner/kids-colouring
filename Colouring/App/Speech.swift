@@ -46,7 +46,7 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     private static func findEnglishVoice() -> AVSpeechSynthesisVoice? {
-        let english = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en-US") || $0.language.hasPrefix("en-GB") }
+        let english = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en-US") }
         return english.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "en-US")
     }
 
