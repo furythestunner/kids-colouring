@@ -24,8 +24,9 @@ pull request that adds or changes a feature updates its line in `PLAN.md`. `INST
   `tools/publish_release.py` right after that green build and publishes to furythestunner/kids-colouring-releases
   (the AltStore source). Needs the secret `RELEASES_TOKEN` (INSTALL.md). From merge to release takes about 5 to 8 min
   (build about 2 min, smoke test about 3 to 7 min in parallel, release about 30 s); do not poll it.
-  The screen tests are in `.github/workflows/tour.yml` and do not hold the release. A pull request and a push to
-  `main` run only the tests that match the changed files (`tools/ci_plan.py`; art, sound, text and theme files run
+  The screen tests are in `.github/workflows/tour.yml` and do not hold the release. On `main` they start after the
+  green build, so the build gets the Mac runners first. A pull request and `main` run only the tests that match the
+  changed files (`tools/ci_plan.py`; art, sound, text and theme files run
   none). The full tour runs every night at 01:00 UTC. A failure on `main` or at night opens an issue
   (Type: Bug, Status: Backlog). Do not put the label `screens` on a pull request (3 macOS jobs; they queue,
   audit 2026-12-15). To see one UI change, run only its tests:

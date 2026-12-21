@@ -2,22 +2,18 @@ name: Screen tests
 
 # The screen tests (simulator tour). They do not hold the release: build.yml (build + smoke test) does that.
 # - Pull request: only the tests that match the changed files (tools/ci_plan.py). Label "screens": the full tour.
-# - Push to main: the matching tests for the files changed since the last green run of this workflow.
-#   A failure opens an issue (Type: Bug, Status: Backlog) so a fix pull request follows.
+# - Main: starts when "Build iPad app" ends on main, so the build and smoke test get the Mac runners first
+#   (the free plan runs only a few macOS jobs at once). It runs the matching tests for the files changed since
+#   the last green run of this workflow. A failure opens an issue (Type: Bug, Status: Backlog).
 # - Every night 01:00 UTC (02:00 Budapest): the full tour on main. A failure opens an issue too.
 # - By hand: Actions > Screen tests > Run workflow (all tests, or the ones named).
 # Art, sound, text and theme files run no test here (the smoke test covers them).
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Build iPad app"]
+    types: [completed]
     branches: [main]
-    paths:
-      - "Colouring/**"
-      - "ColouringUITests/**"
-      - "Resources/**"
-      - "project.yml"
-      - ".github/workflows/tour.yml"
-      - "tools/ci_plan.py"
   pull_request:
     types: [opened, synchronize, reopened, labeled]
     paths:
@@ -36,7 +32,7 @@ on:
         type: string
         default: ""
 
-# A newer push cancels the older run on the same branch. A label other than "screens" must not cancel.
+# A newer run cancels the older one on the same branch (on main: the newer build holds the older changes). A label other than "screens" must not cancel.
 concurrency:
   group: tour-${{ github.event_name }}-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'screens' && 'label' || 'run' }}
   cancel-in-progress: true
@@ -52,7 +48,9 @@ env:
 
 jobs:
   plan:
-    if: github.event.action != 'labeled' || github.event.label.name == 'screens'
+    if: >-
+      (github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
+      && (github.event.action != 'labeled' || github.event.label.name == 'screens')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -60,6 +58,8 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
@@ -67,6 +67,7 @@ jobs:
           LABELLED: ${{ github.event.label.name == 'screens' || contains(github.event.pull_request.labels.*.name, 'screens') }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           FULL='{"run":true,"matrix":[{"shard":"a","tests":"testTour,testModes,testBarrier,testFavourites"},{"shard":"b","tests":"testPixel,testPaperAndScratch,testMirrorMenu"},{"shard":"c","tests":"","skip":"testTour,testModes,testBarrier,testFavourites,testPixel,testPaperAndScratch,testMirrorMenu"}]}'
           P="$FULL"
@@ -79,10 +80,10 @@ jobs:
             echo "$FILES" | head -n 40
             P=$(echo "$FILES" | python3 -I tools/ci_plan.py)
           else
-            # Push to main: every file changed since the last green run of this workflow (push or nightly).
+            # Main (after the build): every file changed since the last green run of this workflow (push or nightly).
             # A cancelled or failed run is no base, so its changes count again.
             BASE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tour.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
-            if [ -n "$BASE" ] && FILES=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$GITHUB_SHA" --paginate --jq '.files[].filename'); then
+            if [ -n "$BASE" ] && FILES=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$SHA" --paginate --jq '.files[].filename'); then
               echo "Changed since $BASE:"; echo "$FILES" | head -n 40
               P=$(echo "$FILES" | python3 -I tools/ci_plan.py)
             else
@@ -105,6 +106,8 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Install XcodeGen
         run: |
@@ -162,17 +165,18 @@ jobs:
   # A failure on main or in the nightly run opens (or updates) one issue, so a fix pull request follows.
   report:
     needs: screens
-    if: failure() && (github.event_name == 'push' || github.event_name == 'schedule')
+    if: failure() && (github.event_name == 'workflow_run' || github.event_name == 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           TITLE="Screen tests fail on main"
           N=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=Type:%20Bug&per_page=100" --jq "[.[]|select(.title==\"$TITLE\")][0].number // empty")
-          BODY="The screen tests failed on main ($GITHUB_EVENT_NAME, commit $GITHUB_SHA). The release was not held: it only needs build and smoke test. Run: $RUN_URL. Screenshots and test.log are in the run artifacts."
+          BODY="The screen tests failed on main ($GITHUB_EVENT_NAME, commit $SHA). The release was not held: it only needs build and smoke test. Run: $RUN_URL. Screenshots and test.log are in the run artifacts."
           if [ -n "$N" ]; then
             gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$N/comments" -f body="$BODY"
           else
