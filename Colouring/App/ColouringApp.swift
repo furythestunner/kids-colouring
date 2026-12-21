@@ -50,6 +50,8 @@ struct ColouringApp: App {
 
 struct RootView: View {
     @EnvironmentObject private var router: Router
+    /// The welcome screen shows once per launch (UI tests switch it off with -test.noWelcome YES).
+    @State private var showWelcome = !UserDefaults.standard.bool(forKey: "test.noWelcome")
 
     var body: some View {
         NavigationStack(path: $router.path) {
@@ -99,6 +101,12 @@ struct RootView: View {
                     .padding(.trailing, 28 + 72 + 16)
                     .padding(.top, 20)
                     .transition(.opacity)
+            }
+        }
+        .overlay {
+            if showWelcome {
+                WelcomeView { showWelcome = false }
+                    .transition(.identity)
             }
         }
     }
