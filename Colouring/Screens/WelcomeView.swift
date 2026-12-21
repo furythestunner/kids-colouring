@@ -81,11 +81,11 @@ struct WelcomeView: View {
             Cartoon.background
             backdrop(t: t, size: size)
             greetingText(t: t, width: w * ringRadius * 2, opacity: min(1, max(0, textIn)) * textOut, grow: textIn)
-                .position(centre)
+                .position(x: centre.x + w * 0.012, y: centre.y)
             mascotView(.cat, size: mascot, t: t, phase: 0, enter: 0.5)
-                .position(x: w * 0.19, y: mascotY(size: size, mascot: mascot, t: t, enter: 0.5))
+                .position(x: w * 0.21, y: mascotY(size: size, mascot: mascot, t: t, enter: 0.5))
             mascotView(.princess, size: mascot, t: t, phase: 1.3, enter: 0.75)
-                .position(x: w * 0.82, y: mascotY(size: size, mascot: mascot, t: t, enter: 0.75))
+                .position(x: w * 0.79, y: mascotY(size: size, mascot: mascot, t: t, enter: 0.75))
         }
     }
 
@@ -115,7 +115,7 @@ struct WelcomeView: View {
             Text("Gyere,")
             Text("játsszunk!")
         }
-        .font(Font.fredoka(width * 0.165, .bold))
+        .font(Font.fredoka(width * 0.14, .bold))
         .foregroundStyle(Cartoon.ink)
         .multilineTextAlignment(.center)
         .scaleEffect(CGFloat(grow) * pulse)
