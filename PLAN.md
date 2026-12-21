@@ -13,7 +13,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Cost: 0 USD.
 
 ## App
-- Welcome screen (2026-12-21, issues 150 and 158): on every launch, about 5 s: a rainbow draws over the cream paper, a paint ring with
+- Welcome screen (2026-12-21, issue 150): on every launch, about 5 s: a rainbow draws over the cream paper, a paint ring with
   "Gyere, játsszunk!" in the middle splashes in, both rigged mascots rise from the bottom corners, wave and blink; then the
   view zooms into the ring and the home opens out of it. A tap skips the greeting. No buttons, prices, ads or links; works
   offline (`Screens/WelcomeView.swift`; UI tests start with `-test.noWelcome YES`).
