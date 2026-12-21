@@ -145,7 +145,7 @@ struct WelcomeView: View {
             Text("Gyere,")
             Text("játsszunk!")
         }
-        .font(Cartoon.fredoka(ringD * 0.15, .bold))
+        .font(Font.fredoka(ringD * 0.15, .bold))
         .foregroundStyle(Cartoon.ink)
         .multilineTextAlignment(.center)
         .scaleEffect(CGFloat(grow) * pulse)
