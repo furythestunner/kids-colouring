@@ -33,7 +33,7 @@ enum SparkKind: CaseIterable {
     case star, heart, snowflake
 }
 
-private struct PuppetPose {
+struct PuppetPose {
     var bodyTilt: Double = 0
     var scaleX: CGFloat = 1
     var scaleY: CGFloat = 1
@@ -53,7 +53,7 @@ private struct PuppetPose {
     var bob: CGFloat = 0
 }
 
-private struct MascotPuppetView: View {
+struct MascotPuppetView: View {
     let mascot: Mascot
     let size: CGFloat
     let pose: PuppetPose

@@ -9,6 +9,7 @@ final class ScreenshotTests: XCTestCase {
         continueAfterFailure = true
         XCUIDevice.shared.orientation = .landscapeLeft
         app = XCUIApplication()
+        app.launchArguments = ["-test.noWelcome", "YES"]
         app.launch()
     }
 
@@ -193,10 +194,30 @@ final class ScreenshotTests: XCTestCase {
         shot("mascots-poses")
     }
 
+    /// The welcome screen: the mascots greet, then the home opens out of the paint ring.
+    func testWelcome() {
+        app.terminate()
+        app = XCUIApplication()
+        app.launch()
+        // No element query before the shots: the welcome animates all the time and a query waits for it to settle.
+        pause(0.4)
+        shot("w1-enter")
+        pause(1.2)
+        shot("w2-greet")
+        pause(1.5)
+        shot("w3-wave")
+        pause(1.1)
+        shot("w4-zoom")
+        pause(0.4)
+        shot("w5-zoom-late")
+        XCTAssertTrue(app.buttons["mode-free"].waitForExistence(timeout: 10), "home did not open after the welcome")
+        shot("w6-home")
+    }
+
     /// A sheet's invisible barrier: the fill stops at it, the drawing shows no line there.
     func testBarrier() {
         app.terminate()
-        app.launchArguments = ["-test.barrier", "YES"]
+        app.launchArguments = ["-test.barrier", "YES", "-test.noWelcome", "YES"]
         app.launch()
         let canvas = openSheet(mode: "mode-tapFill")
         pickColour(7)
