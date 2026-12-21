@@ -183,6 +183,16 @@ final class ScreenshotTests: XCTestCase {
         shot("22-assisted")
     }
 
+    /// The mascot puppets in a still row of poses: rest, blink, arms up and down, cape and tilt.
+    func testMascots() {
+        app.terminate()
+        app.launchArguments = ["-test.mascots", "YES"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["mascot-preview"].waitForExistence(timeout: 10), "no mascot preview")
+        pause(0.5)
+        shot("mascots-poses")
+    }
+
     /// A sheet's invisible barrier: the fill stops at it, the drawing shows no line there.
     func testBarrier() {
         app.terminate()

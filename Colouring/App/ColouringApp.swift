@@ -13,7 +13,13 @@ struct ColouringApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            Group {
+                if UserDefaults.standard.bool(forKey: "test.mascots") {
+                    MascotPreview()
+                } else {
+                    RootView()
+                }
+            }
                 .environmentObject(library)
                 .environmentObject(favourites)
                 .environmentObject(store)

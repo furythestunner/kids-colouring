@@ -61,8 +61,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - The back button is always top right (left-handed mode: top left on the colouring screen, with the colours).
 - Also: undo, eraser, gallery (autosave), save to Photos, sounds. Parent lock: easy sum behind the small gear.
 - Green check ("Kész") under the bin: saves and plays a random party (runner, parade, jumper, balloons,
-  fireworks, rainbow, peekaboo, spin) starring the app's two rigged mascots (Hóhercegnő cica and Téli hercegnő,
-  sliced `Assets.xcassets/mascot_*` layers with moving head, arms and cape) and pastel cartoon confetti, stars,
+  fireworks, rainbow, peekaboo, spin, wave, dance) starring the app's two rigged mascots (Hóhercegnő cica and Téli hercegnő
+  with the knitted hat; sliced `Assets.xcassets/mascot_*` layers with moving head, arms and cape; the eyes blink with a
+  closed-eyes head layer `*_head_blink`; `tools/slice_mascot.py` and `tools/make_blink.py` make the layers) and pastel cartoon confetti, stars,
   hearts, snowflakes and balloons (`Celebration.swift`). After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
