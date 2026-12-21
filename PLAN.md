@@ -71,7 +71,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   fireworks, rainbow, peekaboo, spin, wave, dance) starring the app's two rigged mascots (Hóhercegnő cica and Téli hercegnő
   with the knitted hat; sliced `Assets.xcassets/mascot_*` layers with moving head, arms and cape; the eyes blink with a
   closed-eyes head layer `*_head_blink`; legs step, the cat's tail and the princess's braids swing;
-  `tools/slice_mascot.py`, `tools/slice_cat_extras.py` and `tools/make_blink.py` make the layers) and pastel cartoon confetti, stars,
+  `tools/slice_mascot.py` and `tools/make_blink.py` make the layers, `tools/render_puppet.py` draws a pose to check
+  for cuts) and pastel cartoon confetti, stars,
   hearts, snowflakes and balloons (`Celebration.swift`). After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.

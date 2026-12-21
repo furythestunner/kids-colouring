@@ -65,7 +65,7 @@ struct MascotPuppetView: View {
                 Image("mascot_cat_cape_l")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.capeAngle), anchor: UnitPoint(x: 172.0 / 512.0, y: 296.0 / 512.0))
+                    .rotationEffect(.degrees(pose.capeAngle), anchor: UnitPoint(x: 258.0 / 768.0, y: 444.0 / 768.0))
                 Image("mascot_cat_tail")
                     .resizable()
                     .scaledToFit()
@@ -84,15 +84,15 @@ struct MascotPuppetView: View {
                 Image("mascot_cat_arm_l")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.armLAngle), anchor: UnitPoint(x: 166.0 / 512.0, y: 266.0 / 512.0))
+                    .rotationEffect(.degrees(pose.armLAngle), anchor: UnitPoint(x: 275.0 / 768.0, y: 470.0 / 768.0))
                 Image("mascot_cat_arm_r")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.armRAngle), anchor: UnitPoint(x: 364.0 / 512.0, y: 232.0 / 512.0))
+                    .rotationEffect(.degrees(pose.armRAngle), anchor: UnitPoint(x: 525.0 / 768.0, y: 415.0 / 768.0))
                 Image(pose.blink ? "mascot_cat_head_blink" : "mascot_cat_head")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.headTilt), anchor: UnitPoint(x: 256.0 / 512.0, y: 250.0 / 512.0))
+                    .rotationEffect(.degrees(pose.headTilt), anchor: UnitPoint(x: 385.0 / 768.0, y: 405.0 / 768.0))
             case .princess:
                 Image("mascot_princess_leg_l")
                     .resizable()
@@ -329,10 +329,10 @@ struct CelebrationOverlay: View {
     /// `wave`: the free arm waves hello with a wide, quick swing instead of the small cheer swing.
     private func livelyPose(t: Double, phase: Double = 0, bodyTilt: Double = 0,
                             scaleX: CGFloat = 1, scaleY: CGFloat = 1, energy: Double = 1,
-                            wave: Double = 0) -> PuppetPose {
+                            wave: Double = 0, helloMid: Double = 6, helloSwing: Double = 22) -> PuppetPose {
         let p = t + phase
         let cheer = -sin(p * 9.0) * 12.0 * energy
-        let hello = 8 + sin(p * 11.0) * 26
+        let hello = helloMid + sin(p * 11.0) * helloSwing
         return PuppetPose(
             bodyTilt: bodyTilt,
             scaleX: scaleX,
@@ -340,7 +340,7 @@ struct CelebrationOverlay: View {
             headTilt: sin(p * 4.8) * 5.2 * energy,
             armLAngle: cheer * (1 - wave) + hello * wave,
             armRAngle: sin(p * 8.6) * 10.5 * energy,
-            capeAngle: sin(p * 7.8) * 7.5 * energy,
+            capeAngle: sin(p * 7.8) * 5.5 * energy,
             legLAngle: sin(p * 9.0) * 5.5 * energy,
             legRAngle: -sin(p * 9.0) * 5.5 * energy,
             tailAngle: sin(p * 6.2) * 9.0 * energy,
@@ -733,7 +733,10 @@ struct CelebrationOverlay: View {
             y = ground - CGFloat(abs(sin(u * .pi * 4))) * 30
             lean = 7 * min(1, u * 5)
         }
-        let pose = livelyPose(t: t, bodyTilt: lean, energy: waving > 0 ? 0.6 : 1, wave: waving)
+        // The cat's paw is already raised: it waves a little less, and not into its own face.
+        let isCat = party.mascots[0] == .cat
+        let pose = livelyPose(t: t, bodyTilt: lean, energy: waving > 0 ? 0.6 : 1, wave: waving,
+                              helloMid: isCat ? -8 : 6, helloSwing: isCat ? 16 : 22)
         return ZStack {
             sparksUp(t: t - 1.3, from: CGPoint(x: centre, y: ground - 90), until: 3.2)
             MascotPuppetView(mascot: party.mascots[0], size: 260, pose: pose)
