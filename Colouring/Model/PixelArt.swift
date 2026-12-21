@@ -8,10 +8,12 @@ struct PixelPicture: Identifiable {
     let colours: [UInt32]
     /// True: empty squares are left out, so the grid follows the picture's outline.
     var shaped: Bool = false
+    /// Detailed pictures are larger (about 22 wide) and sit in their own group in the list.
+    var detailed: Bool = false
     let rows: [String]
 
     /// Shaded pictures have 5 or more colours; they sit in their own group in the list.
-    var isShaded: Bool { colours.count >= 5 }
+    var isShaded: Bool { colours.count >= 5 && !detailed }
 
     var width: Int { rows.map(\.count).max() ?? 0 }
     var height: Int { rows.count }
@@ -84,8 +86,8 @@ enum PixelLibrary {
     private static let green: UInt32 = 0x43A047
     private static let blue: UInt32 = 0x1E88E5
 
-    /// Every picture: the simple ones first, then the shaded ones (PixelArtShaded.swift).
-    static let all: [PixelPicture] = basic + shaded
+    /// Every picture: the simple ones first, then shaded, then detailed (PixelArtShaded.swift, PixelArtDetailed.swift).
+    static let all: [PixelPicture] = basic + shaded + detailed
 
     /// Easiest first: one or two colours, then three, then four.
     static let basic: [PixelPicture] = [
