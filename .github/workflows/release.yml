@@ -1,7 +1,8 @@
 name: Publish release
 
 # Publishes a finished build to the AltStore feed (furythestunner/kids-colouring-releases).
-# Automatic: after "Build iPad app" ends green on main (build and the full screenshot tour passed).
+# Automatic: after "Build iPad app" ends green on main (build and smoke test passed). The screen tests (tour.yml) run
+# alongside and do not hold the release; a failure there opens an issue.
 # By hand: Actions > Publish release > Run workflow, with the run id of a green build on main.
 # Needs the secret RELEASES_TOKEN (a token that can push to the releases repo). See INSTALL.md.
 
