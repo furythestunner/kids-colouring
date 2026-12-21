@@ -41,6 +41,12 @@ private struct PuppetPose {
     var armLAngle: Double = 0
     var armRAngle: Double = 0
     var capeAngle: Double = 0
+    /// Legs step, the cat's tail and the princess's braids swing (degrees).
+    var legLAngle: Double = 0
+    var legRAngle: Double = 0
+    var tailAngle: Double = 0
+    var braidLAngle: Double = 0
+    var braidRAngle: Double = 0
     /// Eyes shut for a moment: the head layer with closed eyes replaces the normal one.
     var blink = false
     /// Small up and down bob of the whole puppet, as a fraction of its size.
@@ -60,6 +66,18 @@ private struct MascotPuppetView: View {
                     .resizable()
                     .scaledToFit()
                     .rotationEffect(.degrees(pose.capeAngle), anchor: UnitPoint(x: 172.0 / 512.0, y: 296.0 / 512.0))
+                Image("mascot_cat_tail")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.tailAngle), anchor: UnitPoint(x: 272.0 / 768.0, y: 590.0 / 768.0))
+                Image("mascot_cat_leg_l")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.legLAngle), anchor: UnitPoint(x: 298.0 / 768.0, y: 640.0 / 768.0))
+                Image("mascot_cat_leg_r")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.legRAngle), anchor: UnitPoint(x: 540.0 / 768.0, y: 598.0 / 768.0))
                 Image("mascot_cat_body")
                     .resizable()
                     .scaledToFit()
@@ -76,6 +94,14 @@ private struct MascotPuppetView: View {
                     .scaledToFit()
                     .rotationEffect(.degrees(pose.headTilt), anchor: UnitPoint(x: 256.0 / 512.0, y: 250.0 / 512.0))
             case .princess:
+                Image("mascot_princess_leg_l")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.legLAngle), anchor: UnitPoint(x: 415.0 / 1024.0, y: 870.0 / 1024.0))
+                Image("mascot_princess_leg_r")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.legRAngle), anchor: UnitPoint(x: 580.0 / 1024.0, y: 870.0 / 1024.0))
                 Image("mascot_princess_cape_l")
                     .resizable()
                     .scaledToFit()
@@ -87,6 +113,14 @@ private struct MascotPuppetView: View {
                 Image("mascot_princess_body")
                     .resizable()
                     .scaledToFit()
+                Image("mascot_princess_braid_l")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.braidLAngle), anchor: UnitPoint(x: 365.0 / 1024.0, y: 505.0 / 1024.0))
+                Image("mascot_princess_braid_r")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.braidRAngle), anchor: UnitPoint(x: 645.0 / 1024.0, y: 505.0 / 1024.0))
                 Image("mascot_princess_arm_l")
                     .resizable()
                     .scaledToFit()
@@ -307,6 +341,11 @@ struct CelebrationOverlay: View {
             armLAngle: cheer * (1 - wave) + hello * wave,
             armRAngle: sin(p * 8.6) * 10.5 * energy,
             capeAngle: sin(p * 7.8) * 7.5 * energy,
+            legLAngle: sin(p * 9.0) * 5.5 * energy,
+            legRAngle: -sin(p * 9.0) * 5.5 * energy,
+            tailAngle: sin(p * 6.2) * 9.0 * energy,
+            braidLAngle: sin(p * 5.4 + 1.0) * 6.0 * energy,
+            braidRAngle: sin(p * 5.4) * 6.0 * energy,
             blink: isBlinking(p),
             bob: CGFloat(sin(p * 9.4)) * 0.006 * CGFloat(energy)
         )
@@ -880,7 +919,8 @@ struct MascotPreview: View {
         ("blink", PuppetPose(blink: true)),
         ("arms up", PuppetPose(armLAngle: -30, armRAngle: 30)),
         ("arms down", PuppetPose(armLAngle: 28, armRAngle: -28)),
-        ("cape and tilt", PuppetPose(bodyTilt: 8, headTilt: 10, capeAngle: 14, blink: true))
+        ("cape and tilt", PuppetPose(bodyTilt: 8, headTilt: 10, capeAngle: 14, blink: true)),
+        ("legs, tail, braids", PuppetPose(legLAngle: 6, legRAngle: -6, tailAngle: -10, braidLAngle: 8, braidRAngle: -8))
     ]
 
     var body: some View {
@@ -888,7 +928,7 @@ struct MascotPreview: View {
             ForEach(Mascot.allCases, id: \.self) { mascot in
                 HStack(spacing: 0) {
                     ForEach(poses.indices, id: \.self) { i in
-                        MascotPuppetView(mascot: mascot, size: 200, pose: poses[i].1)
+                        MascotPuppetView(mascot: mascot, size: 170, pose: poses[i].1)
                     }
                 }
             }
