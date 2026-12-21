@@ -299,6 +299,7 @@ final class ColouringController: ObservableObject {
     private func startParty() {
         celebration = Celebration.random()
         Sound.fanfare.play()
+        if Speech.drawingOn { Speech.praise(interrupt: false) }
     }
 
     /// Ends the party once (a tap and the timer may both ask). True when this call ended it.

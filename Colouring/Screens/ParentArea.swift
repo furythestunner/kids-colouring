@@ -81,6 +81,7 @@ struct ParentSettings: View {
     @AppStorage("dots.count") private var dotsCount = 10
     @AppStorage("sound.on") private var soundOn = true
     @AppStorage("voice.on") private var voiceOn = true
+    @AppStorage("voice.english") private var englishPraiseOn = true
     @AppStorage("music.on") private var musicOn = true
     @AppStorage("music.volume") private var musicVolume = 0.18
     @AppStorage("pixel.keys") private var pixelKeys = PixelKeys.shapes.rawValue
@@ -129,6 +130,10 @@ struct ParentSettings: View {
                     }
                     Toggle("Beszéd (számok, betűk, szavak)", isOn: $voiceOn)
                         .accessibilityIdentifier("voice-on")
+                    if voiceOn {
+                        Toggle("Angol dicséret is (néha)", isOn: $englishPraiseOn)
+                            .accessibilityIdentifier("voice-english")
+                    }
                     if voiceOn && !Speech.hasHungarianVoice {
                         Text("Nincs magyar hang telepítve. Beállítások > Kisegítő lehetőségek > Felolvasott tartalom > Hangok > Magyar.")
                             .font(.footnote)

@@ -273,7 +273,7 @@ struct LetterHuntView: View {
                     guard !Task.isCancelled, advancing else { return }
                     next()
                 }
-                Speech.say("Ügyes vagy!") {
+                Speech.praise {
                     safetyTask?.cancel()
                     speakNextTask?.cancel()
                     speakNextTask = Task {
