@@ -95,8 +95,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).
   Tap or swipe the matching squares; a wrong shape only wiggles. 12 original pictures, progress kept.
   Shaded group: 8 animals with 5, 8 or 12 colours (12 shapes), grids up to 18 wide that follow the outline.
-  Detailed group (sparkles icon, `PixelArtDetailed.swift`): 6 larger 12-colour pictures (22 wide): 2 character faces
-  (princess, unicorn), 2 patterned creatures (peacock, tropical fish), and 2 full mini story scenes (castle, undersea reef).
+  Detailed group (sparkles icon, `PixelArtDetailed.swift`): 6 larger 12-colour shaped pictures (22 to 26 wide):
+  3 character faces (princess, unicorn, mermaid), 2 patterned creatures (peacock, tropical fish), and a rainbow castle.
   Two fingers zoom (up to 4x; zoomed, the grid fills the whole space between the side buttons) and move it; one finger colours; a blue button resets the zoom.
   The list shows each picture faded in its colours, so the child sees what it becomes.
 - Part game (fifth game icon, simple sheets only: 2+ parts, at most 16 closed areas): the app splits the
