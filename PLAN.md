@@ -37,7 +37,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   in two columns; the stamp brush and the stickers share a row, the bucket and the eraser are last. The look is
   "Rajzfilm A, pasztell lapok" (Claude Design spec): Fredoka font (bundled, works offline), flat pastel buttons (tools on plain white) with a 3 px dark
   outline and a solid edge, pressed buttons sink, the chosen tool is a yellow sheet that tilts and jumps up. Tool icons are flat drawn
-  pictures (`Assets.xcassets`, `tool_*` and `fn_*`), the colour panel has 12 colours (6 x 2). Landscape: tools (2 columns), colour and line size on the left, the
+  pictures (`Assets.xcassets`, `tool_*` and `fn_*`; brush, bucket, eraser, sticker and undo are the new face-free mascot-style set, the rest follow later; app icon: both mascots with a palette and a brush), the colour panel has 12 colours (6 x 2). Landscape: tools (2 columns), colour and line size on the left, the
   sheet in the middle, function buttons (back, sound, clear, done, mirror, undo) on the right. Style code: `CartoonStyle.swift`.
   On a portrait iPad (first version, being finished): function buttons on top, the sheet, tools 6 x 2, colour, line size and undo at the bottom. Only Kitöltés (tap fill) has the pattern tool (Mozaik) (stripes, dots,
   checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
