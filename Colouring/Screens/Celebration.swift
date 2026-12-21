@@ -6,7 +6,7 @@ import SwiftUI
 /// of the original illustration so head, arms, paintbrush and cape move independently.
 /// A tap or the end of the time closes it.
 enum CelebrationKind: CaseIterable {
-    case runner, parade, jumper, balloons, fireworks, rainbow, peekaboo, spin
+    case runner, parade, jumper, balloons, fireworks, rainbow, peekaboo, spin, wave, dance
 
     var duration: Double {
         switch self {
@@ -18,6 +18,8 @@ enum CelebrationKind: CaseIterable {
         case .rainbow: return 4.4
         case .peekaboo: return 4.2
         case .spin: return 4.0
+        case .wave: return 4.4
+        case .dance: return 4.4
         }
     }
 }
@@ -39,6 +41,10 @@ private struct PuppetPose {
     var armLAngle: Double = 0
     var armRAngle: Double = 0
     var capeAngle: Double = 0
+    /// Eyes shut for a moment: the head layer with closed eyes replaces the normal one.
+    var blink = false
+    /// Small up and down bob of the whole puppet, as a fraction of its size.
+    var bob: CGFloat = 0
 }
 
 private struct MascotPuppetView: View {
@@ -65,7 +71,7 @@ private struct MascotPuppetView: View {
                     .resizable()
                     .scaledToFit()
                     .rotationEffect(.degrees(pose.armRAngle), anchor: UnitPoint(x: 364.0 / 512.0, y: 232.0 / 512.0))
-                Image("mascot_cat_head")
+                Image(pose.blink ? "mascot_cat_head_blink" : "mascot_cat_head")
                     .resizable()
                     .scaledToFit()
                     .rotationEffect(.degrees(pose.headTilt), anchor: UnitPoint(x: 256.0 / 512.0, y: 250.0 / 512.0))
@@ -73,31 +79,32 @@ private struct MascotPuppetView: View {
                 Image("mascot_princess_cape_l")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.capeAngle), anchor: UnitPoint(x: 184.0 / 512.0, y: 290.0 / 512.0))
+                    .rotationEffect(.degrees(pose.capeAngle), anchor: UnitPoint(x: 335.0 / 1024.0, y: 640.0 / 1024.0))
                 Image("mascot_princess_cape_r")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(-pose.capeAngle), anchor: UnitPoint(x: 324.0 / 512.0, y: 290.0 / 512.0))
+                    .rotationEffect(.degrees(-pose.capeAngle), anchor: UnitPoint(x: 690.0 / 1024.0, y: 640.0 / 1024.0))
                 Image("mascot_princess_body")
                     .resizable()
                     .scaledToFit()
                 Image("mascot_princess_arm_l")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.armLAngle), anchor: UnitPoint(x: 152.0 / 512.0, y: 240.0 / 512.0))
+                    .rotationEffect(.degrees(pose.armLAngle), anchor: UnitPoint(x: 312.0 / 1024.0, y: 600.0 / 1024.0))
                 Image("mascot_princess_arm_r")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.armRAngle), anchor: UnitPoint(x: 354.0 / 512.0, y: 230.0 / 512.0))
-                Image("mascot_princess_head")
+                    .rotationEffect(.degrees(pose.armRAngle), anchor: UnitPoint(x: 702.0 / 1024.0, y: 520.0 / 1024.0))
+                Image(pose.blink ? "mascot_princess_head_blink" : "mascot_princess_head")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.headTilt), anchor: UnitPoint(x: 256.0 / 512.0, y: 246.0 / 512.0))
+                    .rotationEffect(.degrees(pose.headTilt), anchor: UnitPoint(x: 512.0 / 1024.0, y: 490.0 / 1024.0))
             }
         }
         .frame(width: size, height: size)
         .scaleEffect(x: pose.scaleX, y: pose.scaleY, anchor: .bottom)
         .rotationEffect(.degrees(pose.bodyTilt))
+        .offset(y: pose.bob * size)
     }
 }
 
@@ -146,7 +153,7 @@ struct Celebration: Identifiable {
         switch kind {
         case .parade:
             mascots = Mascot.allCases.shuffled()
-        case .runner, .jumper, .balloons, .fireworks, .rainbow, .peekaboo, .spin:
+        case .runner, .jumper, .balloons, .fireworks, .rainbow, .peekaboo, .spin, .wave, .dance:
             let pool = Mascot.allCases.filter { $0 != Self.lastMascot }
             let chosen = pool.randomElement() ?? .cat
             Self.lastMascot = chosen
@@ -272,20 +279,36 @@ struct CelebrationOverlay: View {
         case .rainbow: rainbow(t: t, size: size)
         case .peekaboo: peekaboo(t: t, size: size)
         case .spin: spinScene(t: t, size: size)
+        case .wave: waveScene(t: t, size: size)
+        case .dance: danceScene(t: t, size: size)
         }
     }
 
+    /// Eyes shut for about 0.13 s every 2.7 s, plus a quicker second blink now and then. `phase` moves
+    /// the rhythm, so two mascots side by side do not blink together.
+    private func isBlinking(_ p: Double) -> Bool {
+        let first = max(0, p + 0.6).truncatingRemainder(dividingBy: 2.7)
+        let second = max(0, p + 1.9).truncatingRemainder(dividingBy: 4.1)
+        return first < 0.13 || second < 0.11
+    }
+
+    /// `wave`: the free arm waves hello with a wide, quick swing instead of the small cheer swing.
     private func livelyPose(t: Double, phase: Double = 0, bodyTilt: Double = 0,
-                            scaleX: CGFloat = 1, scaleY: CGFloat = 1, energy: Double = 1) -> PuppetPose {
+                            scaleX: CGFloat = 1, scaleY: CGFloat = 1, energy: Double = 1,
+                            wave: Double = 0) -> PuppetPose {
         let p = t + phase
+        let cheer = -sin(p * 9.0) * 12.0 * energy
+        let hello = 8 + sin(p * 11.0) * 26
         return PuppetPose(
             bodyTilt: bodyTilt,
             scaleX: scaleX,
             scaleY: scaleY,
             headTilt: sin(p * 4.8) * 5.2 * energy,
-            armLAngle: -sin(p * 9.0) * 12.0 * energy,
+            armLAngle: cheer * (1 - wave) + hello * wave,
             armRAngle: sin(p * 8.6) * 10.5 * energy,
-            capeAngle: sin(p * 7.8) * 7.5 * energy
+            capeAngle: sin(p * 7.8) * 7.5 * energy,
+            blink: isBlinking(p),
+            bob: CGFloat(sin(p * 9.4)) * 0.006 * CGFloat(energy)
         )
     }
 
@@ -640,6 +663,70 @@ struct CelebrationOverlay: View {
         }
     }
 
+    // MARK: 9. Wave: steps to the middle, waves hello with the free arm, blows a bow, steps out
+
+    private func waveScene(t: Double, size: CGSize) -> some View {
+        let ground = size.height * 0.64
+        let centre = size.width / 2
+        let x: CGFloat
+        let y: CGFloat
+        let lean: Double
+        // The arm eases into the wave and out of it, so it never snaps.
+        let waving = max(0, min(1, (t - 0.8) / 0.25, (3.5 - t) / 0.25))
+        if t < 0.9 {
+            let u = t / 0.9
+            x = -200 + (centre + 200) * CGFloat(sin(u * .pi / 2))
+            y = ground - CGFloat(abs(sin(u * .pi * 3))) * 28
+            lean = 6 * (1 - u)
+        } else if t < 3.3 {
+            let u = (t - 0.9) / 2.4
+            x = centre
+            y = ground
+            lean = sin(u * .pi * 2) * 3
+        } else if t < 3.7 {
+            let u = (t - 3.3) / 0.4
+            x = centre
+            y = ground - CGFloat(sin(u * .pi)) * 30
+            lean = -9 * sin(u * .pi)
+        } else {
+            let u = (t - 3.7) / 0.7
+            x = centre + (size.width + 200 - centre) * CGFloat(u * u)
+            y = ground - CGFloat(abs(sin(u * .pi * 4))) * 30
+            lean = 7 * min(1, u * 5)
+        }
+        let pose = livelyPose(t: t, bodyTilt: lean, energy: waving > 0 ? 0.6 : 1, wave: waving)
+        return ZStack {
+            sparksUp(t: t - 1.3, from: CGPoint(x: centre, y: ground - 90), until: 3.2)
+            MascotPuppetView(mascot: party.mascots[0], size: 260, pose: pose)
+                .position(x: x, y: y)
+        }
+    }
+
+    // MARK: 10. Dance: side-to-side steps with a swinging cape, head bobbing, one little spin
+
+    private func danceScene(t: Double, size: CGSize) -> some View {
+        let ground = size.height * 0.64
+        let centre = size.width / 2
+        let enter = min(1.0, t / 0.6)
+        let leave = max(0.0, (t - 3.8) / 0.6)
+        let sway = sin(t * 4.2)
+        let swayX: CGFloat = CGFloat(sway) * 130
+        let comeIn: CGFloat = (1 - CGFloat(enter)) * size.width * 0.6
+        let goOut: CGFloat = CGFloat(leave * leave) * size.width * 0.7
+        let x: CGFloat = centre + swayX - comeIn + goOut
+        let step = abs(sin(t * 4.2))
+        let y = ground - CGFloat(step) * 36
+        let squashX: CGFloat = step < 0.12 ? 1.06 : 0.98
+        let squashY: CGFloat = step < 0.12 ? 0.92 : 1.03
+        let spinTurn: Double = (t > 2.2 && t < 2.9) ? (0.5 - 0.5 * cos((t - 2.2) / 0.7 * .pi)) * 360 : 0
+        let pose = livelyPose(t: t, bodyTilt: sway * 7 + spinTurn, scaleX: squashX, scaleY: squashY, energy: 1.3)
+        return ZStack {
+            sparksUp(t: t - 0.6, from: CGPoint(x: centre, y: ground - 120), until: 3.6)
+            MascotPuppetView(mascot: party.mascots[0], size: 250, pose: pose)
+                .position(x: x, y: y)
+        }
+    }
+
     private func burst(_ b: Celebration.Bit, t: Double, size: CGSize) -> some View {
         let local = t - b.delay
         let centre = CGPoint(x: b.x * size.width, y: b.y * size.height)
@@ -781,5 +868,34 @@ private struct CartoonBalloon: Shape {
         path.addLine(to: CGPoint(x: rect.midX + 6, y: rect.maxY - 2))
         path.closeSubpath()
         return path
+    }
+}
+
+
+/// UI-test view (launch argument -test.mascots YES): both puppets in a still row of poses, so the layers,
+/// the pivots and the blink can be checked on one screenshot.
+struct MascotPreview: View {
+    private let poses: [(String, PuppetPose)] = [
+        ("rest", PuppetPose()),
+        ("blink", PuppetPose(blink: true)),
+        ("arms up", PuppetPose(armLAngle: -30, armRAngle: 30)),
+        ("arms down", PuppetPose(armLAngle: 28, armRAngle: -28)),
+        ("cape and tilt", PuppetPose(bodyTilt: 8, headTilt: 10, capeAngle: 14, blink: true))
+    ]
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ForEach(Mascot.allCases, id: \.self) { mascot in
+                HStack(spacing: 0) {
+                    ForEach(poses.indices, id: \.self) { i in
+                        MascotPuppetView(mascot: mascot, size: 200, pose: poses[i].1)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(red: 1, green: 0.957, blue: 0.863))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("mascot-preview")
     }
 }
