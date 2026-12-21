@@ -42,6 +42,7 @@ struct WelcomeView: View {
             guard !Task.isCancelled else { return }
             onDone()
         }
+        .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("welcome")
     }
 

@@ -199,9 +199,8 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
         app = XCUIApplication()
         app.launch()
-        let welcome = app.descendants(matching: .any)["welcome"]
-        XCTAssertTrue(welcome.waitForExistence(timeout: 10), "no welcome screen")
-        pause(0.5)
+        // No element query before the shots: the welcome animates all the time and a query waits for it to settle.
+        pause(0.4)
         shot("w1-enter")
         pause(1.2)
         shot("w2-greet")
