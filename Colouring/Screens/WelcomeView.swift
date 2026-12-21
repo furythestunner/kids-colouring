@@ -131,26 +131,16 @@ struct WelcomeView: View {
         (1 - CGFloat(easeOutBack((t - enter) / 0.8))) * size * 1.2
     }
 
-    /// Greeting: the free arm waves hello inside the range where its layer has no seam (checked frame by frame at
-    /// these angles: princess -4 to 12 degrees, cat -10 to 2). The cape stays still, so no part of it turns with the
-    /// hand. The body sways a little, so the greeting still reads as a big wave.
+    /// Greeting without moving the arms: the layers tear at any arm angle that is not 0 (iPad photos, 2026-12-21), so
+    /// the mascots only breathe: a small bob, a slow sway of the whole body and the head, and blinking.
     private func greetPose(_ mascot: Mascot, t: Double, phase: Double, enter: Double) -> PuppetPose {
         let p = t + phase
-        let waving = max(0, min(1, (t - enter - 1.0) / 0.3, (greetEnd - 0.2 - t) / 0.3))
-        let swing = sin(p * 9.0)
-        let base: Double = mascot == .cat ? -4 : 4
-        let amp: Double = mascot == .cat ? 6 : 8
+        let rising = max(0, 1 - (t - enter) / 0.8)
         return PuppetPose(
-            bodyTilt: sin(p * 2.2) * 2.0 + waving * swing * 1.5,
-            headTilt: sin(p * 3.4) * 4.5,
-            armLAngle: base + amp * swing * waving,
-            armRAngle: sin(p * 4.4) * 3,
-            capeAngle: 0,
-            tailAngle: sin(p * 4.2) * 6,
-            braidLAngle: sin(p * 3.6) * 4,
-            braidRAngle: sin(p * 3.6 + 1.2) * 4,
+            bodyTilt: sin(p * 2.4) * 2.2 + rising * 5,
+            headTilt: sin(p * 3.4) * 4.0,
             blink: isBlinking(p),
-            bob: CGFloat(sin(p * 6.0)) * 0.008
+            bob: CGFloat(sin(p * 5.0)) * 0.012
         )
     }
 
