@@ -6,8 +6,9 @@ registered onto the open-eyes head (tools/blink_register.py) and pasted with a s
 stays pixel-identical to the normal head layer, so the blink does not jump.
 
 Usage:
-  python tools/make_blink.py cat      open_head.png closed.png     (open_head.png: head layer on cream, cropped)
-  python tools/make_blink.py princess open_head.png closed.png     (crop of winter_princess_C.jpg, see CROPS)
+  python tools/make_blink.py cat      open_head.png closed.png --full cat_full.png
+  python tools/make_blink.py princess open_head.png closed.png --full winter_princess_C.jpg
+(open_head.png: the head cut out of the full picture, on cream; see the crops in the thread notes.)
 Search range for the scale is passed with --scale lo hi step (default 0.9 1.2 0.02).
 """
 import sys
@@ -17,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from blink_register import register  # noqa: E402
-from slice_mascot import SCALES, write_imageset  # noqa: E402
+from slice_mascot import write_imageset  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parent.parent / "Colouring" / "Assets.xcassets"
 
@@ -56,28 +57,27 @@ def main():
 
 
 def install(name, crop, full_path):
-    """Write the imageset mascot_<name>_head_blink with the same cut and transparency as the normal head."""
+    """Write mascot_<name>_head_blink: the normal picture with the closed-eyes patch, cut like the normal head."""
+    from slice_mascot import RIGS, load_picture, slice_picture
+    rig = RIGS[name]
+    if full_path is None:
+        sys.exit("give --full <the picture the layers were cut from: winter_princess_C.jpg or the cat's full png>")
+    full = load_picture(name, full_path, rig["size"])
+    blink = full.copy()
+    mask = Image.new("L", crop.size, 0)
+    d = ImageDraw.Draw(mask)
+    for box in PATCHES[name]:
+        d.ellipse(box, fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(9))
     if name == "cat":
-        # The cat head layer is a 768 px canvas; the open crop is its bounding box plus 20 px.
-        head = Image.open(ASSETS / "mascot_cat_head.imageset" / "mascot_cat_head@3x.png").convert("RGBA")
-        l, t, _, _ = head.getbbox()
-        rgb = head.convert("RGB")
-        rgb.paste(crop, (l - 20, t - 20))
-        blink = rgb.convert("RGBA")
-        blink.putalpha(head.getchannel("A"))
-        write_imageset("mascot_cat_head_blink", blink)
+        origin = (159, 4)  # the open crop is the old head's bounding box plus 20 px, in the 768 px picture
+        blink.paste(crop.convert("RGBA"), origin, mask)
     else:
         # The princess crop is picture x 250..720, y 20..520 at 2x.
-        from slice_mascot import CUTS, cut_background, region_mask
-        from PIL import ImageChops
-        if full_path is None:
-            sys.exit("the princess needs --full <winter_princess_C.jpg>")
-        full = Image.open(full_path).convert("RGB")
-        full.paste(crop.resize((470, 500), Image.LANCZOS), (250, 20))
-        rgba = cut_background(full)
-        mask = region_mask(rgba.size, CUTS["princess"]["head"])
-        rgba.putalpha(ImageChops.multiply(rgba.getchannel("A"), mask))
-        write_imageset("mascot_princess_head_blink", rgba)
+        blink.paste(crop.resize((470, 500), Image.LANCZOS).convert("RGBA"), (250, 20),
+                    mask.resize((470, 500), Image.LANCZOS))
+    blink.putalpha(full.getchannel("A"))
+    write_imageset(f"mascot_{name}_head_blink", slice_picture(blink, rig, only_head=True)["head"])
     print("wrote mascot_%s_head_blink.imageset" % name)
 
 
