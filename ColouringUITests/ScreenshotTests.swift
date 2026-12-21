@@ -200,16 +200,9 @@ final class ScreenshotTests: XCTestCase {
         app = XCUIApplication()
         app.launch()
         // No element query before the shots: the welcome animates all the time and a query waits for it to settle.
-        pause(0.4)
-        shot("w1-enter")
-        pause(1.2)
-        shot("w2-greet")
-        pause(1.5)
-        shot("w3-wave")
-        pause(1.1)
-        shot("w4-zoom")
-        pause(0.4)
-        shot("w5-zoom-late")
+        // Shots back to back: each takes a moment, so together they cover the whole welcome and the zoom.
+        for i in 1...9 { shot("w\(i)") }
+        pause(1.0)
         XCTAssertTrue(app.buttons["mode-free"].waitForExistence(timeout: 10), "home did not open after the welcome")
         shot("w6-home")
     }
