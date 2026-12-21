@@ -15,6 +15,8 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
 
     private let synth = AVSpeechSynthesizer()
     private var voice: AVSpeechSynthesisVoice?
+    private var englishVoice: AVSpeechSynthesisVoice?
+    private var lastPraise = ""
     private var done: [ObjectIdentifier: () -> Void] = [:]
     private var active: Set<ObjectIdentifier> = [] // texts queued or being said
     private var lastCue = ""         // the last drawing cue and when it was said
@@ -38,7 +40,32 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
         return hungarian.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "hu-HU")
     }
 
-    static func refreshVoice() { shared.voice = findHungarianVoice() }
+    static func refreshVoice() {
+        shared.voice = findHungarianVoice()
+        shared.englishVoice = findEnglishVoice()
+    }
+
+    private static func findEnglishVoice() -> AVSpeechSynthesisVoice? {
+        let english = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en-US") || $0.language.hasPrefix("en-GB") }
+        return english.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "en-US")
+    }
+
+    /// The parent can turn the English praise off in the parent area ("voice.english"). Default on.
+    static var englishPraiseOn: Bool { UserDefaults.standard.object(forKey: "voice.english") as? Bool ?? true }
+
+    private static let praiseHU = ["Ügyes vagy!", "Nagyon szép!", "Szuper!", "Gyönyörű!", "Bravó!"]
+    private static let praiseEN = ["Good job!", "You've done well!", "Beautiful!", "Well done!", "Wonderful!", "Great job!"]
+
+    /// Praise when a drawing or task is finished: about one time in three in English, else Hungarian.
+    /// Never the same line twice in a row. `then` runs when it has been said (or at once when the voice is off).
+    static func praise(interrupt: Bool = true, then: (() -> Void)? = nil) {
+        let s = shared
+        let useEnglish = englishPraiseOn && Int.random(in: 0..<3) == 0
+        let pool = (useEnglish ? praiseEN : praiseHU).filter { $0 != s.lastPraise }
+        let line = pool.randomElement() ?? "Ügyes vagy!"
+        s.lastPraise = line
+        s.speak(line, interrupt: interrupt, then: then, english: praiseEN.contains(line))
+    }
 
     /// Says a text. `interrupt` stops what is being said first (quick taps never queue up).
     /// `then` runs when this text finishes normally (or right away when the voice is off).
@@ -74,12 +101,13 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
 
     static func cueNumber(_ n: Int) { cue(word(for: n)) }
 
-    private func speak(_ text: String, interrupt: Bool, then: (() -> Void)?) {
+    private func speak(_ text: String, interrupt: Bool, then: (() -> Void)?, english: Bool = false) {
         guard Self.isOn, !text.isEmpty else {
             then?()
             return
         }
         if voice == nil { voice = Self.findHungarianVoice() }
+        if english && englishVoice == nil { englishVoice = Self.findEnglishVoice() }
         if interrupt, synth.isSpeaking {
             done.removeAll()
             active.removeAll()
@@ -88,8 +116,8 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
         let u = AVSpeechUtterance(string: text)
         let key = ObjectIdentifier(u)
         active.insert(key)
-        u.voice = voice
-        u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.94 // natural Hungarian cadence for a small child
+        u.voice = english ? englishVoice : voice
+        u.rate = AVSpeechUtteranceDefaultSpeechRate * (english ? 0.9 : 0.94) // natural Hungarian cadence for a small child
         u.pitchMultiplier = 1.0 // a raised pitch made the voice sound more robotic
         u.volume = 1
         u.postUtteranceDelay = 0.08

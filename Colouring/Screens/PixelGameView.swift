@@ -457,6 +457,7 @@ private struct PixelBoard: View {
                 guard !Task.isCancelled else { return }
                 party = Celebration.random()
                 Sound.fanfare.play()
+                Speech.praise(interrupt: false)
             }
         }
     }

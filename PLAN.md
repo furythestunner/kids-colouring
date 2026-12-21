@@ -44,6 +44,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   button goes on: X4 (also top and bottom) and X6 (kaleidoscope, six copies round the middle, snowflake icon).
   Mirror drawing menu (Tükörrajz folder in the drawing group): X2, X4 and X6 cards with an example picture each;
   a card opens white paper with that mirror already on.
+- Praise (2026-12-21, Balázs's daughter): when a picture, game or task is finished the voice praises. About one time in three it is
+  English ("Good job!", "You've done well!", "Beautiful!", "Well done!", "Wonderful!", "Great job!"), else Hungarian ("Ügyes vagy!", "Szuper!" ...); never the
+  same line twice in a row. iPad's English voice. Parent switch "Angol dicséret is" under the voice switch. Code: `Speech.praise`.
 - Voice (iPad's Hungarian voice, parent switch): pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; the Hang button under "back" opens a small panel with
   two switches: music, and effects with the drawing voice (each remembered; the Hang icon shows "off" only when both are off). Stuck for 12 s: the next dot or number hops once, silently.

@@ -122,6 +122,7 @@ struct CountGameView: View {
         if n == total {
             Sound.fanfare.play()
             party = Celebration.random()
+            Speech.praise(interrupt: false)
         } else {
             Sound.tap.play()
             wrongToken += 1

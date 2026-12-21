@@ -318,6 +318,7 @@ struct ParosView: View {
             if done.count >= Self.pairs {
                 advancing = true
                 Sound.fanfare.play()
+                Speech.praise(interrupt: false)
                 nextTask?.cancel()
                 nextTask = Task {
                     do { try await Task.sleep(nanoseconds: 2_200_000_000) } catch { return }
