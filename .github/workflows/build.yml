@@ -9,10 +9,9 @@ on:
       - "Resources/**"
       - "project.yml"
       - ".github/workflows/build.yml"
-  # Branches: a pull request builds (1 to 2 min) and runs one smoke test.
-  # The label "screens" on a pull request runs the full screenshot tour.
+  # A pull request builds and runs the smoke test. The matching screen tests run in tour.yml.
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened]
     paths:
       - "Colouring/**"
       - "ColouringUITests/**"
@@ -20,20 +19,13 @@ on:
       - "project.yml"
       - ".github/workflows/build.yml"
   workflow_dispatch:
-    inputs:
-      screens:
-        description: "Run the full simulator tour (all tests, or the ones named below) and save screenshots. Off: only the smoke test"
-        type: boolean
-        default: false
-      tests:
-        description: "Tour tests to run, comma separated (for example testDots,testLearning). Empty runs all. A release always runs all."
-        type: string
-        default: ""
 
 # A newer push on the same branch cancels the older run, on main too: the newer build holds the older changes,
-# so one release covers the whole batch. A label other than "screens" starts a run with no jobs: it must not cancel.
+# so one release covers the whole batch.
+# The release (release.yml) starts when this workflow ends green: build plus smoke test. The screen tests are in
+# tour.yml and do not hold the release.
 concurrency:
-  group: build-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'screens' && 'label' || 'run' }}
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -47,7 +39,6 @@ env:
 
 jobs:
   build:
-    if: github.event.action != 'labeled'
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -88,57 +79,10 @@ jobs:
           path: Colouring-${{ github.run_number }}.ipa
           retention-days: 30
 
-  # Decides what the screens job runs. Main push: the full tour only when the app or the tests changed since the
-  # last green main build (art or tools only: smoke test). Pull request or dispatch: smoke test, or the full tour
-  # when the label "screens" is set or "screens" is ticked. The full tour runs in 3 parallel shards.
-  plan:
-    if: github.event.action != 'labeled' || github.event.label.name == 'screens'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-    steps:
-      - id: plan
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SCREENS: ${{ inputs.screens }}
-          TESTS: ${{ inputs.tests }}
-          LABELLED: ${{ github.event.label.name == 'screens' || contains(github.event.pull_request.labels.*.name, 'screens') }}
-        run: |
-          FULL=false
-          if [ "$SCREENS" = "true" ] || [ "$LABELLED" = "true" ]; then FULL=true; fi
-          if [ "$GITHUB_REF" = "refs/heads/main" ] && [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            FULL=true
-            # Every file changed since the last green main build. A cancelled or failed run is no base, so its changes count again.
-            BASE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
-            if [ -n "$BASE" ] && FILES=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$GITHUB_SHA" --paginate --jq '.files[].filename'); then
-              echo "Changed since $BASE:"; echo "$FILES" | head -n 40
-              if ! echo "$FILES" | grep -qE '^(Colouring/|ColouringUITests/|Resources/|project\.yml$|\.github/workflows/build\.yml$)'; then
-                FULL=false; echo "No app, resource or test file changed: smoke test only."
-              fi
-            else
-              echo "No base to compare with: full tour."
-            fi
-          fi
-          if [ "$FULL" != "true" ]; then
-            M='[{"shard":"smoke","tests":"testBarrier"}]'
-          elif [ -n "$TESTS" ]; then
-            M=$(jq -cn --arg t "$TESTS" '[{shard:"picked",tests:$t}]')
-          else
-            M='[{"shard":"a","tests":"testTour,testModes,testBarrier,testFavourites"},{"shard":"b","tests":"testPixel,testPaperAndScratch,testMirrorMenu"},{"shard":"c","tests":"","skip":"testTour,testModes,testBarrier,testFavourites,testPixel,testPaperAndScratch,testMirrorMenu"}]'
-          fi
-          echo "Matrix: $M"
-          echo "matrix=$M" >> "$GITHUB_OUTPUT"
-
-  screens:
-    needs: plan
-    name: screens (${{ matrix.shard }})
+  # The smoke test: one UI test on an iPad simulator, in parallel with the build.
+  smoke:
     runs-on: macos-15
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -155,42 +99,14 @@ jobs:
         run: |
           UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("^iPad"))][0].udid')
           echo "Simulator: $UDID"
-          xcrun simctl list devices available | grep -i ipad | head -n 5
           echo "UDID=$UDID" >> "$GITHUB_ENV"
 
-      - name: Run the tests
+      - name: Run the smoke test
         shell: bash
-        env:
-          TESTS: ${{ matrix.tests }}
-          SKIP: ${{ matrix.skip }}
         run: |
           set -o pipefail
-          mkdir -p screens
-          export TEST_RUNNER_SCREENSHOT_DIR="$PWD/screens"
-          ONLY=()
-          IFS=',' read -ra NAMES <<< "$TESTS"
-          for n in "${NAMES[@]}"; do
-            n=$(echo "$n" | tr -d ' ')
-            [ -n "$n" ] && ONLY+=("-only-testing:ColouringUITests/ScreenshotTests/$n")
-          done
-          # Shard c runs every test the other shards skip, so a new test never drops out of the tour.
-          IFS=',' read -ra NAMES <<< "$SKIP"
-          for n in "${NAMES[@]}"; do
-            n=$(echo "$n" | tr -d ' ')
-            [ -n "$n" ] && ONLY+=("-skip-testing:ColouringUITests/ScreenshotTests/$n")
-          done
-          echo "Args: ${ONLY[*]:-all tests}"
           xcodebuild test -project Colouring.xcodeproj -scheme Colouring \
-            -destination "id=$UDID" "${ONLY[@]}" \
+            -destination "id=$UDID" -only-testing:ColouringUITests/ScreenshotTests/testBarrier \
             -test-timeouts-enabled YES -maximum-test-execution-time-allowance 150 \
             CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || { grep -E "error|failed|Fail" test.log | head -n 60; tail -n 60 test.log; exit 1; }
           grep -E "Test Case|passed|failed" test.log | tail -n 20
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: screens-${{ github.run_number }}-${{ matrix.shard }}
-          path: |
-            screens
-            test.log
-          retention-days: 14

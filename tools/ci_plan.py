@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Pick the UI tests for a change. Reads changed file names on stdin, prints a JSON test matrix.
+
+Used by .github/workflows/tour.yml. Output: {"run": bool, "matrix": [...]}.
+A file with no rule below means "run the full tour". Art, sound, text and theme files run no test:
+the smoke test in build.yml covers them, and the nightly full tour catches the rest.
+"""
+import json
+import re
+import sys
+
+FULL = [
+    {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites"},
+    {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu"},
+    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testPixel,testPaperAndScratch,testMirrorMenu"},
+]
+
+# file pattern -> tests. Order does not matter.
+RULES = [
+    (r"^Colouring/Screens/(PixelGameView)\.swift$|^Colouring/Model/PixelArt\w*\.swift$", ["testPixel"]),
+    (r"^Colouring/Screens/CountGameView\.swift$", ["testCountGame"]),
+    (r"^Colouring/Screens/ParosView\.swift$", ["testPairsGame"]),
+    (r"^Colouring/Screens/LetterHuntView\.swift$", ["testLetterHunt"]),
+    (r"^Colouring/Model/Learning\.swift$", ["testLearning", "testNumbersAndWord", "testNumbersAllParts", "testNumbersVeilSwitch"]),
+    (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),
+    (r"^Colouring/Screens/MirrorMenu\.swift$", ["testMirrorMenu"]),
+    (r"^Colouring/Screens/ParentArea\.swift$", ["testParentGateAndScratchNext"]),
+    (r"^Colouring/Screens/SoundPanel\.swift$|^Colouring/App/(Sound|Speech)\.swift$", ["testSoundAndPortrait"]),
+    (r"^Colouring/Model/Favourites\.swift$", ["testFavourites"]),
+    (r"^Colouring/Assets\.xcassets/mascot_", ["testMascots"]),
+]
+
+# No test needed: art, sounds, fonts, strings, theme data.
+NO_TEST = r"^(Resources/|Colouring/Sounds/|Colouring/Fonts/|Colouring/hu\.lproj/|Colouring/Assets\.xcassets/)"
+
+
+def plan(files):
+    tests = []
+    for f in files:
+        f = f.strip()
+        if not f:
+            continue
+        hit = False
+        for pat, names in RULES:
+            if re.search(pat, f):
+                hit = True
+                tests += [n for n in names if n not in tests]
+        if hit:
+            continue
+        if re.search(NO_TEST, f):
+            continue
+        if f.startswith(("Colouring/", "ColouringUITests/")) or f in ("project.yml", ".github/workflows/tour.yml", "tools/ci_plan.py"):
+            return {"run": True, "matrix": FULL}
+        # anything else (docs, notes, other workflows): no tour
+    if not tests:
+        return {"run": False, "matrix": []}
+    return {"run": True, "matrix": [{"shard": "picked", "tests": ",".join(tests)}]}
+
+
+if __name__ == "__main__":
+    print(json.dumps(plan(sys.stdin.read().splitlines()), separators=(",", ":")))
