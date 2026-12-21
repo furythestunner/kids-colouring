@@ -146,7 +146,7 @@ struct WelcomeView: View {
             Text("Gyere,")
             Text("játsszunk!")
         }
-        .font(Font.fredoka(ringD * 0.15, .bold))
+        .font(Font.fredoka(ringD * 0.115, .bold))
         .foregroundStyle(Cartoon.ink)
         .multilineTextAlignment(.center)
         .scaleEffect(CGFloat(grow) * pulse)
@@ -161,7 +161,7 @@ struct WelcomeView: View {
                 RainbowArc(radius: r)
                     .trim(from: 0, to: CGFloat(progress))
                     .stroke(rainbow[i], style: StrokeStyle(lineWidth: stripe + 0.5, lineCap: .round))
-                    .frame(width: 0, height: 0)
+                    .frame(width: r * 2, height: r * 2)
                     .position(x: centre.x, y: centre.y)
             }
         }
@@ -238,13 +238,13 @@ struct WelcomeView: View {
     }
 }
 
-/// The upper half of a circle around the origin of its frame, from the left end to the right end.
+/// The upper half of a circle around the middle of its frame, from the left end to the right end.
 private struct RainbowArc: Shape {
     let radius: CGFloat
 
     func path(in rect: CGRect) -> Path {
         var p = Path()
-        p.addArc(center: .zero, radius: radius, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
+        p.addArc(center: CGPoint(x: rect.midX, y: rect.midY), radius: radius, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
         return p
     }
 }
