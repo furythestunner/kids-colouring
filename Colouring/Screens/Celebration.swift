@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// The party after a finished picture: the app's own mascots (Hóhercegnő cica and Téli hercegnő)
-/// run, parade, jump, float under balloons or watch fireworks with pastel cartoon confetti.
+/// run, parade, jump, float under balloons, cheer at fireworks, paint a rainbow, play peekaboo
+/// or spin in a pirouette with pastel cartoon confetti. Each mascot is rigged from sliced layers
+/// of the original illustration so head, arms, paintbrush and cape move independently.
 /// A tap or the end of the time closes it.
 enum CelebrationKind: CaseIterable {
-    case runner, parade, jumper, balloons, fireworks
+    case runner, parade, jumper, balloons, fireworks, rainbow, peekaboo, spin
 
     var duration: Double {
         switch self {
@@ -13,6 +15,9 @@ enum CelebrationKind: CaseIterable {
         case .jumper: return 3.8
         case .balloons: return 4.6
         case .fireworks: return 4.4
+        case .rainbow: return 4.4
+        case .peekaboo: return 4.2
+        case .spin: return 4.0
         }
     }
 }
@@ -24,6 +29,76 @@ enum Mascot: String, CaseIterable {
 
 enum SparkKind: CaseIterable {
     case star, heart, snowflake
+}
+
+private struct PuppetPose {
+    var bodyTilt: Double = 0
+    var scaleX: CGFloat = 1
+    var scaleY: CGFloat = 1
+    var headTilt: Double = 0
+    var armLAngle: Double = 0
+    var armRAngle: Double = 0
+    var capeAngle: Double = 0
+}
+
+private struct MascotPuppetView: View {
+    let mascot: Mascot
+    let size: CGFloat
+    let pose: PuppetPose
+
+    var body: some View {
+        ZStack {
+            switch mascot {
+            case .cat:
+                Image("mascot_cat_cape_l")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.capeAngle), anchor: UnitPoint(x: 172.0 / 512.0, y: 296.0 / 512.0))
+                Image("mascot_cat_body")
+                    .resizable()
+                    .scaledToFit()
+                Image("mascot_cat_arm_l")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.armLAngle), anchor: UnitPoint(x: 166.0 / 512.0, y: 266.0 / 512.0))
+                Image("mascot_cat_arm_r")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.armRAngle), anchor: UnitPoint(x: 364.0 / 512.0, y: 232.0 / 512.0))
+                Image("mascot_cat_head")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.headTilt), anchor: UnitPoint(x: 256.0 / 512.0, y: 250.0 / 512.0))
+            case .princess:
+                Image("mascot_princess_cape_l")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.capeAngle), anchor: UnitPoint(x: 184.0 / 512.0, y: 290.0 / 512.0))
+                Image("mascot_princess_cape_r")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(-pose.capeAngle), anchor: UnitPoint(x: 324.0 / 512.0, y: 290.0 / 512.0))
+                Image("mascot_princess_body")
+                    .resizable()
+                    .scaledToFit()
+                Image("mascot_princess_arm_l")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.armLAngle), anchor: UnitPoint(x: 152.0 / 512.0, y: 240.0 / 512.0))
+                Image("mascot_princess_arm_r")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.armRAngle), anchor: UnitPoint(x: 354.0 / 512.0, y: 230.0 / 512.0))
+                Image("mascot_princess_head")
+                    .resizable()
+                    .scaledToFit()
+                    .rotationEffect(.degrees(pose.headTilt), anchor: UnitPoint(x: 256.0 / 512.0, y: 246.0 / 512.0))
+            }
+        }
+        .frame(width: size, height: size)
+        .scaleEffect(x: pose.scaleX, y: pose.scaleY, anchor: .bottom)
+        .rotationEffect(.degrees(pose.bodyTilt))
+    }
 }
 
 struct Celebration: Identifiable {
@@ -50,6 +125,11 @@ struct Celebration: Identifiable {
         Cartoon.delete, Cartoon.done, Cartoon.mirror
     ]
 
+    static let rainbowColours: [Color] = [
+        Cartoon.delete, Cartoon.sound, Cartoon.selected,
+        Cartoon.done, Cartoon.back, Cartoon.mirror
+    ]
+
     private static var lastKind: CelebrationKind?
     private static var lastMascot: Mascot?
 
@@ -66,7 +146,7 @@ struct Celebration: Identifiable {
         switch kind {
         case .parade:
             mascots = Mascot.allCases.shuffled()
-        case .runner, .jumper, .balloons, .fireworks:
+        case .runner, .jumper, .balloons, .fireworks, .rainbow, .peekaboo, .spin:
             let pool = Mascot.allCases.filter { $0 != Self.lastMascot }
             let chosen = pool.randomElement() ?? .cat
             Self.lastMascot = chosen
@@ -97,7 +177,6 @@ struct Celebration: Identifiable {
 
         switch kind {
         case .fireworks:
-            // x, y: burst centre; delay: when it pops.
             sparks = (0..<6).map { k in
                 Bit(
                     x: .random(in: 0.18...0.82),
@@ -123,7 +202,6 @@ struct Celebration: Identifiable {
                 )
             }
         default:
-            // Stars, hearts and snowflakes floating up from the happy mascot.
             sparks = (0..<16).map { _ in
                 let kind = SparkKind.allCases.randomElement() ?? .star
                 let colour: Color
@@ -191,14 +269,24 @@ struct CelebrationOverlay: View {
         case .jumper: jumper(t: t, size: size)
         case .balloons: balloons(t: t, size: size)
         case .fireworks: fireworks(t: t, size: size)
+        case .rainbow: rainbow(t: t, size: size)
+        case .peekaboo: peekaboo(t: t, size: size)
+        case .spin: spinScene(t: t, size: size)
         }
     }
 
-    private func mascotView(_ mascot: Mascot, size: CGFloat) -> some View {
-        Image(mascot.rawValue)
-            .resizable()
-            .scaledToFit()
-            .frame(width: size, height: size)
+    private func livelyPose(t: Double, phase: Double = 0, bodyTilt: Double = 0,
+                            scaleX: CGFloat = 1, scaleY: CGFloat = 1, energy: Double = 1) -> PuppetPose {
+        let p = t + phase
+        return PuppetPose(
+            bodyTilt: bodyTilt,
+            scaleX: scaleX,
+            scaleY: scaleY,
+            headTilt: sin(p * 4.8) * 5.2 * energy,
+            armLAngle: -sin(p * 9.0) * 12.0 * energy,
+            armRAngle: sin(p * 8.6) * 10.5 * energy,
+            capeAngle: sin(p * 7.8) * 7.5 * energy
+        )
     }
 
     @ViewBuilder
@@ -272,7 +360,7 @@ struct CelebrationOverlay: View {
         }
     }
 
-    // MARK: Runner: hops in, jumps for joy twice, hops off
+    // MARK: 1. Runner: hops in, jumps for joy twice, hops off
 
     private func runner(t: Double, size: CGSize) -> some View {
         let ground = size.height * 0.68
@@ -280,86 +368,105 @@ struct CelebrationOverlay: View {
         let enter = size.width + 200
         let x: CGFloat
         let y: CGFloat
-        let squash: CGFloat
+        let squashX: CGFloat
+        let squashY: CGFloat
+        let lean: Double
         if t < 1.2 {
             x = enter + (centre - enter) * CGFloat(t / 1.2)
-            y = ground - CGFloat(abs(sin(t * 12))) * 34
-            squash = 1
+            y = ground - CGFloat(abs(sin(t * 11))) * 38
+            squashX = 1
+            squashY = 1
+            lean = -7
         } else if t < 2.4 {
             let u = (t - 1.2) / 1.2
             x = centre
             let hop = abs(sin(u * .pi * 2))
             y = ground - CGFloat(hop) * 165
-            squash = hop < 0.15 ? 0.86 : 1
+            squashX = hop < 0.16 ? 1.07 : 0.97
+            squashY = hop < 0.16 ? 0.91 : 1.04
+            lean = sin(u * .pi * 4) * 5
         } else {
             let u = (t - 2.4) / 1.1
             x = centre + (-220 - centre) * CGFloat(u)
-            y = ground - CGFloat(abs(sin(t * 12))) * 34
-            squash = 1
+            y = ground - CGFloat(abs(sin(t * 11))) * 38
+            squashX = 1
+            squashY = 1
+            lean = -7
         }
+        let pose = livelyPose(t: t, bodyTilt: lean, scaleX: squashX, scaleY: squashY)
         return ZStack {
             sparksUp(t: t - 1.2, from: CGPoint(x: centre, y: ground - 60), until: 2.6)
-            mascotView(party.mascots[0], size: 230)
-                .scaleEffect(x: 1, y: squash, anchor: .bottom)
+            MascotPuppetView(mascot: party.mascots[0], size: 245, pose: pose)
                 .position(x: x, y: y)
         }
     }
 
-    // MARK: Parade: both mascots hop across together, one after the other
+    // MARK: 2. Parade: both mascots hop across together, waving
 
     private func parade(t: Double, size: CGSize) -> some View {
         let ground = size.height * 0.68
         return ZStack {
             sparksUp(t: t - 0.8, from: CGPoint(x: size.width / 2, y: ground - 60), until: 3.4)
             ForEach(party.mascots.indices, id: \.self) { i in
-                let local = t - 0.15 - Double(i) * 0.68
-                let span = size.width + 440
-                let x = size.width + 220 - span * CGFloat(max(0, local) / 3.0)
-                let y = ground - CGFloat(abs(sin(local * 9 + Double(i)))) * 62
-                let tilt = sin(local * 9 + Double(i)) * 7
-                mascotView(party.mascots[i], size: 220)
-                    .rotationEffect(.degrees(tilt))
+                let local = t - 0.15 - Double(i) * 0.72
+                let span = size.width + 460
+                let x = size.width + 230 - span * CGFloat(max(0, local) / 3.0)
+                let hop = abs(sin(local * 9.0 + Double(i)))
+                let y = ground - CGFloat(hop) * 68
+                let pose = livelyPose(
+                    t: local,
+                    phase: Double(i) * 0.8,
+                    bodyTilt: -6 + sin(local * 9.0 + Double(i)) * 5,
+                    scaleX: hop < 0.15 ? 1.06 : 0.98,
+                    scaleY: hop < 0.15 ? 0.94 : 1.03
+                )
+                MascotPuppetView(mascot: party.mascots[i], size: 230, pose: pose)
                     .position(x: x, y: y)
                     .opacity(local > 0 ? 1 : 0)
             }
         }
     }
 
-    // MARK: Jumper: pops up in the middle, jumps three times, spins away
+    // MARK: 3. Jumper: pops up in the middle, jumps three times, spins away
 
     private func jumper(t: Double, size: CGSize) -> some View {
         let centre = CGPoint(x: size.width / 2, y: size.height * 0.60)
         var scale: CGFloat = 1
         var lift: CGFloat = 0
         var angle: Double = 0
+        var sqX: CGFloat = 1
+        var sqY: CGFloat = 1
         if t < 0.5 {
             let u = t / 0.5
             scale = CGFloat(sin(u * Double.pi * 0.75) / sin(Double.pi * 0.75))
         } else if t < 2.9 {
             let u = (t - 0.5) / 2.4
-            lift = CGFloat(abs(sin(u * .pi * 3))) * 145
-            angle = sin(u * .pi * 6) * 9
+            let hop = abs(sin(u * .pi * 3))
+            lift = CGFloat(hop) * 145
+            angle = sin(u * .pi * 6) * 8
+            sqX = hop < 0.16 ? 1.08 : 0.97
+            sqY = hop < 0.16 ? 0.92 : 1.04
         } else {
             let u = min(1, (t - 2.9) / 0.6)
             scale = CGFloat(1 - u)
             angle = u * 360
         }
+        let pose = livelyPose(t: t, bodyTilt: angle, scaleX: sqX * scale, scaleY: sqY * scale)
         return ZStack {
             sparksUp(t: t - 0.5, from: centre, until: 2.6)
-            mascotView(party.mascots[0], size: 250)
-                .rotationEffect(.degrees(angle))
-                .scaleEffect(scale)
+            MascotPuppetView(mascot: party.mascots[0], size: 260, pose: pose)
                 .position(x: centre.x, y: centre.y - lift)
         }
     }
 
-    // MARK: Balloons: the mascot floats up under a bunch of pastel balloons
+    // MARK: 4. Balloons: floats up swaying under pastel balloons
 
     private func balloons(t: Double, size: CGSize) -> some View {
         let speedScale = max(1, size.height / 768)
         let rise = CGFloat(max(0, t - 0.3)) * 225 * speedScale
-        let x = size.width / 2 + CGFloat(sin(t * 2)) * 38
-        let y = size.height + 120 - rise
+        let sway = sin(t * 2.2)
+        let x = size.width / 2 + CGFloat(sway) * 40
+        let y = size.height + 125 - rise
         let tops: [CGPoint] = [
             CGPoint(x: -74, y: -230), CGPoint(x: 0, y: -265), CGPoint(x: 74, y: -230),
             CGPoint(x: -38, y: -305), CGPoint(x: 38, y: -310)
@@ -367,6 +474,7 @@ struct CelebrationOverlay: View {
         let bunchColours: [Color] = [
             Cartoon.delete, Cartoon.selected, Cartoon.back, Cartoon.mirror, Cartoon.done
         ]
+        let pose = livelyPose(t: t, bodyTilt: sway * 6.5, energy: 0.95)
         return ZStack {
             ForEach(party.sparks.indices, id: \.self) { i in
                 let b = party.sparks[i]
@@ -389,26 +497,146 @@ struct CelebrationOverlay: View {
                     balloonView(colour: bunchColours[k % bunchColours.count], size: 84)
                         .position(x: 160 + tops[k].x, y: 325 + tops[k].y)
                 }
-                mascotView(party.mascots[0], size: 210)
-                    .rotationEffect(.degrees(sin(t * 3) * 7))
-                    .position(x: 160, y: 380)
+                MascotPuppetView(mascot: party.mascots[0], size: 225, pose: pose)
+                    .position(x: 160, y: 382)
             }
             .frame(width: 320, height: 490)
             .position(x: x, y: y - 150)
         }
     }
 
-    // MARK: Fireworks: bursts in the sky, the mascot cheers at the bottom
+    // MARK: 5. Fireworks: bursts in the sky, mascot cheers below
 
     private func fireworks(t: Double, size: CGSize) -> some View {
         let bottom = size.height * 0.77
-        let hop = CGFloat(abs(sin(t * 5))) * 46
+        let hop = abs(sin(t * 5.0))
+        let pose = livelyPose(
+            t: t,
+            bodyTilt: sin(t * 2.6) * 5,
+            scaleX: hop < 0.16 ? 1.06 : 0.98,
+            scaleY: hop < 0.16 ? 0.94 : 1.03,
+            energy: 1.1
+        )
         return ZStack {
             ForEach(party.sparks.indices, id: \.self) { i in
                 burst(party.sparks[i], t: t, size: size)
             }
-            mascotView(party.mascots[0], size: 225)
-                .position(x: size.width / 2, y: bottom - hop)
+            MascotPuppetView(mascot: party.mascots[0], size: 240, pose: pose)
+                .position(x: size.width / 2, y: bottom - CGFloat(hop) * 48)
+        }
+    }
+
+    // MARK: 6. Rainbow: leaps across painting a pastel rainbow arc
+
+    private func rainbow(t: Double, size: CGSize) -> some View {
+        let progress = min(1.0, max(0.0, (t - 0.15) / 2.5))
+        let centre = CGPoint(x: size.width / 2, y: size.height * 0.74)
+        let baseRadius = min(size.width * 0.40, size.height * 0.56)
+        let stripeWidth = max(12, baseRadius * 0.085)
+
+        let angle = Double.pi * (1.0 - progress)
+        let mascotX = centre.x + CGFloat(cos(angle)) * baseRadius
+        let mascotY = centre.y - CGFloat(sin(angle)) * baseRadius + 18
+        let pose = livelyPose(t: t, bodyTilt: (0.5 - progress) * 14, energy: 1.15)
+
+        return ZStack {
+            ForEach(Celebration.rainbowColours.indices, id: \.self) { i in
+                let r = baseRadius - CGFloat(i) * (stripeWidth - 1)
+                let arc = Path { p in
+                    p.addArc(
+                        center: centre,
+                        radius: r,
+                        startAngle: .degrees(180),
+                        endAngle: .degrees(360),
+                        clockwise: false
+                    )
+                }
+                arc.trim(from: 0, to: CGFloat(progress))
+                    .stroke(Cartoon.ink, style: StrokeStyle(lineWidth: stripeWidth + 3.5, lineCap: .round))
+                arc.trim(from: 0, to: CGFloat(progress))
+                    .stroke(Celebration.rainbowColours[i], style: StrokeStyle(lineWidth: stripeWidth - 1, lineCap: .round))
+            }
+            sparksUp(t: t - 0.5, from: CGPoint(x: size.width / 2, y: size.height * 0.56), until: 3.6)
+            MascotPuppetView(mascot: party.mascots[0], size: 220, pose: pose)
+                .position(x: mascotX, y: mascotY)
+        }
+    }
+
+    // MARK: 7. Peekaboo: peeks up from bottom, pops high waving, ducks down
+
+    private func peekaboo(t: Double, size: CGSize) -> some View {
+        let centreX = size.width / 2
+        let hiddenY = size.height + 165
+        let peekY = size.height - 65
+        let fullY = size.height * 0.58
+
+        let y: CGFloat
+        let tilt: Double
+        if t < 0.7 {
+            let u = t / 0.7
+            y = hiddenY + (peekY - hiddenY) * CGFloat(sin(u * .pi / 2))
+            tilt = 12
+        } else if t < 1.35 {
+            y = peekY
+            tilt = 12 + sin((t - 0.7) * 10) * 5
+        } else if t < 1.75 {
+            let u = (t - 1.35) / 0.4
+            let pop = sin(u * .pi * 0.65) / sin(.pi * 0.65)
+            y = peekY + (fullY - peekY) * CGFloat(pop)
+            tilt = 12 * (1 - u)
+        } else if t < 3.2 {
+            let hop = abs(sin((t - 1.75) * 6.5))
+            y = fullY - CGFloat(hop) * 44
+            tilt = sin((t - 1.75) * 5) * 7
+        } else {
+            let u = min(1.0, (t - 3.2) / 0.75)
+            y = fullY + (hiddenY - fullY) * CGFloat(u * u)
+            tilt = -12 * u
+        }
+
+        let pose = livelyPose(t: t, bodyTilt: tilt, energy: 1.2)
+        return ZStack {
+            sparksUp(t: t - 1.35, from: CGPoint(x: centreX, y: fullY - 30), until: 3.2)
+            MascotPuppetView(mascot: party.mascots[0], size: 270, pose: pose)
+                .position(x: centreX, y: y)
+        }
+    }
+
+    // MARK: 8. Spin: leaps in, joyful pirouette with fluttering cape, bounces out
+
+    private func spinScene(t: Double, size: CGSize) -> some View {
+        let centre = CGPoint(x: size.width / 2, y: size.height * 0.56)
+        let angle: Double
+        let scale: CGFloat
+        let lift: CGFloat
+        if t < 0.65 {
+            let u = t / 0.65
+            scale = CGFloat(sin(u * .pi * 0.72) / sin(.pi * 0.72))
+            angle = 0
+            lift = CGFloat(sin(u * .pi)) * 40
+        } else if t < 2.25 {
+            let u = (t - 0.65) / 1.6
+            // Smooth ease-in-out double pirouette
+            let eased = 0.5 - 0.5 * cos(u * .pi)
+            angle = eased * 720
+            scale = 1.0 + CGFloat(sin(u * .pi)) * 0.14
+            lift = CGFloat(sin(u * .pi)) * 85
+        } else if t < 3.3 {
+            let hop = abs(sin((t - 2.25) * 6.0))
+            angle = sin((t - 2.25) * 5.0) * 6
+            scale = 1.0
+            lift = CGFloat(hop) * 42
+        } else {
+            let u = min(1.0, (t - 3.3) / 0.55)
+            angle = u * 180
+            scale = CGFloat(1 - u)
+            lift = 0
+        }
+        let pose = livelyPose(t: t, bodyTilt: angle, scaleX: scale, scaleY: scale, energy: 1.25)
+        return ZStack {
+            sparksUp(t: t - 0.5, from: centre, until: 3.1)
+            MascotPuppetView(mascot: party.mascots[0], size: 255, pose: pose)
+                .position(x: centre.x, y: centre.y - lift)
         }
     }
 
