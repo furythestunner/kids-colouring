@@ -72,64 +72,85 @@ struct WelcomeView: View {
     private func content(t: Double, size: CGSize, cy: CGFloat, u: Double) -> some View {
         let w = size.width
         let h = size.height
-        let ringD = min(w, h) * 0.46
-        let band = ringD * 0.12
+        let ringD: CGFloat = min(w, h) * 0.46
+        let band: CGFloat = ringD * 0.12
         let draw = ease((t - 0.1) / 1.2)
         let ringIn = easeOutBack((t - 0.45) / 0.8)
         let textIn = easeOutBack((t - 1.05) / 0.5)
         let textOut = 1 - min(1, u * 4)
-        let wobble = 1 + 0.018 * sin(t * 3.2)
-        let mascot = min(w * 0.3, h * 0.38)
+        let mascot: CGFloat = min(w * 0.3, h * 0.38)
+        let rainbowCentre = CGPoint(x: w / 2, y: cy + ringD * 0.12)
+        let rainbowOuter: CGFloat = min(w * 0.46, rainbowCentre.y - 16)
         return ZStack {
             Cartoon.background
 
-            rainbowArcs(centre: CGPoint(x: w / 2, y: cy + ringD * 0.12), outer: min(w * 0.46, cy + ringD * 0.12 - 16),
-                        progress: draw)
+            rainbowArcs(centre: rainbowCentre, outer: rainbowOuter, progress: draw)
 
             sparkles(t: t, size: size)
 
-            // Paint ring with ink outlines, a slow turn and little paint splashes around it.
-            ZStack {
-                Circle()
-                    .strokeBorder(AngularGradient(colors: rainbow + [rainbow[0]], center: .center), lineWidth: band)
-                Circle().strokeBorder(Cartoon.ink, lineWidth: 4)
-                Circle().inset(by: band).strokeBorder(Cartoon.ink, lineWidth: 4)
-                ForEach(0..<12, id: \.self) { i in
-                    let pop = easeOutBack((t - 0.9 - Double(i) * 0.05) / 0.35)
-                    let a = Double(i) / 12 * 2 * .pi + 0.2
-                    let r = ringD / 2 + band * (i % 2 == 0 ? 0.95 : 1.35)
-                    Circle()
-                        .fill(rainbow[i % rainbow.count])
-                        .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
-                        .frame(width: band * (i % 3 == 0 ? 0.62 : 0.42), height: band * (i % 3 == 0 ? 0.62 : 0.42))
-                        .scaleEffect(CGFloat(pop))
-                        .offset(x: CGFloat(cos(a)) * r, y: CGFloat(sin(a)) * r)
-                }
-            }
-            .frame(width: ringD, height: ringD)
-            .rotationEffect(.degrees((1 - ringIn) * -50 + sin(t * 1.4) * 2))
-            .scaleEffect(CGFloat(ringIn) * CGFloat(wobble))
-            .position(x: w / 2, y: cy)
+            paintRing(t: t, ringD: ringD, band: band, ringIn: ringIn)
+                .position(x: w / 2, y: cy)
 
-            VStack(spacing: 0) {
-                Text("Gyere,")
-                Text("játsszunk!")
-            }
-            .font(Cartoon.fredoka(ringD * 0.15, .bold))
-            .foregroundStyle(Cartoon.ink)
-            .multilineTextAlignment(.center)
-            .scaleEffect(CGFloat(textIn) * (1 + 0.03 * CGFloat(sin(t * 4.0))))
-            .opacity(min(1, max(0, textIn)) * textOut)
-            .position(x: w / 2, y: cy)
+            greetingText(t: t, ringD: ringD, opacity: min(1, max(0, textIn)) * textOut, grow: textIn)
+                .position(x: w / 2, y: cy)
 
             mascotView(.cat, size: mascot, t: t, phase: 0, enter: 0.5)
-                .position(x: w * 0.17, y: h - mascot * 0.45 + 12 + mascotRise(t, enter: 0.5, size: mascot))
+                .position(x: w * 0.17, y: mascotY(size: size, mascot: mascot, t: t, enter: 0.5))
             mascotView(.princess, size: mascot, t: t, phase: 1.3, enter: 0.75)
-                .position(x: w * 0.83, y: h - mascot * 0.45 + 12 + mascotRise(t, enter: 0.75, size: mascot))
+                .position(x: w * 0.83, y: mascotY(size: size, mascot: mascot, t: t, enter: 0.75))
         }
     }
 
     // MARK: Parts
+
+    private func mascotY(size: CGSize, mascot: CGFloat, t: Double, enter: Double) -> CGFloat {
+        let base: CGFloat = size.height - mascot * 0.45 + 12
+        return base + mascotRise(t, enter: enter, size: mascot)
+    }
+
+    /// Paint ring with ink outlines, a slow turn and little paint splashes around it.
+    private func paintRing(t: Double, ringD: CGFloat, band: CGFloat, ringIn: Double) -> some View {
+        let spin: Double = (1 - ringIn) * -50 + sin(t * 1.4) * 2
+        let grow: CGFloat = CGFloat(ringIn) * CGFloat(1 + 0.018 * sin(t * 3.2))
+        return ZStack {
+            Circle()
+                .strokeBorder(AngularGradient(colors: rainbow + [rainbow[0]], center: .center), lineWidth: band)
+            Circle().strokeBorder(Cartoon.ink, lineWidth: 4)
+            Circle().inset(by: band).strokeBorder(Cartoon.ink, lineWidth: 4)
+            ForEach(0..<12, id: \.self) { i in
+                splash(i, t: t, ringD: ringD, band: band)
+            }
+        }
+        .frame(width: ringD, height: ringD)
+        .rotationEffect(.degrees(spin))
+        .scaleEffect(grow)
+    }
+
+    private func splash(_ i: Int, t: Double, ringD: CGFloat, band: CGFloat) -> some View {
+        let pop = CGFloat(easeOutBack((t - 0.9 - Double(i) * 0.05) / 0.35))
+        let a = Double(i) / 12 * 2 * Double.pi + 0.2
+        let r: CGFloat = ringD / 2 + band * (i % 2 == 0 ? 0.95 : 1.35)
+        let d: CGFloat = band * (i % 3 == 0 ? 0.62 : 0.42)
+        return Circle()
+            .fill(rainbow[i % rainbow.count])
+            .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
+            .frame(width: d, height: d)
+            .scaleEffect(pop)
+            .offset(x: CGFloat(cos(a)) * r, y: CGFloat(sin(a)) * r)
+    }
+
+    private func greetingText(t: Double, ringD: CGFloat, opacity: Double, grow: Double) -> some View {
+        let pulse: CGFloat = 1 + 0.03 * CGFloat(sin(t * 4.0))
+        return VStack(spacing: 0) {
+            Text("Gyere,")
+            Text("játsszunk!")
+        }
+        .font(Cartoon.fredoka(ringD * 0.15, .bold))
+        .foregroundStyle(Cartoon.ink)
+        .multilineTextAlignment(.center)
+        .scaleEffect(CGFloat(grow) * pulse)
+        .opacity(opacity)
+    }
 
     private func rainbowArcs(centre: CGPoint, outer: CGFloat, progress: Double) -> some View {
         let stripe = outer * 0.055
