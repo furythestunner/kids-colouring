@@ -1,12 +1,13 @@
 # Színező: kids colouring app for iPad
 
 The shared rules are in `.claude/rules/workflow.md` (synced from github.com/furythestunner/workflows). This file only
-adds this project's rules.
+adds this project's technical rules. Coordination (threads, models, Gemini/agy, merge and release flow, reporting,
+language) is in the project instructions of the "Kids tools" project; do not repeat it here.
 
 ## Who you are talking to
 
-Balázs, a BIM coordinator; not a software developer. The app is for his own child (age 3 to 5): family use only,
-never the App Store, never shared.
+Balázs, a BIM coordinator; not a software developer. The app is for his own child (age 3 to 5). Family use through AltStore. An App Store release is only an idea (frozen
+2026-12-15); if it happens, a purchase may sit only in the parents' menu behind a parental gate.
 
 ## What the app does
 
@@ -20,9 +21,9 @@ pull request that adds or changes a feature updates its line in `PLAN.md`. `INST
   .ipa on every push to `main` that touches the app.
 - Install and updates: AltStore. `.github/workflows/release.yml` runs `tools/publish_release.py` after a green
   `main` build (full screenshot tour included) and publishes to furythestunner/kids-colouring-releases (the AltStore
-  source). Needs the secret `RELEASES_TOKEN` (INSTALL.md). A branch pull request builds and runs one smoke test.
+  source). Needs the secret `RELEASES_TOKEN` (INSTALL.md). A branch pull request builds and runs one smoke test. A build takes about 25 min; do not poll it.
   The full tour runs on `main` only. Do not put the label `screens` on a pull request (4 macOS jobs; with 2 pull
-  requests they queue for up to 27 min, audit 2026-12-15). To see one UI change, run only its tests:
+  requests they queue for a long time, audit 2026-12-15). To see one UI change, run only its tests:
   `gh workflow run build.yml --ref <branch> -f screens=true -f tests=<testName>`.
 - Themes: furythestunner/kids-colouring-themes (private), published by `tools/publish_themes.py`; the app downloads
   them on Wi-Fi. `tools/make_theme.py` cleans downloaded sheets from `inbox/<theme>/`. `publish_themes.py` refuses a
@@ -46,5 +47,7 @@ pull request that adds or changes a feature updates its line in `PLAN.md`. `INST
 
 ## Ask before
 
-Publishing a release or a theme pack (the iPad picks it up by itself), and any change in the releases or themes
-repos.
+Changes in the releases or themes repos by hand. Releases publish by themselves after a green `main` build, and
+theme packs publish once the flood-fill check shows no LEAK (Balázs, 2026-12-15); do not publish by hand.
+The `kids-colouring` repo is public on purpose (Balázs, 2026-12-14): never commit copyrighted sheets, tokens or theme
+content to it. The themes repo stays private.
