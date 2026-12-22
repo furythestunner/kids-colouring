@@ -24,7 +24,7 @@ struct MirrorMenuView: View {
                 }
             }
             .padding(.horizontal, 40)
-            .padding(.top, 100)
+            .padding(.top, 116) // clear of the Back button and its edge
             .padding(.bottom, 40)
         }
         .background(AppBackground())

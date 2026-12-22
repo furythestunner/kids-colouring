@@ -44,9 +44,11 @@ struct GalleryView: View {
 
             if store.artworks.isEmpty {
                 Spacer()
-                Image(systemName: "photo.on.rectangle.angled")
-                    .font(.system(size: 120, weight: .bold))
-                    .foregroundStyle(Cartoon.ink.opacity(0.25))
+                Image("menu_gallery")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 320)
+                    .opacity(0.6)
                 Spacer()
             } else {
                 ScrollView {
@@ -56,6 +58,7 @@ struct GalleryView: View {
                                 ThumbView(url: store.thumbURL(art.id), version: art.updated)
                                     .aspectRatio(4 / 3, contentMode: .fit)
                                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
                                     .opacity(selecting && !selected.contains(art.id) ? 0.75 : 1)
                             }
                             .buttonStyle(.tile)
@@ -104,7 +107,7 @@ struct GalleryView: View {
 
     private func deleteButton(glyph: String, fill: Color, id: String, label: String, action: @escaping () -> Void) -> some View {
         Button { if id != "delete-yes" { Sound.tap.play() }; action() } label: {
-            Image(glyph).resizable().frame(width: 40, height: 40).frame(width: 96, height: 96)
+            Image(glyph).resizable().frame(width: 64, height: 64).frame(width: 96, height: 96)
         }
         .buttonStyle(CartoonButtonStyle(fill: fill, radius: 26, edge: 8))
         .accessibilityLabel(label)
@@ -130,7 +133,7 @@ struct PillButton: View {
     var body: some View {
         Button { Sound.tap.play(); action() } label: {
             HStack(spacing: 8) {
-                Image(systemName: symbol)
+                IconGlyph(symbol: symbol, size: 36)
                 Text(text)
             }
             .font(.fredoka(20, .bold))

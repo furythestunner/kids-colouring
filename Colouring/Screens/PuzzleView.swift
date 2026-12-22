@@ -32,9 +32,7 @@ struct PuzzlePickerView: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 24) {
                     Button { Sound.tap.play(); surprise() } label: {
-                        Image(systemName: "dice.fill")
-                            .font(.system(size: 84, weight: .bold))
-                            .foregroundStyle(Cartoon.ink)
+                        IconGlyph(symbol: "dice.fill", size: 110)
                             .frame(maxWidth: .infinity)
                             .aspectRatio(4 / 3, contentMode: .fit)
                     }
@@ -45,9 +43,7 @@ struct PuzzlePickerView: View {
                     ForEach(Array(store.artworks.prefix(8))) { art in
                         tile(store.thumbURL(art.id), version: art.updated, source: .artwork(art.id))
                             .overlay(alignment: .topTrailing) {
-                                Image(systemName: "paintbrush.pointed.fill")
-                                    .font(.system(size: 20, weight: .bold))
-                                    .foregroundStyle(Cartoon.ink)
+                                IconGlyph(symbol: "paintbrush.pointed.fill", size: 32)
                                     .frame(width: 42, height: 42)
                                     .background(Circle().fill(Cartoon.done))
                                     .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))

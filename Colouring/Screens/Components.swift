@@ -16,7 +16,7 @@ struct PressableStyle: ButtonStyle {
     }
 }
 
-/// A square cartoon button with a system symbol (back, close, next, ...). The fill passed by the callers is
+/// A square cartoon button with a drawn icon, named by its system symbol (back, close, next, ...). The fill passed by the callers is
 /// mapped to the pastel of the same meaning.
 struct RoundIconButton: View {
     let symbol: String
@@ -40,9 +40,7 @@ struct RoundIconButton: View {
     var body: some View {
         let side = max(size, 60)
         Button(action: { Sound.tap.play(); action() }) {
-            Image(systemName: symbol)
-                .font(.system(size: side * 0.4, weight: .heavy))
-                .foregroundStyle(Cartoon.ink)
+            IconGlyph(symbol: symbol, size: side * 0.7)
                 .frame(width: side, height: side)
         }
         .buttonStyle(CartoonButtonStyle(fill: pastel, radius: side * 0.33))

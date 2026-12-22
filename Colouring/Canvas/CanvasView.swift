@@ -187,7 +187,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         container.bounds = bounds
         container.masksToBounds = true
         container.cornerRadius = 30
-        let ink = UIColor(hex: 0x2A2438).cgColor
+        let ink = UIColor(hex: Cartoon.inkHex).cgColor
         edgeLayer.backgroundColor = ink
         borderLayer.borderColor = ink
         borderLayer.borderWidth = 3

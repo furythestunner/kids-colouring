@@ -65,7 +65,7 @@ struct ThemeFoldersView: View {
                 }
             }
             .padding(.horizontal, 40)
-            .padding(.top, 100)
+            .padding(.top, 116) // clear of the Back button and its edge
             .padding(.bottom, 40)
         }
         .background(AppBackground())
@@ -139,7 +139,7 @@ struct ModeFoldersView: View {
                 folder(.characters, title: "Mesehősök", tint: Color(red: 0.82, green: 0.72, blue: 1.0))
             }
             .padding(.horizontal, 40)
-            .padding(.top, 100)
+            .padding(.top, 116) // clear of the Back button and its edge
             .padding(.bottom, 40)
         }
         .background(AppBackground())

@@ -26,7 +26,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   tap fill, colour by number, assisted colouring (paint stays in the area first touched), trace the picture
   (the lines show faint grey with darker dots; the child goes over them, the rainbow pen first), free colouring.
   Very tiny areas (under about 32 x 32 px, like the gaps in a jewel) join their neighbours, so a finger can colour them.
-- Game cards (home screen, was the in-sheet picker): each game is a card with a small example picture (the same star, coloured the way that game works) and its name. The grid wraps by screen width.
+- Game cards (home screen, was the in-sheet picker): each game is a card with a small example picture (`menu_*`, in the tool icon style) and its name. The grid wraps by screen width.
 - Colour by number: numbered colours replace the colour button. With a colour map (theme.json "colours"), numbers
   follow the character's real colours (up to 8), every tappable area has a number (smaller badges for small
   areas), very tiny areas fill by themselves at the end, a big area the map does not name (not the paper) takes the colour of the nearest named point, and a number whose areas are all done leaves the column.
@@ -41,7 +41,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   in two columns; the stamp brush and the stickers share a row, the bucket and the eraser are last. The look is
   "Rajzfilm A, pasztell lapok" (Claude Design spec): Fredoka font (bundled, works offline), flat pastel buttons (tools on plain white) with a 3 px dark
   outline and a solid edge, pressed buttons sink, the chosen tool is a yellow sheet that tilts and jumps up. Tool icons are flat drawn
-  pictures (`Assets.xcassets`, `tool_*` and `fn_*`; all tool icons and undo are the face-free mascot-style set; app icon: both mascots with a palette and a brush), the colour panel has 12 colours (6 x 2). Landscape: tools (2 columns), colour and line size on the left, the
+  pictures (`Assets.xcassets`, `tool_*`, `fn_*` and `menu_*`: one face-free mascot-style set with a warm brown outline, 2026-12-22; buttons are named by symbol and `IconGlyph` picks the drawn icon; `tools/draw_icons.py` draws the `fn_*` icons and some menu pictures; app icon: both mascots with a palette and a brush), the colour panel has 12 colours (6 x 2). Landscape: tools (2 columns), colour and line size on the left, the
   sheet in the middle, function buttons (back, sound, clear, done, mirror, undo) on the right. Style code: `CartoonStyle.swift`.
   On a portrait iPad (first version, being finished): function buttons on top, the sheet, tools 6 x 2, colour, line size and undo at the bottom. Only Kitöltés (tap fill) has the pattern tool (Mozaik) (stripes, dots,
   checks, zigzag; tap it again for the next pattern). Mirror button: every stroke also draws on the other half. On blank paper the
