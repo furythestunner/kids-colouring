@@ -1,17 +1,24 @@
-# Handoff (2026-12-14 18:45 CEST)
+# Handoff (2026-12-22 04:20 CET)
 
 Read by /session-start. Open work: the GitHub issues. Decisions and rulings: `questions.md`. Rewritten at each /handoff.
+This version covers the night thread "Propose 10 games and build 3". The sheets, menu design and mascot style threads
+report in the project chat.
 
 ## Next (Claude's own work, nothing for the user; in order)
-1. [kids-colouring] #44 AI line art for simple themes (In progress in another session): check its state there first.
-2. [kids-colouring] #54 hair colouring by segment (braids): Backlog, waits for Balázs's go-ahead.
+1. [kids-colouring] #160 "Screen tests fail on main": opened for commit f5169425, later runs were green. Look at the
+   next nightly full tour, then propose to close it.
+2. [kids-colouring] After Balázs's test: how fast the pictures get their colours in Kirakó and Memória on the iPad
+   (6th gen). In the test simulator it takes several seconds; not measured on the iPad.
+3. Seven game ideas are not built: Árnyékkereső, Mi jön ezután?, Színkeverő, Buborékpukkasztó, Válogató, Mi tűnt el?,
+   Öltöztető. They wait for Balázs's pick.
 
 ## Waiting for the user (the user's steps)
-- 🟡 Update and test 0.8.1 (167) (added 2026-12-14, about 5 min): on the iPad, AltStore > My Apps > pull down >
-  Update Színező. Then test: the tool pouch (tap a few tools, pick a new colour: the tools change colour and the
-  chosen one stands out); the mirror drawing folder with X2, X4, X6 cards; the game picker shows a picture
-  card per game; no sticker book in Feladatok; crayon and stamp brush in a big area of the Elsa sheet (no lag);
-  Moana colour by number (done and unnumbered areas take no paint); the gear asks a sum; back button top right.
+- 🟡 Update and test 0.8.1 (429) (added 2026-12-22, about 10 min): on the iPad, AltStore > My Apps > Update next to
+  Színező. Then, at the end of Feladatok: Kirakó (dice, drag pieces, 4 to 12 pieces, an own drawing), Memória (a wrong
+  pair turns back, a right pair stays), Labirintus (lead the cat; it never crosses a wall). Then draw with the other
+  hand resting on the buttons at the side: the line does not stop.
 
 ## Unfinished
-None. No open pull requests; 0.8.1 (167) holds `main` up to #64.
+None from this thread. PR 162 (bug fixes), 163 (Kirakó), 165 (Memória), 166 (Labirintus) are merged and in 0.8.1 (429).
+Known and left as is: if a theme sync ends while the folder list of the part game is open, a folder may show as busy
+until the screen is opened again (PR 162).
