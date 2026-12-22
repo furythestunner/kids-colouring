@@ -157,7 +157,7 @@ struct MemoryView: View {
         cards = (Array(picked.indices) + Array(picked.indices)).shuffled()
         hintTick += 1
         for (i, item) in picked.enumerated() {
-            let image = await ColouredSheet.picture(theme: item.theme, sheet: item.sheet, maxSide: 640)
+            let image = await ColouredSheet.small(theme: item.theme, sheet: item.sheet)
             guard !Task.isCancelled else { return }
             coloured[i] = image
         }

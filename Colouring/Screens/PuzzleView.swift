@@ -1,18 +1,17 @@
 import SwiftUI
 import UIKit
 
-/// The picture of a puzzle: one of the child's own drawings, or a sheet in its real colours.
-enum PuzzleSource: Hashable {
-    case artwork(UUID)
-    case sheet(themeID: String, sheetID: String)
+/// The picture of a puzzle: a sheet in its real colours.
+struct PuzzleSource: Hashable {
+    let themeID: String
+    let sheetID: String
 }
 
-/// "Kirakó", first screen: pick the picture. The dice (a surprise), the child's own newest drawings (with a small
-/// brush), then sheets in random order, new ones at every visit.
+/// "Kirakó", first screen: pick the picture. The dice (a surprise), then every sheet that has a colour map, shown in
+/// its real colours: the characters first, then the simple pictures, theme by theme, always in the same order.
 struct PuzzlePickerView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
-    @EnvironmentObject private var store: ArtworkStore
     @State private var sheets: [(theme: Theme, sheet: SheetInfo)] = []
 
     private let columns = [GridItem(.adaptive(minimum: 210), spacing: 24)]
@@ -41,20 +40,10 @@ struct PuzzlePickerView: View {
                     .accessibilityLabel("Meglepetés")
                     .accessibilityIdentifier("puzzle-surprise")
 
-                    ForEach(Array(store.artworks.prefix(8))) { art in
-                        tile(store.thumbURL(art.id), version: art.updated, source: .artwork(art.id))
-                            .overlay(alignment: .topTrailing) {
-                                IconGlyph(symbol: "paintbrush.pointed.fill", size: 32)
-                                    .frame(width: 42, height: 42)
-                                    .background(Circle().fill(Cartoon.done))
-                                    .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
-                                    .offset(x: 6, y: -6)
-                                    .allowsHitTesting(false)
-                            }
-                    }
                     ForEach(Array(sheets.enumerated()), id: \.offset) { index, item in
-                        tile(item.theme.url(for: item.sheet.thumb), version: nil,
-                             source: .sheet(themeID: item.theme.id, sheetID: item.sheet.id))
+                        PuzzleTile(theme: item.theme, sheet: item.sheet) {
+                            router.go(.puzzle(PuzzleSource(themeID: item.theme.id, sheetID: item.sheet.id)))
+                        }
                             .accessibilityIdentifier("puzzle-sheet-\(index)")
                     }
                 }
@@ -64,20 +53,42 @@ struct PuzzlePickerView: View {
         }
         .background(AppBackground())
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { if sheets.isEmpty { sheets = ColouredSheet.randomSheets(23, library: library) } }
-    }
-
-    private func tile(_ url: URL, version: Date?, source: PuzzleSource) -> some View {
-        Button { Sound.tap.play(); router.go(.puzzle(source)) } label: {
-            ThumbView(url: url, version: version)
-                .aspectRatio(4 / 3, contentMode: .fit)
-                .tilePicture()
-        }
-        .buttonStyle(.tile)
+        .onAppear { if sheets.isEmpty { sheets = ColouredSheet.allSheets(library: library) } }
     }
 
     private func surprise() {
         if let source = PuzzleBoardView.randomSource(library: library, not: nil) { router.go(.puzzle(source)) }
+    }
+}
+
+/// One picture in the picker. The first time a sheet needs a moment to get its colours; until then its lines show.
+private struct PuzzleTile: View {
+    let theme: Theme
+    let sheet: SheetInfo
+    let action: () -> Void
+    @State private var picture: UIImage?
+
+    var body: some View {
+        Button { Sound.tap.play(); action() } label: {
+            Color(rgb: ColouredSheet.paper(for: sheet.id))
+                .overlay {
+                    if let picture {
+                        Image(uiImage: picture).resizable().scaledToFit()
+                    } else {
+                        ThumbView(url: theme.url(for: sheet.thumb))
+                    }
+                }
+                .aspectRatio(4 / 3, contentMode: .fit)
+                .tilePicture()
+        }
+        .buttonStyle(.tile)
+        .accessibilityValue(picture == nil ? "lines" : "coloured")
+        .task(id: sheet) {
+            picture = nil
+            let small = await ColouredSheet.small(theme: theme, sheet: sheet)
+            guard !Task.isCancelled else { return }
+            picture = small
+        }
     }
 }
 
@@ -88,7 +99,6 @@ struct PuzzleBoardView: View {
     let source: PuzzleSource
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
-    @EnvironmentObject private var store: ArtworkStore
     @AppStorage("puzzle.level") private var level = 0
 
     /// What is on the board. A new value cuts a new puzzle.
@@ -302,7 +312,7 @@ struct PuzzleBoardView: View {
 
     static func randomSource(library: ThemeLibrary, not last: PuzzleSource?) -> PuzzleSource? {
         ColouredSheet.randomSheets(4, library: library)
-            .map { PuzzleSource.sheet(themeID: $0.theme.id, sheetID: $0.sheet.id) }
+            .map { PuzzleSource(themeID: $0.theme.id, sheetID: $0.sheet.id) }
             .first { $0 != last }
     }
 
@@ -336,25 +346,8 @@ struct PuzzleBoardView: View {
     }
 
     private func load(_ source: PuzzleSource) async -> UIImage? {
-        switch source {
-        case .sheet(let themeID, let sheetID):
-            guard let theme = library.theme(id: themeID), let sheet = theme.sheet(id: sheetID) else { return nil }
-            return await ColouredSheet.picture(theme: theme, sheet: sheet, maxSide: 1400)
-        case .artwork(let id):
-            guard let meta = store.meta(id) else { return nil }
-            var lineURL: URL?
-            if meta.themeID != BlankPaper.themeID {
-                guard let theme = library.theme(id: meta.themeID), let sheet = theme.sheet(id: meta.sheetID) else { return nil }
-                lineURL = theme.url(for: sheet.image)
-            }
-            let paintURL = store.paintURL(id)
-            return await Task.detached(priority: .userInitiated) { () -> UIImage? in
-                let line = lineURL.map { UIImage(contentsOfFile: $0.path)?.cgImage } ?? BlankPaper.lineArt
-                guard let line else { return nil }
-                return Composer.composite(paint: UIImage(contentsOfFile: paintURL.path)?.cgImage, lineArt: line,
-                                          stickers: meta.stickers, maxSide: 1400, paper: meta.paper)
-            }.value
-        }
+        guard let theme = library.theme(id: source.themeID), let sheet = theme.sheet(id: source.sheetID) else { return nil }
+        return await ColouredSheet.picture(theme: theme, sheet: sheet, maxSide: 1400)
     }
 
     private func drop(_ i: Int, at p: CGPoint, home: CGPoint, reach: CGFloat) {

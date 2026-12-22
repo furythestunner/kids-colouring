@@ -441,6 +441,10 @@ final class ScreenshotTests: XCTestCase {
         scrollTo(card, in: app)
         card.tap()
         XCTAssertTrue(app.buttons["puzzle-sheet-0"].waitForExistence(timeout: 5), "no pictures to pick")
+        // The tiles show the sheets in their real colours, not only the lines.
+        // They are painted one by one, in no fixed order, and a debug build needs seconds for each: wait for the first.
+        let coloured = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'puzzle-sheet-' AND value == 'coloured'"))
+        XCTAssertTrue(coloured.firstMatch.waitForExistence(timeout: 60), "no tile got its colours")
         shot("94-puzzle-pick")
         app.buttons["puzzle-surprise"].tap()
         let level = app.buttons["puzzle-level-0"]

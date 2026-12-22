@@ -11,23 +11,65 @@ enum ColouredSheet {
         papers[sheetID.unicodeScalars.reduce(0) { $0 + Int($1.value) } % papers.count]
     }
 
+    /// Longest side of the kept small pictures, in pixels.
+    private static let smallSide: CGFloat = 640
+
+    /// The small picture for tiles and memory cards. Painted once, then kept in the Caches folder (iPadOS may
+    /// empty it; the picture is then painted again). One sheet at a time: painting needs much memory.
+    /// nil: the file cannot be read, or the task was cancelled (the tile scrolled away).
+    static func small(theme: Theme, sheet: SheetInfo) async -> UIImage? {
+        await SmallPictures.shared.picture(theme: theme, sheet: sheet)
+    }
+
+    private actor SmallPictures {
+        static let shared = SmallPictures()
+
+        func picture(theme: Theme, sheet: SheetInfo) -> UIImage? {
+            guard !Task.isCancelled else { return nil }
+            let file = Self.file(theme: theme, sheet: sheet)
+            if let kept = UIImage(contentsOfFile: file.path)?.preparingForDisplay() { return kept }
+            // The temporary buffers go before the next sheet starts.
+            return autoreleasepool {
+                guard let image = ColouredSheet.paint(theme: theme, sheet: sheet, maxSide: smallSide) else { return nil }
+                try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? image.jpegData(compressionQuality: 0.85)?.write(to: file, options: .atomic)
+                return image
+            }
+        }
+
+        /// The name changes with the sheet's picture, its barrier and its colours, so an updated theme gets new pictures.
+        private static func file(theme: Theme, sheet: SheetInfo) -> URL {
+            func size(_ name: String?) -> Int {
+                guard let name else { return 0 }
+                let values = try? theme.url(for: name).resourceValues(forKeys: [.fileSizeKey])
+                return values?.fileSize ?? 0
+            }
+            var text = "\(theme.id)|\(sheet.id)|\(size(sheet.image))|\(size(sheet.barrier))"
+            for c in sheet.colours ?? [] { text += "|\(c.hex)\(c.at)" }
+            var hash: UInt64 = 0xcbf2_9ce4_8422_2325 // FNV-1a: the same in every run, unlike Hasher
+            for byte in text.utf8 { hash = (hash ^ UInt64(byte)) &* 0x100_0000_01b3 }
+            return URL.cachesDirectory.appendingPathComponent("ColouredSheets", isDirectory: true)
+                .appendingPathComponent(String(hash, radix: 16) + ".jpg")
+        }
+    }
+
     /// Slow (it finds the sheet's areas): runs off the main thread. `maxSide`: longest side of the result in pixels.
     /// A sheet without a colour map comes back as its lines on the pale paper. nil: the file cannot be read.
     static func picture(theme: Theme, sheet: SheetInfo, maxSide: CGFloat) async -> UIImage? {
-        let url = theme.url(for: sheet.image)
-        let barrierURL = sheet.barrier.map { theme.url(for: $0) }
+        await Task.detached(priority: .userInitiated) { paint(theme: theme, sheet: sheet, maxSide: maxSide) }.value
+    }
+
+    private static func paint(theme: Theme, sheet: SheetInfo, maxSide: CGFloat) -> UIImage? {
+        guard let line = UIImage(contentsOfFile: theme.url(for: sheet.image).path)?.cgImage else { return nil }
         let colours = sheet.colours ?? []
         let paper = paper(for: sheet.id)
-        return await Task.detached(priority: .userInitiated) { () -> UIImage? in
-            guard let line = UIImage(contentsOfFile: url.path)?.cgImage else { return nil }
-            var painted: CGImage?
-            if !colours.isEmpty {
-                let barrier = barrierURL.flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
-                painted = RegionMap.build(lineArt: line, barrier: barrier, sameColour: colours)?
-                    .colouredPicture(lineArt: line, colours: colours, paper: paper)
-            }
-            return shrink(painted ?? line, maxSide: maxSide, paper: paper)
-        }.value
+        var painted: CGImage?
+        if !colours.isEmpty {
+            let barrier = sheet.barrier.flatMap { UIImage(contentsOfFile: theme.url(for: $0).path)?.cgImage }
+            painted = RegionMap.build(lineArt: line, barrier: barrier, sameColour: colours)?
+                .colouredPicture(lineArt: line, colours: colours, paper: paper)
+        }
+        return shrink(painted ?? line, maxSide: maxSide, paper: paper)
     }
 
     private static func shrink(_ image: CGImage, maxSide: CGFloat, paper: UInt32) -> UIImage {
@@ -41,6 +83,15 @@ enum ColouredSheet {
             UIColor(hex: paper).setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
             UIImage(cgImage: image).draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+
+    /// Every sheet with a colour map: characters first, then the simple pictures, theme by theme.
+    static func allSheets(library: ThemeLibrary) -> [(theme: Theme, sheet: SheetInfo)] {
+        [ThemeGroup.characters, .basic].flatMap { group in
+            library.themes.filter { $0.group == group }.flatMap { theme in
+                theme.sheets.filter { $0.colours?.isEmpty == false }.map { (theme: theme, sheet: $0) }
+            }
         }
     }
 
