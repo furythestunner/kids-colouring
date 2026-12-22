@@ -19,6 +19,8 @@ struct MemoryView: View {
     }
 
     @State private var round = 0
+    /// Counts the deals; changes together with the cards.
+    @State private var dealt = 0
     /// The picture number of each card.
     @State private var cards: [Int] = []
     @State private var pictures: [(theme: Theme, sheet: SheetInfo)] = []
@@ -101,7 +103,7 @@ struct MemoryView: View {
             }
         }
         .frame(width: size.width, height: size.height)
-        .id(round * 10 + level) // new cards come face down, without turning
+        .id(dealt) // new cards come face down, without turning
     }
 
     private func card(_ i: Int, _ side: CGFloat) -> some View {
@@ -146,6 +148,7 @@ struct MemoryView: View {
             if themes.insert(item.theme.id).inserted { first.append(item) } else { rest.append(item) }
         }
         let picked = Array((first + rest).prefix(pairs))
+        dealt += 1
         open = []
         done = []
         party = nil
