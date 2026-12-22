@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the function button icons (fn_*) and eleven of the menu pictures (menu_*) as SVG, in the mascot-style look.
+"""Draws the function button icons (fn_*) and twelve of the menu pictures (menu_*) as SVG, in the mascot-style look.
 
 Usage: python3 tools/draw_icons.py <out folder>. One SVG per icon; {W} and {H} are already filled in (144 x 144 for
 fn_*, 570 x 427 for menu_*: the @3x size). Render them in a browser with a transparent background and the bundled
@@ -85,6 +85,7 @@ menu={
 'puzzle':piece('pink','translate(58 104) scale(1.1)')+piece('blue','translate(106.4 104) scale(1.1)')+piece('yel','translate(122 44) rotate(12) scale(1.0)')+spark(48,30,10)+spark(166,72,8,'blue'),
 'memory':card(95,58,56,76,'pur',0,star(0,-14,14,'yel',3))+card(56,82,58,80,'white',-9,berry(1.05))+card(134,82,58,80,'white',9,berry(1.05))+spark(28,24,10)+spark(164,24,8,'blue'),
 'maze':r(24,12,142,118,20,'grn',4)+l('M50 130V104H78V76H50V40H112V68H140V104H112',19)+l('M50 130V104H78V76H50V40H112V68H140V104H112',13,'#FFF6DF')+l('M50 122V104H78V76H50V40H112V68H140V104H126',3.4,'#F0A05A','stroke-dasharray="1 8"')+p('M93 113L88 88L100 97L109 82L118 97L130 88L125 113Z','yel',3.6)+f'<circle cx="109" cy="104" r="3.4" fill="#F58B88"/>'+spark(148,34,8),
+'next':l('M8 34Q95 62 182 34',5)+''.join(l(f'M{x} {y}V{y+16}',3.4)+(p(f'M{x} {y+14}C{x+20} {y+14} {x+27} {y+26} {x+27} {y+40}S{x+20} {y+66} {x} {y+66}S{x-27} {y+54} {x-27} {y+40}S{x-20} {y+14} {x} {y+14}Z',f,4)+l(f'M{x-10} {y+17}Q{x-20} {y+40} {x-10} {y+63}M{x+10} {y+17}Q{x+20} {y+40} {x+10} {y+63}',2.4,INK,'opacity=".35"')+r(x-9,y+9,18,8,3,'cream',3.4)+r(x-8,y+62,16,8,3,'cream',3.4)) for x,y,f in((34,41,'red'),(95,48,'blue')))+l('M156 42V56',3.4)+f'<path d="M156 55C176 55 183 67 183 81S176 107 156 107S129 95 129 81S136 55 156 55Z" fill="#fff" fill-opacity=".55" stroke="{INK}" stroke-width="4" stroke-dasharray="8 7" stroke-linecap="round"/>'+spark(66,20,8)+spark(126,124,9,'yel'),
 }
 # paper fan: draw properly
 menu['paper']=''.join(g(card(0,-52,58,80,f),f'translate(92 128) rotate({a})') for f,a in(('blue',-36),('pink',-13),('yel',10),('white',33)))+pencil('red','translate(136 88) rotate(38) scale(1.02)')+spark(24,24,10)+spark(172,30,7,'blue')
