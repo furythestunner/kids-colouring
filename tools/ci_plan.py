@@ -10,9 +10,9 @@ import re
 import sys
 
 FULL = [
-    {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites"},
-    {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu"},
-    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testPixel,testPaperAndScratch,testMirrorMenu"},
+    {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites,testDots"},
+    {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},
+    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testDots,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},
 ]
 
 # file pattern -> tests. Order does not matter.
