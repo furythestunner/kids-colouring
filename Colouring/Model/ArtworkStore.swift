@@ -62,19 +62,25 @@ final class ArtworkStore: ObservableObject {
         artworks = metas.sorted { $0.updated > $1.updated }
     }
 
-    /// Kész rajzok: the pictures that got the green "done", and every picture from before the mark existed
-    /// (Balázs, 2026-12-22), newest first.
+    /// Version 476 (2026-12-22 19:00 UTC) brought the mark. Every picture made before it stays in Kész rajzok, also when
+    /// she paints on it again (Balázs, 2026-12-22).
+    private static let markStart = Date(timeIntervalSince1970: 1_797_966_000)
+
+    /// Kész rajzok: the pictures that got the green "done", and every picture from before the mark, newest first.
     var doneArtworks: [ArtworkMeta] {
         let stickers = Set(StickerBook.items)
-        return artworks.filter { $0.finished != false || stickers.contains(ArtworkMeta.doneSticker($0.id)) }
+        return artworks.filter { $0.finished != false || $0.created < Self.markStart || stickers.contains(ArtworkMeta.doneSticker($0.id)) }
     }
 
     /// The "Folytasd" card: the newest picture she still works on (and whose sheet is still on the iPad).
     func continued(in library: ThemeLibrary) -> ArtworkMeta? {
-        artworks.first { art in
-            art.unfinished && (BlankPaper.paper(themeID: art.themeID, sheetID: art.sheetID) != nil
-                               || library.theme(id: art.themeID)?.sheet(id: art.sheetID) != nil)
-        }
+        artworks.first { $0.unfinished && Self.hasSheet($0, in: library) }
+    }
+
+    /// Without its sheet (the theme is off the iPad) a picture cannot be opened.
+    static func hasSheet(_ art: ArtworkMeta, in library: ThemeLibrary) -> Bool {
+        BlankPaper.paper(themeID: art.themeID, sheetID: art.sheetID) != nil
+            || library.theme(id: art.themeID)?.sheet(id: art.sheetID) != nil
     }
 
     /// The bin: every other unfinished picture. One that was finished once is never here.
@@ -106,9 +112,10 @@ final class ArtworkStore: ObservableObject {
     }
 
     /// Notes what came into the bin, and deletes what was in it for 7 days (Balázs, 2026-12-22).
-    /// Called on the home screen only, so an open picture is never touched.
+    /// Called on the home screen only, so an open picture is never touched. A picture without its sheet has no clock:
+    /// nobody can take it out, so it waits until the theme is back or the parent deletes it.
     func emptyBin(library: ThemeLibrary) {
-        let binned = binned(in: library), old = Self.binEntered
+        let binned = binned(in: library).filter { Self.hasSheet($0, in: library) }, old = Self.binEntered
         var entered: [String: Date] = [:]
         for art in binned { entered[art.id.uuidString] = old[art.id.uuidString] ?? Date() }
         if entered != old { Self.binEntered = entered }

@@ -78,7 +78,7 @@ struct GalleryView: View {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 24) {
                         ForEach(Array(pictures.enumerated()), id: \.element.id) { index, art in
-                            Button { Sound.tap.play(); tapped(art.id) } label: {
+                            Button { Sound.tap.play(); tapped(art) } label: {
                                 ThumbView(url: store.thumbURL(art.id), version: art.updated)
                                     .aspectRatio(4 / 3, contentMode: .fit)
                                     .tilePicture()
@@ -92,7 +92,7 @@ struct GalleryView: View {
                                     .opacity(picks.selecting && picks.selected.contains(art.id) ? 1 : 0)
                             )
                             .overlay(alignment: .bottomTrailing) {
-                                if picks.bin { daysLeft(ArtworkStore.binDaysLeft(art.id)) }
+                                if picks.bin, ArtworkStore.hasSheet(art, in: library) { daysLeft(ArtworkStore.binDaysLeft(art.id)) }
                             }
                             .accessibilityIdentifier(picks.bin ? "bin-\(index)" : "art-\(index)")
                         }
@@ -127,9 +127,14 @@ struct GalleryView: View {
             .allowsHitTesting(false)
     }
 
-    private func tapped(_ id: UUID) {
+    private func tapped(_ art: ArtworkMeta) {
+        let id = art.id
         guard picks.selecting else {
-            if picks.bin { takeFromBin(id) } else { router.go(.colouring(.existing(id))) }
+            if !picks.bin {
+                router.go(.colouring(.existing(id)))
+            } else if ArtworkStore.hasSheet(art, in: library) {
+                takeFromBin(id)
+            }
             return
         }
         if picks.selected.contains(id) { picks.selected.remove(id) } else { picks.selected.insert(id) }

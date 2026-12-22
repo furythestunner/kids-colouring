@@ -82,7 +82,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   picture without the green "done" (`ArtworkMeta.finished`; for older pictures the sticker of the green "done" tells); no such picture, no card.
   Kész rajzok shows the pictures that got the green "done", and all from before version 476 (Balázs, 2026-12-22; `doneArtworks`); the small bin button there opens the
   other unfinished ones; a tap takes one out (it is on "Folytasd" again), and each is deleted after 7 days in the bin
-  (`emptyBin`). The picture on "Folytasd" is never deleted by itself. A half-done Számos színező picture
+  (`emptyBin`). The picture on "Folytasd", one from before 476, and one whose theme is off the iPad are never deleted by themselves. A half-done Számos színező picture
   goes on with its numbers (`startNumbers`). Szülői
   beállítások > Elrendezés > "Főmenü kártyái" has a switch per card (`HiddenCards`, nothing is deleted, the last card of a tab stays). The cards are listed in
   `MenuCards.swift`. Each card has a small title. A game card opens "Egyszerű rajzok"
