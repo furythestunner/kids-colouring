@@ -89,6 +89,8 @@ struct RootView: View {
                         PuzzleBoardView(source: source)
                     case .memory:
                         MemoryView()
+                    case .maze:
+                        MazeView()
                     case .scratch:
                         ScratchView()
                     case .letterHunt:

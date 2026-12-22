@@ -513,6 +513,57 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["memory-level-0"].tap()
     }
 
+    /// Maze: the cat does not jump over walls; led along the right way it reaches the princess, and a new maze comes.
+    func testMaze() {
+        app.terminate()
+        app.launchArguments = ["-test.noWelcome", "YES", "-test.mazeWay", "YES"]
+        app.launch()
+        let home = app.buttons["maze-game"]
+        scrollTo(home, in: app)
+        home.tap()
+        let level = app.buttons["maze-level-0"]
+        XCTAssertTrue(level.waitForExistence(timeout: 5), "no level buttons")
+        level.tap()
+        let board = app.descendants(matching: .any)["maze-board"].firstMatch
+        let cat = app.descendants(matching: .any)["maze-cat"].firstMatch
+        let wayText = app.descendants(matching: .any)["maze-way"].firstMatch
+        XCTAssertTrue(board.waitForExistence(timeout: 5), "no maze")
+        pause(0.5)
+        shot("105-maze-start")
+        func cells(_ text: String) -> [[Int]] {
+            text.split(separator: " ").map { $0.split(separator: ",").compactMap { Int($0) } }
+        }
+        let size = (board.value as? String ?? "").split(separator: "x").compactMap { Int($0) }
+        let way = cells(wayText.value as? String ?? "")
+        guard size.count == 2, let goal = way.last, var at = cells(cat.value as? String ?? "").first else {
+            return XCTFail("no way through the maze")
+        }
+        func point(_ c: [Int]) -> XCUICoordinate {
+            board.coordinate(withNormalizedOffset: CGVector(dx: (Double(c[0]) + 0.5) / Double(size[0]),
+                                                            dy: (Double(c[1]) + 0.5) / Double(size[1])))
+        }
+        if way.count > abs(goal[0] - at[0]) + abs(goal[1] - at[1]) {
+            point(goal).tap()
+            pause(0.3)
+            XCTAssertEqual(cat.value as? String, "\(at[0]),\(at[1])", "the cat must not jump over a wall")
+        }
+        for (i, next) in way.enumerated() {
+            point(at).press(forDuration: 0.05, thenDragTo: point(next))
+            if i == way.count / 2 { shot("106-maze-half") }
+            at = next
+        }
+        sleep(1)
+        shot("107-maze-party")
+        let first = way.map { "\($0[0]),\($0[1])" }.joined(separator: " ")
+        expectation(for: NSPredicate(format: "value != %@", first), evaluatedWith: wayText) // a new maze
+        waitForExpectations(timeout: 15)
+        app.buttons["maze-level-3"].tap()
+        pause(0.5)
+        XCTAssertEqual(board.value as? String, "9x6", "the hardest maze is 9 by 6")
+        shot("108-maze-9x6")
+        app.buttons["maze-level-0"].tap()
+    }
+
     func testLearning() {
         shot("50-home-tasks")
         let numbers = app.buttons["learn-numbers"]
