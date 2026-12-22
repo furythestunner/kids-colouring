@@ -81,9 +81,9 @@ final class ArtworkStore: ObservableObject {
             do {
                 let dir = self.folder(meta.id)
                 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-                if let png = UIImage(cgImage: paint).pngData() {
-                    try png.write(to: self.paintURL(meta.id), options: .atomic)
-                }
+                // No picture data: count it as failed, so the next save tries again.
+                guard let png = UIImage(cgImage: paint).pngData() else { throw CocoaError(.fileWriteUnknown) }
+                try png.write(to: self.paintURL(meta.id), options: .atomic)
                 let thumb = Composer.composite(paint: paint, lineArt: lineArt, stickers: meta.stickers, maxSide: 520,
                                                paper: meta.paper)
                 if let jpg = thumb.jpegData(compressionQuality: 0.85) {

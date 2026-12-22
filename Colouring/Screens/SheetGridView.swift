@@ -105,11 +105,11 @@ struct SheetGridView: View {
     /// The part game fits simple sheets only: check them one by one off the main thread (answers are kept).
     private func findPartsSheets() async {
         guard mode == .parts else { return }
-        let cached = Set(allItems.filter { PartsCheck.cached(theme: $0.theme.id, sheet: $0.sheet.id) == true }.map(\.key))
+        let cached = Set(allItems.filter { PartsCheck.cached(theme: $0.theme, sheet: $0.sheet) == true }.map(\.key))
         if !cached.isEmpty { partsOK.formUnion(cached) }
         for item in allItems {
             guard !Task.isCancelled else { return }
-            let ok = await PartsCheck.run(theme: item.theme.id, sheet: item.sheet.id, url: item.theme.url(for: item.sheet.image))
+            let ok = await PartsCheck.run(theme: item.theme, sheet: item.sheet)
             guard !Task.isCancelled else { return }
             if ok { withAnimation { _ = partsOK.insert(item.key) } }
         }
@@ -151,9 +151,17 @@ struct SheetGridView: View {
 
 /// Is a sheet simple enough for the part game? Worked out once per sheet, off the main thread, then kept.
 enum PartsCheck {
-    private static func key(_ theme: String, _ sheet: String) -> String { "parts.simple.v1.\(theme).\(sheet)" }
+    /// The sizes of the files the answer depends on are in the key (theme.json holds the colours), so an
+    /// updated sheet is checked again.
+    private static func key(_ theme: Theme, _ sheet: SheetInfo) -> String {
+        let sizes = [sheet.image, sheet.barrier, "theme.json"].compactMap { $0 }.map { name -> String in
+            let path = theme.url(for: name).path
+            return String((try? FileManager.default.attributesOfItem(atPath: path))?[.size] as? Int ?? 0)
+        }
+        return "parts.simple.v2.\(theme.id).\(sheet.id).\(sizes.joined(separator: "-"))"
+    }
 
-    static func cached(theme: String, sheet: String) -> Bool? {
+    static func cached(theme: Theme, sheet: SheetInfo) -> Bool? {
         UserDefaults.standard.object(forKey: key(theme, sheet)) as? Bool
     }
 
@@ -164,18 +172,23 @@ enum PartsCheck {
             guard !Task.isCancelled else { return }
             for sheet in theme.sheets {
                 guard !Task.isCancelled else { return }
-                if await run(theme: theme.id, sheet: sheet.id, url: theme.url(for: sheet.image)) { break }
+                if await run(theme: theme, sheet: sheet) { break }
             }
             await done()
         }
     }
 
-    static func run(theme: String, sheet: String, url: URL) async -> Bool {
+    static func run(theme: Theme, sheet: SheetInfo) async -> Bool {
         if let known = cached(theme: theme, sheet: sheet) { return known }
-        let path = url.path
+        let path = theme.url(for: sheet.image).path
+        let barrierPath = sheet.barrier.map { theme.url(for: $0).path }
+        let colours = sheet.colours
         let ok = await Task.detached(priority: .userInitiated) { () -> Bool in
             guard let line = UIImage(contentsOfFile: path)?.cgImage,
-                  let map = RegionMap.build(lineArt: line) else { return false }
+                  // The same areas as in the game (barrier and joined hair), or the answer is about another picture.
+                  let map = RegionMap.build(lineArt: line,
+                                            barrier: barrierPath.flatMap { UIImage(contentsOfFile: $0)?.cgImage },
+                                            sameColour: colours) else { return false }
             return map.bodyParts().isSimple
         }.value
         UserDefaults.standard.set(ok, forKey: key(theme, sheet))
