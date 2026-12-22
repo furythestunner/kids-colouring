@@ -6,7 +6,7 @@ Per sheet it finds the areas as the app does (tools/colour_map.py) and reports
   bg      a colour point sits on the paper (the whole background would be painted)
   pocket  a big area on the sheet edge (3% of the sheet or more) has no colour: the app gives it the colour of the nearest
           named point, so paper between hair strands or under a skirt gets hair or dress colour
-  eyes    an area with a pupil carries a colour other than white
+  eyes    an area with a pupil, or with an "eye" point of the map, carries a colour other than white
 Also writes filled.png: every sheet painted the way the app paints it, so a human sees the streaks at once.
 Changes nothing. Exit code 0.
 """
@@ -56,7 +56,7 @@ def main():
     rows, tiles = [], []
     for sh in data["sheets"]:
         art = cm.load_art(folder / sh["image"])
-        r = cm.compute(art, cm.load_barrier(folder, sh))
+        r = cm.compute(art, cm.load_barrier(folder, sh), sh.get("colours"), for_picture=True)
         w, h = r["width"], r["height"]
         named, full = paint_like_app(r, sh.get("colours"))
         bg_pts = 0
@@ -70,6 +70,9 @@ def main():
         pocket_colour = [(i, px) for i, px in pockets if i in full]
         ink = np.array(art.split()[3]) > 128
         eyes = sc.find_eyes(art, r, ink)
+        for c in sh.get("colours") or []:
+            if c.get("eye"):
+                eyes = eyes | {int(r["labels"][int(c["at"][1] * h), int(c["at"][0] * w)])}
         eye_col = [i for i in eyes if named.get(i, "FFFFFF") != "FFFFFF"]
         bad = []
         if bg_pts:

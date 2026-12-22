@@ -13,6 +13,8 @@ final class RegionMap {
     private var labels: [Int32]
     private var minX: [Int32] = [], minY: [Int32] = [], maxX: [Int32] = [], maxY: [Int32] = []
     private(set) var pixelCount: [Int32] = []
+    /// Pixels of each area before it grew into the lines.
+    private var openCount: [Int] = []
     private var cached: (label: Int32, rect: CGRect, image: CGImage)?
 
     private init(width: Int, height: Int, labels: [Int32]) {
@@ -22,7 +24,7 @@ final class RegionMap {
     }
 
     /// An open area smaller than 1/`tinyShare` of the sheet (about 32 x 32 px on a 2048 x 1536 sheet)
-    /// joins its neighbours: a finger cannot hit it.
+    /// joins its neighbours: a finger cannot hit it. The white of an eye (`MapColour.eye`) never joins.
     static let tinyShare = 3000
 
     /// Touching areas with the same real colour in the sheet's colour map join into one, when each is
@@ -32,8 +34,10 @@ final class RegionMap {
 
     /// Slow (a few hundred ms on the iPad): call off the main thread.
     /// `sameColour`: the sheet's colour map (points as fractions of the sheet); nil or empty joins nothing.
+    /// `forPicture`: the areas are for a finished picture (puzzle, memory, scratch), not for a finger. No
+    /// very small area joins its neighbours then; `colouredPicture` gives each one a single colour.
     static func build(lineArt: CGImage, reach: Int = 8, barrier: CGImage? = nil,
-                      sameColour: [MapColour]? = nil) -> RegionMap? {
+                      sameColour: [MapColour]? = nil, forPicture: Bool = false) -> RegionMap? {
         let w = lineArt.width, h = lineArt.height, n = w * h
         guard w > 2, h > 2 else { return nil }
 
@@ -117,11 +121,17 @@ final class RegionMap {
         // They lose their own number here and join the neighbours that grow into them in step 4.
         // A sheet with no area above the limit keeps all its areas.
         let tinyLimit = n / tinyShare
-        let mergeTiny = openSize.dropFirst().contains { $0 >= tinyLimit }
+        let mergeTiny = !forPicture && openSize.dropFirst().contains { $0 >= tinyLimit }
         var tiny = [Bool](repeating: false, count: n)
         var ownLabel: [Int32] = []
         if mergeTiny {
             ownLabel = labels
+            // Marked as big enough, so the loop below leaves them alone.
+            for entry in sameColour ?? [] where entry.eye == true {
+                guard let (x, y) = mapPixel(for: entry, width: w, height: h) else { continue }
+                let l = Int(labels[y * w + x])
+                if l != 0 { openSize[l] = max(openSize[l], tinyLimit) }
+            }
             labels.withUnsafeMutableBufferPointer { lb in
                 for i in 0..<n where lb[i] != 0 && openSize[Int(lb[i])] < tinyLimit {
                     lb[i] = 0
@@ -189,7 +199,7 @@ final class RegionMap {
                 }
             }
         }
-        map.minX = x0; map.minY = y0; map.maxX = x1; map.maxY = y1; map.pixelCount = size
+        map.minX = x0; map.minY = y0; map.maxX = x1; map.maxY = y1; map.pixelCount = size; map.openCount = openSize
         return map
     }
 
@@ -211,11 +221,16 @@ final class RegionMap {
         let n = w * h
         // The colour of each area: the first map point that lands in it wins.
         var hexOf = [UInt32?](repeating: nil, count: count + 1)
+        // The white of an eye never joins white fur or clothes, also when another point lies in it.
+        var isEye = [Bool](repeating: false, count: count + 1)
+        for entry in colours where entry.eye == true {
+            if let (x, y) = mapPixel(for: entry, width: w, height: h) { isEye[Int(labels[y * w + x])] = true }
+        }
         for entry in colours {
             guard let hex = UInt32(entry.hex, radix: 16),
                   let (x, y) = mapPixel(for: entry, width: w, height: h) else { continue }
             let l = Int(labels[y * w + x])
-            if l != 0, hexOf[l] == nil { hexOf[l] = hex }
+            if l != 0, !isEye[l], hexOf[l] == nil { hexOf[l] = hex }
         }
         var size = [Int](repeating: 0, count: count + 1)
         let limit = n / sameColourShare
@@ -277,6 +292,7 @@ final class RegionMap {
 
     /// The sheet in the character's real colours: every area gets the colour of the first map point inside it
     /// (white when it has none), and the sheet's lines go on top. nil when the map paints no area.
+    /// A very small area without a point takes the colour it touches most, so it never shows two colours.
     /// `paper`: a colour for the paper around the drawing (nil: white).
     func colouredPicture(lineArt: CGImage, colours: [MapColour], paper: UInt32? = nil) -> CGImage? {
         let w = width, h = height, n = w * h
@@ -289,6 +305,7 @@ final class RegionMap {
             if l != 0, l < hexOf.count, hexOf[l] == nil { hexOf[l] = hex; any = true }
         }
         guard any else { return nil }
+        colourSmallAreas(&hexOf)
         if let paper, let bg = backgroundLabel(), bg != 0, Int(bg) < hexOf.count { hexOf[Int(bg)] = paper }
         var rgba = [UInt8](repeating: 255, count: n * 4)
         for i in 0..<n {
@@ -305,6 +322,40 @@ final class RegionMap {
             ctx.setBlendMode(.multiply)
             ctx.draw(lineArt, in: CGRect(x: 0, y: 0, width: w, height: h))
             return ctx.makeImage()
+        }
+    }
+
+    /// Gives each very small unnamed area the colour of the named neighbour it touches most. The paper around the
+    /// drawing has no colour here, so it never runs into the hair.
+    private func colourSmallAreas(_ hexOf: inout [UInt32?]) {
+        let w = width, h = height, limit = w * h / Self.tinyShare
+        let background = Int(backgroundLabel() ?? 0)
+        let small = openCount.indices.map { $0 != 0 && $0 != background && hexOf[$0] == nil && openCount[$0] < limit }
+        guard small.contains(true) else { return }
+        var touching: [Int: [UInt32: Int]] = [:]
+        labels.withUnsafeBufferPointer { lab in
+            func consider(_ a: Int, _ b: Int) {
+                guard a != b, a != 0, b != 0, b != background, small[a], let hex = hexOf[b] else { return }
+                touching[a, default: [:]][hex, default: 0] += 1
+            }
+            for y in 0..<h {
+                let row = y * w
+                for x in 0..<w {
+                    let l = Int(lab[row + x])
+                    if x + 1 < w {
+                        let r = Int(lab[row + x + 1])
+                        if r != l { consider(l, r); consider(r, l) }
+                    }
+                    if y + 1 < h {
+                        let d = Int(lab[row + w + x])
+                        if d != l { consider(l, d); consider(d, l) }
+                    }
+                }
+            }
+        }
+        for (area, hexes) in touching {
+            // The same picture every time: on a tie the lower colour number wins.
+            hexOf[area] = hexes.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
         }
     }
 

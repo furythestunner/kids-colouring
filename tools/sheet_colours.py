@@ -341,8 +341,14 @@ def find_eyes(art: Image.Image, r: dict, ink: np.ndarray):
 
 def process_sheet(folder: Path, sheet: dict):
     art = cm.load_art(folder / sheet["image"])
-    r = cm.compute(art, barrier_of(folder, sheet))
+    r = cm.compute(art, barrier_of(folder, sheet), sheet.get("colours"))
     named = existing_named(r, sheet.get("colours"))
+    marked = set()                                                 # areas with an "eye" point: they keep the mark
+    for c in sheet.get("colours") or []:
+        x, y = int(c["at"][0] * r["width"]), int(c["at"][1] * r["height"])
+        if c.get("eye") and 0 <= x < r["width"] and 0 <= y < r["height"]:
+            marked.add(int(r["labels"][y, x]))
+    marked = (marked & set(r["areas"])) - {r["background"]}
     look = None
     if not named:
         sub = subject_of(sheet["id"])
@@ -365,14 +371,15 @@ def process_sheet(folder: Path, sheet: dict):
             if abs(jy - ey) < 0.5 * size2 and abs(jx - ex) < 2.0 * size2 and 0.25 <= a["pixels"] / r["areas"][e]["pixels"] <= 1.5 \
                     and r["background"] not in near.get(j, set()):
                 eyes.add(j)
-    eyes = {i for i in eyes if named.get(i) in (None, "FFFFFF")}
+    eyes = {i for i in eyes if named.get(i) in (None, "FFFFFF")} | marked
     named = {i: hx for i, hx in named.items() if i not in eyes}   # an eye never gets a colour
     full = complete(r, named) if named else {}
     for i in eyes:                                                 # ... it stays white (the pupil is ink, black)
         full[i] = "FFFFFF"
     sheet["eyes"] = len(eyes)
     added = len(full) - len(existing_named(r, sheet.get("colours")))
-    points = [{"at": r["areas"][i]["at"], "hex": h} for i, h in sorted(full.items())] if full else sheet.get("colours", [])
+    points = [{"at": r["areas"][i]["at"], "hex": h} | ({"eye": True} if i in marked else {})
+              for i, h in sorted(full.items())] if full else sheet.get("colours", [])
     if full:
         points = align_to_checker(folder, sheet, art, r, full, points)
     sheet["colours"] = points
@@ -409,7 +416,7 @@ def align_to_checker(folder, sheet, art, r, full, points):
         lab = int(labels[y, x])
         if lab:
             covered.add(lab)
-        out.append({"at": [round((x + 0.5) / w, 4), round((y + 0.5) / h, 4)], "hex": pt["hex"]})
+        out.append(pt | {"at": [round((x + 0.5) / w, 4), round((y + 0.5) / h, 4)]})
     sizes = np.bincount(labels.ravel(), minlength=count + 1)
     border = set(np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]])).tolist())
     min_tap = max(1, (w * h) // sq.APP_MERGE_DIV)

@@ -2,9 +2,12 @@ import UIKit
 
 /// One point of a sheet's colour map: `at` is (fx, fy) as fractions of the sheet (y from the top),
 /// `hex` is the character's real colour there (RRGGBB, no "#").
+/// `eye`: true on the white of an eye. That area keeps its own place on the sheet even when it is very small,
+/// so a tap on the face leaves the eye white. Missing: an ordinary area.
 struct MapColour: Codable, Hashable {
     let at: [Double]
     let hex: String
+    var eye: Bool?
 }
 
 struct SheetInfo: Codable, Hashable, Identifiable {
