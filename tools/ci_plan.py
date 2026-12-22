@@ -20,6 +20,7 @@ RULES = [
     (r"^Colouring/Screens/(PixelGameView)\.swift$|^Colouring/Model/PixelArt\w*\.swift$", ["testPixel"]),
     (r"^Colouring/Screens/CountGameView\.swift$", ["testCountGame"]),
     (r"^Colouring/Screens/ParosView\.swift$", ["testPairsGame"]),
+    (r"^Colouring/Screens/PuzzleView\.swift$|^Colouring/Model/PuzzleArt\.swift$", ["testPuzzle"]),
     (r"^Colouring/Screens/LetterHuntView\.swift$", ["testLetterHunt"]),
     (r"^Colouring/Model/Learning\.swift$", ["testLearning", "testNumbersAndWord", "testNumbersAllParts", "testNumbersVeilSwitch"]),
     (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),

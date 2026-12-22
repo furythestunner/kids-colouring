@@ -29,6 +29,9 @@ enum Route: Hashable {
     case countGame
     /// The matching game (Párosító): number and dots, letter and picture.
     case pairs
+    /// The jigsaw game (Kirakó): pick a picture, then the puzzle.
+    case puzzleList
+    case puzzle(PuzzleSource)
     /// The mirror drawing menu: X2, X4 and X6 cards that open white paper with that mirror on.
     case mirrorMenu
 }
