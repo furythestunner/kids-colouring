@@ -225,6 +225,14 @@ struct HeartBadge: View {
     }
 }
 
+extension View {
+    /// A picture that fills a `.tile` button: round corners and the outline on top (the picture covers the tile's own).
+    func tilePicture() -> some View {
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        return clipShape(shape).overlay(shape.strokeBorder(Cartoon.ink, lineWidth: 3))
+    }
+}
+
 extension ButtonStyle where Self == CartoonButtonStyle {
     /// A white tile (sheet, picture, letter): 22 radius, 6 px edge.
     static var tile: CartoonButtonStyle { CartoonButtonStyle(fill: .white, radius: 22, edge: 6) }

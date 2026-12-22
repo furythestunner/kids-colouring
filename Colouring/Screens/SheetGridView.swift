@@ -128,8 +128,7 @@ struct SheetGridView: View {
             Button { Sound.tap.play(); open(theme: item.theme, sheet: item.sheet) } label: {
                 ThumbView(url: item.theme.url(for: item.sheet.thumb))
                     .aspectRatio(4 / 3, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
+                    .tilePicture()
             }
             .buttonStyle(.tile)
             .accessibilityIdentifier(id)

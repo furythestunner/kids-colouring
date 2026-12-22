@@ -32,9 +32,10 @@ struct PuzzlePickerView: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 24) {
                     Button { Sound.tap.play(); surprise() } label: {
-                        IconGlyph(symbol: "dice.fill", size: 110)
-                            .frame(maxWidth: .infinity)
+                        // The same shape as the picture tiles beside it.
+                        Color.clear
                             .aspectRatio(4 / 3, contentMode: .fit)
+                            .overlay(IconGlyph(symbol: "dice.fill", size: 110))
                     }
                     .buttonStyle(CartoonButtonStyle(fill: Cartoon.selected, radius: 22, edge: 6))
                     .accessibilityLabel("Meglepetés")
@@ -70,7 +71,7 @@ struct PuzzlePickerView: View {
         Button { Sound.tap.play(); router.go(.puzzle(source)) } label: {
             ThumbView(url: url, version: version)
                 .aspectRatio(4 / 3, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .tilePicture()
         }
         .buttonStyle(.tile)
     }

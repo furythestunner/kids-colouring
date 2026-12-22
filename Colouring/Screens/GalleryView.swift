@@ -57,8 +57,7 @@ struct GalleryView: View {
                             Button { Sound.tap.play(); tapped(art.id) } label: {
                                 ThumbView(url: store.thumbURL(art.id), version: art.updated)
                                     .aspectRatio(4 / 3, contentMode: .fit)
-                                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
+                                    .tilePicture()
                                     .opacity(selecting && !selected.contains(art.id) ? 0.75 : 1)
                             }
                             .buttonStyle(.tile)
