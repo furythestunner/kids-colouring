@@ -91,11 +91,7 @@ struct LetterHuntView: View {
             scene
             VStack {
                 HStack(alignment: .top) {
-                    Button {
-                        guard !advancing else { return }
-                        Sound.tap.play()
-                        ask()
-                    } label: {
+                    Button(action: askAgain) {
                         IconGlyph(symbol: "speaker.wave.2.fill", size: 52)
                             .frame(width: 72, height: 72)
                     }
@@ -173,7 +169,13 @@ struct LetterHuntView: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                     .zIndex(4)
-                bubble
+                // A tap on the asked letter says it again, like the speaker button.
+                Button(action: askAgain) { bubble.contentShape(BubbleShape()) }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityElement()
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityIdentifier("hunt-target")
+                    .accessibilityLabel(round.target)
                     .position(x: cat.x - 7, y: cat.y - 155)
                     .zIndex(4)
             }
@@ -201,8 +203,6 @@ struct LetterHuntView: View {
                 .font(.fredoka(58, .bold))
                 .foregroundStyle(Cartoon.letters[roundNo % Cartoon.letters.count])
                 .frame(height: 62)
-                .accessibilityIdentifier("hunt-target")
-                .accessibilityLabel(round.target)
             HStack(spacing: 7) {
                 ForEach(0..<Self.targets, id: \.self) { i in
                     Circle()
@@ -295,6 +295,13 @@ struct LetterHuntView: View {
         Speech.say("Keresd meg \(article(name)) \(name) betűt!")
     }
 
+    /// The speaker button and the bubble above the cat.
+    private func askAgain() {
+        guard !advancing else { return }
+        Sound.tap.play()
+        ask()
+    }
+
     private func begin(target: String) {
         flights.forEach { $0.cancel() }
         flights = []
@@ -319,7 +326,7 @@ struct LetterHuntView: View {
         hint = nil
         hintPulse = false
         hintTick += 1
-        // Only sounds here: the voice names the letter at the start and on the speaker button (Balázs, 2026-12-22).
+        // Only sounds here: the voice names the letter at the start, on the speaker button and on the bubble (Balázs, 2026-12-22).
         if letter == round.target {
             Sound.pop.play()
             withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) { found[i] = .popped }

@@ -121,7 +121,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Letter hunt (home card "Betűvadászat", 2026-12-15, redrawn 2026-12-22, `Screens/LetterHuntView.swift`, picture: `tools/draw_letter_hunt.py`):
   one calm garden (tree, house, cloud, pond, bush), in its own arrangement for a lying and a standing iPad. 14 letters hide on 18 places, each in the
   colour of its place, some partly behind the curtain, the door or the bush. The cat in the corner shows the asked letter in a bubble; the
-  voice asks "Keresd meg az A betűt!" (speaker button asks again). The asked letter hides 5 times. A right tap: the letter becomes a cookie, flies to the cat
+  voice asks "Keresd meg az A betűt!" (the speaker button or a tap on the bubble asks again). The asked letter hides 5 times. A right tap: the letter becomes a cookie, flies to the cat
   and is eaten, and a small cookie in the bubble fills. A wrong tap only wiggles with a soft sound; taps never name the letter (Balázs, 2026-12-22). All 5 eaten: mascot party, praise,
   next letter (random order, every single-sign letter incl. accented; no accented twin of the asked letter hides). Stuck for 10 s: one asked letter hops. No score, no timer, no penalty.
 - Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise) or
