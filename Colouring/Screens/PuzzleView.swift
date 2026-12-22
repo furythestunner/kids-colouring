@@ -9,12 +9,13 @@ struct PuzzleSource: Hashable {
 
 /// "Kirakó", first screen: pick the picture. The best sheets of every theme (`PuzzlePicks`) in their real colours,
 /// in three groups: easy, medium, hard (one, two, three stars on top; the choice is remembered). The dice (a surprise
-/// from the open group) is top left.
+/// from the open group) is top left, beside it the way to the grown-up puzzle (`JigsawPickerView`), behind the parents' sum.
 struct PuzzlePickerView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
     @AppStorage("puzzle.group") private var group = 0
     @State private var sheets: [(theme: Theme, sheet: SheetInfo)] = []
+    @State private var askSum = false
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 18), count: 5)
     private var level: PuzzlePicks.Level { PuzzlePicks.Level(rawValue: group) ?? .easy }
@@ -24,11 +25,14 @@ struct PuzzlePickerView: View {
             HStack {
                 RoundIconButton(symbol: "dice.fill", fill: Cartoon.selected, label: "Meglepetés") { surprise() }
                     .accessibilityIdentifier("puzzle-surprise")
+                grownUpButton.padding(.leading, 6)
                 Spacer()
                 HStack(spacing: 14) {
                     ForEach(PuzzlePicks.Level.allCases, id: \.rawValue) { groupButton($0) }
                 }
                 Spacer()
+                // The Home button (RootView) sits here.
+                Color.clear.frame(width: 76, height: 1)
                 RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
                     .accessibilityIdentifier("back")
             }
@@ -55,15 +59,39 @@ struct PuzzlePickerView: View {
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { if sheets.isEmpty { sheets = PuzzlePicks.sheets(level, library: library) } }
         .onChange(of: group) { sheets = PuzzlePicks.sheets(level, library: library) }
+        .fullScreenCover(isPresented: $askSum) {
+            ParentGate(onClose: { askSum = false }, onUnlock: {
+                askSum = false
+                router.go(.jigsawList)
+            })
+        }
+    }
+
+    /// Many tiny pieces: the puzzle for grown-ups. The sum keeps the child out.
+    private var grownUpButton: some View {
+        Button { Sound.tap.play(); askSum = true } label: {
+            VStack(spacing: 2) {
+                ForEach(0..<6, id: \.self) { _ in
+                    HStack(spacing: 2) {
+                        ForEach(0..<8, id: \.self) { _ in Rectangle().fill(Cartoon.ink) }
+                    }
+                }
+            }
+            .frame(width: 38, height: 28)
+            .frame(width: 60, height: 60)
+        }
+        .buttonStyle(CartoonButtonStyle(fill: .white, radius: 20))
+        .accessibilityLabel("Felnőtt kirakó")
+        .accessibilityIdentifier("puzzle-grown-up")
     }
 
     /// One, two or three stars: easy, medium, hard.
     private func groupButton(_ item: PuzzlePicks.Level) -> some View {
         Button { Sound.tap.play(); group = item.rawValue } label: {
             HStack(spacing: 2) {
-                ForEach(0...item.rawValue, id: \.self) { _ in IconGlyph(symbol: "star.fill", size: 32) }
+                ForEach(0...item.rawValue, id: \.self) { _ in IconGlyph(symbol: "star.fill", size: 30) }
             }
-            .frame(width: 122, height: 72)
+            .frame(width: 108, height: 72)
         }
         .buttonStyle(CartoonButtonStyle(fill: level == item ? Cartoon.selected : .white, radius: 24, selected: level == item))
         .accessibilityLabel(["Könnyű", "Közepes", "Nehéz"][item.rawValue])
@@ -76,7 +104,7 @@ struct PuzzlePickerView: View {
 }
 
 /// One picture in the picker. The first time a sheet needs a moment to get its colours; until then its lines show.
-private struct PuzzleTile: View {
+struct PuzzleTile: View {
     let theme: Theme
     let sheet: SheetInfo
     let action: () -> Void

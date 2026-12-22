@@ -5,6 +5,8 @@ import UIKit
 /// (Removed by mistake on 2026-12-14 and brought back: Balázs wants the sum.)
 struct ParentGate: View {
     let onClose: () -> Void
+    /// What the right sum opens instead of the parents' settings.
+    var onUnlock: (() -> Void)? = nil
     @State private var a = Int.random(in: 4...9)
     @State private var b = Int.random(in: 3...9)
     @State private var answer = ""
@@ -33,6 +35,7 @@ struct ParentGate: View {
                 .accessibilityIdentifier("parent-close")
             }
             Text("\(a) + \(b) = \(answer.isEmpty ? "?" : answer)")
+                .accessibilityIdentifier("parent-sum")
                 .font(.fredoka(34, .bold))
                 .foregroundStyle(Cartoon.ink)
             let keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"]
@@ -62,7 +65,7 @@ struct ParentGate: View {
             if !answer.isEmpty { answer.removeLast() }
         case "OK":
             if Int(answer) == a + b {
-                unlocked = true
+                if let onUnlock { onUnlock() } else { unlocked = true }
             } else {
                 answer = ""
                 a = Int.random(in: 4...9)
