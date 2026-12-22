@@ -435,6 +435,45 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["back"].firstMatch.tap()
     }
 
+    /// Jigsaw: a wrong place sends the piece back, the right place keeps it; all four pieces end the puzzle.
+    func testPuzzle() {
+        let card = app.buttons["puzzle-game"]
+        scrollTo(card, in: app)
+        card.tap()
+        XCTAssertTrue(app.buttons["puzzle-sheet-0"].waitForExistence(timeout: 5), "no pictures to pick")
+        shot("94-puzzle-pick")
+        app.buttons["puzzle-surprise"].tap()
+        let level = app.buttons["puzzle-level-0"]
+        XCTAssertTrue(level.waitForExistence(timeout: 5), "no level buttons")
+        level.tap()
+        let board = app.descendants(matching: .any)["puzzle-board"].firstMatch
+        XCTAssertTrue(board.waitForExistence(timeout: 40), "no puzzle board") // the colouring is slow in a debug build
+        pause(0.5)
+        shot("95-puzzle-start")
+        func piece(_ i: Int) -> XCUIElement { app.descendants(matching: .any)["puzzle-piece-\(i)"].firstMatch }
+        func drag(_ i: Int, to place: Int) {
+            let to = board.coordinate(withNormalizedOffset: CGVector(dx: place % 2 == 0 ? 0.25 : 0.75, dy: place < 2 ? 0.25 : 0.75))
+            piece(i).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: to)
+            pause(0.6)
+        }
+        drag(0, to: 3)
+        XCTAssertEqual(piece(0).value as? String, "open", "a wrong place must not keep the piece")
+        drag(0, to: 0)
+        XCTAssertEqual(piece(0).value as? String, "done", "the right place must keep the piece")
+        shot("96-puzzle-one-in")
+        for i in 1..<4 { drag(i, to: i) }
+        sleep(1)
+        shot("97-puzzle-party")
+        let next = app.buttons["puzzle-next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10), "no next button after the party")
+        shot("98-puzzle-done")
+        app.buttons["puzzle-level-3"].tap()
+        XCTAssertTrue(piece(11).waitForExistence(timeout: 40), "no 12 pieces on the hardest level")
+        pause(0.5)
+        shot("99-puzzle-12")
+        app.buttons["puzzle-level-0"].tap()
+    }
+
     func testLearning() {
         shot("50-home-tasks")
         let numbers = app.buttons["learn-numbers"]

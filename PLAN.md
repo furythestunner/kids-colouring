@@ -120,6 +120,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   letter shows on top). The asked letter hides twice; a right tap lights it up and the voice cheers, a wrong tap wiggles and the voice
   says which letter it is. Both found: fanfare, next letter after a moment (random order, every single-sign letter incl. accented). Stuck for 10 s: one
   asked letter hops. No score, no timer, no penalty.
+- Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise), one of
+  the own newest drawings (small brush badge), or a sheet (new random ones at every visit; the sheet is painted in its real colours, `Model/ColouredSheet.swift`).
+  The pieces have knobs and lie beside a pale copy of the picture. Near its place a piece snaps in, elsewhere it glides back. 4, 6, 9 or 12 pieces (small grid
+  buttons, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop
