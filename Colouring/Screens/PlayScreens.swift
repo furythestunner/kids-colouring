@@ -227,7 +227,7 @@ struct ScratchView: View {
                             StickerBook.add("scratch:\(pick.sheet.id)")
                             Sound.fanfare.play()
                             party = Celebration.random()
-                            Speech.praise(interrupt: false)
+                            Speech.praise(.drawing, interrupt: false)
                         }
                         .id(round)
                         // The board has exactly the sheet's shape, centred, in the same cartoon frame as the other screens.

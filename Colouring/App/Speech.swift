@@ -53,18 +53,25 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
     /// The parent can turn the English praise off in the parent area ("voice.english"). Default on.
     static var englishPraiseOn: Bool { UserDefaults.standard.object(forKey: "voice.english") as? Bool ?? true }
 
-    private static let praiseHU = ["Ügyes vagy!", "Nagyon szép!", "Szuper!", "Gyönyörű!", "Bravó!"]
-    private static let praiseEN = ["Good job!", "You've done well!", "Beautiful!", "Well done!", "Wonderful!", "Great job!"]
+    /// What was finished. "Nagyon szép!" and the like praise a picture, so only a drawing gets them (Balázs, 2026-12-22).
+    enum Finished { case drawing, task }
+
+    private static let praiseHU = ["Ügyes vagy!", "Szuper!", "Bravó!"]
+    private static let praiseEN = ["Good job!", "You've done well!", "Well done!", "Great job!"]
+    private static let pictureHU = ["Nagyon szép!", "Gyönyörű!"]
+    private static let pictureEN = ["Beautiful!", "Wonderful!"]
 
     /// Praise when a drawing or task is finished: about one time in three in English, else Hungarian.
     /// Never the same line twice in a row. `then` runs when it has been said (or at once when the voice is off).
-    static func praise(interrupt: Bool = true, then: (() -> Void)? = nil) {
+    static func praise(_ finished: Finished = .task, interrupt: Bool = true, then: (() -> Void)? = nil) {
         let s = shared
         let useEnglish = englishPraiseOn && Int.random(in: 0..<3) == 0
-        let pool = (useEnglish ? praiseEN : praiseHU).filter { $0 != s.lastPraise }
+        var lines = useEnglish ? praiseEN : praiseHU
+        if finished == .drawing { lines += useEnglish ? pictureEN : pictureHU }
+        let pool = lines.filter { $0 != s.lastPraise }
         let line = pool.randomElement() ?? "Ügyes vagy!"
         s.lastPraise = line
-        s.speak(line, interrupt: interrupt, then: then, english: praiseEN.contains(line))
+        s.speak(line, interrupt: interrupt, then: then, english: useEnglish)
     }
 
     /// Says a text. `interrupt` stops what is being said first (quick taps never queue up).
