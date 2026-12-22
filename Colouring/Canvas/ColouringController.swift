@@ -85,7 +85,7 @@ final class ColouringController: ObservableObject {
         if case .new = ref, meta.mode == .parts { partsGame = true }
         var numbersGame = false
         if meta.mode == .numbers {
-            if case .new = ref { numbersGame = true } else { numbersGame = meta.finished == false } // left half way: go on
+            if case .new = ref { numbersGame = true } else { numbersGame = meta.unfinished } // left half way: go on
         }
         var paper = UIColor.white
         var colourMap: [MapColour]?

@@ -108,26 +108,13 @@ struct HomeView: View {
 
     // MARK: Tabs
 
-    /// The tabs share the width between two equal margins; the right margin holds the parents' button.
+    /// The tabs run from edge to edge of the page, so the outline has no step at the corners (Balázs, 2026-12-22).
     private var header: some View {
         HStack(alignment: .bottom, spacing: 10) {
             ForEach(HomeTab.allCases, id: \.self, content: tabButton)
         }
-        .padding(.horizontal, 96)
+        .padding(.horizontal, 14)
         .padding(.top, 16)
-        .overlay(alignment: .trailing) {
-            // Small white function button (52): the parent area sits behind a sum anyway.
-            Button { Sound.tap.play(); showParent = true } label: {
-                Image("fn_parent")
-                    .resizable()
-                    .frame(width: 38, height: 38)
-                    .frame(width: 52, height: 52)
-            }
-            .buttonStyle(CartoonButtonStyle(fill: .white, radius: 19))
-            .accessibilityLabel("Szülőknek")
-            .accessibilityIdentifier("parent")
-            .padding(.trailing, 26)
-        }
     }
 
     private func tabButton(_ item: HomeTab) -> some View {
@@ -155,23 +142,47 @@ struct HomeView: View {
         .accessibilityIdentifier("tab-\(item.rawValue)")
     }
 
+    /// The parents' button: a plain gear in its own strip under the cards, not a tab (Balázs, 2026-12-22). The strip is
+    /// never scrolled over, so the gear covers no card and no picture. The area behind it opens with a sum anyway.
+    private var parentStrip: some View {
+        Button { Sound.tap.play(); showParent = true } label: {
+            Image("fn_parent")
+                .resizable()
+                .frame(width: 38, height: 38)
+                .frame(width: 70, height: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(TabButtonStyle())
+        .accessibilityLabel("Szülőknek")
+        .accessibilityIdentifier("parent")
+        .padding(.trailing, 10)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.bottom, 4)
+    }
+
     /// The page of the folder, in the colour of the open tab.
     private func page(columns: Int) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
-        return Group {
-            switch tab {
-            case .drawing: cardPage(MenuCard.drawing, saved: $drawingOrder, columns: columns, unfinished: unfinished)
-            case .games: cardPage(MenuCard.games, saved: $gameOrder, columns: columns, unfinished: nil)
-            case .gallery: GalleryView(picks: $picks)
-            }
+        let shape = UnevenRoundedRectangle(bottomLeadingRadius: 30, bottomTrailingRadius: 30, style: .continuous)
+        return VStack(spacing: 0) {
+            tabContent(columns: columns)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+            parentStrip
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipShape(shape)
         .background(shape.fill(tab.page))
         .background(shape.fill(Cartoon.ink).offset(y: 7))
         .overlay(shape.strokeBorder(Cartoon.ink, lineWidth: 3).allowsHitTesting(false))
         .padding(.horizontal, 14)
         .padding(.bottom, 20)
+    }
+
+    @ViewBuilder private func tabContent(columns: Int) -> some View {
+        switch tab {
+        case .drawing: cardPage(MenuCard.drawing, saved: $drawingOrder, columns: columns, unfinished: unfinished)
+        case .games: cardPage(MenuCard.games, saved: $gameOrder, columns: columns, unfinished: nil)
+        case .gallery: GalleryView(picks: $picks)
+        }
     }
 
     private func show(_ item: HomeTab) {
@@ -188,8 +199,8 @@ struct HomeView: View {
                 movableCards(cards, saved: saved)
             }
             .padding(.horizontal, 20)
-            .padding(.top, 26)
-            .padding(.bottom, 26)
+            .padding(.top, 20)
+            .padding(.bottom, 10) // with the parents' strip below, three rows still fit a lying iPad
             .onDrop(of: [UTType.data], delegate: GapDrop(drag: $drag))
         }
         .id(tab) // each tab starts at its top
@@ -227,7 +238,7 @@ struct HomeView: View {
         if UserDefaults.standard.bool(forKey: "test.noContinue") { return nil }
 #endif
         return store.artworks.first { art in
-            art.finished == false && (BlankPaper.paper(themeID: art.themeID, sheetID: art.sheetID) != nil
+            art.unfinished && (BlankPaper.paper(themeID: art.themeID, sheetID: art.sheetID) != nil
                                       || library.theme(id: art.themeID)?.sheet(id: art.sheetID) != nil)
         }
     }
