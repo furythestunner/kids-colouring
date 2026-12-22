@@ -162,7 +162,7 @@ private struct PixelBoard: View {
 
     private let cells: [Int?]
     private let gap: CGFloat = 3
-    private let lineColour = Color(red: 0.78, green: 0.84, blue: 0.93)
+    private let lineColour = Color(rgb: 0xDDD3E6)
     @State private var pendingTask: Task<Void, Never>?
 
     init(picture: PixelPicture) {
