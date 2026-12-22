@@ -877,7 +877,7 @@ final class ScreenshotTests: XCTestCase {
         shot("70-scratch-done")
     }
 
-    /// Letter hunt: the asked letter hides twice; a wrong one wiggles, the right ones light up, the next letter comes.
+    /// Letter hunt: the asked letter hides five times; a wrong one wiggles, the right ones feed the cat, the next letter comes.
     func testLetterHunt() {
         let card = app.buttons["letter-hunt"]
         scrollTo(card, in: app)
@@ -887,40 +887,33 @@ final class ScreenshotTests: XCTestCase {
         let target = app.descendants(matching: .any)["hunt-target"]
         XCTAssertTrue(target.waitForExistence(timeout: 5), "no asked letter")
         let first = target.label
+        pause(0.5)
         shot("81-hunt-start")
         func spots(_ value: String) -> [XCUIElement] {
-            (0..<11).map { app.descendants(matching: .any)["hunt-spot-\($0)"] }
+            (0..<18).map { app.descendants(matching: .any)["hunt-spot-\($0)"] }
                 .filter { $0.exists && ($0.value as? String) == value }
         }
-        XCTAssertEqual(spots("target").count, 2, "the asked letter must hide twice")
+        XCTAssertEqual(spots("target").count, 5, "the asked letter must hide five times")
+        XCTAssertEqual(spots("other").count, 9, "nine other letters must hide")
         spots("other").first?.tap()
         pause(0.6)
-        shot("82-hunt-wrong")
-        spots("target")[0].tap()
-        pause(0.8)
-        shot("83-hunt-one-found")
-        // Tap what is still hidden (a slow simulator may miss a tap, so look again each time).
-        for _ in 0..<3 {
-            guard let left = spots("target").first else { break }
-            left.tap()
-            pause(1.0)
-        }
-        shot("84-hunt-both-found")
-        // The next letter comes by itself.
-        // A tap the simulator missed is tried again while waiting.
-        let deadline = Date().addingTimeInterval(25)
+        XCTAssertEqual(spots("target").count, 5, "a wrong letter must change nothing")
+        spots("target").first?.tap()
+        shot("82-hunt-cookie")
+        pause(1.5)
+        shot("83-hunt-one-eaten")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        shot("84-hunt-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        // The rest, then the party, then the next letter by itself. A tap the simulator missed is tried again.
+        let deadline = Date().addingTimeInterval(90)
         while target.label == first && Date() < deadline {
-            if let left = spots("target").first { left.tap() }
-            pause(1.0)
-        }
-        if target.label == first { // tell why in the log: which spot is still asked, where, and can it be tapped
-            for i in 0..<11 {
-                let e = app.descendants(matching: .any)["hunt-spot-\(i)"]
-                if e.exists { print("hunt failed state: spot \(i) label=\(e.label) value=\(e.value ?? "-") frame=\(e.frame) hittable=\(e.isHittable)") }
-            }
-            print("hunt failed state: window frame=\(app.windows.firstMatch.frame)")
+            if let left = spots("target").first { left.tap() } else { pause(1.0) }
         }
         XCTAssertNotEqual(target.label, first, "no next letter")
+        pause(1.0)
         shot("85-hunt-next")
     }
 
