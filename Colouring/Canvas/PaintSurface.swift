@@ -95,6 +95,13 @@ final class PaintSurface {
         }
     }
 
+    /// True when there is paint at this point.
+    func isPainted(at p: CGPoint) -> Bool {
+        let x = Int(p.x), y = Int(p.y)
+        guard x >= 0, y >= 0, x < width, y < height, let base = context.data else { return false }
+        return base.load(fromByteOffset: y * context.bytesPerRow + x * 4 + 3, as: UInt8.self) > 127
+    }
+
     /// Fast image for the screen.
     func displayImage() -> CGImage? { context.makeImage() }
 

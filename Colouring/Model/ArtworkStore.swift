@@ -19,6 +19,8 @@ struct ArtworkMeta: Codable, Identifiable, Hashable {
     var glitter: [Float]
     /// Blank paper only: the paper colour (missing for sheets with line art, which are white).
     var paper: UInt32? = nil
+    /// true after the green "done", false while she still works on it. Missing on pictures from before 2026-12-22.
+    var finished: Bool? = nil
 }
 
 /// Saves each picture in Documents/Artworks/<id>/: meta.json, paint.png, thumb.jpg.

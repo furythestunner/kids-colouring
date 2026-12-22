@@ -76,13 +76,17 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   hearts, snowflakes and balloons (`Celebration.swift`). After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
-- Home screen: the game cards, then two folders: Rajzolás (blank paper, mirror drawing, scratch picture, finished
-  drawings) and Feladatok (numbers, letters, pixel). Each card has a small title. A game card opens "Egyszerű rajzok"
+- Home screen (2026-12-22, Balázs): a folder with three tabs, Rajzolás, Játékok and Kész rajzok (`HomeTab`), centred over the width, the parents' gear in the right
+  margin. Four cards in a row (three on a standing iPad), so all 22 fit a lying iPad without scrolling. Rajzolás starts with the wide "Folytasd" card: the newest
+  picture without the green "done" (`ArtworkMeta.finished`; pictures from before that day have no mark and do not show there); no such picture, no card. A half-done Számos színező picture
+  goes on with its numbers (`startNumbers`). Szülői
+  beállítások > Elrendezés > "Főmenü kártyái" has a switch per card (`HiddenCards`, nothing is deleted, the last card of a tab stays). The cards are listed in
+  `MenuCards.swift`. Each card has a small title. A game card opens "Egyszerű rajzok"
   (one folder per topic: Háziállatok, Vadállatok, Mozaik; a topic folder opens its own sheets) and "Mesehősök" (one folder per theme (Hercegnők, Jégvarázs, Bluey; no Disney folder since 2026-12-16); a theme folder opens its own sheets), and "Kabalák" (2026-12-22: the app's two mascots, the cat and the winter princess, in 12 activities; built-in theme `kabala`, group `mascots`; it opens the sheets at once). Folders with no sheet for the game are hidden. A brand folder appears only if theme.json has "family". Cover rule (Balázs, 2026-12-15): a folder shows its most
   recognisable character. `Theme.coverSheets` names the cover sheet per theme (Jégvarázs: Elsa; Hercegnők: Belle; Bluey), `Theme.brandCoverTheme` the theme whose cover Mesehősök shows. Files: `HomeView`, `ModeFoldersView` (in `ThemeFoldersView.swift`),
   `SheetGridView`, `Router`.
 - Menu order (2026-12-22, Balázs): hold a card on the home screen and drag it, as on the iPad home screen; the others make room and the
-  order is remembered. A card moves inside its own group (Rajzolás or Feladatok); Kész rajzok stays at the bottom. There is no edit mode
+  order is remembered. A card moves inside its own tab (Rajzolás or Játékok); "Folytasd" stays first. There is no edit mode
   and nothing can be deleted; a card only held and let go stays. Parent area > Elrendezés > "Menü eredeti sorrendje" puts it back (`MenuOrder.swift`).
 - Learning: trace the numbers 0 to 100 (round numbers 10, 20 ... 100 have a coloured tile; Back top right, Home next to it; the board sits on a cartoon panel; the voice says the Hungarian name, 100 = száz) and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
 
@@ -91,9 +95,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   A number 1 to 10 then asks to count that many things; a number over ten shows the big number with its tens (bars) and ones (dots), a tap says it again, then a party (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one. The counted things shrink to fit, so five in a row
   stay inside a narrow portrait iPad.
-- "Mennyi van?" (Feladatok folder, `CountGameView`): 1 to 10 things (random drawn pictures, `obj_*`); the child taps each, the voice counts
+- "Mennyi van?" (Játékok tab, `CountGameView`): 1 to 10 things (random drawn pictures, `obj_*`); the child taps each, the voice counts
   (1, 2, 3...), then three big number buttons appear. A wrong number only wiggles; the right one starts a party, then a new round.
-- Matching game "Párosító" (Feladatok folder, `Screens/ParosView.swift`, 2026-12-15): three cards left, three right. The child drags a line
+- Matching game "Párosító" (Játékok tab, `Screens/ParosView.swift`, 2026-12-15): three cards left, three right. The child drags a line
   from one card to its pair, or taps one and then the other. A number goes with that many dots (1 to 10); a letter goes with a picture
   that starts with it (A, alma). A wrong pair only shakes; a right pair keeps a coloured line and the voice says the number or the letter and word.
   All three joined: fanfare, then a new round (the two kinds alternate). Stuck for 10 s: one card hops. No score, no timer, no penalty. Back button top right.
@@ -208,4 +212,4 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 
 - Colour panel: 24 big swatches (76 px cells) and, under them, a gradient square (hue left to right, white at the top, black at the bottom) for any colour. The Szín button is pinned to the bottom-left corner of the landscape tool column; the tools stay at the top.
 - Home button (house icon): on every screen two or more levels deep it sits left of the Back button (top right) and jumps straight to the main menu. The drawing screen has it in the function column under Back. Not on the main menu.
-- Layout 2026-12-15: drawing screen has 14 px margins and a tighter tool column (more canvas in all modes). Main menu has the section names (Rajzolás, Feladatok, Kész rajzok) on the black lines, and the task cards (Számok, Betűk, Mennyi van?, Párosító) sit on the main menu itself. Kaparós picture is centred in a cartoon frame with the buttons floating top-right. The roller covers glitter under it. Colour names are not spoken.
+- Layout 2026-12-15: drawing screen has 14 px margins and a tighter tool column (more canvas in all modes). (The main menu of that day is replaced by the tabs, 2026-12-22.) Kaparós picture is centred in a cartoon frame with the buttons floating top-right. The roller covers glitter under it. Colour names are not spoken.

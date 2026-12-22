@@ -66,8 +66,6 @@ struct RootView: View {
                         ThemeFoldersView(family: name, mode: mode)
                     case .theme(let id, let mode):
                         SheetGridView(themeID: id, mode: mode)
-                    case .gallery:
-                        GalleryView()
                     case .colouring(let ref):
                         ColouringScreen(ref: ref)
                     case .pixelList:

@@ -209,6 +209,10 @@ final class ScreenshotTests: XCTestCase {
 
     /// Hold a card and drag it: the cards change places, a held card alone does not move, and the order survives a restart.
     func testMenuOrder() {
+        // Without the "Folytasd" card (an earlier test may have left a drawing), so the first card is really first.
+        app.terminate()
+        app.launchArguments = ["-test.noWelcome", "YES", "-test.noContinue", "YES"]
+        app.launch()
         let free = app.buttons["mode-free"], paper = app.buttons["paper"], mirror = app.buttons["mirror-menu"]
         XCTAssertTrue(free.waitForExistence(timeout: 10), "no game cards on the home screen")
         let first = free.frame, second = paper.frame
@@ -236,6 +240,77 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(free.frame.minX, first.minX, accuracy: 4, "the card did not move back")
         free.tap()
         XCTAssertTrue(app.buttons["folder-basic"].waitForExistence(timeout: 10), "a tap no longer opens the game")
+    }
+
+    /// The three tabs, the "Folytasd" card (comes with a started drawing, goes after the green done), and hiding a card.
+    func testMenuTabs() {
+        XCTAssertTrue(app.buttons["tab-games"].waitForExistence(timeout: 10), "no tabs on the home screen")
+        app.buttons["tab-games"].tap()
+        XCTAssertTrue(app.buttons["balloon-game"].waitForExistence(timeout: 5), "no games on the games tab")
+        XCTAssertFalse(app.buttons["mode-free"].exists, "a drawing card is on the games tab")
+        shot("02a-tab-games")
+
+        let canvas = openSheet(mode: "mode-free")
+        draw(canvas, tool: "tool-crayon", from: (0.35, 0.45), to: (0.65, 0.55))
+        sleep(3) // autosave
+        app.buttons["home"].firstMatch.tap()
+        let go = app.buttons["continue"]
+        XCTAssertTrue(go.waitForExistence(timeout: 10), "no Folytasd card after a started drawing")
+        shot("02b-tab-drawing-continue")
+        openGallery()
+        XCTAssertTrue(app.buttons["art-0"].waitForExistence(timeout: 5), "the drawing is not in the gallery tab")
+        shot("02c-tab-gallery")
+        let before = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'art-'")).count
+
+        app.buttons["tab-drawing"].tap()
+        go.tap()
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "Folytasd did not open the drawing")
+        app.buttons["done"].tap()
+        let letter = app.buttons["word-letter-0"]
+        if letter.waitForExistence(timeout: 5) { sleep(3); letter.tap() }
+        sleep(9) // the party
+        goHome()
+        pause(1)
+        openGallery()
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'art-'")).count, before, "the drawing was saved twice")
+        app.buttons["tab-drawing"].tap()
+        shot("02d-after-done")
+        // An older started drawing (from another test) may take the place, so only a clean simulator can check this.
+        if before == 1 { XCTAssertFalse(go.exists, "Folytasd is still there after the green done") }
+
+        // The parents' menu hides a card, and "Mind látszik" brings it back.
+        openCardSettings()
+        shot("02e-card-settings")
+        let scratch = app.switches["show-scratch"]
+        XCTAssertTrue(scratch.waitForExistence(timeout: 5), "no switch for the scratch card")
+        scratch.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["Kész"].tap()
+        pause(1)
+        XCTAssertFalse(app.buttons["scratch"].exists, "the hidden card still shows")
+        shot("02f-hidden-card")
+        openCardSettings()
+        let all = app.buttons["show-all-cards"]
+        scrollTo(all, in: app)
+        all.tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["Kész"].tap()
+        XCTAssertTrue(app.buttons["scratch"].waitForExistence(timeout: 5), "the hidden card did not come back")
+    }
+
+    /// Home, the parents' sum, then the list of menu cards.
+    private func openCardSettings() {
+        app.buttons["parent"].tap()
+        let sum = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' + '")).firstMatch
+        XCTAssertTrue(sum.waitForExistence(timeout: 5), "no parent sum")
+        let parts = sum.label.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap { Int($0) }
+        guard parts.count >= 2 else { return XCTFail("unreadable sum: \(sum.label)") }
+        for digit in String(parts[0] + parts[1]) { app.buttons["key-\(digit)"].tap() }
+        app.buttons["key-OK"].tap()
+        let cards = app.buttons["menu-cards"]
+        scrollTo(cards, in: app)
+        cards.tap()
+        pause(0.5)
     }
 
     /// A sheet's invisible barrier: the fill stops at it, the drawing shows no line there.
@@ -729,6 +804,28 @@ final class ScreenshotTests: XCTestCase {
         shot("65-word-party")
     }
 
+    /// A half-done number picture goes on from the "Folytasd" card: the numbers are back, without the finished areas.
+    func testNumbersContinue() {
+        let canvas = openSheet(mode: "mode-numbers")
+        let start = waitForNumbers(canvas).split(separator: ";")
+        XCTAssertGreaterThanOrEqual(start.count, 4, "too few numbers")
+        for item in start.prefix(2) {
+            let parts = item.split(separator: "@")
+            let c = parts[1].split(separator: ",")
+            app.buttons["number-\(parts[0])"].tap()
+            canvas.coordinate(withNormalizedOffset: CGVector(dx: Double(c[0]) ?? 0, dy: Double(c[1]) ?? 0)).tap()
+        }
+        sleep(3) // autosave
+        app.buttons["home"].firstMatch.tap()
+        let go = app.buttons["continue"]
+        XCTAssertTrue(go.waitForExistence(timeout: 10), "no Folytasd card")
+        go.tap()
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "Folytasd did not open the picture")
+        let left = waitForNumbers(canvas).split(separator: ";")
+        shot("68-numbers-continue")
+        XCTAssertEqual(left.count, start.count - 2, "the number game did not go on where it stopped")
+    }
+
     /// The third folder, Kabalák: it opens the mascot sheets at once, and a sheet can be coloured by number.
     func testMascotSheets() {
         let pick = app.buttons["mode-numbers"]
@@ -954,16 +1051,17 @@ final class ScreenshotTests: XCTestCase {
         let first = target.label
         pause(0.5)
         shot("81-hunt-start")
-        func spots(_ value: String) -> [XCUIElement] {
-            (0..<18).map { app.descendants(matching: .any)["hunt-spot-\($0)"] }
-                .filter { $0.exists && ($0.value as? String) == value }
+        // One query for all: asked one by one, a letter that is eaten in between has no value any more and fails the test.
+        func spots(_ value: String) -> XCUIElementQuery {
+            app.descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier BEGINSWITH 'hunt-spot-' AND value == %@", value))
         }
         XCTAssertEqual(spots("target").count, 5, "the asked letter must hide five times")
         XCTAssertEqual(spots("other").count, 9, "nine other letters must hide")
-        spots("other").first?.tap()
+        spots("other").firstMatch.tap()
         pause(0.6)
         XCTAssertEqual(spots("target").count, 5, "a wrong letter must change nothing")
-        spots("target").first?.tap()
+        spots("target").firstMatch.tap()
         shot("82-hunt-cookie")
         pause(1.5)
         shot("83-hunt-one-eaten")
@@ -975,7 +1073,8 @@ final class ScreenshotTests: XCTestCase {
         // The rest, then the party, then the next letter by itself. A tap the simulator missed is tried again.
         let deadline = Date().addingTimeInterval(90)
         while target.label == first && Date() < deadline {
-            if let left = spots("target").first { left.tap() } else { pause(1.0) }
+            let left = spots("target").firstMatch
+            if left.exists { left.tap() } else { pause(1.0) }
         }
         XCTAssertNotEqual(target.label, first, "no next letter")
         pause(1.0)
@@ -1189,13 +1288,13 @@ final class ScreenshotTests: XCTestCase {
             pause(0.5)
             tries += 1
         }
+        if app.buttons["tab-drawing"].exists { app.buttons["tab-drawing"].tap() } // the menu stays on the last tab
     }
 
-    /// Home, then the drawing folder, then the gallery card.
+    /// Home, then the tab with the finished drawings.
     private func openGallery() {
         goHome()
-        scrollTo(app.buttons["gallery"], in: app)
-        app.buttons["gallery"].tap()
+        app.buttons["tab-gallery"].tap()
     }
 
     /// Taps a first-level home folder (drawing or tasks).
@@ -1339,6 +1438,11 @@ final class ScreenshotTests: XCTestCase {
 
     /// Lazy grids build cards only near the screen: swipe up until the element exists and can be tapped.
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
+        // On the home screen the card may be on the other tab. (Under the parents' screen the tabs exist but cannot be tapped.)
+        for tab in ["tab-games", "tab-drawing"] where !element.exists && app.buttons[tab].exists && app.buttons[tab].isHittable {
+            app.buttons[tab].tap()
+            pause(0.3)
+        }
         var tries = 0
         while !(element.exists && element.isHittable) && tries < 6 {
             app.swipeUp()
