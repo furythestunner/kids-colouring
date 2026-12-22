@@ -41,7 +41,7 @@ struct CountCard: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: size * 0.2, style: .continuous)
-        ObjectPicture(emoji: emoji, size: size * 0.72)
+        ObjectPicture(emoji: emoji, size: size * 0.8)
             .frame(width: size, height: size)
             .background(
                 ZStack {

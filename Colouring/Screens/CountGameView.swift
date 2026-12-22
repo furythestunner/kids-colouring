@@ -65,7 +65,7 @@ struct CountGameView: View {
         let cols = total <= 5 ? max(total, 1) : (total + 1) / 2
         let rows = total <= 5 ? 1 : 2
         let gap: CGFloat = 24
-        let cell = max(48, min(210,
+        let cell = max(48, min(250,
                                (size.width - gap * CGFloat(cols - 1)) / CGFloat(cols),
                                (size.height - 12 - gap * CGFloat(rows - 1)) / CGFloat(rows)))
         let columns = Array(repeating: GridItem(.fixed(cell), spacing: gap), count: cols)

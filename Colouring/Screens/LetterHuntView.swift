@@ -21,7 +21,7 @@ struct LetterHuntView: View {
         /// Where the letter sits on the picture, down from its middle (a balloon and a mushroom are widest at the top).
         var letterDrop: CGFloat {
             if picture.hasPrefix("obj_balloon") { return -0.2 }
-            return ["obj_mushroom": -0.24, "obj_tulip": -0.26, "obj_apple": 0.08, "obj_ladybug": 0.12][picture] ?? 0
+            return ["obj_mushroom": -0.24, "obj_tulip": -0.24, "obj_apple": 0.1, "obj_ladybug": 0.12, "obj_cloud": 0.06][picture] ?? 0
         }
     }
 
@@ -35,7 +35,7 @@ struct LetterHuntView: View {
         Spot(x: 0.64, y: 0.60, picture: "obj_daisy", size: 1.05, tilt: 8),
         Spot(x: 0.88, y: 0.50, picture: "obj_apple", size: 0.95, tilt: -5),
         Spot(x: 0.24, y: 0.84, picture: "obj_ladybug", size: 0.95, tilt: 10),
-        Spot(x: 0.50, y: 0.82, picture: "obj_tulip", size: 1.05, tilt: -4),
+        Spot(x: 0.50, y: 0.82, picture: "obj_tulip", size: 1.2, tilt: -4),
         Spot(x: 0.76, y: 0.84, picture: "obj_mushroom", size: 1.00, tilt: 6),
     ]
 
@@ -209,13 +209,12 @@ struct LetterHuntView: View {
                     .frame(width: size * 1.2, height: size * 1.2)
                 if let letter {
                     Text(letter)
-                        .font(.fredoka(size * 0.48, .bold))
+                        .font(.fredoka(size * 0.42, .bold))
                         .foregroundStyle(isFound ? Color(red: 0.12, green: 0.62, blue: 0.25)
                                          : Cartoon.letters[(i + roundNo) % Cartoon.letters.count])
-                        .padding(.horizontal, size * 0.12)
-                        .padding(.vertical, size * 0.02)
-                        .background(Capsule().fill(Color.white))
-                        .overlay(Capsule().strokeBorder(Cartoon.ink, lineWidth: 2.5))
+                        .frame(width: size * 0.56, height: size * 0.56)
+                        .background(Circle().fill(Color.white))
+                        .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 2.5))
                         .offset(y: spot.letterDrop * size)
                 }
             }

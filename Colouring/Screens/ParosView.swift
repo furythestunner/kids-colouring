@@ -161,8 +161,11 @@ struct ParosView: View {
                         p.move(to: centre(0, l, size))
                         p.addLine(to: centre(1, r, size))
                     }
-                    line.stroke(Cartoon.ink, lineWidth: 20)
-                    line.stroke(lineColour(pair), lineWidth: 14)
+                    ZStack {
+                        line.stroke(Cartoon.ink, lineWidth: 20)
+                        line.stroke(lineColour(pair), lineWidth: 14)
+                    }
+                    .compositingGroup() // fades as one line
                 }
             }
             if let from = dragFrom {
