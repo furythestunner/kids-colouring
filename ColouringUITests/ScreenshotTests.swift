@@ -1031,11 +1031,17 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 10), "no balloon card")
         shot("120-balloon-card")
         card.tap()
-        let colours = app.buttons["balloon-level-0"]
-        XCTAssertTrue(colours.waitForExistence(timeout: 5), "no level buttons")
-        colours.tap()
+        let letters = app.buttons["balloon-level-0"]
+        XCTAssertTrue(letters.waitForExistence(timeout: 5), "no level buttons")
+        letters.tap()
+        // The speed button goes round: three taps come back to the first speed.
+        let speed = app.buttons["balloon-speed"]
+        var speeds: [String] = []
+        for _ in 0..<3 { speeds.append(speed.value as? String ?? ""); speed.tap(); pause(0.3) }
+        XCTAssertEqual(Set(speeds).count, 3, "three speeds")
+        XCTAssertEqual(speed.value as? String, speeds[0], "the fourth speed is the first again")
         let target = app.descendants(matching: .any)["balloon-target"].firstMatch
-        XCTAssertTrue(target.waitForExistence(timeout: 5), "no asked colour")
+        XCTAssertTrue(target.waitForExistence(timeout: 5), "no asked letter")
         let first = target.label
         shot("121-balloon-start")
         // A balloon that is well inside the sky: not under the top buttons, not behind the hill.
@@ -1064,7 +1070,7 @@ final class ScreenshotTests: XCTestCase {
         while target.label == first && Date() < deadline {
             if let asked = balloon("target") { asked.tap() } else { pause(0.5) }
         }
-        XCTAssertNotEqual(target.label, first, "the hen does not ask for the next colour")
+        XCTAssertNotEqual(target.label, first, "the hen does not ask for the next letter")
         shot("124-balloon-next")
         app.buttons["balloon-level-1"].tap()
         pause(1.0)
