@@ -95,8 +95,9 @@ for k,v in fn.items():
 thin=lambda v:re.sub(r'(stroke="#4E3036" stroke-width=")([\d.]+)',lambda m:m[1]+(f'{float(m[2])*.75:.2f}' if float(m[2])<5 else m[2]),v)
 for k,v in menu.items():
     v=thin(v);out['menu_'+k]=(190,142,v)
-os.makedirs(sys.argv[1], exist_ok=True)
-for k, (w, h, body) in out.items():
-    W, H = (144, 144) if k.startswith('fn_') else (570, 427)
-    with open(os.path.join(sys.argv[1], k + '.svg'), 'w', encoding='utf-8') as f:
-        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{W}" height="{H}"><defs>{defs}</defs>{body}</svg>')
+if __name__ == '__main__':
+    os.makedirs(sys.argv[1], exist_ok=True)
+    for k, (w, h, body) in out.items():
+        W, H = (144, 144) if k.startswith('fn_') else (570, 427)
+        with open(os.path.join(sys.argv[1], k + '.svg'), 'w', encoding='utf-8') as f:
+            f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{W}" height="{H}"><defs>{defs}</defs>{body}</svg>')

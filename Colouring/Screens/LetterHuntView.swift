@@ -14,23 +14,29 @@ struct LetterHuntView: View {
     /// One hiding place: where it sits (0...1 of the scene), what it looks like, and its size and tilt.
     struct Spot: Hashable {
         let x: CGFloat, y: CGFloat
-        let emoji: String
+        let picture: String
         let size: CGFloat
         let tilt: Double
+
+        /// Where the letter sits on the picture, down from its middle (a balloon and a mushroom are widest at the top).
+        var letterDrop: CGFloat {
+            if picture.hasPrefix("obj_balloon") { return -0.2 }
+            return ["obj_mushroom": -0.24, "obj_tulip": -0.24, "obj_apple": 0.1, "obj_ladybug": 0.12, "obj_cloud": 0.06][picture] ?? 0
+        }
     }
 
     static let spots: [Spot] = [
-        Spot(x: 0.12, y: 0.22, emoji: "🎈", size: 1.00, tilt: -8),
-        Spot(x: 0.34, y: 0.14, emoji: "☁️", size: 1.20, tilt: 0),
-        Spot(x: 0.60, y: 0.24, emoji: "🎈", size: 1.00, tilt: 7),
-        Spot(x: 0.86, y: 0.15, emoji: "☁️", size: 1.15, tilt: 0),
-        Spot(x: 0.14, y: 0.62, emoji: "🌼", size: 1.05, tilt: -6),
-        Spot(x: 0.36, y: 0.52, emoji: "🍄", size: 1.00, tilt: 5),
-        Spot(x: 0.64, y: 0.60, emoji: "🌼", size: 1.05, tilt: 8),
-        Spot(x: 0.88, y: 0.50, emoji: "🍎", size: 0.95, tilt: -5),
-        Spot(x: 0.24, y: 0.84, emoji: "🐞", size: 0.95, tilt: 10),
-        Spot(x: 0.50, y: 0.82, emoji: "🌷", size: 1.05, tilt: -4),
-        Spot(x: 0.76, y: 0.84, emoji: "🍄", size: 1.00, tilt: 6),
+        Spot(x: 0.12, y: 0.22, picture: "obj_balloon", size: 1.00, tilt: -8),
+        Spot(x: 0.34, y: 0.14, picture: "obj_cloud", size: 1.20, tilt: 0),
+        Spot(x: 0.60, y: 0.24, picture: "obj_balloon_blue", size: 1.00, tilt: 7),
+        Spot(x: 0.86, y: 0.15, picture: "obj_cloud", size: 1.15, tilt: 0),
+        Spot(x: 0.14, y: 0.62, picture: "obj_daisy", size: 1.05, tilt: -6),
+        Spot(x: 0.36, y: 0.52, picture: "obj_mushroom", size: 1.00, tilt: 5),
+        Spot(x: 0.64, y: 0.60, picture: "obj_daisy", size: 1.05, tilt: 8),
+        Spot(x: 0.88, y: 0.50, picture: "obj_apple", size: 0.95, tilt: -5),
+        Spot(x: 0.24, y: 0.84, picture: "obj_ladybug", size: 0.95, tilt: 10),
+        Spot(x: 0.50, y: 0.82, picture: "obj_tulip", size: 1.2, tilt: -4),
+        Spot(x: 0.76, y: 0.84, picture: "obj_mushroom", size: 1.00, tilt: 6),
     ]
 
     /// How many spots hold the asked letter.
@@ -67,8 +73,6 @@ struct LetterHuntView: View {
         }
         return Round(letters: letters, target: target)
     }
-
-    private static let colours: [UInt32] = [0xE53935, 0x1E88E5, 0x43A047, 0x8E24AA, 0xEF6C00, 0x00897B]
 
     var body: some View {
         ZStack {
@@ -129,7 +133,7 @@ struct LetterHuntView: View {
             .accessibilityIdentifier("hunt-say")
             Text(round.target)
                 .font(.fredoka(84, .bold))
-                .foregroundStyle(Color(uiColor: UIColor(hex: Self.colours[roundNo % Self.colours.count])))
+                .foregroundStyle(Cartoon.letters[roundNo % Cartoon.letters.count])
                 .frame(minWidth: 120)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
@@ -138,9 +142,11 @@ struct LetterHuntView: View {
                 .accessibilityLabel(round.target)
             HStack(spacing: 8) {
                 ForEach(0..<Self.targets, id: \.self) { i in
-                    Image(systemName: i < found.count ? "star.fill" : "star")
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(i < found.count ? Cartoon.selected : Cartoon.muted)
+                    Image("fn_star")
+                        .resizable()
+                        .frame(width: 44, height: 44)
+                        .saturation(i < found.count ? 1 : 0)
+                        .opacity(i < found.count ? 1 : 0.35)
                 }
             }
             .padding(.horizontal, 16)
@@ -152,19 +158,19 @@ struct LetterHuntView: View {
     private var scene: some View {
         GeometryReader { geo in
             ZStack {
-                LinearGradient(colors: [Color(red: 0.62, green: 0.84, blue: 1.0), Color(red: 0.88, green: 0.96, blue: 1.0)],
-                               startPoint: .top, endPoint: .bottom)
-                    .ignoresSafeArea()
-                // Hills.
-                Ellipse().fill(Color(red: 0.55, green: 0.80, blue: 0.45))
+                Color(rgb: 0xCBE6FA).ignoresSafeArea()
+                // Hills, outlined like everything else.
+                hill(Color(rgb: 0xCDEBC0))
                     .frame(width: geo.size.width * 1.4, height: geo.size.height * 0.75)
                     .position(x: geo.size.width * 0.3, y: geo.size.height * 1.02)
-                Ellipse().fill(Color(red: 0.42, green: 0.72, blue: 0.40))
+                hill(Color(rgb: 0xAEDDA9))
                     .frame(width: geo.size.width * 1.3, height: geo.size.height * 0.62)
                     .position(x: geo.size.width * 0.85, y: geo.size.height * 1.08)
-                Text("☀️").font(.system(size: 90))
-                    .position(x: geo.size.width * (geo.size.height > geo.size.width ? 0.72 : 0.50), y: geo.size.height * 0.08)
-                    .opacity(0.9)
+                Image("obj_sun")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 124, height: 124)
+                    .position(x: geo.size.width * (geo.size.height > geo.size.width ? 0.72 : 0.50), y: geo.size.height * 0.09)
                 let unit = min(geo.size.width, geo.size.height)
                 ForEach(Self.spots.indices, id: \.self) { i in
                     spotView(i, unit: unit)
@@ -173,6 +179,10 @@ struct LetterHuntView: View {
             }
         }
         .ignoresSafeArea()
+    }
+
+    private func hill(_ fill: Color) -> some View {
+        Ellipse().fill(fill).overlay(Ellipse().stroke(Cartoon.ink, lineWidth: 3))
     }
 
     @ViewBuilder
@@ -193,17 +203,19 @@ struct LetterHuntView: View {
                         .foregroundStyle(.yellow)
                         .offset(x: size * 0.45, y: -size * 0.45)
                 }
-                Text(spot.emoji).font(.system(size: size))
+                Image(spot.picture)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size * 1.2, height: size * 1.2)
                 if let letter {
                     Text(letter)
-                        .font(.fredoka(size * 0.48, .bold))
+                        .font(.fredoka(size * 0.42, .bold))
                         .foregroundStyle(isFound ? Color(red: 0.12, green: 0.62, blue: 0.25)
-                                         : Color(uiColor: UIColor(hex: Self.colours[(i + roundNo) % Self.colours.count])))
-                        .padding(.horizontal, size * 0.12)
-                        .padding(.vertical, size * 0.02)
-                        .background(Capsule().fill(Color.white.opacity(0.88)))
-                        .offset(x: spot.emoji == "🎈" ? -size * 0.11 : 0,
-                                y: spot.emoji == "🎈" ? -size * 0.23 : spot.emoji == "🍄" ? -size * 0.14 : 0)
+                                         : Cartoon.letters[(i + roundNo) % Cartoon.letters.count])
+                        .frame(width: size * 0.56, height: size * 0.56)
+                        .background(Circle().fill(Color.white))
+                        .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 2.5))
+                        .offset(y: spot.letterDrop * size)
                 }
             }
             .frame(width: size * 1.5, height: size * 1.5)

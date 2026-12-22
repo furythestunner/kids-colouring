@@ -64,31 +64,15 @@ struct CountGameView: View {
     private func things(in size: CGSize) -> some View {
         let cols = total <= 5 ? max(total, 1) : (total + 1) / 2
         let rows = total <= 5 ? 1 : 2
-        let gap: CGFloat = 20
-        let cell = max(48, min(170,
+        let gap: CGFloat = 24
+        let cell = max(48, min(250,
                                (size.width - gap * CGFloat(cols - 1)) / CGFloat(cols),
-                               (size.height - gap * CGFloat(rows - 1)) / CGFloat(rows)))
+                               (size.height - 12 - gap * CGFloat(rows - 1)) / CGFloat(rows)))
         let columns = Array(repeating: GridItem(.fixed(cell), spacing: gap), count: cols)
         return LazyVGrid(columns: columns, spacing: gap) {
             ForEach(0..<things.count, id: \.self) { i in
                 Button { tapThing(i) } label: {
-                    ZStack(alignment: .topTrailing) {
-                        Text(things[i])
-                            .font(.system(size: cell * 0.62))
-                            .frame(width: cell, height: cell)
-                            .background(Circle().fill(Color.white))
-                            .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
-                            .scaleEffect((hops[i] ?? 0) > 0 ? 1.0 : 0.92)
-                        if let order = hops[i] {
-                            Text("\(order)")
-                                .font(.fredoka(max(22, cell * 0.25), .bold))
-                                .foregroundStyle(Cartoon.ink)
-                                .frame(width: max(34, cell * 0.33), height: max(34, cell * 0.33))
-                                .background(Circle().fill(Cartoon.done))
-                                .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
-                                .transition(.scale)
-                        }
-                    }
+                    CountCard(emoji: things[i], order: hops[i], size: cell)
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityIdentifier("count-\(i)")

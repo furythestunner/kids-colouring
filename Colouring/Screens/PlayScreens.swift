@@ -16,8 +16,7 @@ struct WordCard: View {
     @State private var finished = false
     @State private var tasks: [Task<Void, Never>] = []
 
-    private static let colours: [Color] = ([0xE53935, 0xFB8C00, 0x43A047, 0x1E88E5, 0x8E24AA, 0xEC407A] as [UInt32])
-        .map { Color(uiColor: UIColor(hex: $0)) }
+    private static let colours = Cartoon.letters
 
     var body: some View {
         ZStack {

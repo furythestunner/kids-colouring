@@ -19,6 +19,10 @@ enum Cartoon {
     static let muted = Color(rgb: 0xD3CABB)
     static let dotOff = Color(rgb: 0xD3CABB)
 
+    /// The colours of digits, letters and lines in the learning games: red, orange, green, blue, purple, pink of the
+    /// drawn icons, deep enough to read on white.
+    static let letters: [Color] = ([0xE8696B, 0xEE9440, 0x5FB06D, 0x5B9BD8, 0x9A79D3, 0xE57A9C] as [UInt32]).map { Color(rgb: $0) }
+
     /// Fredoka is bundled in the app (Colouring/Fonts), so it works offline. Registered once at launch.
     static func registerFonts() {
         let urls = Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? []
