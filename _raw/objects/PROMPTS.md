@@ -1,0 +1,9 @@
+Common prompt (attach style_ref.png as the style reference):
+
+One picture on a pure white background, 4:3, exactly 12 separate objects in a clean grid of 4 columns and 3 rows, each object centred in its own cell with wide empty white space around it, nothing touching, no cell borders, no text, no letters, no numbers, no sparkles, no shadow on the ground. The objects, left to right, top to bottom: <LIST>. Style: exactly the drawing style of the icons in the reference picture: cute children's app icons, soft pastel colours, one even warm dark-brown outline (#4A2F3A) of medium thickness around every shape, simple rounded shapes, very soft cel shading, one small white highlight. Animals: friendly face with simple dot eyes, original design. All 12 objects have the same visual size and the same line thickness.
+
+sheet1: red apple, strawberry, yellow star, ladybug seen from above, red balloon with a string, blue fish, pink flower, chocolate chip cookie, football (soccer ball), red toy car, yellow chick, banana
+sheet2: white fluffy cloud, yellow daisy with petals, red mushroom with white dots, pink tulip with leaves, smiling sun, bed, cat head, snail, green long-neck dinosaur, blue zip jacket, mouse head, crescent moon
+sheet3: green tree, lit candle in a holder, blue shirt with buttons, bow and arrow, ice cube, dog head, horse head, round dark hole in green grass, teddy bear, bunny head, lion head, alarm clock
+sheet4: two teddy bears hugging, deer fawn, butterfly, fox head, hedgehog, red heart, cow, white hen, green cucumber, road running to the horizon, empty glass jar with lid, rocket
+sheet5: steam train engine, toilet, yellow taxi, zebra, giraffe, elderberry blossom (cluster of tiny white flowers with leaves), red beach ball, blue balloon with a string, yellow balloon with a string, orange butterfly, green apple, orange carrot
