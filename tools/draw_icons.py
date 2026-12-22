@@ -74,6 +74,9 @@ def piece(f,t):
 def berry(s):
     seeds=''.join(f'<ellipse cx="{x}" cy="{y}" rx="1.5" ry="2.3" fill="#FFE79A"/>' for x,y in((-8,-2),(0,-4),(8,-2),(-4,6),(4,6),(0,14)))
     return g(p('M0 24C-14 18 -20 4 -17 -6C-14 -14 14 -14 17 -6C20 4 14 18 0 24Z','red',3)+seeds+p('M0 -8L-13 -7L-8 -14L-9 -20L0 -15L9 -20L8 -14L13 -7Z','grn',2.6),f'scale({s})')
+# The chick of draw_objects.py, which cannot be imported here (it imports this file).
+CHICK=(l('M40 84V94M34 94H45M60 84V94M55 94H66',5)+p('M46 14Q44 6 50 4Q52 8 51 12Q56 7 59 10Q57 14 54 16Z','yel',4.6)+p('M50 12C68 12 74 26 73 38C86 46 88 86 50 87C12 86 14 46 27 38C26 26 32 12 50 12Z','yel',5.6)
+ +p('M24 54C14 56 10 66 14 74C24 74 30 68 31 60Z','yel',4.6)+p('M76 54C86 56 90 66 86 74C76 74 70 68 69 60Z','yel',4.6)+''.join(f'<ellipse cx="{x}" cy="33" rx="4" ry="4.8" fill="{INK}"/>' for x in(40,60))+p('M43 39L50 35L57 39L50 47Z','ora',3))
 def wing(f1,f2,m):
     return g(p('M4 -6C10 -40 34 -52 46 -44C60 -34 48 -6 30 0C12 5 4 2 4 -6Z',f1,3.6)+p('M4 2C18 0 40 4 40 20C40 36 22 42 13 30C6 20 4 12 4 2Z',f2,3.6)+f'<circle cx="35" cy="-29" r="7" fill="#fff" opacity=".85"/><circle cx="24" cy="-14" r="4" fill="#fff" opacity=".85"/><circle cx="25" cy="21" r="5.5" fill="#fff" opacity=".85"/>',f'scale({m} 1)')
 menu={
@@ -84,7 +87,7 @@ menu={
 'gallery':r(32,14,126,112,14,'wood',4)+r(46,28,98,84,7,'white',3.6)+p('M48 92Q70 74 96 88T142 84V104Q142 110 136 110H54Q48 110 48 104Z','grn',3)+c(68,50,11,'yel',3)+''.join(l(f'M{68+16*math.cos(a):.1f} {50+16*math.sin(a):.1f}L{68+20*math.cos(a):.1f} {50+20*math.sin(a):.1f}',3,'#F0A83F') for a in [i*math.pi/4 for i in range(8)])+l('M114 96V72',3.4)+''.join(c(114+10*math.cos(a),62+10*math.sin(a),7,'pink',2.6) for a in [i*2*math.pi/5-1.57 for i in range(5)])+c(114,62,5.5,'yel',2.6)+hi('M40 24H80',3.4,.6)+spark(172,30,10)+spark(18,110,8,'blue'),
 'puzzle':piece('pink','translate(58 104) scale(1.1)')+piece('blue','translate(106.4 104) scale(1.1)')+piece('yel','translate(122 44) rotate(12) scale(1.0)')+spark(48,30,10)+spark(166,72,8,'blue'),
 'memory':card(95,58,56,76,'pur',0,star(0,-14,14,'yel',3))+card(56,82,58,80,'white',-9,berry(1.05))+card(134,82,58,80,'white',9,berry(1.05))+spark(28,24,10)+spark(164,24,8,'blue'),
-'balloons':''.join(l(f'M{x} {y+38}Q{x-5} {y+52} {x+2} {y+62}T{x} {y+84}',2.8)+p(f'M{x} {y+29}L{x-6} {y+38}H{x+6}Z',f,3.4)+p(f'M{x} {y-32}C{x+18} {y-32} {x+29} {y-19} {x+28} {y-2}C{x+26} {y+15} {x+13} {y+32} {x} {y+32}C{x-13} {y+32} {x-26} {y+15} {x-28} {y-2}C{x-29} {y-19} {x-18} {y-32} {x} {y-32}Z',f,3.8)+hi(f'M{x-17} {y-4}Q{x-17} {y-17} {x-8} {y-22}',4) for x,y,f in((46,56,'blue'),(144,56,'grn'),(95,44,'red')))+spark(20,28,8)+spark(172,22,8,'blue'),
+'balloons':l('M95 77Q86 84 94 91T95 104',3)+g(CHICK,'translate(66 82) scale(.58)')+p('M95 68L88 78H102Z','red',3.6)+p('M95 5C115 5 127 19 126 37C124 55 110 71 95 71C80 71 66 55 64 37C63 19 75 5 95 5Z','red',4)+hi('M75 36Q75 22 85 16',4.6)+spark(40,44,10)+spark(152,62,8,'blue'),
 'maze':r(24,12,142,118,20,'grn',4)+l('M50 130V104H78V76H50V40H112V68H140V104H112',19)+l('M50 130V104H78V76H50V40H112V68H140V104H112',13,'#FFF6DF')+l('M50 122V104H78V76H50V40H112V68H140V104H126',3.4,'#F0A05A','stroke-dasharray="1 8"')+p('M93 113L88 88L100 97L109 82L118 97L130 88L125 113Z','yel',3.6)+f'<circle cx="109" cy="104" r="3.4" fill="#F58B88"/>'+spark(148,34,8),
 }
 # paper fan: draw properly
