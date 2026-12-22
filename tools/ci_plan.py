@@ -23,7 +23,7 @@ RULES = [
     (r"^Colouring/Screens/MazeView\.swift$|^Colouring/Model/Maze\.swift$", ["testMaze"]),
     (r"^Colouring/Screens/MemoryView\.swift$", ["testMemory"]),
     (r"^Colouring/Screens/GridLevelButton\.swift$|^Colouring/Model/ColouredSheet\.swift$", ["testPuzzle", "testMemory", "testMaze"]),
-    (r"^Colouring/Screens/PuzzleView\.swift$|^Colouring/Model/PuzzleArt\.swift$", ["testPuzzle"]),
+    (r"^Colouring/Screens/PuzzleView\.swift$|^Colouring/Model/(PuzzleArt|PuzzlePicks)\.swift$", ["testPuzzle"]),
     (r"^Colouring/Screens/LetterHuntView\.swift$", ["testLetterHunt"]),
     (r"^Colouring/Model/Learning\.swift$", ["testLearning", "testNumbersAndWord", "testNumbersAllParts", "testNumbersVeilSwitch"]),
     (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),
