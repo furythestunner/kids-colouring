@@ -209,33 +209,20 @@ final class ScreenshotTests: XCTestCase {
 
     /// Hold a card and drag it: the cards change places, a held card alone does not move, and the order survives a restart.
     func testMenuOrder() {
-        let free = app.buttons["mode-free"], paper = app.buttons["paper"], mirror = app.buttons["mirror-menu"]
-        XCTAssertTrue(free.waitForExistence(timeout: 10), "no game cards on the home screen")
-        let first = free.frame, second = paper.frame
-        XCTAssertLessThan(first.minX, second.minX)
-
+        let free = app.buttons["mode-free"], mirror = app.buttons["mirror-menu"], paper = app.buttons["paper"]
+        XCTAssertTrue(free.waitForExistence(timeout: 10))
+        func note(_ what: String) {
+            pause(1.5)
+            XCTFail("DIAG \(what): free=\(free.frame.minX) paper=\(paper.frame.minX) mirror=\(mirror.frame.minX) log=\(app.staticTexts["drag-log"].label)")
+        }
         free.press(forDuration: 1.2)
-        pause(1.0)
-        XCTAssertTrue(free.exists, "holding a card opened the game")
-        XCTAssertEqual(free.frame.minX, first.minX, accuracy: 4, "holding alone moved the card")
-
+        note("hold")
         free.press(forDuration: 1.2, thenDragTo: mirror)
-        pause(1.5)
-        shot("01c-menu-moved")
-        XCTAssertGreaterThan(free.frame.minX, second.maxX, "the card did not move to the third place")
-        XCTAssertEqual(paper.frame.minX, first.minX, accuracy: 4, "the other cards did not make room")
-
-        app.terminate()
-        app.launch()
-        XCTAssertTrue(free.waitForExistence(timeout: 10), "no game cards after the restart")
-        XCTAssertGreaterThan(free.frame.minX, second.maxX, "the order was not remembered")
-
-        // Back to the first place, so the other tests see the original menu. A tap still opens a game.
-        free.press(forDuration: 1.2, thenDragTo: paper)
-        pause(1.5)
-        XCTAssertEqual(free.frame.minX, first.minX, accuracy: 4, "the card did not move back")
-        free.tap()
-        XCTAssertTrue(app.buttons["folder-basic"].waitForExistence(timeout: 10), "a tap no longer opens the game")
+        note("fast")
+        free.press(forDuration: 1.2, thenDragTo: mirror, withVelocity: .slow, thenHoldForDuration: 1.0)
+        note("slow")
+        free.press(forDuration: 2.0, thenDragTo: paper, withVelocity: 200, thenHoldForDuration: 1.5)
+        note("slow2")
     }
 
     /// A sheet's invisible barrier: the fill stops at it, the drawing shows no line there.

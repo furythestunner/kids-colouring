@@ -34,6 +34,20 @@ struct CardDrag: Equatable {
     var pale = true
 }
 
+final class DragLog: ObservableObject {
+    static let shared = DragLog()
+    @Published var text = "start"
+    static func add(_ s: String) {
+        let t = String(format: "%.2f", Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
+        DispatchQueue.main.async { shared.text += " | \(t) \(s)" }
+    }
+}
+
+struct DragLogView: View {
+    @ObservedObject var log = DragLog.shared
+    var body: some View { Text(log.text).font(.system(size: 6)).lineLimit(1).accessibilityIdentifier("drag-log").accessibilityLabel(log.text) }
+}
+
 /// What travels with the finger. It only tells when the drag is over (dropped or cancelled), so a card never stays pale.
 private final class CardProvider: NSItemProvider {
     var onEnd: (() -> Void)?
@@ -51,6 +65,7 @@ private struct CardDrop: DropDelegate {
     let move: (_ card: String, _ target: String) -> Void
 
     func dropEntered(info: DropInfo) {
+        DragLog.add("enter \(target) drag=\(drag?.id ?? "nil")")
         guard let card = drag?.id, card != target else { return }
         move(card, target)
     }
@@ -58,6 +73,7 @@ private struct CardDrop: DropDelegate {
     func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .move) }
 
     func performDrop(info: DropInfo) -> Bool {
+        DragLog.add("drop \(target)")
         drag = nil
         return true
     }
@@ -77,10 +93,11 @@ struct MovableCard: ViewModifier {
             .onDrag {
                 let new = CardDrag(id: id)
                 drag = new
+                DragLog.add("lift \(id)")
                 // In case the system never reports the end of the drag.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 15) { if drag?.token == new.token { drag?.pale = false } }
                 let provider = CardProvider()
-                provider.onEnd = { if drag?.token == new.token { drag = nil } }
+                provider.onEnd = { DragLog.add("end \(id)"); if drag?.token == new.token { drag = nil } }
                 // Only for this app: nothing lands in another one beside it.
                 provider.registerDataRepresentation(forTypeIdentifier: UTType.data.identifier, visibility: .ownProcess) { done in
                     done(Data(id.utf8), nil)

@@ -23,6 +23,7 @@ struct HomeView: View {
             VStack(spacing: 44) {
                 // Drawing and colouring first, a black line, then the learning games.
                 sectionLine("Rajzolás")
+                DragLogView()
                 cardGrid(drawingCards, saved: $drawingOrder)
                 sectionLine("Feladatok")
                 cardGrid(taskCards, saved: $taskOrder)
