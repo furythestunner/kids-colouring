@@ -42,6 +42,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// The cartoon look (Rajzfilm A): a solid dark edge under the sheet and a dark outline on top of it.
     private let edgeLayer = CALayer()
     private let borderLayer = CALayer()
+    private let sheetWindow = CALayer()
     private let sheetInset: CGFloat = 9 // room at the right and bottom for the solid edge
     private let paperLayer = CALayer()
     private let paintLayer = CALayer()
@@ -154,7 +155,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         do { // every mode: the paint bucket fills areas in free colouring too
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 let map = RegionMap.build(lineArt: lineArt, barrier: barrier, sameColour: colourMap)
-                let gap = min(130, Self.dotRadius(for: dotCount) * 2.8)
+                let gap = min(130, Self.dotRadius(for: dotCount) * 2.4)
                 let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: gap) ?? [] : []
                 let outlines = partsGame ? map?.bodyParts().outlines ?? [] : []
                 let plan = numbersGame ? Self.numberPlan(map: map, colourMap: colourMap) : nil
@@ -186,7 +187,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         let bounds = CGRect(origin: .zero, size: canvasSize)
         container.bounds = bounds
         container.masksToBounds = true
-        container.cornerRadius = 30
+        // The rounded window the sheet is seen through; zoomed in, the sheet runs on behind it.
+        sheetWindow.masksToBounds = true
+        sheetWindow.cornerRadius = 30
         let ink = UIColor(hex: Cartoon.inkHex).cgColor
         edgeLayer.backgroundColor = ink
         borderLayer.borderColor = ink
@@ -215,7 +218,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         emitter.emitterShape = .point
         emitter.renderMode = .unordered
         emitter.birthRate = 0
-        layer.addSublayer(container)
+        sheetWindow.addSublayer(container)
+        layer.addSublayer(sheetWindow)
         layer.addSublayer(borderLayer)
     }
 
@@ -279,16 +283,16 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         let centre = CGPoint(x: (bounds.width - sheetInset) / 2 + pan.x, y: (bounds.height - sheetInset) / 2 + pan.y)
         container.position = centre
         container.setAffineTransform(CGAffineTransform(scaleX: s, y: s))
-        container.cornerRadius = 30 / s
         let size = CGSize(width: canvasSize.width * s, height: canvasSize.height * s)
         let frame = CGRect(x: centre.x - size.width / 2, y: centre.y - size.height / 2, width: size.width, height: size.height)
-        borderLayer.frame = frame
+        // The frame goes around the part of the sheet that is on the screen.
+        let seen = frame.intersection(CGRect(x: 0, y: 0, width: bounds.width - sheetInset, height: bounds.height - sheetInset))
+        sheetWindow.frame = seen
+        sheetWindow.bounds = seen // same coordinates inside as in this view
+        borderLayer.frame = seen
         borderLayer.cornerRadius = 30
-        edgeLayer.frame = frame.offsetBy(dx: sheetInset, dy: sheetInset)
+        edgeLayer.frame = seen.offsetBy(dx: sheetInset, dy: sheetInset)
         edgeLayer.cornerRadius = 30
-        let zoomedIn = zoom > 1.001 // the frame would run off the screen
-        borderLayer.isHidden = zoomedIn
-        edgeLayer.isHidden = zoomedIn
         CATransaction.commit()
     }
 
@@ -1006,14 +1010,21 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// True while the dots are not all joined yet. Drawing tools wait until then.
     private(set) var dotsActive = false
     var onDotsFinished: (() -> Void)?
-    private var dotRadius: CGFloat = 46
+    private var dotRadius: CGFloat = 54
     private var dotHitRadius: CGFloat = 110
 
     /// Dots get smaller when there are many, so they do not overlap.
     static func dotRadius(for count: Int) -> CGFloat {
-        count <= 20 ? 46 : max(30, 46 * (20 / CGFloat(count)).squareRoot())
+        count <= 20 ? 54 : max(34, 54 * (20 / CGFloat(count)).squareRoot())
     }
-    private static let dotPurple = UIColor(red: 0.55, green: 0.25, blue: 0.85, alpha: 1)
+    /// The lines between the dots: the purple of the drawn icons.
+    private static let dotPurple = UIColor(hex: 0x9A79D3)
+    private static let ink = UIColor(hex: Cartoon.inkHex)
+
+    /// The app's own digits (Fredoka, bundled), as on the buttons.
+    private static func digitFont(_ size: CGFloat) -> UIFont {
+        UIFont(name: "Fredoka-Bold", size: size) ?? .systemFont(ofSize: size, weight: .heavy)
+    }
 
     private func startDots(_ points: [CGPoint]) {
         guard points.count >= 3 else {
@@ -1021,7 +1032,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             return
         }
         dotRadius = Self.dotRadius(for: points.count)
-        dotHitRadius = dotRadius * 2.4
+        dotHitRadius = dotRadius * 2.05
         setupDotLayers()
         placeDots(points)
     }
@@ -1037,7 +1048,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             dotsLayer.addSublayer(shape)
         }
         dotLines.strokeColor = Self.dotPurple.cgColor
-        dotLines.lineWidth = 16
+        dotLines.lineWidth = 20
         rubberBand.strokeColor = Self.dotPurple.withAlphaComponent(0.45).cgColor
         rubberBand.lineWidth = 12
         rubberBand.lineDashPattern = [26, 20]
@@ -1048,22 +1059,22 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         for d in dotLayers { d.removeFromSuperlayer() }
         dotLayers = []
         dots = points
-        let fontSize = (dotRadius * 0.95).rounded()
-        let font = UIFont.systemFont(ofSize: fontSize, weight: .heavy)
+        let fontSize = (dotRadius * 1.1).rounded()
+        let font = Self.digitFont(fontSize)
         for (i, p) in points.enumerated() {
             let d = CALayer()
             d.bounds = CGRect(x: 0, y: 0, width: dotRadius * 2, height: dotRadius * 2)
             d.position = p
             d.cornerRadius = dotRadius
-            d.borderWidth = 7 * dotRadius / 46
-            d.borderColor = Self.dotPurple.cgColor
+            d.borderWidth = 7 * dotRadius / 54
+            d.borderColor = Self.ink.cgColor
             d.backgroundColor = UIColor.white.cgColor
             let t = CATextLayer()
             t.string = "\(i + 1)"
             t.font = font
             t.fontSize = fontSize
             t.alignmentMode = .center
-            t.foregroundColor = UIColor.black.cgColor
+            t.foregroundColor = Self.ink.cgColor
             t.contentsScale = max(2, (window?.screen.scale ?? traitCollection.displayScale) * fitScale * zoom * 1.2)
             t.frame = CGRect(x: 0, y: dotRadius - fontSize * 0.64, width: dotRadius * 2, height: fontSize * 1.28)
             d.addSublayer(t)
@@ -1079,7 +1090,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         }.joined(separator: ";")
     }
 
-    /// Joined dots turn green, the next one is orange and pulses, the rest stay white.
+    /// Joined dots turn green, the next one is yellow and pulses, the rest stay white.
     private func updateDotStyles() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -1087,11 +1098,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             let text = d.sublayers?.first as? CATextLayer
             d.removeAnimation(forKey: "pulse")
             if i < reached {
-                d.backgroundColor = UIColor(red: 0.30, green: 0.75, blue: 0.40, alpha: 1).cgColor
-                text?.foregroundColor = UIColor.white.cgColor
+                d.backgroundColor = UIColor(hex: 0x9BDDB2).cgColor
+                text?.foregroundColor = Self.ink.cgColor
             } else if i == reached {
-                d.backgroundColor = UIColor.orange.cgColor
-                text?.foregroundColor = UIColor.white.cgColor
+                d.backgroundColor = UIColor(hex: 0xFFD23F).cgColor
+                text?.foregroundColor = Self.ink.cgColor
                 let pulse = CABasicAnimation(keyPath: "transform.scale")
                 pulse.fromValue = 1
                 pulse.toValue = 1.25
@@ -1101,7 +1112,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 d.add(pulse, forKey: "pulse")
             } else {
                 d.backgroundColor = UIColor.white.cgColor
-                text?.foregroundColor = UIColor.black.cgColor
+                text?.foregroundColor = Self.ink.cgColor
             }
         }
         CATransaction.commit()
@@ -1256,13 +1267,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         let part = parts[i]
         zoomTo(part.box)
         // Dots, lines and the dashed line keep the same size on screen at every zoom.
-        dotRadius = 46 / zoom
-        dotHitRadius = dotRadius * 2.4
+        dotRadius = 54 / zoom
+        dotHitRadius = dotRadius * 2.05
         let lines = CAShapeLayer()
         lines.frame = dotsLayer.bounds
         lines.fillColor = Self.dotPurple.withAlphaComponent(0).cgColor
         lines.strokeColor = Self.dotPurple.cgColor
-        lines.lineWidth = 16 / zoom
+        lines.lineWidth = 20 / zoom
         lines.lineCap = .round
         lines.lineJoin = .round
         dotsLayer.insertSublayer(lines, below: rubberBand)
@@ -1541,10 +1552,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             let t = CATextLayer()
             let fontSize = (size * 0.68).rounded()
             t.string = "\(number)"
-            t.font = UIFont.systemFont(ofSize: fontSize, weight: .heavy)
+            t.font = Self.digitFont(fontSize)
             t.fontSize = fontSize
             t.alignmentMode = .center
-            t.foregroundColor = UIColor(white: 0.2, alpha: 1).cgColor
+            t.foregroundColor = Self.ink.cgColor
             t.contentsScale = min(3, max(2, window?.screen.scale ?? traitCollection.displayScale))
             t.frame = CGRect(x: 0, y: size / 2 - fontSize * 0.64, width: size, height: fontSize * 1.28)
             badge.addSublayer(t)
