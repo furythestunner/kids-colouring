@@ -78,7 +78,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
 - Home screen (2026-12-22, Balázs): a folder with three tabs, Rajzolás, Játékok and Kész rajzok (`HomeTab`), from edge to edge of the page, with
-  the parents' gear as a small fourth tab. Four cards in a row (three on a standing iPad), so all 22 fit a lying iPad without scrolling. Rajzolás starts with the wide "Folytasd" card: the newest
+  the parents' gear as a plain icon in a strip at the bottom right, under the cards (`parentStrip`). Four cards in a row (three on a standing iPad), so all 22 fit a lying iPad without scrolling. Rajzolás starts with the wide "Folytasd" card: the newest
   picture without the green "done" (`ArtworkMeta.finished`; for older pictures the sticker of the green "done" tells); no such picture, no card.
   Kész rajzok shows the pictures that got the green "done", and all from before version 476 (Balázs, 2026-12-22; `doneArtworks`); the small bin button there opens the
   other unfinished ones; a tap takes one out (it is on "Folytasd" again), and each is deleted after 7 days in the bin
