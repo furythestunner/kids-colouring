@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the function button icons (fn_*) and eleven of the menu pictures (menu_*) as SVG, in the mascot-style look.
+"""Draws the function button icons (fn_*) and twelve of the menu pictures (menu_*) as SVG, in the mascot-style look.
 
 Usage: python3 tools/draw_icons.py <out folder>. One SVG per icon; {W} and {H} are already filled in (144 x 144 for
 fn_*, 570 x 427 for menu_*: the @3x size). Render them in a browser with a transparent background and the bundled
@@ -84,6 +84,7 @@ menu={
 'gallery':r(32,14,126,112,14,'wood',4)+r(46,28,98,84,7,'white',3.6)+p('M48 92Q70 74 96 88T142 84V104Q142 110 136 110H54Q48 110 48 104Z','grn',3)+c(68,50,11,'yel',3)+''.join(l(f'M{68+16*math.cos(a):.1f} {50+16*math.sin(a):.1f}L{68+20*math.cos(a):.1f} {50+20*math.sin(a):.1f}',3,'#F0A83F') for a in [i*math.pi/4 for i in range(8)])+l('M114 96V72',3.4)+''.join(c(114+10*math.cos(a),62+10*math.sin(a),7,'pink',2.6) for a in [i*2*math.pi/5-1.57 for i in range(5)])+c(114,62,5.5,'yel',2.6)+hi('M40 24H80',3.4,.6)+spark(172,30,10)+spark(18,110,8,'blue'),
 'puzzle':piece('pink','translate(58 104) scale(1.1)')+piece('blue','translate(106.4 104) scale(1.1)')+piece('yel','translate(122 44) rotate(12) scale(1.0)')+spark(48,30,10)+spark(166,72,8,'blue'),
 'memory':card(95,58,56,76,'pur',0,star(0,-14,14,'yel',3))+card(56,82,58,80,'white',-9,berry(1.05))+card(134,82,58,80,'white',9,berry(1.05))+spark(28,24,10)+spark(164,24,8,'blue'),
+'balloons':''.join(l(f'M{x} {y+38}Q{x-5} {y+52} {x+2} {y+62}T{x} {y+84}',2.8)+p(f'M{x} {y+29}L{x-6} {y+38}H{x+6}Z',f,3.4)+p(f'M{x} {y-32}C{x+18} {y-32} {x+29} {y-19} {x+28} {y-2}C{x+26} {y+15} {x+13} {y+32} {x} {y+32}C{x-13} {y+32} {x-26} {y+15} {x-28} {y-2}C{x-29} {y-19} {x-18} {y-32} {x} {y-32}Z',f,3.8)+hi(f'M{x-17} {y-4}Q{x-17} {y-17} {x-8} {y-22}',4) for x,y,f in((46,56,'blue'),(144,56,'grn'),(95,44,'red')))+spark(20,28,8)+spark(172,22,8,'blue'),
 'maze':r(24,12,142,118,20,'grn',4)+l('M50 130V104H78V76H50V40H112V68H140V104H112',19)+l('M50 130V104H78V76H50V40H112V68H140V104H112',13,'#FFF6DF')+l('M50 122V104H78V76H50V40H112V68H140V104H126',3.4,'#F0A05A','stroke-dasharray="1 8"')+p('M93 113L88 88L100 97L109 82L118 97L130 88L125 113Z','yel',3.6)+f'<circle cx="109" cy="104" r="3.4" fill="#F58B88"/>'+spark(148,34,8),
 }
 # paper fan: draw properly
