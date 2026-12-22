@@ -81,6 +81,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   (one folder per topic: Háziállatok, Vadállatok, Mozaik; a topic folder opens its own sheets) and "Mesehősök" (one folder per theme (Hercegnők, Jégvarázs, Bluey; no Disney folder since 2026-12-16); a theme folder opens its own sheets). Folders with no sheet for the game are hidden. A brand folder appears only if theme.json has "family". Cover rule (Balázs, 2026-12-15): a folder shows its most
   recognisable character. `Theme.coverSheets` names the cover sheet per theme (Jégvarázs: Elsa; Hercegnők: Belle; Bluey), `Theme.brandCoverTheme` the theme whose cover Mesehősök shows. Files: `HomeView`, `ModeFoldersView` (in `ThemeFoldersView.swift`),
   `SheetGridView`, `Router`.
+- Menu order (2026-12-22, Balázs): hold a card on the home screen and drag it, as on the iPad home screen; the others make room and the
+  order is remembered. A card moves inside its own group (Rajzolás or Feladatok); Kész rajzok stays at the bottom. There is no edit mode
+  and nothing can be deleted; a card only held and let go stays. Parent area > Elrendezés > "Menü eredeti sorrendje" puts it back (`MenuOrder.swift`).
 - Learning: trace the numbers 0 to 100 (round numbers 10, 20 ... 100 have a coloured tile; Back top right, Home next to it; the board sits on a cartoon panel; the voice says the Hungarian name, 100 = száz) and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
 
   Directions follow Balázs's sketch (2026-12-14): O (and Q, Ó, Ö, Ő) goes clockwise from the top; 0 starts at 2 o'clock and goes counter-clockwise (Balázs, 2026-12-15, replaces clockwise); 8 starts top right;
