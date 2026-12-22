@@ -1,0 +1,69 @@
+Test Case '-[ColouringUITests.ScreenshotTests testMenuOrder]' started.
+    t =     0.00s Start Test at 2026-12-22 09:17:32.995
+    t =     0.06s Set Up
+    t =     0.06s     Setting device orientation to Landscape Left
+    t =     0.06s         Wait for hu.family.colouring to idle
+    t =     0.07s     Open hu.family.colouring
+    t =     0.07s         Launch hu.family.colouring
+    t =     0.07s             Terminate hu.family.colouring:14395
+    t =     1.99s             Setting up automation session
+    t =     3.26s             Wait for hu.family.colouring to idle
+    t =     5.34s Waiting 10.0s for "mode-free" Button to exist
+    t =     6.36s     Checking `Expect predicate `existsNoRetry == 1` for object "mode-free" Button`
+    t =     6.36s         Checking existence of `"mode-free" Button`
+    t =     6.55s Find the "mode-free" Button
+    t =     6.59s Find the "paper" Button
+    t =     6.63s Press "mode-free" Button for 1.2 seconds
+    t =     6.63s     Wait for hu.family.colouring to idle
+    t =     6.63s     Find the "mode-free" Button
+    t =     6.65s     Check for interrupting elements affecting "mode-free" Button
+    t =     6.68s     Synthesize event
+    t =     8.11s     Wait for hu.family.colouring to idle
+    t =     9.71s Checking existence of `"mode-free" Button`
+    t =     9.74s Find the "mode-free" Button
+    t =     9.77s Press "mode-free" Button for 1.2 seconds, drag to "mirror-menu" Button with velocity of 500.00 pixels per second, and then hold for 0.0 seconds
+    t =     9.77s     Wait for hu.family.colouring to idle
+    t =     9.78s     Find the "mode-free" Button
+    t =     9.81s     Check for interrupting elements affecting "mode-free" Button
+    t =     9.84s     Synthesize event
+    t =     9.85s         Find the "mirror-menu" Button
+    t =     9.87s         Compute first hitpoint
+    t =     9.87s         Compute second hitpoint
+    t =    12.86s     Wait for hu.family.colouring to idle
+    t =    14.58s Added attachment named '01c-menu-moved'
+    t =    14.59s Find the "mode-free" Button
+/Users/runner/work/kids-colouring/kids-colouring/ColouringUITests/ScreenshotTests.swift:225: error: -[ColouringUITests.ScreenshotTests testMenuOrder] : XCTAssertGreaterThan failed: ("60.0") is not greater than ("772.0") - the card did not move to the third place
+    t =    15.49s Find the "paper" Button
+/Users/runner/work/kids-colouring/kids-colouring/ColouringUITests/ScreenshotTests.swift:226: error: -[ColouringUITests.ScreenshotTests testMenuOrder] : XCTAssertEqualWithAccuracy failed: ("438.0") is not equal to ("60.0") +/- ("4.0") - the other cards did not make room
+    t =    15.53s Terminate hu.family.colouring:16666
+    t =    16.57s Open hu.family.colouring
+    t =    16.57s     Launch hu.family.colouring
+    t =    21.50s         Setting up automation session
+    t =    22.17s         Wait for hu.family.colouring to idle
+    t =    24.29s Waiting 10.0s for "mode-free" Button to exist
+    t =    25.32s     Checking `Expect predicate `existsNoRetry == 1` for object "mode-free" Button`
+    t =    25.32s         Checking existence of `"mode-free" Button`
+    t =    25.48s Find the "mode-free" Button
+/Users/runner/work/kids-colouring/kids-colouring/ColouringUITests/ScreenshotTests.swift:231: error: -[ColouringUITests.ScreenshotTests testMenuOrder] : XCTAssertGreaterThan failed: ("60.0") is not greater than ("772.0") - the order was not remembered
+    t =    25.55s Press "mode-free" Button for 1.2 seconds, drag to "paper" Button with velocity of 500.00 pixels per second, and then hold for 0.0 seconds
+    t =    25.55s     Wait for hu.family.colouring to idle
+    t =    25.56s     Find the "mode-free" Button
+    t =    25.59s     Check for interrupting elements affecting "mode-free" Button
+    t =    25.65s     Synthesize event
+    t =    25.65s         Find the "paper" Button
+    t =    25.68s         Compute first hitpoint
+    t =    25.70s         Compute second hitpoint
+    t =    27.93s     Wait for hu.family.colouring to idle
+    t =    30.07s Find the "mode-free" Button
+/Users/runner/work/kids-colouring/kids-colouring/ColouringUITests/ScreenshotTests.swift:236: error: -[ColouringUITests.ScreenshotTests testMenuOrder] : XCTAssertEqualWithAccuracy failed: ("438.0") is not equal to ("60.0") +/- ("4.0") - the card did not move back
+    t =    30.14s Tap "mode-free" Button
+    t =    30.14s     Wait for hu.family.colouring to idle
+    t =    30.15s     Find the "mode-free" Button
+    t =    30.19s     Check for interrupting elements affecting "mode-free" Button
+    t =    30.26s     Synthesize event
+    t =    30.57s     Wait for hu.family.colouring to idle
+    t =    31.01s Waiting 10.0s for "folder-basic" Button to exist
+    t =    32.05s     Checking `Expect predicate `existsNoRetry == 1` for object "folder-basic" Button`
+    t =    32.08s         Checking existence of `"folder-basic" Button`
+    t =    32.10s Tear Down
+Test Case '-[ColouringUITests.ScreenshotTests testMenuOrder]' failed (32.411 seconds).
