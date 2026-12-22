@@ -184,7 +184,7 @@ struct ColouringBoard: View {
     private func clearButton(glyph: String, fill: Color, id: String, label: String, tapSound: Bool,
                              action: @escaping () -> Void) -> some View {
         Button { if tapSound { Sound.tap.play() }; action() } label: {
-            Image(glyph).resizable().frame(width: 40, height: 40).frame(width: 96, height: 96)
+            Image(glyph).resizable().frame(width: 64, height: 64).frame(width: 96, height: 96)
         }
         .buttonStyle(CartoonButtonStyle(fill: fill, radius: 26, edge: 8))
         .accessibilityLabel(label)
@@ -363,7 +363,7 @@ struct ColouringBoard: View {
     }
 
     private var clearButton: some View {
-        FnButton(glyph: "fn_delete", fill: Cartoon.delete, label: "Mind törlése", id: "clear",
+        FnButton(glyph: "fn_trash", fill: Cartoon.delete, label: "Mind törlése", id: "clear",
                  enabled: !controller.numbersActive) {
             controller.closePanels()
             let v = controller.canvas
@@ -405,7 +405,7 @@ struct ColouringBoard: View {
     }
 
     private var undoButton: some View {
-        FnButton(glyph: "fn_undo", fill: Cartoon.back, label: "Visszavonás", id: "undo",
+        FnButton(glyph: "fn_undo", fill: .white, label: "Visszavonás", id: "undo",
                  enabled: controller.canUndo && !controller.numbersActive, tapSound: false) { controller.undo() }
             .opacity(hideTools ? 0 : 1)
             .allowsHitTesting(!hideTools)

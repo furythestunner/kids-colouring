@@ -121,9 +121,7 @@ struct LetterHuntView: View {
                 Sound.tap.play()
                 ask()
             } label: {
-                Image(systemName: "speaker.wave.2.fill")
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundStyle(Cartoon.ink)
+                IconGlyph(symbol: "speaker.wave.2.fill", size: 52)
                     .frame(width: 72, height: 72)
             }
             .buttonStyle(CartoonButtonStyle(fill: Cartoon.sound, radius: 24))

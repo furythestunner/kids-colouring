@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Draws the function button icons (fn_*) and eleven of the menu pictures (menu_*) as SVG, in the mascot-style look.
+
+Usage: python3 tools/draw_icons.py <out folder>. One SVG per icon; {W} and {H} are already filled in (144 x 144 for
+fn_*, 570 x 427 for menu_*: the @3x size). Render them in a browser with a transparent background and the bundled
+Fredoka font, then scale to @1x and @2x. The other menu pictures (free, fill, assisted, parts, numbers, trace, pixel,
+dots, hunt, digits, letters, count) and tool_* are Nano Banana art, not drawn here.
+"""
+import os
+import sys
+import math
+import re
+INK='#4E3036'
+P=dict(cream=('#FFFDF6','#F1E3D0'),red=('#F98B86','#E8696B'),pink=('#FBB9C6','#F096AB'),blue=('#BFE0F6','#93C3E8'),
+ yel=('#FFE79A','#F7CB66'),grn=('#BDE6B4','#8FCB93'),pur=('#D5BFF0','#B196DD'),ora=('#FBC07F','#F09A55'),wood=('#F2CFA0','#DBA871'),
+ grey=('#DCD8E6','#B5AEC6'),night=('#565089','#3B3566'),white=('#FFFFFF','#F3EDE6'))
+defs=''.join(f'<linearGradient id="{k}" x1="0" y1="0" x2="0.35" y2="1"><stop offset=".45" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>' for k,(a,b) in P.items())
+defs+='<linearGradient id="rain" x1="0" y1="0" x2="1" y2="0">'+''.join(f'<stop offset="{i/5}" stop-color="{c}"/>' for i,c in enumerate(['#F98B86','#FBC07F','#FFE79A','#A8DDA6','#A5D0F2','#C9AEEC']))+'</linearGradient>'
+def p(d,f,w=4,x=''):return f'<path d="{d}" fill="url(#{f})" stroke="{INK}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" {x}/>'
+def l(d,w=4,c=INK,x=''):return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" {x}/>'
+def hi(d,w=4,o=.85):return l(d,w,'#fff',f'opacity="{o}"')
+def c(x,y,r,f,w=4):return f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#{f})" stroke="{INK}" stroke-width="{w}"/>'
+def r(x,y,w,h,rx,f,sw=4,x2=''):return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="url(#{f})" stroke="{INK}" stroke-width="{sw}" {x2}/>'
+def g(s,t):return f'<g transform="{t}">{s}</g>'
+def spark(x,y,s,f='yel'):
+    k=s*.22;return p(f'M{x} {y-s}Q{x+k*.6} {y-k*.6} {x+s*.8} {y}Q{x+k*.6} {y+k*.6} {x} {y+s}Q{x-k*.6} {y+k*.6} {x-s*.8} {y}Q{x-k*.6} {y-k*.6} {x} {y-s}Z',f,1.8)
+def star(x,y,R,f,w=4):
+    q=[(x+(R if i%2==0 else R*.56)*math.sin(i*math.pi/5),y-(R if i%2==0 else R*.56)*math.cos(i*math.pi/5)) for i in range(10)]
+    n=10;d=''
+    for i in range(n):
+        a,b,e=q[i-1],q[i],q[(i+1)%n]
+        k=.32 if i%2==0 else .16
+        s=(b[0]+(a[0]-b[0])*k,b[1]+(a[1]-b[1])*k);t=(b[0]+(e[0]-b[0])*k,b[1]+(e[1]-b[1])*k)
+        d+=('M' if i==0 else 'L')+f'{s[0]:.1f} {s[1]:.1f}Q{b[0]:.1f} {b[1]:.1f} {t[0]:.1f} {t[1]:.1f}'
+    return p(d+'Z',f,w)
+HEART='M50 86C22 66 10 52 10 35C10 21 20 13 31 13C40 13 47 18 50 26C53 18 60 13 69 13C80 13 90 21 90 35C90 52 78 66 50 86Z'
+def heart(f,w,t):return g(p(HEART,f,w),t)
+def pencil(f,t):
+    return g(p('M-8 -44Q-8 -50 0 -50Q8 -50 8 -44V-38H-8Z','pink',3.4)+r(-8,-38,16,7,1,'grey',3.4)+p('M-8 -31H8V26L0 44L-8 26Z',f,3.4)+p('M-8 26Q-4 22 0 26Q4 22 8 26L0 44Z','wood',3.4)+f'<path d="M-3 37.5L0 44L3 37.5Z" fill="{INK}"/>'+hi('M-3 -24V14',2.6,.6),t)
+ARROW='M10 50L44 18Q52 12 52 24V35H80Q90 35 90 45V55Q90 65 80 65H52V76Q52 88 44 82Z'
+def speaker():return p('M10 38Q10 34 14 34H28L48 17Q55 12 55 21V79Q55 88 48 83L28 66H14Q10 66 10 62Z','cream',5)+l('M29 36V64',3.4)+hi('M46 27V44',4)
+def cs(a,b=0):return a
+fn={
+'back':p(ARROW,'cream',5)+hi('M24 45L42 28',4)+hi('M58 42H78',4),
+'next':g(p(ARROW,'cream',5),'translate(100 0) scale(-1 1)')+hi('M58 28L74 43',4)+hi('M22 42H42',4),
+'home':p('M22 46V80Q22 88 30 88H70Q78 88 78 80V46L50 22Z','cream',5)+p('M66 16H77V34H66Z','ora',4)+p('M50 10Q53 10 56 13L91 44Q95 49 90 53Q85 56 81 53L50 27L19 53Q15 56 10 53Q5 49 9 44L44 13Q47 10 50 10Z','red',5)+heart('pink',12,'translate(35.5 50) scale(.29 .34)')+hi('M22 40L46 19',3.6),
+'again':l('M74 24A34 34 0 1 0 84 54',23)+l('M74 24A34 34 0 1 0 84 54',13.5,'#FFFBF2')+p('M91 9V40Q91 45 86 44L58 38Q52 36 57 32L83 6Q91 2 91 9Z','cream',5),
+'cancel':(lambda d:l(d,29)+l(d,19,'#FFFBF2')+hi('M27 27L42 42',4))('M27 27L73 73M73 27L27 73'),
+'trash':p('M22 34H78L72 83Q71 90 64 90H36Q29 90 28 83Z','cream',5)+r(38,8,24,14,6,'cream',5)+r(13,20,74,15,7,'pink',5)+l('M41 48L42 76M59 48L58 76',5)+hi('M22 26H46',3.6),
+'done':(lambda d:l(d,29)+l(d,19,'#FFFBF2')+hi('M22 50L38 66',4))('M20 54L42 75L80 28'),
+'mirror':l('M50 8V92',4.5,INK,'stroke-dasharray="7 9"')+p('M41 50C40 26 28 14 16 18C4 22 6 46 22 50C10 54 10 78 22 82C34 85 41 70 41 50Z','pink',5)+p('M59 50C60 26 72 14 84 18C96 22 94 46 78 50C90 54 90 78 78 82C66 85 59 70 59 50Z','cream',5)+f'<circle cx="24" cy="33" r="6" fill="#fff" opacity=".9"/><circle cx="27" cy="68" r="5" fill="#fff" opacity=".9"/><circle cx="76" cy="33" r="6" fill="#F6B9C8"/><circle cx="73" cy="68" r="5" fill="#F6B9C8"/>',
+'sound':speaker()+l('M67 36Q75 50 67 64',6)+l('M79 25Q95 50 79 75',6),
+'sound_off':speaker()+(lambda d:l(d,16)+l(d,8,'#F58B88'))('M69 39L89 61M89 39L69 61'),
+'zoom':l('M66 66L86 86',20)+l('M67 67L86 86',10.5,'#F4A9B8')+c(43,43,33,'cream',5)+c(43,43,22,'blue',4)+l('M33 43H53',7)+hi('M22 36Q26 25 36 21',4),
+'parent':'',
+'music':p('M36 24L82 12Q87 11 87 16V32L45 43V74A13.5 11.5 0 1 1 36 63Z','cream',5)+p('M87 26V66A13.5 11.5 0 1 1 78 55V34Z','cream',5)+l('M45 43L78 34',0)+hi('M43 29L78 20',3.6),
+'heart':p(HEART,'red',5)+hi('M22 37Q22 26 32 24',5),
+'star':star(50,54,46,'yel',5)+hi('M41 35L36 43',5),
+'palette':p('M50 12C76 12 92 28 92 46C92 60 80 62 70 61C60 60 57 66 61 73C65 81 59 88 50 88C26 88 8 72 8 50C8 28 26 12 50 12Z','wood',5)+c(30,40,8,'red',3)+c(50,28,8,'yel',3)+c(71,38,8,'grn',3)+c(27,62,8,'blue',3)+hi('M20 34Q28 22 40 18',3.2),
+}
+# gear
+t=''
+for i in range(8):t+=g(r(-9,-44,18,20,5,'cream',5),f'translate(50 50) rotate({i*45})')
+fn['parent']=t+c(50,50,31,'cream',5)+c(50,50,12,'pur',5)+hi('M30 42Q35 30 46 27',4)
+def card(x,y,w,h,f,rot=0,extra=''):
+    return g(r(-w/2,-h/2,w,h,9,f,3.6)+extra,f'translate({x} {y}) rotate({rot})')
+def digit(t,x,y,s,fill):
+    return f'<text x="{x}" y="{y}" font-family="Fredoka" font-weight="700" font-size="{s}" text-anchor="middle" fill="{fill}" stroke="{INK}" stroke-width="7" stroke-linejoin="round" paint-order="stroke">{t}</text>'
+puzzle=lambda x,y,f,rot,tabs:''
+def piece(f,t):
+    # tab on top and right, notch left
+    return g(p('M-22 -20H-7C-3 -20 -4 -24 -6 -27C-9 -34 9 -34 6 -27C4 -24 3 -20 7 -20H22V-7C22 -3 26 -4 29 -6C36 -9 36 9 29 6C26 4 22 3 22 7V22H-22V7C-22 3 -18 4 -15 6C-8 9 -8 -9 -15 -6C-18 -4 -22 -3 -22 -7Z',f,3.6)+hi('M-16 -13H-9',3.4),t)
+def berry(s):
+    seeds=''.join(f'<ellipse cx="{x}" cy="{y}" rx="1.5" ry="2.3" fill="#FFE79A"/>' for x,y in((-8,-2),(0,-4),(8,-2),(-4,6),(4,6),(0,14)))
+    return g(p('M0 24C-14 18 -20 4 -17 -6C-14 -14 14 -14 17 -6C20 4 14 18 0 24Z','red',3)+seeds+p('M0 -8L-13 -7L-8 -14L-9 -20L0 -15L9 -20L8 -14L13 -7Z','grn',2.6),f'scale({s})')
+def wing(f1,f2,m):
+    return g(p('M4 -6C10 -40 34 -52 46 -44C60 -34 48 -6 30 0C12 5 4 2 4 -6Z',f1,3.6)+p('M4 2C18 0 40 4 40 20C40 36 22 42 13 30C6 20 4 12 4 2Z',f2,3.6)+f'<circle cx="35" cy="-29" r="7" fill="#fff" opacity=".85"/><circle cx="24" cy="-14" r="4" fill="#fff" opacity=".85"/><circle cx="25" cy="21" r="5.5" fill="#fff" opacity=".85"/>',f'scale({m} 1)')
+menu={
+'pairs':card(48,72,62,80,'white',-5,digit('3',0,18,52,'#A5D0F2'))+card(143,72,62,80,'white',5,c(0,-22,9,'red',3)+c(-13,10,9,'yel',3)+c(13,10,9,'grn',3))+l('M80 72H111',11)+l('M80 72H111',5,'#C9AEEC')+spark(95,30,10)+spark(107,46,6,'blue'),
+'paper':g(''.join(card(0,-46,58,78,f,a) for f,a in(('blue',-26),('pink',-9),('yel',9),('white',26))),'translate(88 108) rotate(0)').replace('translate(0 -46)','translate(0 0)') ,
+'scratch':card(88,72,124,94,'night',-3,l('M-44 22C-24 -34 -14 34 6 -8S30 -20 44 -26',17,'url(#rain)')+''.join(f'<circle cx="{x}" cy="{y}" r="{q}" fill="#FFF3C4"/>' for x,y,q in((-46,-30,2.6),(-22,-36,1.8),(2,-34,2.6),(44,18,2.4),(20,32,2),(-14,36,2))))+g(r(-5.5,-52,11,56,5,'wood',3.6)+r(-6.5,2,13,8,2,'grey',3.4)+p('M-5 10H5L0 24Z','cream',3.4)+hi('M-1.5 -44V-14',2.6,.6),'translate(146 50) rotate(34)')+spark(26,20,9),
+'mirror':g(wing('cream','white',1)+wing('pink','pur',-1)+l('M-2 -26Q-8 -44 -18 -48M2 -26Q8 -44 18 -48',3.4)+r(-5,-28,10,56,5,'wood',3.6),'translate(95 76) scale(1.16)')+l('M95 6V138',3,'#9B7FD0','stroke-dasharray="7 7"')+spark(26,26,10)+spark(166,122,8,'blue'),
+'gallery':r(32,14,126,112,14,'wood',4)+r(46,28,98,84,7,'white',3.6)+p('M48 92Q70 74 96 88T142 84V104Q142 110 136 110H54Q48 110 48 104Z','grn',3)+c(68,50,11,'yel',3)+''.join(l(f'M{68+16*math.cos(a):.1f} {50+16*math.sin(a):.1f}L{68+20*math.cos(a):.1f} {50+20*math.sin(a):.1f}',3,'#F0A83F') for a in [i*math.pi/4 for i in range(8)])+l('M114 96V72',3.4)+''.join(c(114+10*math.cos(a),62+10*math.sin(a),7,'pink',2.6) for a in [i*2*math.pi/5-1.57 for i in range(5)])+c(114,62,5.5,'yel',2.6)+hi('M40 24H80',3.4,.6)+spark(172,30,10)+spark(18,110,8,'blue'),
+'puzzle':piece('pink','translate(58 104) scale(1.1)')+piece('blue','translate(106.4 104) scale(1.1)')+piece('yel','translate(122 44) rotate(12) scale(1.0)')+spark(48,30,10)+spark(166,72,8,'blue'),
+'memory':card(95,58,56,76,'pur',0,star(0,-14,14,'yel',3))+card(56,82,58,80,'white',-9,berry(1.05))+card(134,82,58,80,'white',9,berry(1.05))+spark(28,24,10)+spark(164,24,8,'blue'),
+'maze':r(24,12,142,118,20,'grn',4)+l('M50 130V104H78V76H50V40H112V68H140V104H112',19)+l('M50 130V104H78V76H50V40H112V68H140V104H112',13,'#FFF6DF')+l('M50 122V104H78V76H50V40H112V68H140V104H126',3.4,'#F0A05A','stroke-dasharray="1 8"')+p('M93 113L88 88L100 97L109 82L118 97L130 88L125 113Z','yel',3.6)+f'<circle cx="109" cy="104" r="3.4" fill="#F58B88"/>'+spark(148,34,8),
+}
+# paper fan: draw properly
+menu['paper']=''.join(g(card(0,-52,58,80,f),f'translate(92 128) rotate({a})') for f,a in(('blue',-36),('pink',-13),('yel',10),('white',33)))+pencil('red','translate(136 88) rotate(38) scale(1.02)')+spark(24,24,10)+spark(172,30,7,'blue')
+out={}
+thinf=lambda v:re.sub(r'(stroke="#4E3036" stroke-width=")([\d.]+)',lambda m:m[1]+{'29':'26.4','23':'20.5','16':'13.4','20':'17'}.get(m[2],f'{float(m[2])*.74:.2f}'),v)
+for k,v in fn.items():
+    v=thinf(v);out['fn_'+k]=(100,100,v)
+thin=lambda v:re.sub(r'(stroke="#4E3036" stroke-width=")([\d.]+)',lambda m:m[1]+(f'{float(m[2])*.75:.2f}' if float(m[2])<5 else m[2]),v)
+for k,v in menu.items():
+    v=thin(v);out['menu_'+k]=(190,142,v)
+os.makedirs(sys.argv[1], exist_ok=True)
+for k, (w, h, body) in out.items():
+    W, H = (144, 144) if k.startswith('fn_') else (570, 427)
+    with open(os.path.join(sys.argv[1], k + '.svg'), 'w', encoding='utf-8') as f:
+        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{W}" height="{H}"><defs>{defs}</defs>{body}</svg>')

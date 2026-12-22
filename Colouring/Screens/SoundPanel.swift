@@ -32,9 +32,7 @@ struct SoundPanel: View {
                 }
                 .disabled(parentSoundOff)
                 Button { Sound.tap.play(); close() } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 30, weight: .heavy))
-                        .foregroundStyle(Cartoon.ink)
+                    IconGlyph(symbol: "xmark", size: 50)
                         .frame(width: 72, height: 72)
                 }
                 .buttonStyle(CartoonButtonStyle(fill: Cartoon.back, radius: 24))
@@ -52,9 +50,7 @@ struct SoundPanel: View {
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
             ZStack {
-                Image(systemName: symbol)
-                    .font(.system(size: 52, weight: .heavy))
-                    .foregroundStyle(Cartoon.ink)
+                IconGlyph(symbol: symbol, size: 84)
                 if muted && slash {
                     Capsule().fill(Cartoon.ink)
                         .frame(width: 8, height: 92)
