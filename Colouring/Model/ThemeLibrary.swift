@@ -2,12 +2,15 @@ import UIKit
 
 /// One point of a sheet's colour map: `at` is (fx, fy) as fractions of the sheet (y from the top),
 /// `hex` is the character's real colour there (RRGGBB, no "#").
-/// `eye`: true on the white of an eye. That area keeps its own place on the sheet even when it is very small,
-/// so a tap on the face leaves the eye white. Missing: an ordinary area.
+/// `eye`: true on a part of an eye: the white (hex FFFFFF) or the iris (the eye colour). That area keeps its own
+/// place on the sheet even when it is very small, so a tap on the face leaves the eye alone. Missing: an ordinary area.
+/// `iris`: the radius of a circle around `at`, as a share of the sheet's width. For an iris so small that its ring has
+/// no area of its own: a finished picture paints the light pixels of the circle in `hex`. Such a point names no area.
 struct MapColour: Codable, Hashable {
     let at: [Double]
     let hex: String
     var eye: Bool?
+    var iris: Double?
 }
 
 struct SheetInfo: Codable, Hashable, Identifiable {

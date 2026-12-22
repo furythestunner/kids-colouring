@@ -597,11 +597,12 @@ def process(img: Image.Image, target_line: float, fix: bool, colours: list | Non
     meta = {"areas": len(tappable)}
     use = remap(colours, transform, img.size, size) if colours else colours
     if fix and use:
-        on_ink = [c for c in use if ink[min(h - 1, int(c["at"][1] * h)), min(w - 1, int(c["at"][0] * w))]]
+        on_ink = [c for c in use if not c.get("iris")   # an iris circle has its centre on the pupil
+                  and ink[min(h - 1, int(c["at"][1] * h)), min(w - 1, int(c["at"][0] * w))]]
         use = [c for c in use if c not in on_ink]
         if on_ink:
             notes.append(f"{len(on_ink)} colour point(s) dropped (their area is now ink)")
-    c_looks, c_infos = colour_looks(labels, tappable, use, size, s)
+    c_looks, c_infos = colour_looks(labels, tappable, [c for c in use or [] if not c.get("iris")], size, s)
     looks += c_looks
     notes += [i + " (info)" for i in c_infos]
     meta["colours"] = len(use or [])
@@ -657,7 +658,8 @@ def remap(colours, transform, old_size, new_size):
     for c in colours:
         px, py = c["at"][0] * old_size[0], c["at"][1] * old_size[1]
         nx, ny = (px - x0) * scale + ox, (py - y0) * scale + oy
-        out.append(c | {"at": [round(nx / new_size[0], 4), round(ny / new_size[1], 4)]})
+        extra = {"iris": round(c["iris"] * scale * old_size[0] / new_size[0], 5)} if c.get("iris") else {}
+        out.append(c | extra | {"at": [round(nx / new_size[0], 4), round(ny / new_size[1], 4)]})
     return out
 
 
@@ -812,7 +814,7 @@ def close_edges(args):
         sh["barrier"] = save_barrier(theme_out, sh["id"], added)
         if sh.get("colours"):
             sh["colours"] = [c for c in sh["colours"]
-                             if not added[min(h - 1, int(c["at"][1] * h)), min(w - 1, int(c["at"][0] * w))]]
+                             if c.get("iris") or not added[min(h - 1, int(c["at"][1] * h)), min(w - 1, int(c["at"][0] * w))]]
     (theme_out / "theme.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{changed} of {len(data['sheets'])} sheets changed")
     return 0
