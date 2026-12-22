@@ -1,33 +1,49 @@
 import SwiftUI
 
-/// "Lufipukkasztó": nine chicks fly away on balloons, and the hen wants them home. She asks for one colour (or one
-/// digit): "Pukkaszd ki a piros lufikat!". A tap on an asked balloon pops it, and its chick flutters down to the hen.
-/// Three balloons, then she asks for the next colour; all nine home: a party, then new balloons. The balloons drift up
+/// "Lufipukkasztó": nine chicks fly away on balloons, and the hen wants them home. She asks for one letter (or one
+/// digit): "Pukkaszd ki az ef betűs lufikat!". A tap on an asked balloon pops it, and its chick flutters down to the hen.
+/// Three balloons, then she asks for the next one; all nine home: a party, then new balloons. The balloons drift up
 /// slowly and sway; one that leaves at the top comes up again from behind the hill, so nothing can be lost.
-/// A wrong balloon only wobbles, without a sound. No score, no penalty, no timer.
+/// A wrong balloon only wobbles, without a sound. The snail, cat and bunny button sets how fast they fly. No score, no penalty, no timer.
 struct BalloonGameView: View {
     @EnvironmentObject private var router: Router
-    /// 0: colours, 1: digits.
+    /// 0: letters, 1: digits.
     @AppStorage("balloon.level") private var level = 0
+    /// 0: slow, 1: medium, 2: fast.
+    @AppStorage("balloon.speed") private var speed = 1
 
-    /// What the hen can ask for: a colour, or a digit on purple balloons.
+    /// What the hen can ask for: a letter or a digit.
     struct Kind: Equatable {
+        /// The letter or the digit on the balloon.
+        var sign: String
+        /// How the voice calls it: "ef betűs", "hármas".
         var word: String
-        var light: UInt32
-        var dark: UInt32
-        var digit: String?
     }
 
-    static let colours: [Kind] = [
-        Kind(word: "piros", light: 0xFA9A97, dark: 0xE8636A),
-        Kind(word: "kék", light: 0xB4DAF8, dark: 0x6FAEE6),
-        Kind(word: "zöld", light: 0xBEE6B6, dark: 0x74BE7C),
-        Kind(word: "sárga", light: 0xFFEC9E, dark: 0xF7CB45),
-        Kind(word: "lila", light: 0xCDB8F0, dark: 0x9A79D3),
+    struct Paint: Equatable {
+        var light: UInt32
+        var dark: UInt32
+    }
+
+    static let purple = Paint(light: 0xCDB8F0, dark: 0x9A79D3)
+    /// Letter balloons take any of these, so the colour never tells the letter.
+    static let paints: [Paint] = [
+        Paint(light: 0xFA9A97, dark: 0xE8636A), Paint(light: 0xB4DAF8, dark: 0x6FAEE6), Paint(light: 0xBEE6B6, dark: 0x74BE7C),
+        Paint(light: 0xFFEC9E, dark: 0xF7CB45), purple,
     ]
 
+    /// Every single-sign letter of the alphabet, like in the letter hunt.
+    static let letters: [Kind] = LetterHuntView.pool.map {
+        Kind(sign: $0, word: "\(Alphabet.letter($0)?.name ?? $0.lowercased()) betűs")
+    }
+
     static let digits: [Kind] = ["egyes", "kettes", "hármas", "négyes", "ötös", "hatos", "hetes", "nyolcas", "kilences"]
-        .enumerated().map { Kind(word: $0.element, light: 0xCDB8F0, dark: 0x9A79D3, digit: "\($0.offset + 1)") }
+        .enumerated().map { Kind(sign: "\($0.offset + 1)", word: $0.element) }
+
+    /// The picture of each speed, and how many times the medium speed it is.
+    static let speeds: [(picture: String, label: String, pace: Double)] = [
+        ("obj_snail", "Lassú", 0.55), ("obj_cat", "Közepes", 1), ("obj_bunny", "Gyors", 1.7),
+    ]
 
     static let perKind = 3
     static let count = 9
@@ -43,7 +59,7 @@ struct BalloonGameView: View {
         let perLane: Int
         /// The middle of a balloon starts here (hidden behind the hill) and ends here (its chick is above the screen).
         let bottom: CGFloat, top: CGFloat
-        /// Seconds for the whole way.
+        /// Seconds for the whole way at medium speed.
         let loop: Double
         let hill: CGRect
         let hen: CGPoint
@@ -64,23 +80,33 @@ struct BalloonGameView: View {
                     CGPoint(x: 330, y: 985), CGPoint(x: 230, y: 985), CGPoint(x: 130, y: 985),
                     CGPoint(x: 360, y: 1040), CGPoint(x: 260, y: 1040), CGPoint(x: 160, y: 1040)])
 
-        /// The middle of balloon `i`, `t` seconds after the start.
-        func place(_ i: Int, _ t: Double) -> CGPoint {
+        /// The middle of balloon `i`: `t` seconds after the start (for the sway), after `flown` seconds of flight at medium speed.
+        func place(_ i: Int, _ t: Double, flown: Double) -> CGPoint {
             let lane = i % lanes.count, row = i / lanes.count
-            let way = offsets[lane] + Double(row) / Double(perLane) + t / loop
+            let way = offsets[lane] + Double(row) / Double(perLane) + flown / loop
             let part = CGFloat(way - way.rounded(.down))
             let sway = CGFloat(sin(t * 1.1 + Double(i) * 1.7)) * 12
             return CGPoint(x: lanes[lane] + sway, y: bottom + (top - bottom) * part)
         }
     }
 
+    struct Pop {
+        var date: Date
+        var flown: Double
+    }
+
     @State private var start = Date()
+    /// The flight until the last change of speed, and when that was: a new speed must not make the balloons jump.
+    @State private var flownBefore = 0.0
+    @State private var paceSince = Date()
     /// The three things of this game, in the order the hen asks for them.
-    @State private var asked: [Kind] = [BalloonGameView.colours[0]]
+    @State private var asked: [Kind] = [BalloonGameView.digits[0]]
     /// Which of the three each balloon is.
     @State private var balloons: [Int] = []
+    /// The colour of each balloon.
+    @State private var tints: [Paint] = []
     @State private var askNo = 0
-    @State private var popped: [Int: Date] = [:]
+    @State private var popped: [Int: Pop] = [:]
     /// The popped balloons in order: the place of each chick beside the hen.
     @State private var order: [Int] = []
     @State private var landed: Set<Int> = []
@@ -92,21 +118,27 @@ struct BalloonGameView: View {
     @State private var flights: [Task<Void, Never>] = []
 
     private var target: Kind { asked[min(askNo, asked.count - 1)] }
+    private var pace: (picture: String, label: String, pace: Double) { Self.speeds[min(max(speed, 0), Self.speeds.count - 1)] }
+
+    private func flown(_ now: Date) -> Double { flownBefore + now.timeIntervalSince(paceSince) * pace.pace }
 
     var body: some View {
         ZStack {
             scene
             VStack {
                 HStack(alignment: .top, spacing: 16) {
-                    levelButton(0, label: "Színek") {
-                        ZStack {
-                            BalloonBody(kind: Self.colours[1], line: 9).scaleEffect(0.22).offset(x: 13, y: -6)
-                            BalloonBody(kind: Self.colours[0], line: 9).scaleEffect(0.27).offset(x: -10, y: 3)
-                        }
+                    levelButton(0, label: "Betűk", sign: "AB")
+                    levelButton(1, label: "Számok", sign: "12")
+                    Button(action: nextSpeed) {
+                        Image(pace.picture).resizable().scaledToFit().frame(width: 54, height: 54).frame(width: 72, height: 72)
                     }
-                    levelButton(1, label: "Számok") {
-                        Text("12").font(.fredoka(36, .bold)).foregroundStyle(Cartoon.ink)
-                    }
+                    .buttonStyle(CartoonButtonStyle(fill: .white, radius: 24))
+                    .accessibilityElement()
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityLabel("Sebesség")
+                    .accessibilityValue(pace.label)
+                    .accessibilityIdentifier("balloon-speed")
+                    .padding(.leading, 16)
                     Spacer()
                     RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { Speech.stop(); router.back() }
                         .accessibilityIdentifier("back")
@@ -139,14 +171,14 @@ struct BalloonGameView: View {
         }
     }
 
-    private func levelButton<Icon: View>(_ n: Int, label: String, @ViewBuilder icon: () -> Icon) -> some View {
+    private func levelButton(_ n: Int, label: String, sign: String) -> some View {
         Button {
             Sound.tap.play()
             guard level != n else { return }
             level = n
             begin()
         } label: {
-            icon().frame(width: 72, height: 72)
+            Text(sign).font(.fredoka(36, .bold)).foregroundStyle(Cartoon.ink).frame(width: 72, height: 72)
         }
         .buttonStyle(CartoonButtonStyle(fill: level == n ? Cartoon.selected : .white, radius: 24, selected: level == n))
         .accessibilityLabel(label)
@@ -207,11 +239,11 @@ struct BalloonGameView: View {
 
     /// The balloons that still fly.
     private func sky(_ layout: Board, _ now: Date) -> some View {
-        let t = now.timeIntervalSince(start)
+        let t = now.timeIntervalSince(start), way = flown(now)
         return ZStack {
             ForEach(balloons.indices, id: \.self) { i in
                 if popped[i] == nil {
-                    let p = layout.place(i, t)
+                    let p = layout.place(i, t, flown: way)
                     flying(i)
                         .rotationEffect(.degrees(sin(t * 1.1 + Double(i) * 1.7 + 0.6) * 4), anchor: .top)
                         .scaleEffect(swell(i, now))
@@ -232,7 +264,7 @@ struct BalloonGameView: View {
                 .frame(width: 20, height: 74)
                 .offset(y: 146)
             Image("obj_chick").resizable().scaledToFit().frame(width: 86, height: 86).offset(y: 205)
-            BalloonBody(kind: kind, line: 4.5)
+            BalloonBody(paint: tints[i], sign: kind.sign, ink: level == 0)
         }
         .frame(width: 160, height: 292, alignment: .top)
         .contentShape(Rectangle())
@@ -250,14 +282,14 @@ struct BalloonGameView: View {
         ZStack {
             ForEach(Array(order.enumerated()), id: \.element) { n, i in
                 if let pop = popped[i] {
-                    let from = layout.place(i, pop.timeIntervalSince(start))
+                    let from = layout.place(i, pop.date.timeIntervalSince(start), flown: pop.flown)
                     let home = layout.homes[n % layout.homes.count]
-                    let d = max(0, now.timeIntervalSince(pop))
+                    let d = max(0, now.timeIntervalSince(pop.date))
                     let u = min(1, d / Self.fall)
                     let e = CGFloat(u * u * (3 - 2 * u))
                     if d < 0.35 {
                         Burst(spread: CGFloat(d) * 90)
-                            .stroke(Color(rgb: asked[balloons[i]].dark), style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                            .stroke(Color(rgb: tints[i].dark), style: StrokeStyle(lineWidth: 8, lineCap: .round))
                             .frame(width: 240, height: 240)
                             .opacity(1 - d / 0.45)
                             .position(from)
@@ -293,13 +325,9 @@ struct BalloonGameView: View {
     private var bubble: some View {
         let home = landed.filter { balloons.indices.contains($0) && balloons[$0] == askNo }.count
         return VStack(spacing: 6) {
-            Group {
-                if let digit = target.digit {
-                    Text(digit).font(.fredoka(80, .bold)).foregroundStyle(Color(rgb: target.dark))
-                } else {
-                    BalloonBody(kind: target, line: 6).scaleEffect(0.52)
-                }
-            }
+            Text(target.sign)
+                .font(.fredoka(80, .bold))
+                .foregroundStyle(Color(rgb: level == 0 ? Cartoon.inkHex : Self.purple.dark))
             .frame(width: 100, height: 84)
             HStack(spacing: 10) {
                 ForEach(0..<Self.perKind, id: \.self) { n in
@@ -331,12 +359,11 @@ struct BalloonGameView: View {
     private func begin() {
         stopTasks()
         Speech.stop()
-        var kinds = Array((level == 1 ? Self.digits : Self.colours).shuffled())
-        // Hard to tell apart for a small child: blue and purple, 6 and 9.
-        let twins = level == 1 ? ["hatos", "kilences"] : ["kék", "lila"]
-        if let drop = twins.randomElement() { kinds.removeAll { $0.word == drop } }
-        asked = Array(kinds.prefix(Self.count / Self.perKind))
+        asked = Self.pick(from: level == 1 ? Self.digits : Self.letters)
         balloons = (0..<Self.count).map { $0 / Self.perKind }.shuffled()
+        // The balloons of one letter all have different colours.
+        var left = asked.map { _ in Self.paints.shuffled() }
+        tints = balloons.map { level == 1 ? Self.purple : left[$0].removeLast() }
         askNo = 0
         popped = [:]
         order = []
@@ -344,7 +371,28 @@ struct BalloonGameView: View {
         wobbles = [:]
         party = nil
         start = Date()
+        flownBefore = 0
+        paceSince = start
         ask(after: 0.4)
+    }
+
+    /// Three kinds that a small child can tell apart: not "O" with "Ö" or "Q", not 6 with 9.
+    private static func pick(from pool: [Kind]) -> [Kind] {
+        func look(_ sign: String) -> String {
+            let plain = sign.folding(options: .diacriticInsensitive, locale: nil)
+            return ["Q": "O", "9": "6"][plain] ?? plain
+        }
+        var seen: Set<String> = []
+        return Array(pool.shuffled().filter { seen.insert(look($0.sign)).inserted }.prefix(count / perKind))
+    }
+
+    /// Slow, medium, fast, slow ... The balloons go on from where they are.
+    private func nextSpeed() {
+        Sound.tap.play()
+        let now = Date()
+        flownBefore = flown(now)
+        paceSince = now
+        speed = (min(max(speed, 0), Self.speeds.count - 1) + 1) % Self.speeds.count
     }
 
     private func ask(after delay: Double) {
@@ -381,7 +429,7 @@ struct BalloonGameView: View {
             return
         }
         Sound.pop.play()
-        popped[i] = now
+        popped[i] = Pop(date: now, flown: flown(now))
         order.append(i)
         hintStart = nil
         hintTick += 1
@@ -411,21 +459,21 @@ struct BalloonGameView: View {
 
 // MARK: - Shapes
 
-/// The balloon itself, 120 x 152, with its knot, and a digit when it has one.
+/// The balloon itself, 120 x 152, with its knot and its letter or digit.
 private struct BalloonBody: View {
-    let kind: BalloonGameView.Kind
-    let line: CGFloat
+    let paint: BalloonGameView.Paint
+    let sign: String
+    /// Dark sign (readable on every colour) or white (on purple).
+    let ink: Bool
 
     var body: some View {
-        let paint = LinearGradient(colors: [Color(rgb: kind.light), Color(rgb: kind.dark)], startPoint: .top, endPoint: .bottom)
-        let stroke = StrokeStyle(lineWidth: line, lineJoin: .round)
+        let fill = LinearGradient(colors: [Color(rgb: paint.light), Color(rgb: paint.dark)], startPoint: .top, endPoint: .bottom)
+        let stroke = StrokeStyle(lineWidth: 4.5, lineJoin: .round)
         ZStack {
-            Knot().fill(paint).overlay(Knot().stroke(Cartoon.ink, style: stroke))
-            Skin().fill(paint).overlay(Skin().stroke(Cartoon.ink, style: stroke))
+            Knot().fill(fill).overlay(Knot().stroke(Cartoon.ink, style: stroke))
+            Skin().fill(fill).overlay(Skin().stroke(Cartoon.ink, style: stroke))
             Shine().stroke(Color.white.opacity(0.8), style: StrokeStyle(lineWidth: 8, lineCap: .round))
-            if let digit = kind.digit {
-                Text(digit).font(.fredoka(74, .bold)).foregroundStyle(.white).position(x: 60, y: 70)
-            }
+            Text(sign).font(.fredoka(74, .bold)).foregroundStyle(ink ? Cartoon.ink : .white).position(x: 60, y: 70)
         }
         .frame(width: 120, height: 152)
     }
