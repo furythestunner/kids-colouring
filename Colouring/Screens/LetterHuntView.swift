@@ -2,8 +2,8 @@ import SwiftUI
 
 /// "Betűvadászat": the cat asks for a letter ("Keresd meg az A betűt!"). Letters hide in one calm garden, each in the
 /// colour of its place (leaves, roof, cloud, pond ...), some half behind a curtain, a door or a bush. The child taps the
-/// asked ones: each turns into a cookie, flies to the cat and is eaten. A wrong letter only wiggles and the voice says
-/// what it is. No score, no penalty, no timer. All eaten: the mascots celebrate and the cat asks for the next letter.
+/// asked ones: each turns into a cookie, flies to the cat and is eaten. A wrong letter only wiggles, with a soft sound.
+/// No score, no penalty, no timer. All eaten: the mascots celebrate and the cat asks for the next letter.
 struct LetterHuntView: View {
     @EnvironmentObject private var router: Router
 
@@ -91,11 +91,7 @@ struct LetterHuntView: View {
             scene
             VStack {
                 HStack(alignment: .top) {
-                    Button {
-                        guard !advancing else { return }
-                        Sound.tap.play()
-                        ask()
-                    } label: {
+                    Button(action: askAgain) {
                         IconGlyph(symbol: "speaker.wave.2.fill", size: 52)
                             .frame(width: 72, height: 72)
                     }
@@ -173,7 +169,13 @@ struct LetterHuntView: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                     .zIndex(4)
-                bubble
+                // A tap on the asked letter says it again, like the speaker button.
+                Button(action: askAgain) { bubble.contentShape(BubbleShape()) }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityElement()
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityIdentifier("hunt-target")
+                    .accessibilityLabel(round.target)
                     .position(x: cat.x - 7, y: cat.y - 155)
                     .zIndex(4)
             }
@@ -201,8 +203,6 @@ struct LetterHuntView: View {
                 .font(.fredoka(58, .bold))
                 .foregroundStyle(Cartoon.letters[roundNo % Cartoon.letters.count])
                 .frame(height: 62)
-                .accessibilityIdentifier("hunt-target")
-                .accessibilityLabel(round.target)
             HStack(spacing: 7) {
                 ForEach(0..<Self.targets, id: \.self) { i in
                     Circle()
@@ -295,6 +295,13 @@ struct LetterHuntView: View {
         Speech.say("Keresd meg \(article(name)) \(name) betűt!")
     }
 
+    /// The speaker button and the bubble above the cat.
+    private func askAgain() {
+        guard !advancing else { return }
+        Sound.tap.play()
+        ask()
+    }
+
     private func begin(target: String) {
         flights.forEach { $0.cancel() }
         flights = []
@@ -316,20 +323,17 @@ struct LetterHuntView: View {
 
     private func tap(_ i: Int) {
         guard !advancing, let letter = round.letters[i], found[i] == nil else { return }
-        speakTask?.cancel()
         hint = nil
         hintPulse = false
         hintTick += 1
-        let name = nameOf(letter)
+        // Only sounds here: the voice names the letter at the start, on the speaker button and on the bubble (Balázs, 2026-12-22).
         if letter == round.target {
             Sound.pop.play()
-            Speech.say("\(name)!")
             withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) { found[i] = .popped }
             flights.append(Task { await feed(i) })
         } else {
+            Sound.tap.play()
             withAnimation(.linear(duration: 0.4)) { wiggles[i, default: 0] += 1 }
-            let target = nameOf(round.target)
-            Speech.say("Ez \(article(name)) \(name). Keresd \(article(target)) \(target) betűt!")
         }
     }
 
