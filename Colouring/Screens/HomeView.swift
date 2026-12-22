@@ -43,10 +43,7 @@ struct HomeView: View {
                     }
                     folder(title: "Kirakó", tint: Color(rgb: 0xFFDCA0), id: "puzzle-game",
                            action: { router.go(.puzzleList) }) {
-                        Image(systemName: "puzzlepiece.fill")
-                            .font(.system(size: 92, weight: .bold))
-                            .foregroundStyle(Cartoon.delete)
-                            .padding(.bottom, 18)
+                        menuIcon("menu_puzzle")
                     }
                 }
                 // The child's finished drawings sit alone at the bottom, behind one more line.
