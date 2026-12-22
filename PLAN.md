@@ -122,7 +122,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   one calm garden (tree, house, cloud, pond, bush), in its own arrangement for a lying and a standing iPad. 14 letters hide on 18 places, each in the
   colour of its place, some partly behind the curtain, the door or the bush. The cat in the corner shows the asked letter in a bubble; the
   voice asks "Keresd meg az A betűt!" (speaker button asks again). The asked letter hides 5 times. A right tap: the letter becomes a cookie, flies to the cat
-  and is eaten, and a small cookie in the bubble fills. A wrong tap wiggles and the voice says which letter it is. All 5 eaten: mascot party, praise,
+  and is eaten, and a small cookie in the bubble fills. A wrong tap only wiggles with a soft sound; taps never name the letter (Balázs, 2026-12-22). All 5 eaten: mascot party, praise,
   next letter (random order, every single-sign letter incl. accented; no accented twin of the asked letter hides). Stuck for 10 s: one asked letter hops. No score, no timer, no penalty.
 - Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise) or
   one of the 5 best sheets of each theme (`Model/PuzzlePicks.swift`; a new theme gets its 5 most colourful sheets by itself), in three groups: easy, medium,

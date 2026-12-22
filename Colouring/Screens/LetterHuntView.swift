@@ -2,8 +2,8 @@ import SwiftUI
 
 /// "Betűvadászat": the cat asks for a letter ("Keresd meg az A betűt!"). Letters hide in one calm garden, each in the
 /// colour of its place (leaves, roof, cloud, pond ...), some half behind a curtain, a door or a bush. The child taps the
-/// asked ones: each turns into a cookie, flies to the cat and is eaten. A wrong letter only wiggles and the voice says
-/// what it is. No score, no penalty, no timer. All eaten: the mascots celebrate and the cat asks for the next letter.
+/// asked ones: each turns into a cookie, flies to the cat and is eaten. A wrong letter only wiggles, with a soft sound.
+/// No score, no penalty, no timer. All eaten: the mascots celebrate and the cat asks for the next letter.
 struct LetterHuntView: View {
     @EnvironmentObject private var router: Router
 
@@ -316,20 +316,17 @@ struct LetterHuntView: View {
 
     private func tap(_ i: Int) {
         guard !advancing, let letter = round.letters[i], found[i] == nil else { return }
-        speakTask?.cancel()
         hint = nil
         hintPulse = false
         hintTick += 1
-        let name = nameOf(letter)
+        // Only sounds here: the voice names the letter at the start and on the speaker button (Balázs, 2026-12-22).
         if letter == round.target {
             Sound.pop.play()
-            Speech.say("\(name)!")
             withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) { found[i] = .popped }
             flights.append(Task { await feed(i) })
         } else {
+            Sound.tap.play()
             withAnimation(.linear(duration: 0.4)) { wiggles[i, default: 0] += 1 }
-            let target = nameOf(round.target)
-            Speech.say("Ez \(article(name)) \(name). Keresd \(article(target)) \(target) betűt!")
         }
     }
 
