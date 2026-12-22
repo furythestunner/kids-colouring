@@ -120,8 +120,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   letter shows on top). The asked letter hides twice; a right tap lights it up and the voice cheers, a wrong tap wiggles and the voice
   says which letter it is. Both found: fanfare, next letter after a moment (random order, every single-sign letter incl. accented). Stuck for 10 s: one
   asked letter hops. No score, no timer, no penalty.
-- Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise), one of
-  the own newest drawings (small brush badge), or a sheet (new random ones at every visit; the sheet is painted in its real colours, `Model/ColouredSheet.swift`).
+- Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise) or
+  any sheet with a colour map, shown in its real colours (characters first, theme by theme; `Model/ColouredSheet.swift` paints each sheet once and keeps a
+  small copy in Caches). The child's own drawings are not in the list (Balázs, 2026-12-22).
   The pieces have knobs and lie beside a pale copy of the picture. Near its place a piece snaps in, elsewhere it glides back. 4, 6, 9 or 12 pieces (small grid
   buttons, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
 - Memory cards "Memória" (home card, 2026-12-22, `Screens/MemoryView.swift`): turn two cards, find the same picture (random sheets in their real colours,
