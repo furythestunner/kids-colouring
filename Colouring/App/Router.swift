@@ -31,6 +31,9 @@ enum Route: Hashable {
     /// The jigsaw game (Kirakó): pick a picture, then the puzzle.
     case puzzleList
     case puzzle(PuzzleSource)
+    /// The puzzle for grown-ups: pick a picture and the number of pieces, then the puzzle (level: `Jigsaw.levels`).
+    case jigsawList
+    case jigsaw(PuzzleSource, level: Int)
     /// The memory card game (Memória).
     case memory
     /// The maze game (Labirintus).

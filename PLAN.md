@@ -30,7 +30,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Colour by number: numbered colours replace the colour button. With a colour map (theme.json "colours"), numbers
   follow the character's real colours (up to 8), every tappable area has a number (smaller badges for small
   areas), very tiny areas fill by themselves at the end, a big area the map does not name (not the paper) takes the colour of the nearest named point, and a number whose areas are all done leaves the column.
-  The whites of the eyes get no number and stay white (a point with "eye": true in theme.json; such an area keeps its own place even when it is very small).
+  The eyes get no number: the white stays white and an iris fills by itself in the character's eye colour (points with "eye": true in theme.json; such an area keeps its own place even when it is very small). In finished pictures (puzzle, memory, scratch) a very small iris is a circle ("iris": its radius).
   Without a map, numbers go round by area size as before: big closed areas get a digit 1 to 3, 4 or 5 (more
   areas, more numbers; thin areas like ear rings and slivers get a small badge, up to 40 areas). A wrong number wiggles and the voice says the right one. While numbers are left, only
   open numbered areas take paint (done areas and areas without a number stay as they are). When all are coloured:
@@ -138,6 +138,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   their real colours (characters first; `Model/ColouredSheet.swift` paints each sheet once and keeps a small copy in Caches). A very small part takes one colour there, the one it touches most. The child's own drawings are not in the list (Balázs, 2026-12-22).
   The pieces have knobs and lie beside a pale copy of the picture. Near its place a piece snaps in, elsewhere it glides back. 4, 6, 9 or 12 pieces (small grid
   buttons, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
+- Jigsaw for grown-ups (2026-12-22, `Screens/JigsawView.swift`, `Screens/JigsawBoard.swift`, `Model/JigsawGame.swift`): the small white button with many tiny
+  squares in the "Kirakó" list, behind the parents' sum. 48, 108 or 192 pieces (remembered); the most detailed sheets, at most 8 per theme. The plain paper around the
+  drawing becomes a colour run with stars and flowers, so those pieces differ too. The board is empty; the tray scrolls. A piece leaves the tray when pulled towards the board
+  (or after a short hold), floats above the finger, snaps in near its place, and else lies where it is put down. Buttons: only edge pieces, pale picture,
+  zoom out (two fingers zoom up to 4x). Every move is saved: a started puzzle comes first in the list with its percent. No voice.
 - Memory cards "Memória" (home card, 2026-12-22, `Screens/MemoryView.swift`): turn two cards, find the same picture (random sheets in their real colours,
   from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 2, 3, 4 or 6 pairs (small grid
   buttons, remembered). All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.

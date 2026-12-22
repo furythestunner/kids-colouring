@@ -14,6 +14,7 @@ apply: map.json is {"<sheet id>": {"<label>": "RRGGBB"}}. Writes "colours": [{"a
 import argparse
 import colorsys
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -113,12 +114,34 @@ def compute(art: Image.Image, barrier: Image.Image | None = None, colours: list 
     return {"width": w, "height": h, "labels": labels, "background": background, "areas": areas, "open": sizes}
 
 
+def area_points(colours: list | None) -> list:
+    """The points that name an area: all but the circles of very small irises ("iris")."""
+    return [c for c in colours or [] if not c.get("iris")]
+
+
+def paint_irises(rgb: np.ndarray, r: dict, colours: list | None):
+    """Paints the circles of very small irises into rgb (h, w, 3), as the app does before the lines go on top.
+    Only inside the eye: the face around it is a big area. r: from compute()."""
+    h, w = rgb.shape[:2]
+    small = r["open"] < w * h // TINY_SHARE
+    for c in colours or []:
+        if not c.get("iris"):
+            continue
+        cx, cy, rad = int(c["at"][0] * w), int(c["at"][1] * h), c["iris"] * w
+        b = math.ceil(rad)
+        x0, y0 = max(0, cx - b), max(0, cy - b)
+        part = rgb[y0:cy + b + 1, x0:cx + b + 1]
+        yy, xx = np.ogrid[y0:y0 + part.shape[0], x0:x0 + part.shape[1]]
+        part[((xx - cx) ** 2 + (yy - cy) ** 2 <= rad * rad)
+             & small[r["labels"][y0:cy + b + 1, x0:cx + b + 1]]] = [int(c["hex"][k:k + 2], 16) for k in (0, 2, 4)]
+
+
 def picture_colours(r: dict, colours: list) -> dict:
     """Label -> RRGGBB as in the app's finished pictures (RegionMap.colouredPicture; r from compute(for_picture=True)):
     the first point in an area wins; a very small unnamed area takes the colour it touches most."""
     lab, w, h = r["labels"], r["width"], r["height"]
     named = {}
-    for c in colours or []:
+    for c in area_points(colours):
         x, y = int(c["at"][0] * w), int(c["at"][1] * h)
         if 0 <= x < w and 0 <= y < h and lab[y, x]:
             named.setdefault(int(lab[y, x]), c["hex"].upper())

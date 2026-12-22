@@ -293,12 +293,13 @@ final class RegionMap {
     /// The sheet in the character's real colours: every area gets the colour of the first map point inside it
     /// (white when it has none), and the sheet's lines go on top. nil when the map paints no area.
     /// A very small area without a point takes the colour it touches most, so it never shows two colours.
+    /// Last come the circles of very small irises (`MapColour.iris`).
     /// `paper`: a colour for the paper around the drawing (nil: white).
     func colouredPicture(lineArt: CGImage, colours: [MapColour], paper: UInt32? = nil) -> CGImage? {
         let w = width, h = height, n = w * h
         var hexOf = [UInt32?](repeating: nil, count: pixelCount.count + 1)
         var any = false
-        for entry in colours {
+        for entry in colours where entry.iris == nil {
             guard let hex = UInt32(entry.hex, radix: 16),
                   let (x, y) = Self.mapPixel(for: entry, width: w, height: h) else { continue }
             let l = Int(labels[y * w + x])
@@ -308,12 +309,33 @@ final class RegionMap {
         colourSmallAreas(&hexOf)
         if let paper, let bg = backgroundLabel(), bg != 0, Int(bg) < hexOf.count { hexOf[Int(bg)] = paper }
         var rgba = [UInt8](repeating: 255, count: n * 4)
-        for i in 0..<n {
-            let l = Int(labels[i])
-            guard l != 0, l < hexOf.count, let hex = hexOf[l] else { continue }
+        func paint(_ i: Int, _ hex: UInt32) {
             rgba[i * 4] = UInt8((hex >> 16) & 255)
             rgba[i * 4 + 1] = UInt8((hex >> 8) & 255)
             rgba[i * 4 + 2] = UInt8(hex & 255)
+        }
+        for i in 0..<n {
+            let l = Int(labels[i])
+            guard l != 0, l < hexOf.count, let hex = hexOf[l] else { continue }
+            paint(i, hex)
+        }
+        for entry in colours {
+            guard let share = entry.iris, share > 0, share < 0.1, let hex = UInt32(entry.hex, radix: 16),
+                  let (cx, cy) = Self.mapPixel(for: entry, width: w, height: h) else { continue }
+            let r: Double = share * Double(w)
+            let box = Int(r.rounded(.up))
+            let small: Int = n / Self.tinyShare
+            for y in max(0, cy - box)...min(h - 1, cy + box) {
+                let dy = Double(y - cy)
+                for x in max(0, cx - box)...min(w - 1, cx + box) {
+                    let dx = Double(x - cx)
+                    guard dx * dx + dy * dy <= r * r else { continue }
+                    // Only inside the eye: the face around it is a big area.
+                    let i: Int = y * w + x
+                    let l = Int(labels[i])
+                    if l < openCount.count, openCount[l] < small { paint(i, hex) }
+                }
+            }
         }
         return rgba.withUnsafeMutableBytes { raw -> CGImage? in
             guard let ctx = CGContext(data: raw.baseAddress, width: w, height: h, bitsPerComponent: 8,

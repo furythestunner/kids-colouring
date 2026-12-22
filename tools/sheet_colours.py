@@ -259,7 +259,7 @@ def existing_named(r: dict, colours: list) -> dict:
     """Existing colour points -> label (a point on a line is looked up in its neighbourhood)."""
     w, h = r["width"], r["height"]
     named = {}
-    for c in colours or []:
+    for c in cm.area_points(colours):
         x, y = int(c["at"][0] * w), int(c["at"][1] * h)
         x, y = min(max(x, 0), w - 1), min(max(y, 0), h - 1)
         lab = int(r["labels"][y, x])
@@ -343,12 +343,13 @@ def process_sheet(folder: Path, sheet: dict):
     art = cm.load_art(folder / sheet["image"])
     r = cm.compute(art, barrier_of(folder, sheet), sheet.get("colours"))
     named = existing_named(r, sheet.get("colours"))
-    marked = set()                                                 # areas with an "eye" point: they keep the mark
+    marked = {}                                                    # areas with an "eye" point keep mark and colour
     for c in sheet.get("colours") or []:
         x, y = int(c["at"][0] * r["width"]), int(c["at"][1] * r["height"])
         if c.get("eye") and 0 <= x < r["width"] and 0 <= y < r["height"]:
-            marked.add(int(r["labels"][y, x]))
-    marked = (marked & set(r["areas"])) - {r["background"]}
+            marked.setdefault(int(r["labels"][y, x]), c["hex"].upper())
+    marked = {i: hx for i, hx in marked.items() if i in r["areas"] and i != r["background"]}
+    irises = [c for c in sheet.get("colours") or [] if c.get("iris")]   # circles, no areas: kept as they are
     look = None
     if not named:
         sub = subject_of(sheet["id"])
@@ -371,17 +372,17 @@ def process_sheet(folder: Path, sheet: dict):
             if abs(jy - ey) < 0.5 * size2 and abs(jx - ex) < 2.0 * size2 and 0.25 <= a["pixels"] / r["areas"][e]["pixels"] <= 1.5 \
                     and r["background"] not in near.get(j, set()):
                 eyes.add(j)
-    eyes = {i for i in eyes if named.get(i) in (None, "FFFFFF")} | marked
+    eyes = {i for i in eyes if named.get(i) in (None, "FFFFFF")} | set(marked)
     named = {i: hx for i, hx in named.items() if i not in eyes}   # an eye never gets a colour
     full = complete(r, named) if named else {}
-    for i in eyes:                                                 # ... it stays white (the pupil is ink, black)
-        full[i] = "FFFFFF"
+    for i in eyes:                                                 # ... it stays white (the pupil is ink, black),
+        full[i] = marked.get(i, "FFFFFF")                          # only a marked iris has its eye colour
     sheet["eyes"] = len(eyes)
     added = len(full) - len(existing_named(r, sheet.get("colours")))
     points = [{"at": r["areas"][i]["at"], "hex": h} | ({"eye": True} if i in marked else {})
               for i, h in sorted(full.items())] if full else sheet.get("colours", [])
     if full:
-        points = align_to_checker(folder, sheet, art, r, full, points)
+        points = align_to_checker(folder, sheet, art, r, full, points) + irises
     sheet["colours"] = points
     sheet.pop("eyes", None)
     face = None

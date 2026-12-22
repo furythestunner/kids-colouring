@@ -10,9 +10,15 @@ import re
 import sys
 
 FULL = [
+<<<<<<< HEAD
     {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites,testDots"},
     {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},
     {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testDots,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},
+=======
+    {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle"},
+    {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu"},
+    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu"},
+>>>>>>> origin/main
 ]
 
 # file pattern -> tests. Order does not matter.
@@ -24,7 +30,8 @@ RULES = [
     (r"^Colouring/Screens/MemoryView\.swift$", ["testMemory"]),
     (r"^Colouring/Screens/WhatNextView\.swift$", ["testWhatNext"]),
     (r"^Colouring/Screens/GridLevelButton\.swift$|^Colouring/Model/ColouredSheet\.swift$", ["testPuzzle", "testMemory", "testMaze"]),
-    (r"^Colouring/Screens/PuzzleView\.swift$|^Colouring/Model/(PuzzleArt|PuzzlePicks)\.swift$", ["testPuzzle"]),
+    (r"^Colouring/Screens/PuzzleView\.swift$|^Colouring/Model/(PuzzleArt|PuzzlePicks)\.swift$", ["testPuzzle", "testJigsaw"]),
+    (r"^Colouring/Screens/Jigsaw(View|Board)\.swift$|^Colouring/Model/JigsawGame\.swift$", ["testJigsaw"]),
     (r"^Colouring/Screens/LetterHuntView\.swift$", ["testLetterHunt"]),
     (r"^Colouring/Screens/ColourMixView\.swift$", ["testColourMix"]),
     (r"^Colouring/Screens/BalloonGameView\.swift$", ["testBalloons"]),
@@ -33,8 +40,13 @@ RULES = [
     (r"^Colouring/Screens/MirrorMenu\.swift$", ["testMirrorMenu"]),
     (r"^Colouring/Screens/ObjectPicture\.swift$", ["testCountGame", "testPairsGame", "testLearning"]),
     (r"^Colouring/Screens/(MenuOrder|HomeView)\.swift$", ["testMenuOrder", "testMenuTabs"]),
+<<<<<<< HEAD
     (r"^Colouring/Screens/(MenuCards|GalleryView)\.swift$", ["testMenuTabs", "testBin"]),
     (r"^Colouring/Screens/ParentArea\.swift$", ["testParentGateAndScratchNext"]),
+=======
+    (r"^Colouring/Screens/(MenuCards|GalleryView)\.swift$", ["testMenuTabs"]),
+    (r"^Colouring/Screens/ParentArea\.swift$", ["testParentGateAndScratchNext", "testJigsaw"]),
+>>>>>>> origin/main
     (r"^Colouring/Screens/SoundPanel\.swift$|^Colouring/App/(Sound|Speech)\.swift$", ["testSoundAndPortrait"]),
     (r"^Colouring/Model/Favourites\.swift$", ["testFavourites"]),
     (r"^Colouring/Assets\.xcassets/mascot_", ["testMascots"]),

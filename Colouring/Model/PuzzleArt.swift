@@ -86,7 +86,8 @@ struct PuzzleArt {
 
     /// One side of a piece from the path's current point to `end`. `side` 0: straight (the picture's rim);
     /// 1: the knob points outwards; -1: a hole. The curve is symmetric, so neighbours fit exactly.
-    private static func addEdge(_ path: UIBezierPath, to end: CGPoint, out: CGVector, side: CGFloat, knob k: CGFloat) {
+    /// `shift` moves the knob along the side, away from the middle (the grown-up puzzle, `JigsawArt`).
+    static func addEdge(_ path: UIBezierPath, to end: CGPoint, out: CGVector, side: CGFloat, knob k: CGFloat, shift: CGFloat = 0) {
         let start = path.currentPoint
         guard side != 0 else {
             path.addLine(to: end)
@@ -96,7 +97,7 @@ struct PuzzleArt {
         let dx = (end.x - start.x) / length, dy = (end.y - start.y) / length
         // `along`: from the middle of the side, in knobs. `away`: out of the side, in knobs.
         func p(_ along: CGFloat, _ away: CGFloat) -> CGPoint {
-            let a = length / 2 + along * k, b = away * k * side
+            let a = length / 2 + shift + along * k, b = away * k * side
             return CGPoint(x: start.x + dx * a + out.dx * b, y: start.y + dy * a + out.dy * b)
         }
         path.addLine(to: p(-0.5, 0))

@@ -174,6 +174,19 @@ def test_small_eye_keeps_white():
         kept = [c for c in sheet["colours"] if c.get("eye")]
         assert len(kept) == 1 and kept[0]["hex"] == "FFFFFF", sheet["colours"]
     assert sq.remap([eye], (0, 0, 1, 0, 0, None), (2048, 1536), (2048, 1536))[0]["eye"], "remap drops the mark"
+    iris = {"at": [552 / 2048, 452 / 1536], "hex": "42A5F5", "iris": 30 / 2048}
+    rgb = np.full((1536, 2048, 3), 255, np.uint8)
+    cm.paint_irises(rgb, r, [head, eye, iris])
+    assert tuple(rgb[452, 552]) == (0x42, 0xA5, 0xF5), "the circle paints the iris"
+    assert tuple(rgb[452, 580]) == (255, 255, 255), "the circle stays inside the eye, off the face"
+    assert cm.picture_colours(r, [head, eye, iris]) == colours, "an iris circle names no area"
+    blue = {**eye, "hex": "42A5F5"}
+    with tempfile.TemporaryDirectory() as tmp:
+        art.save(Path(tmp) / "a.png")
+        sheet = {"id": "demo-01", "image": "a.png", "colours": [head, blue, iris]}
+        sc.process_sheet(Path(tmp), sheet)
+        assert [c["hex"] for c in sheet["colours"] if c.get("eye")] == ["42A5F5"], "the eye colour is lost"
+        assert iris in sheet["colours"], "the iris circle is lost"
     print("OK: small eye test passed")
 
 

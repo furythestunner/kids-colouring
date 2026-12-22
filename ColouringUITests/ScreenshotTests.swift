@@ -637,6 +637,89 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["puzzle-level-0"].tap()
     }
 
+    /// The puzzle for grown-ups: behind the sum; a piece snaps in, another one stays where it lies, and both are
+    /// still there after leaving the puzzle.
+    func testJigsaw() {
+        let card = app.buttons["puzzle-game"]
+        scrollTo(card, in: app)
+        card.tap()
+        let grownUp = app.buttons["puzzle-grown-up"]
+        XCTAssertTrue(grownUp.waitForExistence(timeout: 5), "no way to the grown-up puzzle")
+        shot("120-jigsaw-door")
+        grownUp.tap()
+        let sum = app.staticTexts["parent-sum"]
+        XCTAssertTrue(sum.waitForExistence(timeout: 5), "no sum before the grown-up puzzle")
+        let numbers = sum.label.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+        for digit in String(numbers[0] + numbers[1]) { app.buttons["key-\(digit)"].tap() }
+        app.buttons["key-OK"].tap()
+
+        let first = app.buttons["jigsaw-sheet-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "no pictures for the grown-up puzzle")
+        app.buttons["jigsaw-level-1"].tap()
+        pause(4)
+        shot("121-jigsaw-pick")
+        let sheet = first.label
+        first.tap()
+        let board = app.descendants(matching: .any)["jigsaw-board"].firstMatch
+        XCTAssertTrue(board.waitForExistence(timeout: 90), "no jigsaw board") // slow in a debug build
+        pause(1)
+        shot("122-jigsaw-start")
+        let count = app.staticTexts["jigsaw-count"]
+        XCTAssertEqual(count.label, "0 / 108")
+        let grid = (board.value as? String ?? "").split(separator: "x").compactMap { Int($0) }
+        XCTAssertEqual(grid.count, 2, "no grid size")
+        guard grid.count == 2 else { return }
+
+        let pieces = app.descendants(matching: .any).matching(NSPredicate(format: "identifier MATCHES 'jigsaw-tray-[0-9]+'"))
+        /// Drags the first piece of the tray to its place plus `off` cells. A finger drags the piece 40 points above itself.
+        func dragFirst(off: Double) {
+            let piece = pieces.firstMatch
+            guard let number = Int(piece.identifier.dropFirst("jigsaw-tray-".count)) else { return XCTFail("no piece in the tray") }
+            let x = (Double(number % grid[0]) + 0.5) / Double(grid[0]), y = (Double(number / grid[0]) + 0.5) / Double(grid[1])
+            // Away from the rim, so the piece stays on the board.
+            let shift = off / Double(grid[0]) * (x < 0.5 ? 1 : -1)
+            let to = board.coordinate(withNormalizedOffset: CGVector(dx: x + shift, dy: y)).withOffset(CGVector(dx: 0, dy: 40))
+            piece.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.5, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+            pause(0.6)
+        }
+        dragFirst(off: 0)
+        XCTAssertEqual(count.label, "1 / 108", "the right place must keep the piece")
+        dragFirst(off: 2)
+        XCTAssertEqual(count.label, "1 / 108", "a wrong place must not count")
+        for _ in 0..<6 { dragFirst(off: 0) }
+        XCTAssertEqual(count.label, "7 / 108", "the right places must keep the pieces")
+        app.buttons["jigsaw-guide"].tap()
+        app.buttons["jigsaw-edges"].tap()
+        pause(0.5)
+        shot("123-jigsaw-guide-edges")
+        app.buttons["jigsaw-guide"].tap()
+        board.pinch(withScale: 2.5, velocity: 2)
+        XCTAssertTrue(app.buttons["jigsaw-zoom-out"].waitForExistence(timeout: 5), "two fingers must zoom the board")
+        shot("124-jigsaw-zoom")
+        app.buttons["jigsaw-zoom-out"].tap()
+        pause(0.8)
+
+        app.buttons["back"].firstMatch.tap()
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "back must go to the pictures")
+        pause(1)
+        XCTAssertEqual(first.label, sheet, "the started puzzle must come first")
+        shot("125-jigsaw-started")
+        first.tap()
+        XCTAssertTrue(board.waitForExistence(timeout: 90), "no jigsaw board the second time")
+        XCTAssertEqual(count.label, "7 / 108", "the started puzzle must go on")
+        XCUIDevice.shared.orientation = .portrait
+        pause(1.5)
+        shot("126-jigsaw-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        pause(1)
+        app.buttons["back"].firstMatch.tap()
+        app.buttons["jigsaw-level-2"].tap()
+        first.tap()
+        XCTAssertTrue(board.waitForExistence(timeout: 90), "no board with 192 pieces")
+        pause(1)
+        shot("127-jigsaw-192")
+    }
+
     /// Memory cards: two different cards turn back, a pair stays up, all pairs bring a party and new cards.
     func testMemory() {
         let home = app.buttons["memory-game"]
