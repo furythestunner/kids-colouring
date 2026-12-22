@@ -136,6 +136,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Maze "Labirintus" (home card, 2026-12-22, `Screens/MazeView.swift`, `Model/Maze.swift`): lead the cat to the winter princess with a finger. The cat follows,
   never through a wall; a trail shows the way and is taken up when going back. The step notes go up and down again, so a long way does not stay high. A new random maze every time (one way only), four sizes from 4x3 to 9x6 (small
   grid buttons, remembered). There: party, then a new maze. Idle for 10 s: stars on the next three cells. No score, no timer.
+- Pattern game "Mi jön ezután?" (home card, 2026-12-22, `Screens/WhatNextView.swift`): the mascots hang a string of nine lanterns, the last three places are empty.
+  A tap on the lantern in the crate that comes next sends it to its place; a wrong one only wiggles. String full: it gets dark, the lanterns light up, party, then a
+  new pattern. Three levels (buttons with the pattern in dots, remembered): red-blue, red-red-blue, three different shapes; colours and shapes change every round.
+  Idle for 10 s: the right lantern hops. The voice speaks only at the start and at the end. No score, no timer.
 - Balloon game "Lufipukkasztó" (home card, 2026-12-22, `Screens/BalloonGameView.swift`): nine chicks fly on balloons and the hen wants them home. She asks for one
   colour ("Pukkaszd ki a piros lufikat!"; a tap on her bubble says it again). The first touch on an asked balloon pops it and its chick flutters down to her. 3 balloons, then the
   next colour, 3 colours in a game. The balloons drift up slowly and sway; one that leaves at the top comes up again from behind the hill. A wrong balloon only wobbles, without a
