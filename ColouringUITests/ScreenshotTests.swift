@@ -1024,6 +1024,53 @@ final class ScreenshotTests: XCTestCase {
         shot("90-mix-next")
     }
 
+    /// Balloon game: a wrong balloon changes nothing, the asked ones pop and free their chicks, then the hen asks for the next.
+    func testBalloons() {
+        let card = app.buttons["balloon-game"]
+        scrollTo(card, in: app)
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "no balloon card")
+        shot("120-balloon-card")
+        card.tap()
+        let colours = app.buttons["balloon-level-0"]
+        XCTAssertTrue(colours.waitForExistence(timeout: 5), "no level buttons")
+        colours.tap()
+        let target = app.descendants(matching: .any)["balloon-target"].firstMatch
+        XCTAssertTrue(target.waitForExistence(timeout: 5), "no asked colour")
+        let first = target.label
+        shot("121-balloon-start")
+        // A balloon that is well inside the sky: not under the top buttons, not behind the hill.
+        func balloon(_ value: String) -> XCUIElement? {
+            let screen = app.windows.firstMatch.frame
+            return (0..<9).map { app.descendants(matching: .any)["balloon-\($0)"].firstMatch }.first {
+                guard $0.exists, ($0.value as? String) == value else { return false }
+                let y = $0.frame.midY
+                return y > screen.height * 0.2 && y < screen.height * 0.62
+            }
+        }
+        balloon("other")?.tap()
+        pause(2.0)
+        XCTAssertEqual(target.value as? String, "0", "a wrong balloon must free no chick")
+        let deadline = Date().addingTimeInterval(120)
+        while (target.value as? String) == "0" && Date() < deadline {
+            if let asked = balloon("target") { asked.tap(); shot("122-balloon-pop") }
+            pause(1.8)
+        }
+        XCTAssertNotEqual(target.value as? String, "0", "no chick came home")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        shot("123-balloon-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        while target.label == first && Date() < deadline {
+            if let asked = balloon("target") { asked.tap() } else { pause(0.5) }
+        }
+        XCTAssertNotEqual(target.label, first, "the hen does not ask for the next colour")
+        shot("124-balloon-next")
+        app.buttons["balloon-level-1"].tap()
+        pause(1.0)
+        shot("125-balloon-digits")
+    }
+
     /// Number tracing after 20: pressing the green Next arrow loads 21 right away without leaving the screen.
     func testTraceNextAfter20() {
         openMenu("learn-numbers")

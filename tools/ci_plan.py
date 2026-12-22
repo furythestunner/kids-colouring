@@ -27,6 +27,7 @@ RULES = [
     (r"^Colouring/Screens/PuzzleView\.swift$|^Colouring/Model/(PuzzleArt|PuzzlePicks)\.swift$", ["testPuzzle"]),
     (r"^Colouring/Screens/LetterHuntView\.swift$", ["testLetterHunt"]),
     (r"^Colouring/Screens/ColourMixView\.swift$", ["testColourMix"]),
+    (r"^Colouring/Screens/BalloonGameView\.swift$", ["testBalloons"]),
     (r"^Colouring/Model/Learning\.swift$", ["testLearning", "testNumbersAndWord", "testNumbersAllParts", "testNumbersVeilSwitch"]),
     (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),
     (r"^Colouring/Screens/MirrorMenu\.swift$", ["testMirrorMenu"]),

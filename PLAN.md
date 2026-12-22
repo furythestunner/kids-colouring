@@ -144,6 +144,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   A tap on the lantern in the crate that comes next sends it to its place; a wrong one only wiggles. String full: it gets dark, the lanterns light up, party, then a
   new pattern. Three levels (buttons with the pattern in dots, remembered): red-blue, red-red-blue, three different shapes; colours and shapes change every round.
   Idle for 10 s: the right lantern hops. The voice speaks only at the start and at the end. No score, no timer.
+- Balloon game "Lufipukkasztó" (home card, 2026-12-22, `Screens/BalloonGameView.swift`): nine chicks fly on balloons and the hen wants them home. She asks for one
+  colour ("Pukkaszd ki a piros lufikat!"; a tap on her bubble says it again). The first touch on an asked balloon pops it and its chick flutters down to her. 3 balloons, then the
+  next colour, 3 colours in a game. The balloons drift up slowly and sway; one that leaves at the top comes up again from behind the hill. A wrong balloon only wobbles, without a
+  sound. Second button: digits on purple balloons instead of colours (remembered). All 9 home: party, then new balloons. No right tap for 10 s: the asked balloons swell. No score, no timer.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop

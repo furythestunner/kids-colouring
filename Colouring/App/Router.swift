@@ -40,6 +40,8 @@ enum Route: Hashable {
     case colourMix
     /// The pattern game (Mi jön ezután?).
     case whatNext
+    /// The balloon popping game (Lufipukkasztó).
+    case balloons
     /// The mirror drawing menu: X2, X4 and X6 cards that open white paper with that mirror on.
     case mirrorMenu
 }
