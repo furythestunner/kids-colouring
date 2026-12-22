@@ -47,17 +47,11 @@ struct HomeView: View {
                     }
                     folder(title: "Memória", tint: Color(rgb: 0xCFE3FF), id: "memory-game",
                            action: { router.go(.memory) }) {
-                        Image(systemName: "rectangle.on.rectangle.angled.fill")
-                            .font(.system(size: 84, weight: .bold))
-                            .foregroundStyle(Cartoon.sound)
-                            .padding(.bottom, 18)
+                        menuIcon("menu_memory")
                     }
                     folder(title: "Labirintus", tint: Color(rgb: 0xD3F2C4), id: "maze-game",
                            action: { router.go(.maze) }) {
-                        Image(systemName: "point.topleft.down.to.point.bottomright.curvepath.fill")
-                            .font(.system(size: 84, weight: .bold))
-                            .foregroundStyle(Cartoon.back)
-                            .padding(.bottom, 18)
+                        menuIcon("menu_maze")
                     }
                 }
                 // The child's finished drawings sit alone at the bottom, behind one more line.

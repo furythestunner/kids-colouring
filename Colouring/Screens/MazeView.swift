@@ -100,9 +100,7 @@ struct MazeView: View {
             }
             .stroke(Cartoon.selected, style: StrokeStyle(lineWidth: cell * 0.34, lineCap: .round, lineJoin: .round))
             ForEach(hint, id: \.self) { c in
-                Image(systemName: "star.fill")
-                    .font(.system(size: cell * 0.36, weight: .bold))
-                    .foregroundStyle(Cartoon.done)
+                IconGlyph(symbol: "star.fill", size: cell * 0.46)
                     .position(centre(c))
                     .transition(.scale.combined(with: .opacity))
             }
