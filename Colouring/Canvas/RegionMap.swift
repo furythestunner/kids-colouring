@@ -277,7 +277,8 @@ final class RegionMap {
 
     /// The sheet in the character's real colours: every area gets the colour of the first map point inside it
     /// (white when it has none), and the sheet's lines go on top. nil when the map paints no area.
-    func colouredPicture(lineArt: CGImage, colours: [MapColour]) -> CGImage? {
+    /// `paper`: a colour for the paper around the drawing (nil: white).
+    func colouredPicture(lineArt: CGImage, colours: [MapColour], paper: UInt32? = nil) -> CGImage? {
         let w = width, h = height, n = w * h
         var hexOf = [UInt32?](repeating: nil, count: pixelCount.count + 1)
         var any = false
@@ -288,6 +289,7 @@ final class RegionMap {
             if l != 0, l < hexOf.count, hexOf[l] == nil { hexOf[l] = hex; any = true }
         }
         guard any else { return nil }
+        if let paper, let bg = backgroundLabel(), bg != 0, Int(bg) < hexOf.count { hexOf[Int(bg)] = paper }
         var rgba = [UInt8](repeating: 255, count: n * 4)
         for i in 0..<n {
             let l = Int(labels[i])
