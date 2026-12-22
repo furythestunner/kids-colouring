@@ -17,14 +17,14 @@ RIG = {
     "cat": [
         ("cape_l", "cape", 1, (258, 444, 768)), ("tail", "tail", 1, (272, 590, 768)),
         ("leg_l", "legL", 1, (298, 640, 768)), ("leg_r", "legR", 1, (540, 598, 768)), ("body", None, 1, None),
-        ("arm_l", "armL", 1, (275, 470, 768)), ("arm_r", "armR", 1, (525, 415, 768)),
+        ("arm_l", None, 1, None), ("arm_r", None, 1, None),  # arms do not turn
         ("head", "head", 1, (385, 405, 768)),
     ],
     "princess": [
         ("leg_l", "legL", 1, (415, 870, 1024)), ("leg_r", "legR", 1, (580, 870, 1024)),
         ("cape_l", "cape", 1, (335, 640, 1024)), ("cape_r", "cape", -1, (690, 640, 1024)), ("body", None, 1, None),
         ("braid_l", "braidL", 1, (365, 505, 1024)), ("braid_r", "braidR", 1, (645, 505, 1024)),
-        ("arm_l", "armL", 1, (312, 600, 1024)), ("arm_r", "armR", 1, (702, 520, 1024)),
+        ("arm_l", None, 1, None), ("arm_r", None, 1, None),  # arms do not turn
         ("head", "head", 1, (512, 490, 1024)),
     ],
 }

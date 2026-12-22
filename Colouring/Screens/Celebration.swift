@@ -38,6 +38,8 @@ struct PuppetPose {
     var scaleX: CGFloat = 1
     var scaleY: CGFloat = 1
     var headTilt: Double = 0
+    /// Not used by the puppet any more: the arms stay still, because a turning arm tore at its cut line (iPad,
+    /// 2026-12-22). The scenes still fill them in; they are ignored.
     var armLAngle: Double = 0
     var armRAngle: Double = 0
     var capeAngle: Double = 0
@@ -84,11 +86,9 @@ struct MascotPuppetView: View {
                 Image("mascot_cat_arm_l")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.armLAngle), anchor: UnitPoint(x: 275.0 / 768.0, y: 470.0 / 768.0))
                 Image("mascot_cat_arm_r")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.armRAngle), anchor: UnitPoint(x: 525.0 / 768.0, y: 415.0 / 768.0))
                 Image(pose.blink ? "mascot_cat_head_blink" : "mascot_cat_head")
                     .resizable()
                     .scaledToFit()
@@ -105,30 +105,28 @@ struct MascotPuppetView: View {
                 Image("mascot_princess_cape_l")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.capeAngle), anchor: UnitPoint(x: 335.0 / 1024.0, y: 640.0 / 1024.0))
+                    .rotationEffect(.degrees(pose.capeAngle * 0.5), anchor: UnitPoint(x: 335.0 / 1024.0, y: 640.0 / 1024.0))
                 Image("mascot_princess_cape_r")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(-pose.capeAngle), anchor: UnitPoint(x: 690.0 / 1024.0, y: 640.0 / 1024.0))
+                    .rotationEffect(.degrees(-pose.capeAngle * 0.5), anchor: UnitPoint(x: 690.0 / 1024.0, y: 640.0 / 1024.0))
                 Image("mascot_princess_body")
                     .resizable()
                     .scaledToFit()
                 Image("mascot_princess_braid_l")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.braidLAngle), anchor: UnitPoint(x: 365.0 / 1024.0, y: 505.0 / 1024.0))
+                    .rotationEffect(.degrees(pose.braidLAngle * 0.5), anchor: UnitPoint(x: 365.0 / 1024.0, y: 505.0 / 1024.0))
                 Image("mascot_princess_braid_r")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.braidRAngle), anchor: UnitPoint(x: 645.0 / 1024.0, y: 505.0 / 1024.0))
+                    .rotationEffect(.degrees(pose.braidRAngle * 0.5), anchor: UnitPoint(x: 645.0 / 1024.0, y: 505.0 / 1024.0))
                 Image("mascot_princess_arm_l")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.armLAngle), anchor: UnitPoint(x: 312.0 / 1024.0, y: 600.0 / 1024.0))
                 Image("mascot_princess_arm_r")
                     .resizable()
                     .scaledToFit()
-                    .rotationEffect(.degrees(pose.armRAngle), anchor: UnitPoint(x: 702.0 / 1024.0, y: 520.0 / 1024.0))
                 Image(pose.blink ? "mascot_princess_head_blink" : "mascot_princess_head")
                     .resizable()
                     .scaledToFit()
@@ -920,8 +918,8 @@ struct MascotPreview: View {
     private let poses: [(String, PuppetPose)] = [
         ("rest", PuppetPose()),
         ("blink", PuppetPose(blink: true)),
-        ("arms up", PuppetPose(armLAngle: -30, armRAngle: 30)),
-        ("arms down", PuppetPose(armLAngle: 28, armRAngle: -28)),
+        ("head left", PuppetPose(headTilt: -9, capeAngle: -8)),
+        ("head right", PuppetPose(headTilt: 9, capeAngle: 8)),
         ("cape and tilt", PuppetPose(bodyTilt: 8, headTilt: 10, capeAngle: 14, blink: true)),
         ("legs, tail, braids", PuppetPose(legLAngle: 6, legRAngle: -6, tailAngle: -10, braidLAngle: 8, braidRAngle: -8))
     ]
