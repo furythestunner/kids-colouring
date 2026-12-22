@@ -244,6 +244,10 @@ final class ScreenshotTests: XCTestCase {
 
     /// The three tabs, the "Folytasd" card (comes with a started drawing, goes after the green done), and hiding a card.
     func testMenuTabs() {
+        // The bin deletes at once here, so a drawing that another test left half done cannot take the "Folytasd" place.
+        app.terminate()
+        app.launchArguments = ["-test.noWelcome", "YES", "-test.binExpired", "YES"]
+        app.launch()
         XCTAssertTrue(app.buttons["tab-games"].waitForExistence(timeout: 10), "no tabs on the home screen")
         app.buttons["tab-games"].tap()
         XCTAssertTrue(app.buttons["balloon-game"].waitForExistence(timeout: 5), "no games on the games tab")
@@ -277,8 +281,7 @@ final class ScreenshotTests: XCTestCase {
         shot("02c-tab-gallery")
         app.buttons["tab-drawing"].tap()
         shot("02d-after-done")
-        // An older started drawing (from another test) may take the place, so only a clean simulator can check this.
-        if before == 0 { XCTAssertFalse(go.exists, "Folytasd is still there after the green done") }
+        XCTAssertFalse(go.exists, "Folytasd is still there after the green done")
 
         // The parents' menu hides a card, and "Mind látszik" brings it back.
         openCardSettings()
