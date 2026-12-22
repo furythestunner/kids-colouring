@@ -146,9 +146,14 @@ final class ThemeSync: ObservableObject {
         status = "Témák ellenőrzése…"
         syncTask = Task {
             let (changed, failure) = await ThemeDownloader(token: token).sync()
+            if !changed.isEmpty {
+                ThumbView.clearCache() // an updated sheet keeps its file name: drop the old small pictures
+                library.reload()
+            }
+            // The key was removed meanwhile: its message stays, and a newer check keeps its own state.
+            guard !Task.isCancelled else { return }
             running = false
             syncTask = nil
-            if !changed.isEmpty { library.reload() }
             if let error = failure {
                 status = "Hiba: \(error.localizedDescription)"
             } else {
@@ -206,6 +211,7 @@ struct ThemeDownloader {
 
     func sync() async -> ([String], Error?) {
         var changed: [String] = []
+        var firstError: Error?
         do {
             let index = try JSONDecoder().decode(RemoteIndex.self, from: try await fetch("index.json"))
             for entry in index.themes {
@@ -213,12 +219,26 @@ struct ThemeDownloader {
                 guard Self.isValidThemeID(entry.id) else { throw SyncError.badFileName(entry.id) }
                 guard !ThemeLibrary.retiredIDs.contains(entry.id),
                       (Self.localVersion(entry.id) < entry.version || !Self.hasAllFiles(entry.id)) else { continue }
-                try await download(entry)
-                changed.append(entry.name)
+                do {
+                    try await download(entry)
+                    changed.append(entry.name)
+                } catch let error where Self.affectsOneThemeOnly(error) {
+                    // One broken theme must not keep the themes after it from arriving.
+                    firstError = firstError ?? error
+                }
             }
-            return (changed, nil)
+            return (changed, firstError)
         } catch {
             return (changed, error)
+        }
+    }
+
+    /// A missing or broken file belongs to one theme. A refused key, a lost network or a cancel stops the whole check.
+    private static func affectsOneThemeOnly(_ error: Error) -> Bool {
+        switch error {
+        case SyncError.http(401), SyncError.http(403), SyncError.http(429): return false
+        case is SyncError, is DecodingError: return true
+        default: return false
         }
     }
 

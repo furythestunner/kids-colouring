@@ -47,6 +47,8 @@ struct ParosView: View {
     /// The line that follows the finger: from this piece to this point.
     @State private var dragFrom: (side: Int, index: Int)?
     @State private var dragPoint: CGPoint = .zero
+    /// Where the current drag began: a new start point means a new finger, also after a drag the system cut off.
+    @State private var dragOrigin: CGPoint?
     /// A piece picked by a tap, waiting for its pair.
     @State private var selected: (side: Int, index: Int)?
     @State private var shakes: [String: Int] = [:]
@@ -183,19 +185,23 @@ struct ParosView: View {
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
                     guard !advancing else { return }
-                    if dragFrom == nil, let h = hit(value.startLocation, size), !isDone(h.side, h.index) {
-                        dragFrom = h
+                    if dragOrigin != value.startLocation {
+                        dragOrigin = value.startLocation
+                        dragFrom = hit(value.startLocation, size).flatMap { isDone($0.side, $0.index) ? nil : $0 }
                     }
                     dragPoint = value.location
                 }
                 .onEnded { value in
                     let start = dragFrom
                     dragFrom = nil
+                    dragOrigin = nil
                     guard !advancing, let start else { return }
                     let moved = hypot(value.translation.width, value.translation.height)
-                    if moved < 14 {
+                    let end = hit(value.location, size)
+                    // A small finger slides while it taps: lifting on the same card is a tap too.
+                    if moved < 14 || (end?.side == start.side && end?.index == start.index) {
                         tapPiece(start)
-                    } else if let end = hit(value.location, size), end.side != start.side, !isDone(end.side, end.index) {
+                    } else if let end, end.side != start.side, !isDone(end.side, end.index) {
                         try_(start, end)
                     }
                 }

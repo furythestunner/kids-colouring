@@ -116,7 +116,7 @@ enum SheetFilter {
     static func hasSheets(for mode: GameMode, theme: Theme, library: ThemeLibrary) -> Bool {
         // Part game: a theme whose sheets were all found too busy (mosaic) has nothing to play with.
         if mode == .parts {
-            return theme.sheets.contains { PartsCheck.cached(theme: theme.id, sheet: $0.id) != false }
+            return theme.sheets.contains { PartsCheck.cached(theme: theme, sheet: $0) != false }
         }
         return theme.sheets.contains { shows(mode, sheet: $0, library: library) }
     }

@@ -389,7 +389,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         // A second finger means zoom: drop whatever the first finger started.
-        if strokeTouch != nil || touches.count > 1 || (event?.allTouches?.count ?? 1) > 1 {
+        // Only fingers on the sheet count: a hand resting on a button or the edge must not stop the drawing.
+        if strokeTouch != nil || touches.count > 1 || (event?.touches(for: self)?.count ?? 1) > 1 {
             cancelStroke()
             pendingTap = nil
             strokeTouch = nil
@@ -1905,7 +1906,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     // MARK: Undo and export
 
     func undo() {
-        guard let action = undoStack.popLast() else { return }
+        // A finger still drawing: its stroke is not on the undo stack yet, and undoing under it would mix up the pixels.
+        guard lastPoint == nil, let action = undoStack.popLast() else { return }
         switch action {
         case .paint(let patch, let glitter, let removed):
             if let patch { surface.restore(patch) }

@@ -154,6 +154,10 @@ private struct PixelBoard: View {
     /// True from the moment a pinch starts until every finger is lifted: no colouring then.
     @State private var moving = false
     @State private var moveStart: CGPoint?
+    /// Start point of the finger that is down, and of the finger that took part in a pinch. After the pinch that
+    /// finger may stay on the grid for a moment: it must not colour until it is lifted.
+    @State private var dragStart: CGPoint?
+    @State private var pinchedDrag: CGPoint?
     /// The shift and the finger point when the pinch began: the zoom grows from between the fingers.
     @State private var pinchShift: CGSize?
     @State private var pinchPoint: CGPoint?
@@ -297,7 +301,9 @@ private struct PixelBoard: View {
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
+                    if dragStart != value.startLocation { dragStart = value.startLocation }
                     if moving {
+                        pinchedDrag = value.startLocation
                         // Two fingers down: the grid follows them.
                         if moveStart == nil { moveStart = value.location; baseShift = shift }
                         if let start = moveStart {
@@ -306,6 +312,7 @@ private struct PixelBoard: View {
                         }
                         return
                     }
+                    guard pinchedDrag != value.startLocation else { return }
                     // Screen point to grid point: undo the shift and the zoom around the centre.
                     let x = (value.location.x - frameW / 2 - shift.width) / zoom + gridW / 2
                     let y = (value.location.y - frameH / 2 - shift.height) / zoom + gridH / 2
@@ -315,6 +322,8 @@ private struct PixelBoard: View {
                 }
                 .onEnded { _ in
                     lastCell = nil
+                    dragStart = nil
+                    pinchedDrag = nil
                     moving = false
                     moveStart = nil
                     dragDelta = .zero
@@ -324,6 +333,7 @@ private struct PixelBoard: View {
                     .onChanged { value in
                         guard !finished else { return }
                         moving = true
+                        pinchedDrag = dragStart
                         lastCell = nil
                         if pinchShift == nil { pinchShift = shift; pinchPoint = value.startLocation }
                         zoom = min(4, max(1, baseZoom * value.magnification))
