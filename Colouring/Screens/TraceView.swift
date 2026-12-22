@@ -67,8 +67,7 @@ enum LearnKind: String, Hashable {
     }
 
     static func tint(_ i: Int) -> Color {
-        let hex: [UInt32] = [0xE53935, 0xFB8C00, 0x43A047, 0x1E88E5, 0x8E24AA, 0xEC407A]
-        return Color(uiColor: UIColor(hex: hex[i % hex.count]))
+        Cartoon.letters[i % Cartoon.letters.count]
     }
 
     /// White tile; the round numbers (10, 20 ... 100) get a pastel so the child finds them in the long list.
@@ -107,8 +106,8 @@ struct TraceView: View {
         _glyph = State(initialValue: Glyphs.glyph(text))
     }
 
-    private static let rainbow: [Color] = ([0xE53935, 0x1E88E5, 0x43A047, 0xFB8C00, 0x8E24AA] as [UInt32])
-        .map { Color(uiColor: UIColor(hex: $0)) }
+    /// The stroke colours; neighbours differ clearly.
+    private static let rainbow: [Color] = [0, 3, 2, 1, 4].map { Cartoon.letters[$0] }
 
     var body: some View {
         ZStack {
@@ -232,12 +231,18 @@ struct TraceView: View {
 
         return ZStack {
             TimelineView(.animation) { timeline in Canvas { ctx, _ in
-                // The road: every stroke, wide and pale.
-                for stroke in g.strokes where !stroke.isEmpty {
-                    let path = polyline(stroke.map(v))
-                    ctx.stroke(path, with: .color(Color(white: 0.86)),
+                // The road: every stroke, wide and pale, with one outline around them all.
+                let roads = g.strokes.filter { !$0.isEmpty }.map { polyline($0.map(v)) }
+                for path in roads {
+                    ctx.stroke(path, with: .color(Cartoon.ink),
+                               style: StrokeStyle(lineWidth: 30 * scale + 6, lineCap: .round, lineJoin: .round))
+                }
+                for path in roads {
+                    ctx.stroke(path, with: .color(Color(rgb: 0xEBE3F8)),
                                style: StrokeStyle(lineWidth: 30 * scale, lineCap: .round, lineJoin: .round))
-                    ctx.stroke(path, with: .color(Color(white: 0.72)),
+                }
+                for path in roads {
+                    ctx.stroke(path, with: .color(Color(rgb: 0xB9A3E0)),
                                style: StrokeStyle(lineWidth: 2.5 * scale, lineCap: .round, dash: [6 * scale, 7 * scale]))
                 }
                 // Done strokes and the done part of this one, in colour.
@@ -254,8 +259,9 @@ struct TraceView: View {
                     if !stroke.isEmpty {
                         let here = v(stroke[min(progress, stroke.count - 1)])
                         let r = (15 + 3 * sin(timeline.date.timeIntervalSinceReferenceDate * 6)) * scale
-                        ctx.fill(Path(ellipseIn: CGRect(x: here.x - r, y: here.y - r, width: 2 * r, height: 2 * r)),
-                                 with: .color(Color(red: 0.25, green: 0.72, blue: 0.35)))
+                        let dot = Path(ellipseIn: CGRect(x: here.x - r, y: here.y - r, width: 2 * r, height: 2 * r))
+                        ctx.fill(dot, with: .color(Color(rgb: 0x6CC481)))
+                        ctx.stroke(dot, with: .color(Cartoon.ink), lineWidth: 3)
                         let ahead = min(progress + 8, stroke.count - 1)
                         if ahead > progress {
                             let a = v(stroke[ahead])
@@ -439,9 +445,9 @@ struct TraceView: View {
     private func counting(_ n: Int) -> some View {
         GeometryReader { geo in
             let cols = min(n, 5)
-            let gap: CGFloat = 18
+            let gap: CGFloat = 22
             // The things shrink to fit the width: five in a row must not push the buttons off a portrait iPad.
-            let cell = max(40, min(120, (geo.size.width - gap * CGFloat(cols - 1)) / CGFloat(cols)))
+            let cell = max(40, min(170, (geo.size.width - gap * CGFloat(cols - 1)) / CGFloat(cols)))
             VStack(spacing: 24) {
                 Text(currentText)
                     .font(.fredoka(110, .bold))
@@ -450,23 +456,7 @@ struct TraceView: View {
                 LazyVGrid(columns: columns, spacing: gap) {
                     ForEach(0..<things.count, id: \.self) { i in
                         Button { countTap(i, of: n) } label: {
-                            ZStack(alignment: .topTrailing) {
-                                Text(things[i])
-                                    .font(.system(size: cell * 0.67))
-                                    .frame(width: cell, height: cell)
-                                    .background(Circle().fill(Color.white))
-                                    .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
-                                    .scaleEffect((hops[i] ?? 0) > 0 ? 1.0 : 0.92)
-                                if let order = hops[i] {
-                                    Text("\(order)")
-                                        .font(.fredoka(30, .bold))
-                                        .foregroundStyle(Cartoon.ink)
-                                        .frame(width: 46, height: 46)
-                                        .background(Circle().fill(Cartoon.done))
-                                        .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
-                                        .transition(.scale)
-                                }
-                            }
+                            CountCard(emoji: things[i], order: hops[i], size: cell)
                         }
                         .buttonStyle(PressableStyle())
                         .accessibilityIdentifier("count-\(i)")
@@ -502,7 +492,7 @@ struct TraceView: View {
             if let word = letter.word {
                 Button { Sound.tap.play(); Speech.say(Words.spoken(word)) } label: {
                     VStack(spacing: 10) {
-                        if let emoji = letter.emoji { Text(emoji).font(.system(size: 130)) }
+                        if let emoji = letter.emoji { ObjectPicture(emoji: emoji, size: 170) }
                         HStack(spacing: 4) {
                             ForEach(Array(Alphabet.split(word).enumerated()), id: \.offset) { _, part in
                                 Text(part)

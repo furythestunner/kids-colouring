@@ -30,7 +30,6 @@ struct ParosView: View {
     private static let pairs = 3
     /// Plain letters with a clear picture (no accents, no digraphs).
     private static let letterPool: [String] = "ABCDEFGHKLMNRSTVZ".map { String($0) }
-    private static let rainbow: [UInt32] = [0xE53935, 0x1E88E5, 0x43A047, 0xFB8C00, 0x8E24AA, 0x00897B]
 
     @State private var kind: Kind
     @State private var round: Round
@@ -58,7 +57,7 @@ struct ParosView: View {
     @State private var hintTick = 0
 
     static func makeRound(_ kind: Kind) -> Round {
-        let colour = Color(uiColor: UIColor(hex: rainbow.randomElement() ?? 0xE53935))
+        let colour = Cartoon.letters.randomElement() ?? Cartoon.sound
         switch kind {
         case .numberDots:
             let nums = Array(1...10).shuffled().prefix(pairs)
@@ -146,7 +145,7 @@ struct ParosView: View {
     private func isDone(_ side: Int, _ index: Int) -> Bool { done.contains(pieces(side)[index].pair) }
 
     private func lineColour(_ pair: Int) -> Color {
-        Color(uiColor: UIColor(hex: Self.rainbow[(pair + roundNo) % Self.rainbow.count]))
+        Cartoon.letters[(pair + roundNo) % Cartoon.letters.count]
     }
 
     // MARK: Views
@@ -158,11 +157,12 @@ struct ParosView: View {
             ForEach(done, id: \.self) { pair in
                 if let l = round.left.firstIndex(where: { $0.pair == pair }),
                    let r = round.right.firstIndex(where: { $0.pair == pair }) {
-                    Path { p in
+                    let line = Path { p in
                         p.move(to: centre(0, l, size))
                         p.addLine(to: centre(1, r, size))
                     }
-                    .stroke(lineColour(pair), style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                    line.stroke(Cartoon.ink, lineWidth: 20)
+                    line.stroke(lineColour(pair), lineWidth: 14)
                 }
             }
             if let from = dragFrom {
@@ -225,7 +225,7 @@ struct ParosView: View {
                     RoundedRectangle(cornerRadius: 30, style: .continuous)
                         .fill(finished ? lineColour(piece.pair).opacity(0.32) : (picked ? Cartoon.selected : Color.white))
                 )
-                .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).stroke(Cartoon.ink, lineWidth: 3))
+                .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
             content(piece, card)
         }
         .frame(width: card.width, height: card.height)
@@ -242,9 +242,9 @@ struct ParosView: View {
         if let letter = piece.letter {
             Text(letter)
                 .font(.fredoka(card.height * 0.72, .bold))
-                .foregroundStyle(Color(uiColor: UIColor(hex: Self.rainbow[(piece.pair + roundNo) % Self.rainbow.count])))
+                .foregroundStyle(Cartoon.letters[(piece.pair + roundNo) % Cartoon.letters.count])
         } else if let emoji = piece.emoji {
-            Text(emoji).font(.system(size: card.height * 0.6))
+            ObjectPicture(emoji: emoji, size: card.height * 0.76)
         } else if let n = piece.dots {
             dots(n, card)
         } else if let n = piece.number {
@@ -252,7 +252,7 @@ struct ParosView: View {
                 .font(.fredoka(card.height * 0.72, .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .foregroundStyle(Color(uiColor: UIColor(hex: Self.rainbow[(piece.pair + roundNo) % Self.rainbow.count])))
+                .foregroundStyle(Cartoon.letters[(piece.pair + roundNo) % Cartoon.letters.count])
         }
     }
 
@@ -272,7 +272,7 @@ struct ParosView: View {
 
     private func dot(_ d: CGFloat) -> some View {
         Circle().fill(round.dotColour)
-            .overlay(Circle().stroke(Cartoon.ink, lineWidth: 2))
+            .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
             .frame(width: d, height: d)
     }
 

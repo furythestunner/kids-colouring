@@ -91,7 +91,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   A number 1 to 10 then asks to count that many things; a number over ten shows the big number with its tens (bars) and ones (dots), a tap says it again, then a party (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one. The counted things shrink to fit, so five in a row
   stay inside a narrow portrait iPad.
-- "Mennyi van?" (Feladatok folder, `CountGameView`): 1 to 10 things (random emoji); the child taps each, the voice counts
+- "Mennyi van?" (Feladatok folder, `CountGameView`): 1 to 10 things (random drawn pictures, `obj_*`); the child taps each, the voice counts
   (1, 2, 3...), then three big number buttons appear. A wrong number only wiggles; the right one starts a party, then a new round.
 - Matching game "Párosító" (Feladatok folder, `Screens/ParosView.swift`, 2026-12-15): three cards left, three right. The child drags a line
   from one card to its pair, or taps one and then the other. A number goes with that many dots (1 to 10); a letter goes with a picture
@@ -118,7 +118,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   sheet into its closed areas, zooms to one part at a time (highest big part first, then its neighbours),
   and each part gets its own dots 1..n; the joined line follows the outline, so it curves.
 
-- Letter hunt (home card "Betűvadászat", 2026-12-15, `Screens/LetterHuntView.swift`): a meadow with balloons, clouds, flowers
+- Letter hunt (home card "Betűvadászat", 2026-12-15, `Screens/LetterHuntView.swift`): a drawn meadow (`obj_*` pictures) with balloons, clouds, flowers
   and mushrooms; letters hide on 8 of 11 places. The voice asks "Keresd meg az A betűt!" (speaker button asks again; the big
   letter shows on top). The asked letter hides twice; a right tap lights it up and the voice cheers, a wrong tap wiggles and the voice
   says which letter it is. Both found: fanfare, next letter after a moment (random order, every single-sign letter incl. accented). Stuck for 10 s: one
