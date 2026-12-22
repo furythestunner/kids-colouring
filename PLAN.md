@@ -136,6 +136,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Maze "Labirintus" (home card, 2026-12-22, `Screens/MazeView.swift`, `Model/Maze.swift`): lead the cat to the winter princess with a finger. The cat follows,
   never through a wall; a trail shows the way and is taken up when going back. The step notes go up and down again, so a long way does not stay high. A new random maze every time (one way only), four sizes from 4x3 to 9x6 (small
   grid buttons, remembered). There: party, then a new maze. Idle for 10 s: stars on the next three cells. No score, no timer.
+- Colour mixing "Színkeverő" (home card, 2026-12-22, `Screens/ColourMixView.swift`, pictures: `tools/draw_colour_mix.py`): a painting lost its colours. The cat's
+  bubble shows the colour it needs and that part glows faintly. The child taps two of five paints (red, yellow, blue, white, black; real paint, not RGB: any two give
+  a true colour, ten in all); they pour into the bowl, swirl, and the voice says the new colour's name once. A colour the painting still needs flows to its place; any other
+  one shows itself and the bowl empties. Five colours: party, then the next of three paintings (farm, sea, garden). Stuck for 10 s: a right paint hops. No score, no timer.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop

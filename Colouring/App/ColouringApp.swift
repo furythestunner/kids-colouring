@@ -91,6 +91,8 @@ struct RootView: View {
                         MemoryView()
                     case .maze:
                         MazeView()
+                    case .colourMix:
+                        ColourMixView()
                     case .scratch:
                         ScratchView()
                     case .letterHunt:
