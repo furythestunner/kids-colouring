@@ -554,8 +554,8 @@ final class ScreenshotTests: XCTestCase {
         }
         sleep(1)
         shot("107-maze-party")
-        let first = "\(goal[0]),\(goal[1])"
-        expectation(for: NSPredicate(format: "value != %@", first), evaluatedWith: cat)
+        let first = way.map { "\($0[0]),\($0[1])" }.joined(separator: " ")
+        expectation(for: NSPredicate(format: "value != %@", first), evaluatedWith: wayText) // a new maze
         waitForExpectations(timeout: 15)
         app.buttons["maze-level-3"].tap()
         pause(0.5)
