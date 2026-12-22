@@ -83,6 +83,10 @@ struct RootView: View {
                         CountGameView()
                     case .pairs:
                         ParosView()
+                    case .puzzleList:
+                        PuzzlePickerView()
+                    case .puzzle(let source):
+                        PuzzleBoardView(source: source)
                     case .scratch:
                         ScratchView()
                     case .letterHunt:

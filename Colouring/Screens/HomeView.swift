@@ -41,6 +41,13 @@ struct HomeView: View {
                            action: { router.go(.letterHunt) }) {
                         menuIcon("menu_hunt")
                     }
+                    folder(title: "Kirakó", tint: Color(rgb: 0xFFDCA0), id: "puzzle-game",
+                           action: { router.go(.puzzleList) }) {
+                        Image(systemName: "puzzlepiece.fill")
+                            .font(.system(size: 92, weight: .bold))
+                            .foregroundStyle(Cartoon.delete)
+                            .padding(.bottom, 18)
+                    }
                 }
                 // The child's finished drawings sit alone at the bottom, behind one more line.
                 sectionLine("Kész rajzok")
