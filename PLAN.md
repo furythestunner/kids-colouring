@@ -50,7 +50,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   a card opens white paper with that mirror already on.
 - Praise (2026-12-21, Balázs's daughter): when a picture, game or task is finished the voice praises. About one time in three it is
   English ("Good job!", "You've done well!", "Beautiful!", "Well done!", "Wonderful!", "Great job!"), else Hungarian ("Ügyes vagy!", "Szuper!" ...); never the
-  same line twice in a row. iPad's English voice. Parent switch "Angol dicséret is" under the voice switch. Code: `Speech.praise`.
+  same line twice in a row. "Nagyon szép!", "Gyönyörű!", "Beautiful!" and "Wonderful!" come only after a picture (drawing, pixel, scratch), not after a game (Balázs, 2026-12-22). iPad's English voice. Parent switch "Angol dicséret is" under the voice switch. Code: `Speech.praise`.
 - Voice (iPad's Hungarian voice, parent switch): pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; the Hang button under "back" opens a small panel with
   two switches: music, and effects with the drawing voice (each remembered; the Hang icon shows "off" only when both are off). Stuck for 12 s: the next dot or number hops once, silently.
@@ -133,7 +133,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 2, 3, 4 or 6 pairs (small grid
   buttons, remembered). All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.
 - Maze "Labirintus" (home card, 2026-12-22, `Screens/MazeView.swift`, `Model/Maze.swift`): lead the cat to the winter princess with a finger. The cat follows,
-  never through a wall; a trail shows the way and is taken up when going back. A new random maze every time (one way only), four sizes from 4x3 to 9x6 (small
+  never through a wall; a trail shows the way and is taken up when going back. The step notes go up and down again, so a long way does not stay high. A new random maze every time (one way only), four sizes from 4x3 to 9x6 (small
   grid buttons, remembered). There: party, then a new maze. Idle for 10 s: stars on the next three cells. No score, no timer.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
