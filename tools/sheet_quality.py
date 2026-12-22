@@ -657,7 +657,7 @@ def remap(colours, transform, old_size, new_size):
     for c in colours:
         px, py = c["at"][0] * old_size[0], c["at"][1] * old_size[1]
         nx, ny = (px - x0) * scale + ox, (py - y0) * scale + oy
-        out.append({"at": [round(nx / new_size[0], 4), round(ny / new_size[1], 4)], "hex": c["hex"]})
+        out.append(c | {"at": [round(nx / new_size[0], 4), round(ny / new_size[1], 4)]})
     return out
 
 

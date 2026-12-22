@@ -1445,15 +1445,20 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             let badges = spots.enumerated().map { (spot: $0.element, number: $0.offset % kinds + 1) }
             return NumberPlan(colors: NumberPalette.uiColors, badges: badges, autoFill: [], mapped: false)
         }
-        guard let map, let colourMap, !colourMap.isEmpty else { return plain() }
+        guard let map, let wholeMap = colourMap, !wholeMap.isEmpty else { return plain() }
         let background = map.backgroundLabel()
+        // The whites of the eyes get no number: they stay white paper.
+        let colourMap = wholeMap.filter { $0.eye != true }
+        let eyes = Set(wholeMap.filter { $0.eye == true }.compactMap { entry in
+            RegionMap.mapPixel(for: entry, width: map.width, height: map.height).map { map.label(at: CGPoint(x: $0.x, y: $0.y)) }
+        })
         // The colour of each area: the first entry that lands in it wins.
         var hexOfLabel: [Int32: UInt32] = [:]
         for entry in colourMap {
             guard let hex = UInt32(entry.hex, radix: 16),
                   let (px, py) = RegionMap.mapPixel(for: entry, width: map.width, height: map.height) else { continue }
             let label = map.label(at: CGPoint(x: px, y: py))
-            guard label != 0, label != background, hexOfLabel[label] == nil else { continue }
+            guard label != 0, label != background, !eyes.contains(label), hexOfLabel[label] == nil else { continue }
             hexOfLabel[label] = hex
         }
         // A big area the map does not name (a dress the old map took for paper, now closed by the sheet's
@@ -1463,13 +1468,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                   let (px, py) = RegionMap.mapPixel(for: entry, width: map.width, height: map.height) else { return nil }
             let p = CGPoint(x: px, y: py)
             let label = map.label(at: p)
-            return label != 0 && label != background ? (p, hex) : nil
+            return label != 0 && label != background && !eyes.contains(label) ? (p, hex) : nil
         }
         if !named.isEmpty {
             let bigPixels = Int32(map.width * map.height / 100)
             var unnamed = Set<Int32>()
             for l in 1..<map.pixelCount.count where Int32(l) != background && hexOfLabel[Int32(l)] == nil
-                && map.pixelCount[l] >= bigPixels { unnamed.insert(Int32(l)) }
+                && map.pixelCount[l] >= bigPixels && !eyes.contains(Int32(l)) { unnamed.insert(Int32(l)) }
             if !unnamed.isEmpty {
                 for spot in map.numberSpots(minRoom: 12, limit: 20, labels: unnamed, minPixels: 0) {
                     let nearest = named.min {

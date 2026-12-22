@@ -46,7 +46,7 @@ enum PuzzlePicks {
         /// By the number of points in the colour map, about one per area to colour: few big areas are easy, many small
         /// parts are hard. The limits cut the 95 chosen sheets into three groups of about the same size.
         init(_ sheet: SheetInfo) {
-            switch sheet.colours?.count ?? 0 {
+            switch (sheet.colours ?? []).filter({ $0.eye != true }).count {
             case ..<30: self = .easy
             case ..<60: self = .medium
             default: self = .hard

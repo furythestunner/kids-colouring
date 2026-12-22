@@ -38,13 +38,14 @@ enum ColouredSheet {
         }
 
         /// The name changes with the sheet's picture, its barrier and its colours, so an updated theme gets new pictures.
+        /// "v2": the way of painting changed (small areas keep their own colour); raise it at the next such change.
         private static func file(theme: Theme, sheet: SheetInfo) -> URL {
             func size(_ name: String?) -> Int {
                 guard let name else { return 0 }
                 let values = try? theme.url(for: name).resourceValues(forKeys: [.fileSizeKey])
                 return values?.fileSize ?? 0
             }
-            var text = "\(theme.id)|\(sheet.id)|\(size(sheet.image))|\(size(sheet.barrier))"
+            var text = "v2|\(theme.id)|\(sheet.id)|\(size(sheet.image))|\(size(sheet.barrier))"
             for c in sheet.colours ?? [] { text += "|\(c.hex)\(c.at)" }
             var hash: UInt64 = 0xcbf2_9ce4_8422_2325 // FNV-1a: the same in every run, unlike Hasher
             for byte in text.utf8 { hash = (hash ^ UInt64(byte)) &* 0x100_0000_01b3 }
@@ -66,7 +67,7 @@ enum ColouredSheet {
         var painted: CGImage?
         if !colours.isEmpty {
             let barrier = sheet.barrier.flatMap { UIImage(contentsOfFile: theme.url(for: $0).path)?.cgImage }
-            painted = RegionMap.build(lineArt: line, barrier: barrier, sameColour: colours)?
+            painted = RegionMap.build(lineArt: line, barrier: barrier, sameColour: colours, forPicture: true)?
                 .colouredPicture(lineArt: line, colours: colours, paper: paper)
         }
         return shrink(painted ?? line, maxSide: maxSide, paper: paper)

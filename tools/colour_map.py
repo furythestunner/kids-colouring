@@ -37,8 +37,12 @@ def load_barrier(folder: Path, sheet: dict):
     return Image.open(folder / sheet["barrier"]).convert("L") if sheet.get("barrier") else None
 
 
-def compute(art: Image.Image, barrier: Image.Image | None = None) -> dict:
-    """Labels as the app builds them (RegionMap.build), plus a sample point per area."""
+def compute(art: Image.Image, barrier: Image.Image | None = None, colours: list | None = None,
+            for_picture: bool = False) -> dict:
+    """Labels as the app builds them (RegionMap.build), plus a sample point per area.
+
+    colours: the sheet's colour map. A very small area with an "eye" point keeps its own label. for_picture (puzzle,
+    memory, scratch): every very small area does; see picture_colours. The hair join (joinSameColour) is not done here."""
     w, h = art.size
     n = w * h
     paper = Image.new("RGBA", art.size, (255, 255, 255, 255))
@@ -53,9 +57,13 @@ def compute(art: Image.Image, barrier: Image.Image | None = None) -> dict:
     sizes = np.bincount(labels.ravel(), minlength=count + 1)
     limit = n // TINY_SHARE
     tiny = np.zeros((h, w), bool)
-    if (sizes[1:] >= limit).any():
+    if not for_picture and (sizes[1:] >= limit).any():
         small = sizes < limit
         small[0] = False
+        for c in colours or []:
+            x, y = int(c["at"][0] * w), int(c["at"][1] * h)
+            if c.get("eye") and 0 <= x < w and 0 <= y < h:
+                small[labels[y, x]] = False
         tiny = small[labels]
         labels[tiny] = 0
     pre = labels.copy()
@@ -102,7 +110,30 @@ def compute(art: Image.Image, barrier: Image.Image | None = None) -> dict:
     for i in ids:
         x, y = at[i]
         areas[i] = {"at": [round(x / w, 4), round(y / h, 4)], "px": (x, y), "pixels": int(pixels[i])}
-    return {"width": w, "height": h, "labels": labels, "background": background, "areas": areas}
+    return {"width": w, "height": h, "labels": labels, "background": background, "areas": areas, "open": sizes}
+
+
+def picture_colours(r: dict, colours: list) -> dict:
+    """Label -> RRGGBB as in the app's finished pictures (RegionMap.colouredPicture; r from compute(for_picture=True)):
+    the first point in an area wins; a very small unnamed area takes the colour it touches most."""
+    lab, w, h = r["labels"], r["width"], r["height"]
+    named = {}
+    for c in colours or []:
+        x, y = int(c["at"][0] * w), int(c["at"][1] * h)
+        if 0 <= x < w and 0 <= y < h and lab[y, x]:
+            named.setdefault(int(lab[y, x]), c["hex"].upper())
+    limit = w * h // TINY_SHARE
+    small = {i for i, a in r["areas"].items() if i != r["background"] and i not in named and r["open"][i] < limit}
+    touching = {}
+    for p, q in ((lab[:, :-1], lab[:, 1:]), (lab[:-1], lab[1:])):
+        m = (p != q) & (p != 0) & (q != 0)
+        pairs, cnt = np.unique(np.stack([p[m], q[m]]), axis=1, return_counts=True)
+        for a, b, k in zip(*pairs.tolist(), cnt.tolist()):
+            for i, j in ((a, b), (b, a)):
+                if i in small and j in named and j != r["background"]:
+                    t = touching.setdefault(i, {})
+                    t[named[j]] = t.get(named[j], 0) + k
+    return named | {i: min(t, key=lambda hx: (-t[hx], int(hx, 16))) for i, t in touching.items()}
 
 
 def tint(label: int) -> tuple:

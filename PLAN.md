@@ -30,6 +30,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Colour by number: numbered colours replace the colour button. With a colour map (theme.json "colours"), numbers
   follow the character's real colours (up to 8), every tappable area has a number (smaller badges for small
   areas), very tiny areas fill by themselves at the end, a big area the map does not name (not the paper) takes the colour of the nearest named point, and a number whose areas are all done leaves the column.
+  The whites of the eyes get no number and stay white (a point with "eye": true in theme.json; such an area keeps its own place even when it is very small).
   Without a map, numbers go round by area size as before: big closed areas get a digit 1 to 3, 4 or 5 (more
   areas, more numbers; thin areas like ear rings and slivers get a small badge, up to 40 areas). A wrong number wiggles and the voice says the right one. While numbers are left, only
   open numbered areas take paint (done areas and areas without a number stay as they are). When all are coloured:
@@ -127,7 +128,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise) or
   one of the 5 best sheets of each theme (`Model/PuzzlePicks.swift`; a new theme gets its 5 most colourful sheets by itself), in three groups: easy, medium,
   hard (one, two, three stars on top; by the number of areas). They show in
-  their real colours (characters first; `Model/ColouredSheet.swift` paints each sheet once and keeps a small copy in Caches). The child's own drawings are not in the list (Balázs, 2026-12-22).
+  their real colours (characters first; `Model/ColouredSheet.swift` paints each sheet once and keeps a small copy in Caches). A very small part takes one colour there, the one it touches most. The child's own drawings are not in the list (Balázs, 2026-12-22).
   The pieces have knobs and lie beside a pale copy of the picture. Near its place a piece snaps in, elsewhere it glides back. 4, 6, 9 or 12 pieces (small grid
   buttons, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
 - Memory cards "Memória" (home card, 2026-12-22, `Screens/MemoryView.swift`): turn two cards, find the same picture (random sheets in their real colours,

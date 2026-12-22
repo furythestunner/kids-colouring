@@ -144,6 +144,39 @@ def test_eyes_white():
     print("OK: eye test passed")
 
 
+def test_small_eye_keeps_white():
+    """A very small eye joins the face, unless its map point has the "eye" mark. In a finished picture a small area
+    without a point takes one colour, and the theme tools keep the mark."""
+    import sheet_colours as sc
+    import colour_map as cm
+    im = Image.new("L", (2048, 1536), 0)
+    d = ImageDraw.Draw(im)
+    d.ellipse([400, 300, 900, 800], outline=255, width=10)       # head
+    d.ellipse([540, 440, 565, 465], outline=255, width=5)        # small eye
+    d.ellipse([740, 440, 765, 465], outline=255, width=5)        # a small area without a point
+    rgba = np.zeros((1536, 2048, 4), np.uint8)
+    rgba[..., 3] = np.array(im)
+    art = Image.fromarray(rgba, "RGBA")
+    head = {"at": [650 / 2048, 600 / 1536], "hex": "FFE0C4"}
+    eye = {"at": [552 / 2048, 452 / 1536], "hex": "FFFFFF", "eye": True}
+    spot = lambda r, x, y: int(r["labels"][y, x])
+    r = cm.compute(art, None, [head])
+    assert spot(r, 552, 452) == spot(r, 650, 600), "a small area joins the face"
+    r = cm.compute(art, None, [head, eye])
+    assert spot(r, 552, 452) != spot(r, 650, 600), "a marked eye keeps its own area"
+    r = cm.compute(art, None, [head, eye], for_picture=True)
+    colours = cm.picture_colours(r, [head, eye])
+    assert colours[spot(r, 552, 452)] == "FFFFFF" and colours[spot(r, 752, 452)] == "FFE0C4", colours
+    with tempfile.TemporaryDirectory() as tmp:
+        art.save(Path(tmp) / "a.png")
+        sheet = {"id": "demo-01", "image": "a.png", "colours": [head, eye]}
+        sc.process_sheet(Path(tmp), sheet)
+        kept = [c for c in sheet["colours"] if c.get("eye")]
+        assert len(kept) == 1 and kept[0]["hex"] == "FFFFFF", sheet["colours"]
+    assert sq.remap([eye], (0, 0, 1, 0, 0, None), (2048, 1536), (2048, 1536))[0]["eye"], "remap drops the mark"
+    print("OK: small eye test passed")
+
+
 def test_bridge_and_thin():
     """A 16 px gap in a line is bridged (inside no longer joins outside); a small eye and its thin brow are untouched."""
     ink = Image.new("L", (600, 600), 0)
@@ -179,4 +212,5 @@ if __name__ == "__main__":
     test_cut_edges()
     test_colours_and_bar()
     test_eyes_white()
+    test_small_eye_keeps_white()
     test_bridge_and_thin()

@@ -272,7 +272,7 @@ struct ScratchView: View {
             guard let line = UIImage(contentsOfFile: url.path)?.cgImage else { return (nil, nil) }
             guard let map, !map.isEmpty else { return (line, nil) }
             let barrier = barrierURL.flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
-            let painted = RegionMap.build(lineArt: line, barrier: barrier, sameColour: map)?
+            let painted = RegionMap.build(lineArt: line, barrier: barrier, sameColour: map, forPicture: true)?
                 .colouredPicture(lineArt: line, colours: map)
             return (line, painted)
         }.value
