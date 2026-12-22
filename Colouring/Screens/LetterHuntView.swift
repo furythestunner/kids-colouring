@@ -127,15 +127,17 @@ struct LetterHuntView: View {
             Speech.stop()
         }
         .task(id: hintTick) {
-            // Stuck for 10 s: one asked letter hops, without a word.
-            do { try await Task.sleep(nanoseconds: 10_000_000_000) } catch { return }
-            guard !Task.isCancelled, !advancing else { return }
-            hint = round.letters.filter { $0.value == round.target && found[$0.key] == nil }.keys.randomElement()
-            hintPulse = false
-            withAnimation(.easeInOut(duration: 0.4).repeatCount(6, autoreverses: true)) { hintPulse = true }
-            do { try await Task.sleep(nanoseconds: 2_400_000_000) } catch { return }
-            guard !Task.isCancelled else { return }
-            hintPulse = false
+            // Stuck for 10 s: one asked letter hops, without a word. It comes again every 10 s until the next tap.
+            while !Task.isCancelled {
+                do { try await Task.sleep(nanoseconds: 10_000_000_000) } catch { return }
+                guard !Task.isCancelled, !advancing else { return }
+                hint = round.letters.filter { $0.value == round.target && found[$0.key] == nil }.keys.randomElement()
+                hintPulse = false
+                withAnimation(.easeInOut(duration: 0.4).repeatCount(6, autoreverses: true)) { hintPulse = true }
+                do { try await Task.sleep(nanoseconds: 2_400_000_000) } catch { return }
+                guard !Task.isCancelled else { return }
+                hintPulse = false
+            }
         }
     }
 
