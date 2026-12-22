@@ -26,6 +26,7 @@ RULES = [
     (r"^Colouring/Screens/GridLevelButton\.swift$|^Colouring/Model/ColouredSheet\.swift$", ["testPuzzle", "testMemory", "testMaze"]),
     (r"^Colouring/Screens/PuzzleView\.swift$|^Colouring/Model/(PuzzleArt|PuzzlePicks)\.swift$", ["testPuzzle"]),
     (r"^Colouring/Screens/LetterHuntView\.swift$", ["testLetterHunt"]),
+    (r"^Colouring/Screens/ColourMixView\.swift$", ["testColourMix"]),
     (r"^Colouring/Model/Learning\.swift$", ["testLearning", "testNumbersAndWord", "testNumbersAllParts", "testNumbersVeilSwitch"]),
     (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),
     (r"^Colouring/Screens/MirrorMenu\.swift$", ["testMirrorMenu"]),
