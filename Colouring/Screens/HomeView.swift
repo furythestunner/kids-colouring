@@ -43,10 +43,7 @@ struct HomeView: View {
                     }
                     folder(title: "Kirakó", tint: Color(rgb: 0xFFDCA0), id: "puzzle-game",
                            action: { router.go(.puzzleList) }) {
-                        Image(systemName: "puzzlepiece.fill")
-                            .font(.system(size: 92, weight: .bold))
-                            .foregroundStyle(Cartoon.delete)
-                            .padding(.bottom, 18)
+                        menuIcon("menu_puzzle")
                     }
                     folder(title: "Memória", tint: Color(rgb: 0xCFE3FF), id: "memory-game",
                            action: { router.go(.memory) }) {
@@ -72,7 +69,7 @@ struct HomeView: View {
             Button { Sound.tap.play(); showParent = true } label: {
                 Image("fn_parent")
                     .resizable()
-                    .frame(width: 28, height: 28)
+                    .frame(width: 38, height: 38)
                     .frame(width: 52, height: 52)
             }
             .buttonStyle(CartoonButtonStyle(fill: .white, radius: 19))
@@ -102,20 +99,19 @@ struct HomeView: View {
     @ViewBuilder private var taskCards: some View {
         folder(title: "Számok", tint: Color(red: 1.0, green: 0.88, blue: 0.70), id: "learn-numbers",
                action: { router.go(.learn(.numbers)) }) {
-            learnCover("123")
+            menuIcon("menu_digits")
         }
         folder(title: "Betűk", tint: Color(red: 0.80, green: 0.90, blue: 1.0), id: "learn-letters",
                action: { router.go(.learn(.letters)) }) {
-            learnCover("ABC")
+            menuIcon("menu_letters")
         }
         folder(title: "Mennyi van?", tint: Color(red: 1.0, green: 0.93, blue: 0.62), id: "count-game",
                action: { router.go(.countGame) }) {
-            HStack(spacing: 6) { Text("🍎"); Text("🍎"); Text("🍎") }
-                .font(.system(size: 54))
+            menuIcon("menu_count")
         }
         folder(title: "Párosító", tint: Color(red: 0.86, green: 0.80, blue: 0.98), id: "pairs-game",
                action: { router.go(.pairs) }) {
-            pairsCover
+            menuIcon("menu_pairs")
         }
     }
 
@@ -131,72 +127,6 @@ struct HomeView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-    }
-
-    /// Big coloured digits or letters, each tilted a little.
-    private func learnCover(_ text: String) -> some View {
-        HStack(spacing: 2) {
-            ForEach(Array(text.enumerated()), id: \.offset) { i, ch in
-                Text(String(ch))
-                    .font(.fredoka(76, .bold))
-                    .foregroundStyle(LearnKind.tint(i))
-                    .rotationEffect(.degrees(i % 2 == 0 ? -6 : 6))
-            }
-        }
-        .padding(.bottom, 20)
-    }
-
-    /// A digit, a line and its dots.
-    private var pairsCover: some View {
-        HStack(spacing: 8) {
-            Text("3")
-                .font(.fredoka(70, .bold))
-                .foregroundStyle(LearnKind.tint(1))
-            Capsule().fill(Cartoon.ink).frame(width: 34, height: 8)
-            HStack(spacing: 5) {
-                ForEach(0..<3, id: \.self) { _ in
-                    Circle().fill(LearnKind.tint(3)).frame(width: 22, height: 22)
-                        .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 2))
-                }
-            }
-        }
-        .padding(.bottom, 20)
-    }
-
-    /// The papers side by side, with a drawing hand.
-    private var paperCover: some View {
-        ZStack {
-            HStack(spacing: -18) {
-                ForEach(BlankPaper.papers) { paper in
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(Color(uiColor: UIColor(hex: paper.hex)))
-                        .frame(width: 54, height: 72)
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Cartoon.ink, lineWidth: 3))
-                }
-            }
-            .padding(.bottom, 18)
-            Image(systemName: "hand.draw.fill")
-                .font(.system(size: 40, weight: .bold))
-                .foregroundStyle(Cartoon.ink)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(.trailing, 16)
-                .padding(.bottom, 28)
-        }
-    }
-
-    /// A night sky with a rainbow stripe scratched into it.
-    private var scratchCover: some View {
-        ZStack {
-            LinearGradient(colors: [Color(red: 0.10, green: 0.10, blue: 0.22), Color(red: 0.20, green: 0.08, blue: 0.30)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-            LinearGradient(colors: [.red, .orange, .yellow, .green, .blue, .purple], startPoint: .leading, endPoint: .trailing)
-                .mask(Capsule().frame(width: 150, height: 44).rotationEffect(.degrees(-20)))
-            Image(systemName: "sparkles")
-                .font(.system(size: 44, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .padding(16)
-        }
     }
 
     /// The games that open picture folders, in the order of the cards.
@@ -238,7 +168,7 @@ struct HomeView: View {
 
     private var paperFolder: some View {
         folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
-                        paperCover
+                        menuIcon("menu_paper")
                     }
     }
 
@@ -253,15 +183,11 @@ struct HomeView: View {
     private var drawingFolders: some View {
         folder(title: "Tükörrajz", tint: Color(red: 0.93, green: 0.88, blue: 1.0), id: "mirror-menu",
                            action: { router.go(.mirrorMenu) }) {
-                        MirrorPreview(fold: 6)
-                            .blendMode(.multiply)
-                            .padding(.horizontal, 14)
-                            .padding(.top, 10)
-                            .padding(.bottom, 24)
+                        menuIcon("menu_mirror")
                     }
-                    folder(title: "Kaparós kép", tint: Color(red: 0.15, green: 0.10, blue: 0.28), id: "scratch",
+                    folder(title: "Kaparós kép", tint: Color(rgb: 0xD9D6F5), id: "scratch",
                            action: { router.go(.scratch) }) {
-                        scratchCover
+                        menuIcon("menu_scratch")
                     }
     }
 
@@ -277,10 +203,7 @@ struct HomeView: View {
                                 .padding(.bottom, 28)
                                 .rotationEffect(.degrees(-3))
                         } else {
-                            Image(systemName: "photo.on.rectangle.angled")
-                                .font(.system(size: 70, weight: .bold))
-                                .foregroundStyle(Cartoon.ink.opacity(0.65))
-                                .padding(.bottom, 18)
+                            menuIcon("menu_gallery")
                         }
                     }
     }
@@ -346,7 +269,7 @@ extension Color {
     func mixedWithInk(_ amount: Double) -> Color {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
-        let ink: (Double, Double, Double) = (42 / 255, 36 / 255, 56 / 255)
+        let ink: (Double, Double, Double) = (74 / 255, 47 / 255, 58 / 255)
         return Color(red: (1 - amount) * Double(r) + amount * ink.0,
                      green: (1 - amount) * Double(g) + amount * ink.1,
                      blue: (1 - amount) * Double(b) + amount * ink.2)

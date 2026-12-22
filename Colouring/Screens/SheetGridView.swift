@@ -47,11 +47,9 @@ struct SheetGridView: View {
                     if !favouriteItems.isEmpty {
                         // The favourites band: dashed frame, a red heart circle at its start.
                         HStack(alignment: .center, spacing: 16) {
-                            Image(systemName: "heart.fill")
-                                .font(.system(size: 22, weight: .bold))
-                                .foregroundStyle(.white)
-                                .frame(width: 48, height: 48)
-                                .background(Circle().fill(Color(rgb: 0xFF5D5D)))
+                            IconGlyph(symbol: "heart.fill", size: 38)
+                                .frame(width: 54, height: 54)
+                                .background(Circle().fill(Color.white))
                                 .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 24) {
@@ -131,6 +129,7 @@ struct SheetGridView: View {
                 ThumbView(url: item.theme.url(for: item.sheet.thumb))
                     .aspectRatio(4 / 3, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
             }
             .buttonStyle(.tile)
             .accessibilityIdentifier(id)

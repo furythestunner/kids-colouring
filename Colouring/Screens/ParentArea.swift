@@ -26,7 +26,7 @@ struct ParentGate: View {
             HStack {
                 Spacer()
                 Button { Sound.tap.play(); onClose() } label: {
-                    Image("fn_cancel").resizable().frame(width: 28, height: 28).frame(width: 60, height: 60)
+                    Image("fn_cancel").resizable().frame(width: 44, height: 44).frame(width: 60, height: 60)
                 }
                 .buttonStyle(CartoonButtonStyle(fill: .white, radius: 22))
                 .accessibilityLabel("Bezár")

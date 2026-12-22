@@ -26,8 +26,7 @@ struct PixelListView: View {
                     group(symbol: "paintpalette.fill", label: "Árnyalt",
                           pictures: PixelLibrary.all.filter { $0.isShaded })
                     group(symbol: "sparkles", label: "Részletes",
-                          pictures: PixelLibrary.all.filter { $0.detailed },
-                          badgeColour: Color(red: 0.56, green: 0.27, blue: 0.78))
+                          pictures: PixelLibrary.all.filter { $0.detailed })
                 }
                 .padding(28)
             }
@@ -44,14 +43,11 @@ struct PixelListView: View {
 
     /// One group of pictures under an icon (no text: the child cannot read).
     /// Identifiers count across the whole list, so "pixel-0" is always the heart.
-    private func group(symbol: String, label: String, pictures: [PixelPicture],
-                       badgeColour: Color = Color(red: 0.25, green: 0.70, blue: 0.45)) -> some View {
+    private func group(symbol: String, label: String, pictures: [PixelPicture]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 54, height: 54)
-                .background(Circle().fill(badgeColour))
+            IconGlyph(symbol: symbol, size: 38)
+                .frame(width: 58, height: 58)
+                .background(Circle().fill(Color.white))
                 .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
                 .accessibilityLabel(label)
             LazyVGrid(columns: columns, spacing: 24) {
@@ -533,13 +529,13 @@ private struct PixelBoard: View {
                 .onTapGesture { askClear = false }
             HStack(spacing: 40) {
                 Button { Sound.tap.play(); askClear = false } label: {
-                    Image("fn_cancel").resizable().frame(width: 40, height: 40).frame(width: 96, height: 96)
+                    Image("fn_cancel").resizable().frame(width: 64, height: 64).frame(width: 96, height: 96)
                 }
                 .buttonStyle(CartoonButtonStyle(fill: .white, radius: 26, edge: 8))
                 .accessibilityLabel("Mégse")
                 .accessibilityIdentifier("pixel-clear-no")
                 Button { clear() } label: {
-                    Image("fn_trash").resizable().frame(width: 40, height: 40).frame(width: 96, height: 96)
+                    Image("fn_trash").resizable().frame(width: 64, height: 64).frame(width: 96, height: 96)
                 }
                 .buttonStyle(CartoonButtonStyle(fill: Cartoon.delete, radius: 26, edge: 8))
                 .accessibilityLabel("Törlés")

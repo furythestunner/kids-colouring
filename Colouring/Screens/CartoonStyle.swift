@@ -3,16 +3,19 @@ import UIKit
 import CoreText
 
 /// The look of the app: "Rajzfilm A, pasztell lapok" (Claude Design spec). Flat pastel buttons with a dark
-/// outline and a solid edge underneath. No gradients, no blurred shadows.
+/// outline and a solid edge underneath. No gradients, no blurred shadows. The outline and the pastels follow the
+/// mascot-style icons (2026-12-22), so buttons and pictures look like one set.
 enum Cartoon {
-    static let ink = Color(rgb: 0x2A2438)
+    /// The outline and text colour: the warm brown of the drawn icons and the mascots (was a cold near-black).
+    static let ink = Color(rgb: inkHex)
+    static let inkHex: UInt32 = 0x4A2F3A
     static let background = Color(rgb: 0xFFF4DC)
     static let selected = Color(rgb: 0xFFD23F)
-    static let back = Color(rgb: 0x8FBAFF)
-    static let sound = Color(rgb: 0xFFB661)
-    static let delete = Color(rgb: 0xFF8A8A)
-    static let done = Color(rgb: 0x7DDCA4)
-    static let mirror = Color(rgb: 0xC6A6FF)
+    static let back = Color(rgb: 0xA6CBF5)
+    static let sound = Color(rgb: 0xFFC583)
+    static let delete = Color(rgb: 0xFBA09C)
+    static let done = Color(rgb: 0x9BDDB2)
+    static let mirror = Color(rgb: 0xCFB8F2)
     static let muted = Color(rgb: 0xD3CABB)
     static let dotOff = Color(rgb: 0xD3CABB)
 
@@ -65,6 +68,12 @@ struct CartoonButtonStyle: ButtonStyle {
                 ZStack {
                     shape.fill(Cartoon.ink).offset(y: edgeNow)
                     shape.fill(fill)
+                    // The soft light on the upper edge, as on the drawn icons.
+                    if !ring {
+                        shape.strokeBorder(Color.white.opacity(0.55), lineWidth: 3)
+                            .padding(3)
+                            .mask(LinearGradient(colors: [.white, .clear], startPoint: .top, endPoint: .center))
+                    }
                     if ring { shape.strokeBorder(Color.white, lineWidth: 5).padding(3) }
                     shape.strokeBorder(Cartoon.ink, lineWidth: 3)
                 }
@@ -90,7 +99,37 @@ struct Caption: View {
     }
 }
 
-/// A function button (60 x 60, radius 22) with a dark glyph and a label under it.
+/// The drawn picture for a system symbol name, in the style of the tool icons. The screens keep naming their buttons
+/// by symbol ("house.fill"); a symbol without a drawn picture shows as the plain symbol.
+struct IconGlyph: View {
+    let symbol: String
+    /// The size of the picture; a plain symbol is drawn at 0.64 of it.
+    let size: CGFloat
+
+    private static let drawn: [String: String] = [
+        "chevron.backward": "fn_back", "arrow.right": "fn_next", "house.fill": "fn_home",
+        "arrow.counterclockwise": "fn_again", "xmark": "fn_cancel", "trash.fill": "fn_trash",
+        "checkmark.circle": "fn_done", "speaker.wave.2.fill": "fn_sound", "speaker.slash.fill": "fn_sound_off",
+        "arrow.down.right.and.arrow.up.left": "fn_zoom", "music.note": "fn_music", "heart.fill": "fn_heart",
+        "star.fill": "fn_star", "paintpalette.fill": "fn_palette", "paintbrush.pointed.fill": "tool_brush",
+        "square.grid.2x2.fill": "tool_pattern", "sparkles": "tool_glitter", "dice.fill": "fn_dice",
+    ]
+
+    var body: some View {
+        if let name = Self.drawn[symbol] {
+            Image(name)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+        } else {
+            Image(systemName: symbol)
+                .font(.system(size: size * 0.64, weight: .heavy))
+                .foregroundStyle(Cartoon.ink)
+        }
+    }
+}
+
+/// A function button (60 x 60, radius 22) with a drawn icon and a label under it.
 struct FnButton: View {
     let glyph: String
     let fill: Color
@@ -106,7 +145,7 @@ struct FnButton: View {
             Button { if tapSound { Sound.tap.play() }; action() } label: {
                 Image(glyph)
                     .resizable()
-                    .frame(width: 28, height: 28)
+                    .frame(width: 44, height: 44)
                     .frame(width: 60, height: 60)
             }
             .buttonStyle(CartoonButtonStyle(fill: fill, radius: 22, selected: on))
@@ -118,7 +157,7 @@ struct FnButton: View {
     }
 }
 
-/// A function button with a system symbol instead of a drawn glyph (zoom reset and the like).
+/// A function button named by its system symbol (home, zoom reset).
 struct FnSymbolButton: View {
     let symbol: String
     let fill: Color
@@ -129,9 +168,7 @@ struct FnSymbolButton: View {
     var body: some View {
         VStack(spacing: 7) {
             Button { Sound.tap.play(); action() } label: {
-                Image(systemName: symbol)
-                    .font(.system(size: 24, weight: .heavy))
-                    .foregroundStyle(Cartoon.ink)
+                IconGlyph(symbol: symbol, size: 44)
                     .frame(width: 60, height: 60)
             }
             .buttonStyle(CartoonButtonStyle(fill: fill, radius: 22))
