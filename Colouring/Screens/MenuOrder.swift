@@ -66,7 +66,11 @@ struct MovableCard: ViewModifier {
     @Binding var drag: CardDrag
     let move: (_ card: String, _ target: String) -> Void
 
-    func body(content: Content) -> some View {
+    @ViewBuilder func body(content: Content) -> some View {
+        if UserDefaults.standard.bool(forKey: "test.noDrag") { content } else { movable(content) }
+    }
+
+    private func movable(_ content: Content) -> some View {
         content
             .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 32, style: .continuous))
             .opacity(drag.step != nil && drag.card == id ? 0.35 : 1)

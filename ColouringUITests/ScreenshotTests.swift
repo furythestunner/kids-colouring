@@ -1026,6 +1026,34 @@ final class ScreenshotTests: XCTestCase {
         shot("70h-scratch-no-overlap")
     }
 
+    func testTapDiagDrag() { tapDiag(noDrag: false) }
+    func testTapDiagPlain() { tapDiag(noDrag: true) }
+    private func tapDiag(noDrag: Bool) {
+        app.terminate()
+        app.launchArguments = ["-test.noWelcome", "YES"] + (noDrag ? ["-test.noDrag", "YES"] : [])
+        app.launch()
+        let parent = app.buttons["parent"], board = app.descendants(matching: .any)["scratch-board"]
+        var out: [String] = []
+        for i in 0..<8 {
+            guard parent.waitForExistence(timeout: 5) else { out.append("\(i):nohome"); break }
+            parent.tap()
+            guard app.buttons["parent-close"].waitForExistence(timeout: 5) else { out.append("\(i):nogate"); continue }
+            app.buttons["parent-close"].tap()
+            _ = app.buttons["scratch"].waitForExistence(timeout: 5)
+            app.buttons["scratch"].tap()
+            if board.waitForExistence(timeout: 6) { out.append("\(i):ok") }
+            else {
+                let v = parent.exists ? (parent.value as? String ?? "?") : "gone"
+                app.buttons["scratch"].tap()
+                out.append("\(i):LOST(\(v)) second=\(board.waitForExistence(timeout: 6))")
+            }
+            let back = app.buttons["back"].firstMatch
+            if back.exists { back.tap() }
+            pause(0.5)
+        }
+        XCTFail("DIAG noDrag=\(noDrag) " + out.joined(separator: " "))
+    }
+
     /// Presses back until the home screen shows (its drawing folder card is there).
     private func goHome() {
         var tries = 0

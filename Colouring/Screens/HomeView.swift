@@ -48,6 +48,7 @@ struct HomeView: View {
             }
             .buttonStyle(CartoonButtonStyle(fill: .white, radius: 19))
             .accessibilityLabel("Szülőknek")
+            .accessibilityValue("path \(router.path.count)")
             .padding(.trailing, 28)
             .padding(.bottom, 28)
             .accessibilityIdentifier("parent")
