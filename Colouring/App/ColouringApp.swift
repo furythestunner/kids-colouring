@@ -85,6 +85,10 @@ struct RootView: View {
                         PuzzlePickerView()
                     case .puzzle(let source):
                         PuzzleBoardView(source: source)
+                    case .jigsawList:
+                        JigsawPickerView()
+                    case .jigsaw(let source, let level):
+                        JigsawView(source: source, level: level)
                     case .memory:
                         MemoryView()
                     case .maze:

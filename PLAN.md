@@ -135,6 +135,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   their real colours (characters first; `Model/ColouredSheet.swift` paints each sheet once and keeps a small copy in Caches). A very small part takes one colour there, the one it touches most. The child's own drawings are not in the list (Balázs, 2026-12-22).
   The pieces have knobs and lie beside a pale copy of the picture. Near its place a piece snaps in, elsewhere it glides back. 4, 6, 9 or 12 pieces (small grid
   buttons, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
+- Jigsaw for grown-ups (2026-12-22, `Screens/JigsawView.swift`, `Screens/JigsawBoard.swift`, `Model/JigsawGame.swift`): the small white button with many tiny
+  squares in the "Kirakó" list, behind the parents' sum. 48, 108 or 192 pieces (remembered); the most detailed sheets, at most 8 per theme. The plain paper around the
+  drawing becomes a colour run with stars and flowers, so those pieces differ too. The board is empty; the tray scrolls. A piece leaves the tray when pulled towards the board
+  (or after a short hold), floats above the finger, snaps in near its place, and else lies where it is put down. Buttons: only edge pieces, pale picture,
+  zoom out (two fingers zoom up to 4x). Every move is saved: a started puzzle comes first in the list with its percent. No voice.
 - Memory cards "Memória" (home card, 2026-12-22, `Screens/MemoryView.swift`): turn two cards, find the same picture (random sheets in their real colours,
   from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 2, 3, 4 or 6 pairs (small grid
   buttons, remembered). All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.
