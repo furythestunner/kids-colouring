@@ -15,7 +15,6 @@ enum Route: Hashable {
     case family(String, GameMode)
     /// One theme's sheets, by theme id.
     case theme(String, GameMode)
-    case gallery
     case colouring(ColouringRef)
     case pixelList
     case pixel(String)

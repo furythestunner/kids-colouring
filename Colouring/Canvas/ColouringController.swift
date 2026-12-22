@@ -46,6 +46,8 @@ final class ColouringController: ObservableObject {
     private let lineArt: CGImage
     private weak var store: ArtworkStore?
     private var hasChanges = false
+    /// The picture is on disk (or on its way there), so it shows in the gallery.
+    private var saved = false
     private var saveTask: Task<Void, Never>?
     private var lastColourTool: Tool = .crayon
 
@@ -82,7 +84,9 @@ final class ColouringController: ObservableObject {
         }
         if case .new = ref, meta.mode == .parts { partsGame = true }
         var numbersGame = false
-        if case .new = ref, meta.mode == .numbers { numbersGame = true }
+        if meta.mode == .numbers {
+            if case .new = ref { numbersGame = true } else { numbersGame = meta.finished == false } // left half way: go on
+        }
         var paper = UIColor.white
         var colourMap: [MapColour]?
         var barrier: CGImage?
@@ -114,6 +118,7 @@ final class ColouringController: ObservableObject {
         else { return nil }
 
         self.meta = meta
+        if case .existing = ref { saved = true }
         self.mirrorSteps = meta.paper != nil && meta.mode == .free ? [1, 2, 4, 6] : [1, 2]
         self.lineArt = line
         self.store = store
@@ -280,6 +285,11 @@ final class ColouringController: ObservableObject {
     func finish() {
         guard wordCard == nil, celebration == nil else { return }
         closePanels()
+        // The mark takes the picture off the "Folytasd" card; an untouched new sheet is still not saved.
+        if meta.finished != true, saved || hasChanges {
+            meta.finished = true
+            hasChanges = true
+        }
         saveNow()
         StickerBook.add("art:\(meta.id.uuidString)")
         if !wordShown, let word = Words.forSheet(meta.sheetID) {
@@ -311,6 +321,7 @@ final class ColouringController: ObservableObject {
     }
 
     private func changed() {
+        if wordCard == nil, celebration == nil { meta.finished = false }
         hasChanges = true
         canUndo = canvas.canUndo
         saveTask?.cancel()
@@ -326,6 +337,7 @@ final class ColouringController: ObservableObject {
         saveTask?.cancel()
         guard hasChanges, let store, let paint = canvas.paintCopy() else { return }
         hasChanges = false
+        saved = true
         meta.updated = Date()
         meta.stickers = canvas.stickers
         meta.glitter = canvas.glitterFlat

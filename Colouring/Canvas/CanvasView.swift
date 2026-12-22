@@ -1523,8 +1523,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
 
     /// Puts a digit in each numbered area.
+    /// A picture she left half way goes on: the areas that already have their colour get no digit.
     private func startNumbers(_ plan: NumberPlan) {
-        guard plan.badges.count >= 2 else {
+        let open = plan.badges.filter { !surface.isPainted(at: $0.spot.point) }
+        guard plan.badges.count >= 2, !open.isEmpty else {
             numbersActive = false
             numbersLayer.removeFromSuperlayer()
             veilLayer.removeFromSuperlayer()
@@ -1539,7 +1541,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         veilLayer.contentsGravity = .resize
         container.insertSublayer(veilLayer, above: paintLayer)
         container.insertSublayer(numbersLayer, below: emitter)
-        for (spot, number) in plan.badges {
+        for (spot, number) in open {
             let size = plan.mapped || spot.room < 36
                 ? min(max(spot.room * 1.7, 24), 120) : min(max(spot.room * 1.3, 64), 150)
             let badge = CALayer()

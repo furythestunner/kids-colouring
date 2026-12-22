@@ -196,6 +196,8 @@ struct ParentSettings: View {
                 Section("Elrendezés") {
                     Toggle("Balkezes (eszközök jobb oldalon)", isOn: $leftHanded)
                         .accessibilityIdentifier("left-handed")
+                    NavigationLink("Főmenü kártyái") { MenuCardSettings() }
+                        .accessibilityIdentifier("menu-cards")
                     Button("Menü eredeti sorrendje") {
                         drawingOrder = ""
                         taskOrder = ""
