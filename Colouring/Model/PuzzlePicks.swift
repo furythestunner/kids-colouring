@@ -39,10 +39,27 @@ enum PuzzlePicks {
         return Array((chosen + others).prefix(perTheme))
     }
 
-    /// One row per theme: the characters first, then the simple pictures.
-    static func rows(library: ThemeLibrary) -> [(theme: Theme, sheets: [SheetInfo])] {
+    /// How hard a picture is as a puzzle: easy, medium, hard (Balázs, 2026-12-22).
+    enum Level: Int, CaseIterable {
+        case easy, medium, hard
+
+        /// By the number of points in the colour map, about one per area to colour: few big areas are easy, many small
+        /// parts are hard. The limits cut the 95 chosen sheets into three groups of about the same size.
+        init(_ sheet: SheetInfo) {
+            switch sheet.colours?.count ?? 0 {
+            case ..<30: self = .easy
+            case ..<60: self = .medium
+            default: self = .hard
+            }
+        }
+    }
+
+    /// The chosen sheets of a level: the characters first, then the simple pictures, theme by theme.
+    static func sheets(_ level: Level, library: ThemeLibrary) -> [(theme: Theme, sheet: SheetInfo)] {
         [ThemeGroup.characters, .basic].flatMap { group in
-            library.themes.filter { $0.group == group }.map { (theme: $0, sheets: sheets(of: $0)) }
-        }.filter { !$0.sheets.isEmpty }
+            library.themes.filter { $0.group == group }.flatMap { theme in
+                sheets(of: theme).filter { Level($0) == level }.map { (theme: theme, sheet: $0) }
+            }
+        }
     }
 }

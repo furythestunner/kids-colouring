@@ -476,6 +476,13 @@ final class ScreenshotTests: XCTestCase {
         // They are painted one by one, in no fixed order, and a debug build needs seconds for each: wait for the first.
         let coloured = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'puzzle-sheet-' AND value == 'coloured'"))
         XCTAssertTrue(coloured.firstMatch.waitForExistence(timeout: 60), "no tile got its colours")
+        app.buttons["puzzle-group-0"].tap()
+        let easy = app.buttons["puzzle-sheet-0"].label
+        app.buttons["puzzle-group-2"].tap()
+        pause(0.5)
+        XCTAssertNotEqual(app.buttons["puzzle-sheet-0"].label, easy, "the hard group must show other pictures")
+        shot("94b-puzzle-hard")
+        app.buttons["puzzle-group-0"].tap()
         shot("94-puzzle-pick")
         app.buttons["puzzle-surprise"].tap()
         let level = app.buttons["puzzle-level-0"]
