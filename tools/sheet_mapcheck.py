@@ -6,7 +6,8 @@ Per sheet it finds the areas as the app does (tools/colour_map.py) and reports
   bg      a colour point sits on the paper (the whole background would be painted)
   pocket  a big area on the sheet edge (3% of the sheet or more) has no colour: the app gives it the colour of the nearest
           named point, so paper between hair strands or under a skirt gets hair or dress colour
-  eyes    an area with a pupil, or with an "eye" point of the map, carries a colour other than white
+  eyes    an area with a pupil carries a colour other than white and has no "eye" point (an "eye" point may give an iris
+          the character's eye colour, Balázs 2026-12-22)
 Also writes filled.png: every sheet painted the way the app paints it, so a human sees the streaks at once.
 Changes nothing. Exit code 0.
 """
@@ -30,7 +31,7 @@ def paint_like_app(r, colours):
     """Points -> label colours; big unnamed areas take the nearest named colour (Colouring/Canvas/CanvasView.swift)."""
     w, h = r["width"], r["height"]
     named, pts = {}, []
-    for c in colours or []:
+    for c in cm.area_points(colours):
         x, y = min(w - 1, int(c["at"][0] * w)), min(h - 1, int(c["at"][1] * h))
         lab = int(r["labels"][y, x])
         if lab and lab != r["background"]:
@@ -60,7 +61,7 @@ def main():
         w, h = r["width"], r["height"]
         named, full = paint_like_app(r, sh.get("colours"))
         bg_pts = 0
-        for c in sh.get("colours") or []:
+        for c in cm.area_points(sh.get("colours")):
             x, y = min(w - 1, int(c["at"][0] * w)), min(h - 1, int(c["at"][1] * h))
             bg_pts += int(r["labels"][y, x] == r["background"])
         edge = set(np.unique(np.concatenate([r["labels"][0], r["labels"][-1], r["labels"][:, 0], r["labels"][:, -1]])).tolist())
@@ -71,8 +72,8 @@ def main():
         ink = np.array(art.split()[3]) > 128
         eyes = sc.find_eyes(art, r, ink)
         for c in sh.get("colours") or []:
-            if c.get("eye"):
-                eyes = eyes | {int(r["labels"][int(c["at"][1] * h), int(c["at"][0] * w)])}
+            if c.get("eye"):   # marked by hand: the white, or an iris in the character's eye colour
+                eyes = eyes - {int(r["labels"][int(c["at"][1] * h), int(c["at"][0] * w)])}
         eye_col = [i for i in eyes if named.get(i, "FFFFFF") != "FFFFFF"]
         bad = []
         if bg_pts:
@@ -85,7 +86,9 @@ def main():
         tbl = np.full((int(r["labels"].max()) + 1, 3), 255, np.uint8)
         for i, hx in full.items():
             tbl[i] = tuple(int(hx[k:k + 2], 16) for k in (0, 2, 4))
-        img = Image.fromarray(tbl[r["labels"]], "RGB").convert("RGBA")
+        rgb = tbl[r["labels"]]
+        cm.paint_irises(rgb, r, sh.get("colours"))
+        img = Image.fromarray(rgb, "RGB").convert("RGBA")
         img.alpha_composite(art)
         tiles.append((sh["id"], img.convert("RGB"), bool(bad)))
     (out / "report.md").write_text(f"# Map check: {data['id']}\n\n" + "\n".join(rows) + "\n", encoding="utf-8")

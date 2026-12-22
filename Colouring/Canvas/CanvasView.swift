@@ -1447,7 +1447,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         }
         guard let map, let wholeMap = colourMap, !wholeMap.isEmpty else { return plain() }
         let background = map.backgroundLabel()
-        // The whites of the eyes get no number: they stay white paper.
+        // The eyes get no number: the white stays white paper, an iris fills by itself.
         let colourMap = wholeMap.filter { $0.eye != true }
         let eyes = Set(wholeMap.filter { $0.eye == true }.compactMap { entry in
             RegionMap.mapPixel(for: entry, width: map.width, height: map.height).map { map.label(at: CGPoint(x: $0.x, y: $0.y)) }
@@ -1499,6 +1499,14 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         var numberOfHex: [UInt32: Int] = [:]
         for (i, hex) in numbered.enumerated() { numberOfHex[hex] = i + 1 }
         var autoFill: [(label: Int32, color: UIColor)] = []
+        var filledEyes = Set<Int32>()
+        for entry in wholeMap where entry.eye == true {
+            guard let hex = UInt32(entry.hex, radix: 16),
+                  let (px, py) = RegionMap.mapPixel(for: entry, width: map.width, height: map.height) else { continue }
+            let label = map.label(at: CGPoint(x: px, y: py))
+            guard label != 0, label != background, filledEyes.insert(label).inserted, hex != 0xFFFFFF else { continue }
+            autoFill.append((label, UIColor(hex: hex)))
+        }
         var numberOfLabel: [Int32: Int] = [:]
         for (label, hex) in hexOfLabel.sorted(by: { $0.key < $1.key }) {
             if let n = numberOfHex[hex] {
