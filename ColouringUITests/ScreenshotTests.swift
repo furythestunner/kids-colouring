@@ -982,6 +982,48 @@ final class ScreenshotTests: XCTestCase {
         shot("85-hunt-next")
     }
 
+    /// Colour mixing: a colour the painting does not need changes nothing; the five asked ones finish it, then the next painting comes.
+    func testColourMix() {
+        let recipes = ["narancssárga": ["red", "yellow"], "zöld": ["yellow", "blue"], "lila": ["red", "blue"], "rózsaszín": ["red", "white"],
+                       "világossárga": ["yellow", "white"], "világoskék": ["blue", "white"], "bordó": ["red", "black"],
+                       "olajzöld": ["yellow", "black"], "sötétkék": ["blue", "black"], "szürke": ["white", "black"]]
+        openMenu("colour-mix")
+        let target = app.descendants(matching: .any)["mix-target"]
+        XCTAssertTrue(target.waitForExistence(timeout: 5), "no asked colour")
+        func filled() -> String { target.value as? String ?? "" }
+        func mix(_ pots: [String]) { for pot in pots { app.buttons["mix-pot-\(pot)"].tap() } }
+        func wait(for value: String, _ why: String) {
+            let deadline = Date().addingTimeInterval(20)
+            while filled() != value && Date() < deadline { pause(0.3) }
+            XCTAssertEqual(filled(), value, why)
+        }
+        pause(0.5)
+        shot("86-mix-start")
+        // Red twice stays red: no painting needs it.
+        mix(["red", "red"])
+        pause(7)
+        XCTAssertEqual(filled(), "0", "plain red must fill nothing")
+        for n in 1...5 {
+            guard let pots = recipes[target.label] else { return XCTFail("unknown colour \(target.label)") }
+            mix(pots)
+            if n == 1 { shot("87-mix-pouring") }
+            if n == 3 {
+                XCUIDevice.shared.orientation = .portrait
+                sleep(2)
+                shot("88-mix-portrait")
+            }
+            wait(for: "\(n)", "colour \(n) did not fill its part")
+            if n == 3 {
+                XCUIDevice.shared.orientation = .landscapeLeft
+                sleep(2)
+            }
+            if n == 5 { shot("89-mix-done") }
+            pause(1.6)
+        }
+        wait(for: "0", "no next painting after the party")
+        shot("90-mix-next")
+    }
+
     /// Balloon game: a wrong balloon changes nothing, the asked ones pop and free their chicks, then the hen asks for the next.
     func testBalloons() {
         let card = app.buttons["balloon-game"]

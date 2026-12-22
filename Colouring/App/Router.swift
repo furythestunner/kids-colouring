@@ -36,6 +36,8 @@ enum Route: Hashable {
     case memory
     /// The maze game (Labirintus).
     case maze
+    /// The colour mixing game (Színkeverő).
+    case colourMix
     /// The pattern game (Mi jön ezután?).
     case whatNext
     /// The balloon popping game (Lufipukkasztó).
