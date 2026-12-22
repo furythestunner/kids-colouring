@@ -31,4 +31,5 @@ Rulings on this project, with the date. A ruling that replaces an earlier one ed
 - 🟢 2026-12-14: Colour by number: while numbers are left, only open numbered areas take paint; finished areas and
   areas without a number (the paper) cannot be coloured. Why: on the iPad (Moana) the child painted over done
   areas and the whole background.
-- 2026-12-22: the Kirakó list shows the app's sheets in their real colours (colour map), not the family's own drawings. Why: Balázs wants to choose from the colour-coded pictures.
+- 2026-12-22: the Kirakó list shows the app's sheets in their real colours (colour map), not the family's own drawings. Why: Balázs wants to choose from the colour-coded pictures. The list holds the 5 best sheets of each theme, in three groups: easy, medium, hard (1, 2, 3 stars). Why: there were too many pictures to choose from.
+- 2026-12-22: picture praise ("Nagyon szép!", "Beautiful!") comes only after a picture, never after a game. Why: Balázs says it does not fit a solved maze. The maze step notes go up and down, because on a long way they stayed very high.
