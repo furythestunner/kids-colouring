@@ -1,0 +1,112 @@
+Test Case '-[ColouringUITests.ScreenshotTests testParentGateAndScratchNext]' started.
+    t =     0.00s Start Test at 2026-12-22 08:57:02.745
+    t =     0.04s Set Up
+    t =     0.04s     Setting device orientation to Landscape Left
+    t =     0.05s         Wait for hu.family.colouring to idle
+    t =     0.05s     Open hu.family.colouring
+    t =     0.05s         Launch hu.family.colouring
+    t =     0.05s             Terminate hu.family.colouring:20166
+    t =     1.99s             Setting up automation session
+    t =     3.01s             Wait for hu.family.colouring to idle
+    t =     4.96s Waiting 10.0s for "parent" Button to exist
+    t =     6.02s     Checking `Expect predicate `existsNoRetry == 1` for object "parent" Button`
+    t =     6.02s         Checking existence of `"parent" Button`
+    t =     6.23s Tap "parent" Button
+    t =     6.23s     Wait for hu.family.colouring to idle
+    t =     6.23s     Find the "parent" Button
+    t =     6.28s     Check for interrupting elements affecting "parent" Button
+    t =     6.33s     Synthesize event
+    t =     6.69s     Wait for hu.family.colouring to idle
+    t =     6.77s Waiting 5.0s for "parent-close" Button to exist
+    t =     7.84s     Checking `Expect predicate `existsNoRetry == 1` for object "parent-close" Button`
+    t =     7.84s         Checking existence of `"parent-close" Button`
+    t =     7.91s Tap "key-1" Button
+    t =     7.91s     Wait for hu.family.colouring to idle
+    t =     7.92s     Find the "key-1" Button
+    t =     7.97s     Check for interrupting elements affecting "key-1" Button
+    t =     8.05s     Synthesize event
+    t =     8.39s     Wait for hu.family.colouring to idle
+    t =     8.39s Tap "key-⌫" Button
+    t =     8.39s     Wait for hu.family.colouring to idle
+    t =     8.41s     Find the "key-⌫" Button
+    t =     8.46s     Check for interrupting elements affecting "key-⌫" Button
+    t =     8.56s     Synthesize event
+    t =     8.88s     Wait for hu.family.colouring to idle
+    t =     8.89s Tap "key-0" Button
+    t =     8.89s     Wait for hu.family.colouring to idle
+    t =     8.90s     Find the "key-0" Button
+    t =     8.95s     Check for interrupting elements affecting "key-0" Button
+    t =     9.14s     Synthesize event
+    t =     9.50s     Wait for hu.family.colouring to idle
+    t =     9.51s Tap "key-OK" Button
+    t =     9.51s     Wait for hu.family.colouring to idle
+    t =     9.52s     Find the "key-OK" Button
+    t =     9.61s     Check for interrupting elements affecting "key-OK" Button
+    t =     9.69s     Synthesize event
+    t =    10.02s     Wait for hu.family.colouring to idle
+    t =    10.03s Checking existence of `"parent-close" Button`
+    t =    10.09s Tap "parent-close" Button
+    t =    10.09s     Wait for hu.family.colouring to idle
+    t =    10.10s     Find the "parent-close" Button
+    t =    10.17s     Check for interrupting elements affecting "parent-close" Button
+    t =    10.25s     Synthesize event
+    t =    10.58s     Wait for hu.family.colouring to idle
+    t =    10.93s Checking existence of `"parent" Button`
+    t =    11.02s Checking existence of `"scratch" Button`
+    t =    11.06s Find the "scratch" Button
+    t =    11.17s Checking existence of `"scratch" Button`
+    t =    11.21s Find the "scratch" Button
+    t =    11.28s Waiting 10.0s for "scratch" Button to exist
+    t =    12.31s     Checking `Expect predicate `existsNoRetry == 1` for object "scratch" Button`
+    t =    12.31s         Checking existence of `"scratch" Button`
+    t =    12.34s Tap "scratch" Button
+    t =    12.34s     Wait for hu.family.colouring to idle
+    t =    12.36s     Find the "scratch" Button
+    t =    12.42s     Check for interrupting elements affecting "scratch" Button
+    t =    12.53s     Synthesize event
+    t =    12.87s     Wait for hu.family.colouring to idle
+    t =    13.39s Waiting 10.0s for "scratch-board" Any to exist
+    t =    14.43s     Checking `Expect predicate `existsNoRetry == 1` for object "scratch-board" Any`
+    t =    14.43s         Checking existence of `"scratch-board" Any`
+    t =    14.47s         Capturing element debug description
+    t =    15.40s     Checking `Expect predicate `existsNoRetry == 1` for object "scratch-board" Any`
+    t =    15.40s         Checking existence of `"scratch-board" Any`
+    t =    15.42s         Capturing element debug description
+    t =    16.44s     Checking `Expect predicate `existsNoRetry == 1` for object "scratch-board" Any`
+    t =    16.45s         Checking existence of `"scratch-board" Any`
+    t =    16.49s         Capturing element debug description
+    t =    17.41s     Checking `Expect predicate `existsNoRetry == 1` for object "scratch-board" Any`
+    t =    17.41s         Checking existence of `"scratch-board" Any`
+    t =    17.44s         Capturing element debug description
+    t =    18.44s     Checking `Expect predicate `existsNoRetry == 1` for object "scratch-board" Any`
+    t =    18.44s         Checking existence of `"scratch-board" Any`
+    t =    18.47s         Capturing element debug description
+    t =    19.40s     Checking `Expect predicate `existsNoRetry == 1` for object "scratch-board" Any`
+    t =    19.40s         Checking existence of `"scratch-board" Any`
+    t =    19.43s         Capturing element debug description
+    t =    20.39s     Checking `Expect predicate `existsNoRetry == 1` for object "scratch-board" Any`
+    t =    20.39s         Checking existence of `"scratch-board" Any`
+    t =    20.41s         Capturing element debug description
+    t =    21.44s     Checking `Expect predicate `existsNoRetry == 1` for object "scratch-board" Any`
+    t =    21.45s         Checking existence of `"scratch-board" Any`
+    t =    21.48s         Capturing element debug description
+    t =    22.40s     Checking `Expect predicate `existsNoRetry == 1` for object "scratch-board" Any`
+    t =    22.40s         Checking existence of `"scratch-board" Any`
+    t =    22.46s         Capturing element debug description
+    t =    23.40s     Checking `Expect predicate `existsNoRetry == 1` for object "scratch-board" Any`
+    t =    23.40s         Checking existence of `"scratch-board" Any`
+    t =    23.43s         Capturing element debug description
+    t =    23.44s     Checking existence of `"scratch-board" Any`
+    t =    23.49s Collecting debug information to assist test failure triage
+    t =    23.49s     Requesting snapshot of accessibility hierarchy for app with pid 21030
+/Users/runner/work/kids-colouring/kids-colouring/ColouringUITests/ScreenshotTests.swift:1017: error: -[ColouringUITests.ScreenshotTests testParentGateAndScratchNext] : XCTAssertTrue failed - no scratch board
+    t =    25.09s Find the "back" Button
+    t =    26.27s     Find the "back" Button (retry 1)
+    t =    27.36s     Find the "back" Button (retry 2)
+    t =    27.49s     Collecting debug information to assist test failure triage
+    t =    27.49s         Requesting snapshot of accessibility hierarchy for app with pid 21030
+    t =    27.52s     Requesting snapshot of accessibility hierarchy for app with pid 21030
+    t =    27.55s     Requesting snapshot of accessibility hierarchy for app with pid 21030
+/Users/runner/work/kids-colouring/kids-colouring/ColouringUITests/ScreenshotTests.swift:1019: error: -[ColouringUITests.ScreenshotTests testParentGateAndScratchNext] : Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate '"back" IN identifiers'`, given input App element pid: 21030
+    t =    27.61s Tear Down
+Test Case '-[ColouringUITests.ScreenshotTests testParentGateAndScratchNext]' failed (27.880 seconds).

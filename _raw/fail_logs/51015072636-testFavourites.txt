@@ -1,0 +1,108 @@
+Test Case '-[ColouringUITests.ScreenshotTests testFavourites]' started.
+    t =     0.01s Start Test at 2026-12-22 08:59:54.956
+    t =     0.43s Set Up
+    t =     0.62s     Setting device orientation to Landscape Left
+    t =     0.77s         Wait for hu.family.colouring to idle
+    t =     0.81s     Open hu.family.colouring
+    t =     0.81s         Launch hu.family.colouring
+    t =     0.81s             Terminate hu.family.colouring:12341
+    t =     4.36s             Setting up automation session
+    t =     7.03s             Wait for hu.family.colouring to idle
+    t =    10.24s Checking existence of `"mode-free" Button`
+    t =    10.77s Find the "mode-free" Button
+    t =    10.91s Checking existence of `"mode-free" Button`
+    t =    10.96s Find the "mode-free" Button
+    t =    11.17s Waiting 10.0s for "mode-free" Button to exist
+    t =    12.21s     Checking `Expect predicate `existsNoRetry == 1` for object "mode-free" Button`
+    t =    12.22s         Checking existence of `"mode-free" Button`
+    t =    12.27s Tap "mode-free" Button
+    t =    12.27s     Wait for hu.family.colouring to idle
+    t =    12.28s     Find the "mode-free" Button
+    t =    12.37s     Check for interrupting elements affecting "mode-free" Button
+    t =    12.47s     Synthesize event
+    t =    12.87s     Wait for hu.family.colouring to idle
+    t =    13.81s Waiting 10.0s for "folder-basic" Button to exist
+    t =    14.86s     Checking `Expect predicate `existsNoRetry == 1` for object "folder-basic" Button`
+    t =    14.86s         Checking existence of `"folder-basic" Button`
+    t =    14.91s Tap "folder-basic" Button
+    t =    14.91s     Wait for hu.family.colouring to idle
+    t =    14.91s     Find the "folder-basic" Button
+    t =    14.93s     Check for interrupting elements affecting "folder-basic" Button
+    t =    14.96s     Synthesize event
+    t =    15.35s     Wait for hu.family.colouring to idle
+    t =    15.77s Waiting 10.0s for "theme-hazi" Button to exist
+    t =    16.79s     Checking `Expect predicate `existsNoRetry == 1` for object "theme-hazi" Button`
+    t =    16.79s         Checking existence of `"theme-hazi" Button`
+    t =    16.88s Tap "theme-hazi" Button
+    t =    16.88s     Wait for hu.family.colouring to idle
+    t =    16.89s     Find the "theme-hazi" Button
+    t =    16.91s     Check for interrupting elements affecting "theme-hazi" Button
+    t =    16.96s     Synthesize event
+    t =    17.30s     Wait for hu.family.colouring to idle
+    t =    17.38s Waiting 10.0s for "heart-1" Button to exist
+    t =    18.41s     Checking `Expect predicate `existsNoRetry == 1` for object "heart-1" Button`
+    t =    18.41s         Checking existence of `"heart-1" Button`
+    t =    18.47s Tap "heart-1" Button
+    t =    18.47s     Wait for hu.family.colouring to idle
+    t =    18.49s     Find the "heart-1" Button
+    t =    18.52s     Check for interrupting elements affecting "heart-1" Button
+    t =    18.59s     Synthesize event
+    t =    18.93s     Wait for hu.family.colouring to idle
+    t =    18.94s Tap "heart-3" Button
+    t =    18.94s     Wait for hu.family.colouring to idle
+    t =    18.96s     Find the "heart-3" Button
+    t =    19.05s     Check for interrupting elements affecting "heart-3" Button
+    t =    19.11s     Synthesize event
+    t =    19.76s     Wait for hu.family.colouring to idle
+    t =    19.98s Waiting 5.0s for "fav-sheet-1" Button to exist
+    t =    21.03s     Checking `Expect predicate `existsNoRetry == 1` for object "fav-sheet-1" Button`
+    t =    21.04s         Checking existence of `"fav-sheet-1" Button`
+    t =    21.14s         Capturing element debug description
+    t =    22.09s     Checking `Expect predicate `existsNoRetry == 1` for object "fav-sheet-1" Button`
+    t =    22.10s         Checking existence of `"fav-sheet-1" Button`
+    t =    22.37s         Capturing element debug description
+    t =    23.03s     Checking `Expect predicate `existsNoRetry == 1` for object "fav-sheet-1" Button`
+    t =    23.03s         Checking existence of `"fav-sheet-1" Button`
+    t =    23.06s         Capturing element debug description
+    t =    24.01s     Checking `Expect predicate `existsNoRetry == 1` for object "fav-sheet-1" Button`
+    t =    24.01s         Checking existence of `"fav-sheet-1" Button`
+    t =    24.05s         Capturing element debug description
+    t =    24.98s     Checking `Expect predicate `existsNoRetry == 1` for object "fav-sheet-1" Button`
+    t =    24.98s         Checking existence of `"fav-sheet-1" Button`
+    t =    25.02s         Capturing element debug description
+    t =    25.02s     Checking existence of `"fav-sheet-1" Button`
+    t =    25.04s Collecting debug information to assist test failure triage
+    t =    25.05s     Requesting snapshot of accessibility hierarchy for app with pid 13255
+/Users/runner/work/kids-colouring/kids-colouring/ColouringUITests/ScreenshotTests.swift:785: error: -[ColouringUITests.ScreenshotTests testFavourites] : XCTAssertTrue failed - no favourites row
+    t =    27.03s Added attachment named '70-favourites'
+    t =    27.03s Tap "fav-heart-0" Button
+    t =    27.04s     Wait for hu.family.colouring to idle
+    t =    27.04s     Find the "fav-heart-0" Button
+    t =    28.10s         Find the "fav-heart-0" Button (retry 1)
+    t =    29.14s         Find the "fav-heart-0" Button (retry 2)
+    t =    29.17s Requesting snapshot of accessibility hierarchy for app with pid 13255
+/Users/runner/work/kids-colouring/kids-colouring/ColouringUITests/ScreenshotTests.swift:787: error: -[ColouringUITests.ScreenshotTests testFavourites] : Failed to tap "fav-heart-0" Button: No matches found for Elements matching predicate '"fav-heart-0" IN identifiers' from input {(
+    Button, identifier: 'colour-button', label: 'Szín',
+    Button, identifier: 'brush-size', label: 'Közepes',
+    Button, identifier: 'back', label: 'Vissza',
+    Button, identifier: 'home', label: 'Főoldal',
+    Button, identifier: 'drawing-voice', label: 'Hang',
+    Button, identifier: 'clear', label: 'Mind törlése',
+    Button, identifier: 'done', label: 'Kész',
+    Button, identifier: 'mirror', label: 'Tükör',
+    Button, identifier: 'undo', label: 'Visszavonás', Disabled,
+    Button, identifier: 'tool-pencil', label: 'Ceruza',
+    Button, identifier: 'tool-crayon', label: 'Zsírkréta',
+    Button, identifier: 'tool-marker', label: 'Filc',
+    Button, identifier: 'tool-brush', label: 'Ecset',
+    Button, identifier: 'tool-roller', label: 'Henger',
+    Button, identifier: 'tool-spray', label: 'Spray',
+    Button, identifier: 'tool-glitter', label: 'Csillám',
+    Button, identifier: 'tool-rainbow', label: 'Szivárvány',
+    Button, identifier: 'tool-stamp', label: 'Nyomda',
+    Button, identifier: 'tool-sticker', label: 'Matrica',
+    Button, identifier: 'tool-bucket', label: 'Vödör',
+    Button, identifier: 'tool-eraser', label: 'Radír'
+)}
+    t =    29.21s Tear Down
+Test Case '-[ColouringUITests.ScreenshotTests testFavourites]' failed (29.448 seconds).
