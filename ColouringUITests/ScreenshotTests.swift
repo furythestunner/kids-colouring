@@ -1026,30 +1026,42 @@ final class ScreenshotTests: XCTestCase {
         shot("70h-scratch-no-overlap")
     }
 
+    func testMoveDiag() {
+        let free = app.buttons["mode-free"], paper = app.buttons["paper"], mirror = app.buttons["mirror-menu"]
+        XCTAssertTrue(free.waitForExistence(timeout: 10))
+        var out: [String] = []
+        for i in 0..<8 {
+            let x = free.frame.minX
+            free.press(forDuration: i < 4 ? 1.2 : 2.0, thenDragTo: x < 100 ? mirror : paper)
+            pause(1.5)
+            out.append("\(i):\(Int(x))>\(free.exists ? Int(free.frame.minX) : -1)")
+        }
+        XCTFail("DIAG move " + out.joined(separator: " "))
+    }
     func testTapDiagDrag() { tapDiag(noDrag: false) }
     func testTapDiagPlain() { tapDiag(noDrag: true) }
     private func tapDiag(noDrag: Bool) {
         app.terminate()
         app.launchArguments = ["-test.noWelcome", "YES"] + (noDrag ? ["-test.noDrag", "YES"] : [])
         app.launch()
-        let parent = app.buttons["parent"], board = app.descendants(matching: .any)["scratch-board"]
+        let parent = app.buttons["parent"], back = app.buttons["back"].firstMatch
         var out: [String] = []
-        for i in 0..<8 {
+        for i in 0..<10 {
             guard parent.waitForExistence(timeout: 5) else { out.append("\(i):nohome"); break }
             parent.tap()
             guard app.buttons["parent-close"].waitForExistence(timeout: 5) else { out.append("\(i):nogate"); continue }
             app.buttons["parent-close"].tap()
-            _ = app.buttons["scratch"].waitForExistence(timeout: 5)
+            guard app.buttons["scratch"].waitForExistence(timeout: 5) else { out.append("\(i):nocard"); continue }
             app.buttons["scratch"].tap()
-            if board.waitForExistence(timeout: 6) { out.append("\(i):ok") }
+            if back.waitForExistence(timeout: 3) { out.append("\(i):ok"); back.tap() }
             else {
-                let v = parent.exists ? (parent.value as? String ?? "?") : "gone"
-                app.buttons["scratch"].tap()
-                out.append("\(i):LOST(\(v)) second=\(board.waitForExistence(timeout: 6))")
+                out.append("\(i):LOST(\(parent.exists ? (parent.value as? String ?? "?") : "gone"))")
+                if app.buttons["scratch"].exists { app.buttons["scratch"].tap() }
+                let second = back.waitForExistence(timeout: 3)
+                out.append("second=\(second)")
+                if second { back.tap() }
             }
-            let back = app.buttons["back"].firstMatch
-            if back.exists { back.tap() }
-            pause(0.5)
+            pause(0.7)
         }
         XCTFail("DIAG noDrag=\(noDrag) " + out.joined(separator: " "))
     }
