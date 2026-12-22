@@ -474,6 +474,45 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["puzzle-level-0"].tap()
     }
 
+    /// Memory cards: two different cards turn back, a pair stays up, all pairs bring a party and new cards.
+    func testMemory() {
+        let home = app.buttons["memory-game"]
+        scrollTo(home, in: app)
+        home.tap()
+        let level = app.buttons["memory-level-0"]
+        XCTAssertTrue(level.waitForExistence(timeout: 5), "no level buttons")
+        level.tap()
+        func card(_ i: Int) -> XCUIElement { app.descendants(matching: .any)["memory-card-\(i)"].firstMatch }
+        XCTAssertTrue(card(3).waitForExistence(timeout: 10), "no four cards")
+        pause(0.5)
+        shot("100-memory-start")
+        let first = card(0).label
+        guard let pair = (1..<4).first(where: { card($0).label == first }),
+              let other = (1..<4).first(where: { $0 != pair }) else { return XCTFail("no pair on the board") }
+        card(0).tap()
+        card(other).tap()
+        shot("101-memory-two-different")
+        sleep(3)
+        XCTAssertEqual(card(0).value as? String, "closed", "two different cards must turn back")
+        card(0).tap()
+        card(pair).tap()
+        pause(0.6)
+        XCTAssertEqual(card(0).value as? String, "done", "a pair must stay up")
+        XCTAssertEqual(card(pair).value as? String, "done", "a pair must stay up")
+        shot("102-memory-pair")
+        for i in 1..<4 where i != pair { card(i).tap() }
+        sleep(2)
+        shot("103-memory-party")
+        let closed = NSPredicate(format: "value == 'closed'")
+        expectation(for: closed, evaluatedWith: card(0))
+        waitForExpectations(timeout: 15)
+        app.buttons["memory-level-3"].tap()
+        XCTAssertTrue(card(11).waitForExistence(timeout: 5), "no 12 cards on the hardest level")
+        pause(0.5)
+        shot("104-memory-12")
+        app.buttons["memory-level-0"].tap()
+    }
+
     func testLearning() {
         shot("50-home-tasks")
         let numbers = app.buttons["learn-numbers"]

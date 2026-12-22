@@ -294,28 +294,11 @@ struct PuzzleBoardView: View {
             .zIndex(isHeld ? 2 : (isPlaced ? 0 : 1))
     }
 
-    /// A small grid with as many squares as the puzzle has pieces.
     private func levelButton(_ i: Int) -> some View {
         let grid = PuzzleArt.levels[i]
-        return Button {
-            Sound.tap.play()
-            level = i
-        } label: {
-            VStack(spacing: 3) {
-                ForEach(0..<grid.short, id: \.self) { _ in
-                    HStack(spacing: 3) {
-                        ForEach(0..<grid.long, id: \.self) { _ in
-                            RoundedRectangle(cornerRadius: 2).fill(Cartoon.ink)
-                        }
-                    }
-                }
-            }
-            .frame(width: 36, height: 32)
-            .frame(width: 60, height: 60)
-        }
-        .buttonStyle(CartoonButtonStyle(fill: level == i ? Cartoon.selected : .white, radius: 20, selected: level == i))
-        .accessibilityLabel("\(grid.short * grid.long) darab")
-        .accessibilityIdentifier("puzzle-level-\(i)")
+        return GridLevelButton(cols: grid.long, rows: grid.short, selected: level == i,
+                               label: "\(grid.short * grid.long) darab") { level = i }
+            .accessibilityIdentifier("puzzle-level-\(i)")
     }
 
     // MARK: Game
