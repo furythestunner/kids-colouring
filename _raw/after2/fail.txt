@@ -2,3 +2,5 @@
 no failed tests
 == screens-30-b
 no failed tests
+== screens-30-c
+no failed tests
