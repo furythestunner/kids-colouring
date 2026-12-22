@@ -1051,16 +1051,17 @@ final class ScreenshotTests: XCTestCase {
         let first = target.label
         pause(0.5)
         shot("81-hunt-start")
-        func spots(_ value: String) -> [XCUIElement] {
-            (0..<18).map { app.descendants(matching: .any)["hunt-spot-\($0)"] }
-                .filter { $0.exists && ($0.value as? String) == value }
+        // One query for all: asked one by one, a letter that is eaten in between has no value any more and fails the test.
+        func spots(_ value: String) -> XCUIElementQuery {
+            app.descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier BEGINSWITH 'hunt-spot-' AND value == %@", value))
         }
         XCTAssertEqual(spots("target").count, 5, "the asked letter must hide five times")
         XCTAssertEqual(spots("other").count, 9, "nine other letters must hide")
-        spots("other").first?.tap()
+        spots("other").firstMatch.tap()
         pause(0.6)
         XCTAssertEqual(spots("target").count, 5, "a wrong letter must change nothing")
-        spots("target").first?.tap()
+        spots("target").firstMatch.tap()
         shot("82-hunt-cookie")
         pause(1.5)
         shot("83-hunt-one-eaten")
@@ -1072,7 +1073,8 @@ final class ScreenshotTests: XCTestCase {
         // The rest, then the party, then the next letter by itself. A tap the simulator missed is tried again.
         let deadline = Date().addingTimeInterval(90)
         while target.label == first && Date() < deadline {
-            if let left = spots("target").first { left.tap() } else { pause(1.0) }
+            let left = spots("target").firstMatch
+            if left.exists { left.tap() } else { pause(1.0) }
         }
         XCTAssertNotEqual(target.label, first, "no next letter")
         pause(1.0)
@@ -1436,8 +1438,8 @@ final class ScreenshotTests: XCTestCase {
 
     /// Lazy grids build cards only near the screen: swipe up until the element exists and can be tapped.
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
-        // On the home screen the card may be on the other tab.
-        for tab in ["tab-games", "tab-drawing"] where !element.exists && app.buttons[tab].exists {
+        // On the home screen the card may be on the other tab. (Under the parents' screen the tabs exist but cannot be tapped.)
+        for tab in ["tab-games", "tab-drawing"] where !element.exists && app.buttons[tab].exists && app.buttons[tab].isHittable {
             app.buttons[tab].tap()
             pause(0.3)
         }
