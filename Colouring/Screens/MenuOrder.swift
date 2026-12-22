@@ -27,38 +27,34 @@ enum MenuOrder {
     }
 }
 
-/// The card under the finger. Each drag has its own token, so the late end of an older one cannot stop a new one.
+/// The card that was lifted last. The system also asks for the drag item once more after the drop, and lets go of the item
+/// it got long before the finger does, so neither tells when a drag is over: a lift only notes the card, and the card
+/// turns pale only while it really travels over the menu.
 struct CardDrag: Equatable {
-    let id: String
-    let token = UUID()
-    var pale = true
-}
-
-/// What travels with the finger. It only tells when the drag is over (dropped or cancelled), so a card never stays pale.
-private final class CardProvider: NSItemProvider {
-    var onEnd: (() -> Void)?
-
-    deinit {
-        guard let onEnd else { return }
-        DispatchQueue.main.async(execute: onEnd)
-    }
+    var card: String?
+    /// Changes with every card the finger reaches; nil = nothing is on its way.
+    var step: UUID?
 }
 
 /// The cards make room as soon as the dragged card is over one of them, and the order is saved at once.
 private struct CardDrop: DropDelegate {
     let target: String
-    @Binding var drag: CardDrag?
+    @Binding var drag: CardDrag
     let move: (_ card: String, _ target: String) -> Void
 
     func dropEntered(info: DropInfo) {
-        guard let card = drag?.id, card != target else { return }
-        move(card, target)
+        guard let card = drag.card else { return }
+        let step = UUID()
+        drag.step = step
+        // A drag that ends outside the menu reports nothing, so the card gets its colour back by itself.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { if drag.step == step { drag.step = nil } }
+        if card != target { move(card, target) }
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .move) }
 
     func performDrop(info: DropInfo) -> Bool {
-        drag = nil
+        drag.step = nil
         return true
     }
 }
@@ -67,21 +63,17 @@ private struct CardDrop: DropDelegate {
 /// There is no edit mode: a card that is only held and let go stays where it was.
 struct MovableCard: ViewModifier {
     let id: String
-    @Binding var drag: CardDrag?
+    @Binding var drag: CardDrag
     let move: (_ card: String, _ target: String) -> Void
 
     func body(content: Content) -> some View {
         content
             .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 32, style: .continuous))
-            .opacity(drag?.id == id && drag?.pale == true ? 0.35 : 1)
+            .opacity(drag.step != nil && drag.card == id ? 0.35 : 1)
             .onDrag {
-                let new = CardDrag(id: id)
-                drag = new
-                // In case the system never reports the end of the drag.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 15) { if drag?.token == new.token { drag?.pale = false } }
-                let provider = CardProvider()
-                provider.onEnd = { if drag?.token == new.token { drag = nil } }
-                // Only for this app: nothing lands in another one beside it.
+                drag.card = id
+                let provider = NSItemProvider()
+                // Only for this app: nothing lands in another one.
                 provider.registerDataRepresentation(forTypeIdentifier: UTType.data.identifier, visibility: .ownProcess) { done in
                     done(Data(id.utf8), nil)
                     return nil
@@ -89,5 +81,17 @@ struct MovableCard: ViewModifier {
                 return provider
             }
             .onDrop(of: [UTType.data], delegate: CardDrop(target: id, drag: $drag, move: move))
+    }
+}
+
+/// A card let go between two others: it stays at the place it already has.
+struct GapDrop: DropDelegate {
+    @Binding var drag: CardDrag
+
+    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .move) }
+
+    func performDrop(info: DropInfo) -> Bool {
+        drag.step = nil
+        return true
     }
 }

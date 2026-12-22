@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Start screen: first the game (one big card per game with its example picture, then the extra drawing folder and
 /// the tasks folder); a game opens the picture folders for that game. Each card has a small title under it
@@ -13,8 +14,7 @@ struct HomeView: View {
     @State private var pickPaper = false
     @AppStorage(MenuOrder.drawingKey) private var drawingOrder = ""
     @AppStorage(MenuOrder.tasksKey) private var taskOrder = ""
-    /// The card that moves under the finger right now.
-    @State private var drag: CardDrag?
+    @State private var drag = CardDrag()
 
     private let columns = [GridItem(.adaptive(minimum: 250), spacing: 44)]
 
@@ -35,6 +35,7 @@ struct HomeView: View {
             .padding(.horizontal, 60)
             .padding(.top, 28)
             .padding(.bottom, 96)
+            .onDrop(of: [UTType.data], delegate: GapDrop(drag: $drag))
         }
         .background(AppBackground())
         .overlay(alignment: .bottomTrailing) {
