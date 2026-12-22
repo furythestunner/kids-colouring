@@ -124,6 +124,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   the own newest drawings (small brush badge), or a sheet (new random ones at every visit; the sheet is painted in its real colours, `Model/ColouredSheet.swift`).
   The pieces have knobs and lie beside a pale copy of the picture. Near its place a piece snaps in, elsewhere it glides back. 4, 6, 9 or 12 pieces (small grid
   buttons, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
+- Memory cards "Memória" (home card, 2026-12-22, `Screens/MemoryView.swift`): turn two cards, find the same picture (random sheets in their real colours,
+  from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 2, 3, 4 or 6 pairs (small grid
+  buttons, remembered). All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop

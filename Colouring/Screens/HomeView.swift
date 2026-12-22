@@ -48,6 +48,13 @@ struct HomeView: View {
                             .foregroundStyle(Cartoon.delete)
                             .padding(.bottom, 18)
                     }
+                    folder(title: "Memória", tint: Color(rgb: 0xCFE3FF), id: "memory-game",
+                           action: { router.go(.memory) }) {
+                        Image(systemName: "rectangle.on.rectangle.angled.fill")
+                            .font(.system(size: 84, weight: .bold))
+                            .foregroundStyle(Cartoon.sound)
+                            .padding(.bottom, 18)
+                    }
                 }
                 // The child's finished drawings sit alone at the bottom, behind one more line.
                 sectionLine("Kész rajzok")
