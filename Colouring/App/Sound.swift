@@ -34,6 +34,12 @@ enum Sound: String {
 
     /// One note of the dot game; each new dot is a higher note.
     static func dot(_ index: Int) { SoundBank.shared.play("dot\(min(max(index, 0), 19))") }
+
+    /// One note of a long way (the maze): the notes go up 7 steps and down again, so they never stay high.
+    static func step(_ index: Int) {
+        let i = max(index, 0) % 14
+        dot(i <= 7 ? i : 14 - i)
+    }
 }
 
 /// Keeps a few ready players per sound so quick repeats can overlap.

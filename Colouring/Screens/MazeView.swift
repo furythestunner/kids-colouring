@@ -204,7 +204,7 @@ struct MazeView: View {
         if trail.last == maze.goal {
             finish()
         } else {
-            Sound.dot(trail.count - 1)
+            Sound.step(trail.count - 1)
         }
     }
 
