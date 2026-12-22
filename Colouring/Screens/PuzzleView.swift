@@ -7,18 +7,18 @@ struct PuzzleSource: Hashable {
     let sheetID: String
 }
 
-/// "Kirakó", first screen: pick the picture. The dice (a surprise), then every sheet that has a colour map, shown in
-/// its real colours: the characters first, then the simple pictures, theme by theme, always in the same order.
+/// "Kirakó", first screen: pick the picture. One row per theme with its 5 best sheets (`PuzzlePicks`) in their real
+/// colours: the characters first, then the simple pictures, always in the same order. The dice (a surprise) is top left.
 struct PuzzlePickerView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
-    @State private var sheets: [(theme: Theme, sheet: SheetInfo)] = []
-
-    private let columns = [GridItem(.adaptive(minimum: 210), spacing: 24)]
+    @State private var rows: [(theme: Theme, sheets: [SheetInfo])] = []
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
+                RoundIconButton(symbol: "dice.fill", fill: Cartoon.selected, label: "Meglepetés") { surprise() }
+                    .accessibilityIdentifier("puzzle-surprise")
                 Spacer()
                 RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
                     .accessibilityIdentifier("back")
@@ -29,22 +29,20 @@ struct PuzzlePickerView: View {
             .zIndex(1)
 
             ScrollView {
-                LazyVGrid(columns: columns, spacing: 24) {
-                    Button { Sound.tap.play(); surprise() } label: {
-                        // The same shape as the picture tiles beside it.
-                        Color.clear
-                            .aspectRatio(4 / 3, contentMode: .fit)
-                            .overlay(IconGlyph(symbol: "dice.fill", size: 110))
-                    }
-                    .buttonStyle(CartoonButtonStyle(fill: Cartoon.selected, radius: 22, edge: 6))
-                    .accessibilityLabel("Meglepetés")
-                    .accessibilityIdentifier("puzzle-surprise")
-
-                    ForEach(Array(sheets.enumerated()), id: \.offset) { index, item in
-                        PuzzleTile(theme: item.theme, sheet: item.sheet) {
-                            router.go(.puzzle(PuzzleSource(themeID: item.theme.id, sheetID: item.sheet.id)))
+                LazyVStack(spacing: 22) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { r, row in
+                        HStack(spacing: 18) {
+                            ForEach(0..<PuzzlePicks.perTheme, id: \.self) { i in
+                                if i < row.sheets.count {
+                                    PuzzleTile(theme: row.theme, sheet: row.sheets[i]) {
+                                        router.go(.puzzle(PuzzleSource(themeID: row.theme.id, sheetID: row.sheets[i].id)))
+                                    }
+                                    .accessibilityIdentifier("puzzle-sheet-\(r * PuzzlePicks.perTheme + i)")
+                                } else {
+                                    Color.clear.aspectRatio(1, contentMode: .fit)
+                                }
+                            }
                         }
-                            .accessibilityIdentifier("puzzle-sheet-\(index)")
                     }
                 }
                 .padding(28)
@@ -53,7 +51,7 @@ struct PuzzlePickerView: View {
         }
         .background(AppBackground())
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { if sheets.isEmpty { sheets = ColouredSheet.allSheets(library: library) } }
+        .onAppear { if rows.isEmpty { rows = PuzzlePicks.rows(library: library) } }
     }
 
     private func surprise() {
@@ -78,7 +76,7 @@ private struct PuzzleTile: View {
                         ThumbView(url: theme.url(for: sheet.thumb))
                     }
                 }
-                .aspectRatio(4 / 3, contentMode: .fit)
+                .aspectRatio(1, contentMode: .fit)
                 .tilePicture()
         }
         .buttonStyle(.tile)
@@ -311,9 +309,10 @@ struct PuzzleBoardView: View {
     // MARK: Game
 
     static func randomSource(library: ThemeLibrary, not last: PuzzleSource?) -> PuzzleSource? {
-        ColouredSheet.randomSheets(4, library: library)
-            .map { PuzzleSource(themeID: $0.theme.id, sheetID: $0.sheet.id) }
-            .first { $0 != last }
+        PuzzlePicks.rows(library: library)
+            .flatMap { row in row.sheets.map { PuzzleSource(themeID: row.theme.id, sheetID: $0.id) } }
+            .filter { $0 != last }
+            .randomElement()
     }
 
     private func next() {

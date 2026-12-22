@@ -86,15 +86,6 @@ enum ColouredSheet {
         }
     }
 
-    /// Every sheet with a colour map: characters first, then the simple pictures, theme by theme.
-    static func allSheets(library: ThemeLibrary) -> [(theme: Theme, sheet: SheetInfo)] {
-        [ThemeGroup.characters, .basic].flatMap { group in
-            library.themes.filter { $0.group == group }.flatMap { theme in
-                theme.sheets.filter { $0.colours?.isEmpty == false }.map { (theme: theme, sheet: $0) }
-            }
-        }
-    }
-
     /// Sheets for a game, in random order: half of them characters (when there are any), half simple pictures.
     /// Only sheets with a colour map, unless no sheet has one.
     static func randomSheets(_ count: Int, library: ThemeLibrary) -> [(theme: Theme, sheet: SheetInfo)] {
