@@ -30,11 +30,13 @@ SCALES = {1: 256, 2: 512, 3: 768}
 OVERLAP = 12  # px in a 768 px canvas
 REACH = 14  # how far a hole in the body is filled from its edge, px in a 768 px canvas
 
+STATIC = ("arm_l", "arm_r")  # the arms do not turn: a turning arm tore at its cut (iPad, 2026-12-22)
+
 # layer -> (mode, polygons[, "tail"]). Coordinates are in the picture: 1024 px for the princess, 768 px for the cat.
 PRINCESS = {
     "size": 1024,
     "layers": {
-        "head": ("front", [[(270, 0), (700, 0), (700, 500), (270, 500)]]),
+        "head": ("front", [[(270, 0), (722, 0), (722, 400), (700, 400), (700, 500), (270, 500)]]),
         "arm_r": ("front", [[(700, 0), (1024, 0), (1024, 520), (700, 520)]]),
         "arm_l": ("front", [[(0, 535), (312, 535), (312, 665), (0, 665)]]),
         "braid_l": ("front", [[(316, 500), (405, 500), (405, 685), (316, 685)]]),
@@ -44,6 +46,7 @@ PRINCESS = {
         "leg_l": ("behind", [[(345, 865), (485, 865), (485, 1010), (345, 1010)]]),
         "leg_r": ("behind", [[(510, 865), (650, 865), (650, 1010), (510, 1010)]]),
     },
+    "overlap_clip": {"head": [[(330, 465), (690, 465), (690, 520), (330, 520)]]},
     "pivots": {
         "head": (512, 490), "arm_l": (312, 600), "arm_r": (702, 520),
         "cape_l": (335, 640), "cape_r": (690, 640),
@@ -53,10 +56,10 @@ PRINCESS = {
 CAT = {
     "size": 768,
     "layers": {
-        "head": ("front", [[(150, 10), (610, 10), (610, 290), (585, 350), (560, 395), (480, 425), (400, 418),
-                           (320, 408), (250, 388), (215, 352), (150, 345)]]),
-        "arm_r": ("front", [[(610, 10), (768, 10), (768, 470), (600, 470), (555, 432), (520, 412), (524, 352),
-                            (560, 322), (610, 292)]]),
+        "head": ("front", [[(150, 10), (610, 10), (610, 285), (595, 305), (578, 330), (556, 352), (530, 372),
+                           (500, 392), (480, 425), (400, 418), (320, 408), (250, 388), (215, 352), (150, 345)]]),
+        "arm_r": ("front", [[(610, 10), (768, 10), (768, 470), (600, 470), (555, 432), (520, 412), (520, 385),
+                            (530, 372), (556, 352), (578, 330), (595, 305), (610, 285)]]),
         "arm_l": ("front", [[(130, 335), (225, 335), (262, 372), (300, 440), (300, 505), (255, 508), (215, 458),
                             (148, 418)]]),
         "tail": ("behind", [[(180, 515), (290, 515), (290, 615), (205, 615), (175, 560)]], "tail"),
@@ -64,6 +67,7 @@ CAT = {
         "leg_r": ("behind", [[(522, 585), (632, 568), (636, 700), (522, 700)]]),
         "cape_l": ("behind", [[(20, 430), (235, 430), (300, 480), (300, 700), (20, 700)]]),
     },
+    "overlap_clip": {"head": [[(150, 385), (520, 385), (520, 440), (150, 440)]]},
     "pivots": {
         "head": (385, 405), "arm_l": (275, 470), "arm_r": (525, 415), "cape_l": (258, 444),
         "tail": (272, 590), "leg_l": (298, 640), "leg_r": (540, 598),
@@ -149,6 +153,10 @@ def slice_picture(full, rig, only_head=False):
     size = rig["size"]
     overlap = max(1, round(OVERLAP * size / 768))
     taken = Image.new("L", (size, size), 0)
+    static_mask = Image.new("L", (size, size), 0)
+    for sname in STATIC:
+        if sname in rig["layers"]:
+            static_mask = ImageChops.lighter(static_mask, poly_mask(size, rig["layers"][sname][1]))
     pieces, exact, modes = {}, {}, {}
     alpha_full = full.getchannel("A")
     for name, spec in rig["layers"].items():
@@ -161,6 +169,13 @@ def slice_picture(full, rig, only_head=False):
         taken = ImageChops.lighter(taken, own)
         exact[name], modes[name] = own, mode
         ext = own.filter(ImageFilter.MaxFilter(2 * overlap + 1)).filter(ImageFilter.GaussianBlur(1.0))
+        clip = rig.get("overlap_clip", {}).get(name)
+        if clip:
+            # The extra copy may only reach where the layer meets the body, never into a neighbour (an arm).
+            ext = ImageChops.lighter(own, ImageChops.multiply(ext, poly_mask(size, clip)))
+        elif name not in STATIC:
+            # A moving layer must not carry copies of a static arm: they would shift next to the arm.
+            ext = ImageChops.lighter(own, ImageChops.multiply(ext, ImageChops.invert(static_mask)))
         piece = full.copy()
         piece.putalpha(ImageChops.multiply(alpha_full, ext))
         pieces[name] = piece
