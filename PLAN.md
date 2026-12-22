@@ -140,6 +140,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   bubble shows the colour it needs and that part glows faintly. The child taps two of five paints (red, yellow, blue, white, black; real paint, not RGB: any two give
   a true colour, ten in all); they pour into the bowl, swirl, and the voice says the new colour's name once. A colour the painting still needs flows to its place; any other
   one shows itself and the bowl empties. Five colours: party, then the next of three paintings (farm, sea, garden). Stuck for 10 s: a right paint hops. No score, no timer.
+- Pattern game "Mi jön ezután?" (home card, 2026-12-22, `Screens/WhatNextView.swift`): the mascots hang a string of nine lanterns, the last three places are empty.
+  A tap on the lantern in the crate that comes next sends it to its place; a wrong one only wiggles. String full: it gets dark, the lanterns light up, party, then a
+  new pattern. Three levels (buttons with the pattern in dots, remembered): red-blue, red-red-blue, three different shapes; colours and shapes change every round.
+  Idle for 10 s: the right lantern hops. The voice speaks only at the start and at the end. No score, no timer.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop

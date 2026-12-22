@@ -555,6 +555,49 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["memory-level-0"].tap()
     }
 
+    /// What comes next: a wrong lantern changes nothing, the right ones fill the string, a new pattern comes.
+    func testWhatNext() {
+        let home = app.buttons["next-game"]
+        scrollTo(home, in: app)
+        shot("110-next-card")
+        home.tap()
+        let string = app.descendants(matching: .any)["next-string"].firstMatch
+        XCTAssertTrue(string.waitForExistence(timeout: 5), "no lantern string")
+        app.buttons["next-level-0"].tap()
+        pause(0.8)
+        shot("111-next-start")
+        func choice(_ value: String) -> XCUIElement? {
+            (0..<3).map { app.buttons["next-choice-\($0)"] }.first { $0.exists && ($0.value as? String) == value }
+        }
+        let first = string.label
+        XCTAssertEqual(string.value as? String, "6", "six lanterns must hang at the start")
+        choice("wrong")?.tap()
+        pause(0.8)
+        XCTAssertEqual(string.value as? String, "6", "a wrong lantern must not hang")
+        choice("right")?.tap()
+        pause(1.0)
+        XCTAssertEqual(string.value as? String, "7", "the right lantern must hang")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        shot("112-next-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        // The rest, then the party, then the next pattern by itself. A tap the simulator missed is tried again.
+        let deadline = Date().addingTimeInterval(60)
+        while (string.value as? String) != "9" && Date() < deadline {
+            choice("right")?.tap()
+            pause(0.8)
+        }
+        pause(1.2)
+        shot("113-next-lit")
+        while string.label == first && Date() < deadline { pause(1.0) }
+        XCTAssertNotEqual(string.label, first, "no next pattern")
+        app.buttons["next-level-2"].tap()
+        pause(0.8)
+        shot("114-next-shapes")
+        app.buttons["next-level-0"].tap()
+    }
+
     /// Maze: the cat does not jump over walls; led along the right way it reaches the princess, and a new maze comes.
     func testMaze() {
         app.terminate()

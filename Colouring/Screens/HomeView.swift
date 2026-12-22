@@ -130,6 +130,7 @@ struct HomeView: View {
             MenuCard(id: "memory-game", title: "Memória", tint: Color(rgb: 0xCFE3FF), icon: "menu_memory") { router.go(.memory) },
             MenuCard(id: "maze-game", title: "Labirintus", tint: Color(rgb: 0xD3F2C4), icon: "menu_maze") { router.go(.maze) },
             MenuCard(id: "colour-mix", title: "Színkeverő", tint: Color(rgb: 0xFFD9C7), icon: "menu_mix") { router.go(.colourMix) },
+            MenuCard(id: "next-game", title: "Mi jön ezután?", tint: Color(rgb: 0xDCD9FA), icon: "menu_next") { router.go(.whatNext) },
         ]
         return cards
     }

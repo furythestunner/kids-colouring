@@ -93,6 +93,8 @@ struct RootView: View {
                         MazeView()
                     case .colourMix:
                         ColourMixView()
+                    case .whatNext:
+                        WhatNextView()
                     case .scratch:
                         ScratchView()
                     case .letterHunt:
