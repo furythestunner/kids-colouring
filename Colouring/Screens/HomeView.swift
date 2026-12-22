@@ -108,26 +108,27 @@ struct HomeView: View {
 
     // MARK: Tabs
 
-    /// The tabs share the width between two equal margins; the right margin holds the parents' button.
+    /// The tabs run from edge to edge of the page, so the outline has no step at the corners (Balázs, 2026-12-22).
+    /// The last, small tab is the parents' button; the area behind it opens with a sum anyway.
     private var header: some View {
         HStack(alignment: .bottom, spacing: 10) {
             ForEach(HomeTab.allCases, id: \.self, content: tabButton)
-        }
-        .padding(.horizontal, 96)
-        .padding(.top, 16)
-        .overlay(alignment: .trailing) {
-            // Small white function button (52): the parent area sits behind a sum anyway.
             Button { Sound.tap.play(); showParent = true } label: {
                 Image("fn_parent")
                     .resizable()
-                    .frame(width: 38, height: 38)
-                    .frame(width: 52, height: 52)
+                    .frame(width: 40, height: 40)
+                    .frame(width: 84, height: 76)
+                    .background(TabShape().fill(Color.white))
+                    .overlay(TabShape().stroke(Cartoon.ink, lineWidth: 3))
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(CartoonButtonStyle(fill: .white, radius: 19))
+            .buttonStyle(TabButtonStyle())
+            .padding(.bottom, 3)
             .accessibilityLabel("Szülőknek")
             .accessibilityIdentifier("parent")
-            .padding(.trailing, 26)
         }
+        .padding(.horizontal, 14)
+        .padding(.top, 16)
     }
 
     private func tabButton(_ item: HomeTab) -> some View {
@@ -157,7 +158,7 @@ struct HomeView: View {
 
     /// The page of the folder, in the colour of the open tab.
     private func page(columns: Int) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
+        let shape = UnevenRoundedRectangle(bottomLeadingRadius: 30, bottomTrailingRadius: 30, style: .continuous)
         return Group {
             switch tab {
             case .drawing: cardPage(MenuCard.drawing, saved: $drawingOrder, columns: columns, unfinished: unfinished)
@@ -227,7 +228,7 @@ struct HomeView: View {
         if UserDefaults.standard.bool(forKey: "test.noContinue") { return nil }
 #endif
         return store.artworks.first { art in
-            art.finished == false && (BlankPaper.paper(themeID: art.themeID, sheetID: art.sheetID) != nil
+            art.unfinished && (BlankPaper.paper(themeID: art.themeID, sheetID: art.sheetID) != nil
                                       || library.theme(id: art.themeID)?.sheet(id: art.sheetID) != nil)
         }
     }

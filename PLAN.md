@@ -77,9 +77,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   hearts, snowflakes and balloons (`Celebration.swift`). After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
-- Home screen (2026-12-22, Balázs): a folder with three tabs, Rajzolás, Játékok and Kész rajzok (`HomeTab`), centred over the width, the parents' gear in the right
-  margin. Four cards in a row (three on a standing iPad), so all 22 fit a lying iPad without scrolling. Rajzolás starts with the wide "Folytasd" card: the newest
-  picture without the green "done" (`ArtworkMeta.finished`; pictures from before that day have no mark and do not show there); no such picture, no card. A half-done Számos színező picture
+- Home screen (2026-12-22, Balázs): a folder with three tabs, Rajzolás, Játékok and Kész rajzok (`HomeTab`), from edge to edge of the page, with
+  the parents' gear as a small fourth tab. Four cards in a row (three on a standing iPad), so all 22 fit a lying iPad without scrolling. Rajzolás starts with the wide "Folytasd" card: the newest
+  picture without the green "done" (`ArtworkMeta.finished`; for older pictures the sticker of the green "done" tells); no such picture, no card. A half-done Számos színező picture
   goes on with its numbers (`startNumbers`). Szülői
   beállítások > Elrendezés > "Főmenü kártyái" has a switch per card (`HiddenCards`, nothing is deleted, the last card of a tab stays). The cards are listed in
   `MenuCards.swift`. Each card has a small title. A game card opens "Egyszerű rajzok"

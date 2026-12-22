@@ -21,6 +21,9 @@ struct ArtworkMeta: Codable, Identifiable, Hashable {
     var paper: UInt32? = nil
     /// true after the green "done", false while she still works on it. Missing on pictures from before 2026-12-22.
     var finished: Bool? = nil
+
+    /// She still works on it. Older pictures have no mark, but the green "done" left a sticker for them.
+    var unfinished: Bool { !(finished ?? StickerBook.items.contains("art:\(id.uuidString)")) }
 }
 
 /// Saves each picture in Documents/Artworks/<id>/: meta.json, paint.png, thumb.jpg.
