@@ -781,8 +781,12 @@ final class ScreenshotTests: XCTestCase {
         let heart = app.buttons["heart-1"]
         XCTAssertTrue(heart.waitForExistence(timeout: 10), "no heart")
         heart.tap()
+        // The favourites row slides in above the grid and moves it down: tap the next heart once it stands still.
+        XCTAssertTrue(app.buttons["fav-sheet-0"].waitForExistence(timeout: 5), "no favourites row")
+        pause(1)
         app.buttons["heart-3"].tap()
-        XCTAssertTrue(app.buttons["fav-sheet-1"].waitForExistence(timeout: 5), "no favourites row")
+        XCTAssertTrue(app.buttons["fav-sheet-1"].waitForExistence(timeout: 5),
+                      "no second favourite (a sheet opened instead: \(app.descendants(matching: .any)["canvas"].exists))")
         shot("70-favourites")
         app.buttons["fav-heart-0"].tap() // empties the first favourite
         XCTAssertFalse(app.buttons["fav-sheet-1"].waitForExistence(timeout: 2), "heart did not empty")
@@ -1014,7 +1018,9 @@ final class ScreenshotTests: XCTestCase {
         goHome()
         openMenu("scratch")
         let board = app.descendants(matching: .any)["scratch-board"]
-        XCTAssertTrue(board.waitForExistence(timeout: 10), "no scratch board")
+        // The board shows once the picture's areas are worked out; that is slow on a busy cloud Mac.
+        XCTAssertTrue(board.waitForExistence(timeout: 30),
+                      "no scratch board (still on the menu: \(app.buttons["parent"].exists))")
         let back = app.buttons["back"].firstMatch
         XCTAssertFalse(back.frame.intersects(board.frame), "scratch back button overlaps board: \(back.frame) vs \(board.frame)")
         shot("70h-scratch-no-overlap")
