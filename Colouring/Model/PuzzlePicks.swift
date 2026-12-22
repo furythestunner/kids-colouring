@@ -56,7 +56,7 @@ enum PuzzlePicks {
 
     /// The chosen sheets of a level: the characters first, then the simple pictures, theme by theme.
     static func sheets(_ level: Level, library: ThemeLibrary) -> [(theme: Theme, sheet: SheetInfo)] {
-        [ThemeGroup.characters, .basic].flatMap { group in
+        [ThemeGroup.characters, .mascots, .basic].flatMap { group in
             library.themes.filter { $0.group == group }.flatMap { theme in
                 sheets(of: theme).filter { Level($0) == level }.map { (theme: theme, sheet: $0) }
             }

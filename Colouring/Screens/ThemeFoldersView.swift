@@ -16,7 +16,7 @@ struct ThemeFoldersView: View {
     @State private var scanned = 0
 
     private var tint: Color {
-        group == .basic ? Color(red: 1.0, green: 0.80, blue: 0.55) : Color(red: 0.82, green: 0.72, blue: 1.0)
+        group.tint
     }
     private let columns = [GridItem(.adaptive(minimum: 260), spacing: 36)]
 
@@ -122,6 +122,17 @@ enum SheetFilter {
     }
 }
 
+extension ThemeGroup {
+    /// The folder colour of the group.
+    var tint: Color {
+        switch self {
+        case .basic: return Color(red: 1.0, green: 0.80, blue: 0.55)
+        case .characters: return Color(red: 0.82, green: 0.72, blue: 1.0)
+        case .mascots: return Color(red: 0.66, green: 0.86, blue: 0.95)
+        }
+    }
+}
+
 /// After a game is picked on the home screen: the folders of pictures that game works on.
 /// Folders have a small title under them, like the home folders.
 struct ModeFoldersView: View {
@@ -135,8 +146,9 @@ struct ModeFoldersView: View {
     var body: some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 36) {
-                folder(.basic, title: "Egyszerű rajzok", tint: Color(red: 1.0, green: 0.80, blue: 0.55))
-                folder(.characters, title: "Mesehősök", tint: Color(red: 0.82, green: 0.72, blue: 1.0))
+                folder(.basic, title: "Egyszerű rajzok")
+                folder(.characters, title: "Mesehősök")
+                folder(.mascots, title: "Kabalák")
             }
             .padding(.horizontal, 40)
             .padding(.top, 116) // clear of the Back button and its edge
@@ -157,14 +169,14 @@ struct ModeFoldersView: View {
     }
 
     /// A folder of themes; hidden when no theme in the group has a sheet for this game. The cover is the first theme's cover
-/// (Mesehősök: the Disney brand cover, see `Theme.brandCoverTheme`).
+    /// (Mesehősök: the Disney brand cover, see `Theme.brandCoverTheme`). Kabalák has one theme, so it opens the sheets at once.
     @ViewBuilder
-    private func folder(_ group: ThemeGroup, title: String, tint: Color) -> some View {
+    private func folder(_ group: ThemeGroup, title: String) -> some View {
         let shown = library.themes.filter { _ in scanned >= 0 }.filter { $0.group == group && SheetFilter.hasSheets(for: mode, theme: $0, library: library) }
         let preferred = Theme.brandCoverTheme.values.compactMap { id in shown.first { $0.id == id } }.first
         if let first = preferred ?? shown.first {
-            FolderCard(title: title, tint: tint, id: "folder-\(group.rawValue)",
-                       action: { router.go(.folder(group, mode)) }) {
+            FolderCard(title: title, tint: group.tint, id: "folder-\(group.rawValue)",
+                       action: { router.go(group == .mascots && shown.count == 1 ? .theme(first.id, mode) : .folder(group, mode)) }) {
                 ThumbView(url: first.url(for: first.coverFile))
             }
         }

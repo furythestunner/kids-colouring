@@ -26,7 +26,7 @@ struct ThemeManifest: Codable {
     let name: String
     let cover: String
     let sheets: [SheetInfo]
-    /// Optional: "basic" or "characters". Missing: worked out from the id (see ThemeGroup).
+    /// Optional: "basic", "characters" or "mascots". Missing: worked out from the id (see ThemeGroup).
     let group: String?
     /// Optional brand folder name for character themes (e.g. "Disney"). Missing: a built-in map, else none.
     let family: String?
@@ -38,6 +38,8 @@ enum ThemeGroup: String, Hashable {
     case basic
     /// Cartoon and film characters, downloaded.
     case characters
+    /// The app's own two mascots (the cat and the winter princess), built in.
+    case mascots
 
     private static let basicIDs: Set<String> = ["starter", "hazi", "vad"]
 
@@ -45,6 +47,7 @@ enum ThemeGroup: String, Hashable {
         switch manifest.group {
         case "basic": self = .basic
         case "characters": self = .characters
+        case "mascots": self = .mascots
         default: self = Self.basicIDs.contains(manifest.id) ? .basic : .characters
         }
     }

@@ -34,6 +34,7 @@ RULES = [
     (r"^Colouring/Screens/SoundPanel\.swift$|^Colouring/App/(Sound|Speech)\.swift$", ["testSoundAndPortrait"]),
     (r"^Colouring/Model/Favourites\.swift$", ["testFavourites"]),
     (r"^Colouring/Assets\.xcassets/mascot_", ["testMascots"]),
+    (r"^Colouring/Screens/ThemeFoldersView\.swift$", ["testMascotSheets", "testModes"]),
 ]
 
 # No test needed: art, sounds, fonts, strings, theme data.

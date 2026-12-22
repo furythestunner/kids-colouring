@@ -686,6 +686,28 @@ final class ScreenshotTests: XCTestCase {
         shot("65-word-party")
     }
 
+    /// The third folder, Kabalák: it opens the mascot sheets at once, and a sheet can be coloured by number.
+    func testMascotSheets() {
+        let pick = app.buttons["mode-numbers"]
+        scrollTo(pick, in: app)
+        XCTAssertTrue(pick.waitForExistence(timeout: 10), "no numbers card")
+        pick.tap()
+        let folder = app.buttons["folder-mascots"]
+        XCTAssertTrue(folder.waitForExistence(timeout: 10), "no Kabalák folder")
+        pause(0.8)
+        shot("kabala-1-folders")
+        folder.tap()
+        let sheet = app.buttons["sheet-0"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10), "the Kabalák folder shows no sheets")
+        pause(0.8)
+        shot("kabala-2-sheets")
+        sheet.tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
+        XCTAssertFalse(waitForNumbers(canvas).isEmpty, "no numbers on the mascot sheet")
+        shot("kabala-3-numbers")
+    }
+
     /// Colour by number on the built-in sheet 7 (sheep) (many small parts): every part gets a number, and all of them can be coloured.
     func testNumbersAllParts() {
         let pick = app.buttons["mode-numbers"]
