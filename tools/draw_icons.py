@@ -62,6 +62,7 @@ fn={
 t=''
 for i in range(8):t+=g(r(-9,-44,18,20,5,'cream',5),f'translate(50 50) rotate({i*45})')
 fn['parent']=t+c(50,50,31,'cream',5)+c(50,50,12,'pur',5)+hi('M30 42Q35 30 46 27',4)
+fn['dice']=g(r(-36,-36,72,72,18,'cream',5)+''.join(f'<circle cx="{x}" cy="{y}" r="7" fill="{q}" stroke="{INK}" stroke-width="3"/>' for x,y,q in((-18,-18,'#F58B88'),(18,-18,'#93C3E8'),(0,0,'#F7CB66'),(-18,18,'#8FCB93'),(18,18,'#C9AEEC')))+hi('M-26 -20Q-26 -27 -18 -28',3.6),'translate(50 50) rotate(-10)')
 def card(x,y,w,h,f,rot=0,extra=''):
     return g(r(-w/2,-h/2,w,h,9,f,3.6)+extra,f'translate({x} {y}) rotate({rot})')
 def digit(t,x,y,s,fill):

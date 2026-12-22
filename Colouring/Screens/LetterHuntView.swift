@@ -184,9 +184,10 @@ struct LetterHuntView: View {
         Button { tap(i) } label: {
             ZStack {
                 if isFound {
-                    Circle().fill(Color.yellow.opacity(0.75))
-                        .frame(width: size * 1.5, height: size * 1.5)
-                        .blur(radius: 6)
+                    Circle()
+                        .fill(RadialGradient(colors: [Color(rgb: 0xFFE48A), Color(rgb: 0xFFE48A).opacity(0)], center: .center,
+                                             startRadius: size * 0.35, endRadius: size * 0.8))
+                        .frame(width: size * 1.6, height: size * 1.6)
                     Image(systemName: "sparkles")
                         .font(.system(size: size * 0.4, weight: .bold))
                         .foregroundStyle(.yellow)

@@ -112,7 +112,7 @@ struct IconGlyph: View {
         "checkmark.circle": "fn_done", "speaker.wave.2.fill": "fn_sound", "speaker.slash.fill": "fn_sound_off",
         "arrow.down.right.and.arrow.up.left": "fn_zoom", "music.note": "fn_music", "heart.fill": "fn_heart",
         "star.fill": "fn_star", "paintpalette.fill": "fn_palette", "paintbrush.pointed.fill": "tool_brush",
-        "square.grid.2x2.fill": "tool_pattern", "sparkles": "tool_glitter",
+        "square.grid.2x2.fill": "tool_pattern", "sparkles": "tool_glitter", "dice.fill": "fn_dice",
     ]
 
     var body: some View {

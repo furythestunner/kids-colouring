@@ -431,7 +431,7 @@ struct ColouringBoard: View {
             if controller.numbersActive {
                 ScrollView(.vertical, showsIndicators: false) {
                     numberColumn(horizontal: false)
-                        .padding(.horizontal, 4)
+                        .frame(maxWidth: .infinity) // full column width, so the ring of the picked number is not cut
                         .padding(.vertical, 12)
                 }
                 .padding(.top, 4)
