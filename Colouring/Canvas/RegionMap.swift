@@ -322,13 +322,18 @@ final class RegionMap {
         for entry in colours {
             guard let share = entry.iris, share > 0, share < 0.1, let hex = UInt32(entry.hex, radix: 16),
                   let (cx, cy) = Self.mapPixel(for: entry, width: w, height: h) else { continue }
-            let r = share * Double(w), box = Int(r.rounded(.up))
+            let r: Double = share * Double(w)
+            let box = Int(r.rounded(.up))
+            let small: Int = n / Self.tinyShare
             for y in max(0, cy - box)...min(h - 1, cy + box) {
-                for x in max(0, cx - box)...min(w - 1, cx + box)
-                where Double((x - cx) * (x - cx) + (y - cy) * (y - cy)) <= r * r {
+                let dy = Double(y - cy)
+                for x in max(0, cx - box)...min(w - 1, cx + box) {
+                    let dx = Double(x - cx)
+                    guard dx * dx + dy * dy <= r * r else { continue }
                     // Only inside the eye: the face around it is a big area.
-                    let l = Int(labels[y * w + x])
-                    if l < openCount.count, openCount[l] < n / Self.tinyShare { paint(y * w + x, hex) }
+                    let i: Int = y * w + x
+                    let l = Int(labels[i])
+                    if l < openCount.count, openCount[l] < small { paint(i, hex) }
                 }
             }
         }
