@@ -69,6 +69,7 @@ struct HomeView: View {
     @EnvironmentObject private var store: ArtworkStore
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var sync: ThemeSync
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab = HomeTab.drawing
     @State private var showParent = false
     @State private var pickPaper = false
@@ -104,6 +105,10 @@ struct HomeView: View {
                 .environmentObject(sync)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear { store.emptyBin(library: library) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, router.path.isEmpty { store.emptyBin(library: library) }
+        }
     }
 
     // MARK: Tabs
@@ -181,7 +186,13 @@ struct HomeView: View {
         switch tab {
         case .drawing: cardPage(MenuCard.drawing, saved: $drawingOrder, columns: columns, unfinished: unfinished)
         case .games: cardPage(MenuCard.games, saved: $gameOrder, columns: columns, unfinished: nil)
-        case .gallery: GalleryView(picks: $picks)
+        case .gallery:
+            GalleryView(picks: $picks) { id in
+                // Out of the bin: she goes on with it, and it is on the "Folytasd" card afterwards.
+                store.takeFromBin(id)
+                show(.drawing)
+                router.go(.colouring(.existing(id)))
+            }
         }
     }
 
@@ -237,10 +248,7 @@ struct HomeView: View {
 #if DEBUG
         if UserDefaults.standard.bool(forKey: "test.noContinue") { return nil }
 #endif
-        return store.artworks.first { art in
-            art.unfinished && (BlankPaper.paper(themeID: art.themeID, sheetID: art.sheetID) != nil
-                                      || library.theme(id: art.themeID)?.sheet(id: art.sheetID) != nil)
-        }
+        return store.continued(in: library)
     }
 
     /// Two places wide, always first: a small picture of the drawing and an arrow. It does not move.

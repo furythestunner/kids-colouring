@@ -5,22 +5,35 @@ struct GalleryPicks {
     var selecting = false
     var selected: Set<UUID> = []
     var askDelete = false
+    /// The bin is open instead of the finished drawings.
+    var bin = false
+
+    /// Selecting is over; the same page stays.
+    mutating func endSelecting() { self = GalleryPicks(bin: bin) }
 }
 
-/// The third tab of the home screen: her pictures, newest first. Tap one to keep colouring it.
-/// "Kijelölés" lets the parent pick several pictures and delete them together.
+/// The third tab of the home screen: her finished pictures (green "done"), newest first. Tap one to keep colouring it.
+/// "Kijelölés" lets the parent pick several pictures and delete them together. The small bin button opens the drawings
+/// she left unfinished; a tap takes one out again, and each goes by itself after 7 days in the bin.
 struct GalleryView: View {
     @EnvironmentObject private var store: ArtworkStore
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var library: ThemeLibrary
     @Binding var picks: GalleryPicks
+    let takeFromBin: (UUID) -> Void
 
     private let columns = [GridItem(.adaptive(minimum: 210), spacing: 24)]
 
     var body: some View {
+        let binned = store.binned(in: library)
+        content(picks.bin ? binned : store.doneArtworks, binEmpty: binned.isEmpty)
+    }
+
+    private func content(_ pictures: [ArtworkMeta], binEmpty: Bool) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 16) {
                 Spacer()
-                if !store.artworks.isEmpty {
+                if !pictures.isEmpty {
                     if picks.selecting {
                         PillButton(symbol: "trash.fill", text: "Törlés (\(picks.selected.count))", color: Cartoon.delete) {
                             picks.askDelete = true
@@ -28,7 +41,7 @@ struct GalleryView: View {
                         .disabled(picks.selected.isEmpty)
                         .accessibilityIdentifier("delete-selected")
                         PillButton(symbol: "xmark", text: "Mégse", color: .white) {
-                            picks = GalleryPicks()
+                            picks.endSelecting()
                         }
                         .accessibilityIdentifier("select-cancel")
                     } else {
@@ -38,15 +51,24 @@ struct GalleryView: View {
                         .accessibilityIdentifier("select")
                     }
                 }
+                if picks.bin {
+                    barButton("fn_back", fill: Cartoon.back, label: "Vissza a kész rajzokhoz", id: "bin-close") {
+                        picks = GalleryPicks()
+                    }
+                } else if !binEmpty, !picks.selecting {
+                    barButton("fn_trash", fill: .white, label: "Félbehagyott rajzok", id: "bin-open") {
+                        picks = GalleryPicks(bin: true)
+                    }
+                }
             }
             .padding(.horizontal, 28)
             .padding(.top, 18)
             .padding(.bottom, 14) // the list starts below the buttons, not under them
             .zIndex(1) // tiles scroll under the buttons, no hard clip edge
 
-            if store.artworks.isEmpty {
+            if pictures.isEmpty {
                 Spacer()
-                Image("menu_gallery")
+                Image(picks.bin ? "fn_trash" : "menu_gallery")
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: 320)
@@ -55,8 +77,8 @@ struct GalleryView: View {
             } else {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 24) {
-                        ForEach(Array(store.artworks.enumerated()), id: \.element.id) { index, art in
-                            Button { Sound.tap.play(); tapped(art.id) } label: {
+                        ForEach(Array(pictures.enumerated()), id: \.element.id) { index, art in
+                            Button { Sound.tap.play(); tapped(art) } label: {
                                 ThumbView(url: store.thumbURL(art.id), version: art.updated)
                                     .aspectRatio(4 / 3, contentMode: .fit)
                                     .tilePicture()
@@ -69,7 +91,10 @@ struct GalleryView: View {
                                     .padding(-5)
                                     .opacity(picks.selecting && picks.selected.contains(art.id) ? 1 : 0)
                             )
-                            .accessibilityIdentifier("art-\(index)")
+                            .overlay(alignment: .bottomTrailing) {
+                                if picks.bin, ArtworkStore.hasSheet(art, in: library) { daysLeft(ArtworkStore.binDaysLeft(art.id)) }
+                            }
+                            .accessibilityIdentifier(picks.bin ? "bin-\(index)" : "art-\(index)")
                         }
                     }
                     .padding(28)
@@ -80,9 +105,36 @@ struct GalleryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func tapped(_ id: UUID) {
+    private func barButton(_ glyph: String, fill: Color, label: String, id: String, action: @escaping () -> Void) -> some View {
+        Button { Sound.tap.play(); action() } label: {
+            Image(glyph).resizable().frame(width: 40, height: 40).frame(width: 56, height: 56)
+        }
+        .buttonStyle(CartoonButtonStyle(fill: fill, radius: 20, edge: 6))
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
+    }
+
+    /// For the parent: how long the picture stays in the bin.
+    private func daysLeft(_ days: Int) -> some View {
+        Text("\(max(1, days)) nap")
+            .font(.fredoka(17, .bold))
+            .foregroundStyle(Cartoon.ink)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(Color.white))
+            .overlay(Capsule().strokeBorder(Cartoon.ink, lineWidth: 3))
+            .padding(10)
+            .allowsHitTesting(false)
+    }
+
+    private func tapped(_ art: ArtworkMeta) {
+        let id = art.id
         guard picks.selecting else {
-            router.go(.colouring(.existing(id)))
+            if !picks.bin {
+                router.go(.colouring(.existing(id)))
+            } else if ArtworkStore.hasSheet(art, in: library) {
+                takeFromBin(id)
+            }
             return
         }
         if picks.selected.contains(id) { picks.selected.remove(id) } else { picks.selected.insert(id) }
@@ -104,7 +156,7 @@ struct GalleryDeleteCheck: View {
                 deleteButton(glyph: "fn_trash", fill: Cartoon.delete, id: "delete-yes", label: "Törlés") {
                     Sound.clear.play()
                     store.delete(picks.selected)
-                    picks = GalleryPicks()
+                    picks.endSelecting()
                 }
             }
             .padding(36)

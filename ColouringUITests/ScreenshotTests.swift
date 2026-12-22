@@ -244,6 +244,10 @@ final class ScreenshotTests: XCTestCase {
 
     /// The three tabs, the "Folytasd" card (comes with a started drawing, goes after the green done), and hiding a card.
     func testMenuTabs() {
+        // The bin deletes at once here, so a drawing that another test left half done cannot take the "Folytasd" place.
+        app.terminate()
+        app.launchArguments = ["-test.noWelcome", "YES", "-test.binExpired", "YES"]
+        app.launch()
         XCTAssertTrue(app.buttons["tab-games"].waitForExistence(timeout: 10), "no tabs on the home screen")
         app.buttons["tab-games"].tap()
         XCTAssertTrue(app.buttons["balloon-game"].waitForExistence(timeout: 5), "no games on the games tab")
@@ -257,10 +261,10 @@ final class ScreenshotTests: XCTestCase {
         let go = app.buttons["continue"]
         XCTAssertTrue(go.waitForExistence(timeout: 10), "no Folytasd card after a started drawing")
         shot("02b-tab-drawing-continue")
+        func pictures() -> Int { app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'art-'")).count }
         openGallery()
-        XCTAssertTrue(app.buttons["art-0"].waitForExistence(timeout: 5), "the drawing is not in the gallery tab")
-        shot("02c-tab-gallery")
-        let before = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'art-'")).count
+        pause(1)
+        let before = pictures() // the started drawing is not among the finished ones yet
 
         app.buttons["tab-drawing"].tap()
         go.tap()
@@ -272,11 +276,12 @@ final class ScreenshotTests: XCTestCase {
         goHome()
         pause(1)
         openGallery()
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'art-'")).count, before, "the drawing was saved twice")
+        XCTAssertTrue(app.buttons["art-0"].waitForExistence(timeout: 5), "the finished drawing is not in Kész rajzok")
+        XCTAssertEqual(pictures(), before + 1, "Kész rajzok must get the drawing with the green done, and only then")
+        shot("02c-tab-gallery")
         app.buttons["tab-drawing"].tap()
         shot("02d-after-done")
-        // An older started drawing (from another test) may take the place, so only a clean simulator can check this.
-        if before == 1 { XCTAssertFalse(go.exists, "Folytasd is still there after the green done") }
+        XCTAssertFalse(go.exists, "Folytasd is still there after the green done")
 
         // The parents' menu hides a card, and "Mind látszik" brings it back.
         openCardSettings()
@@ -296,6 +301,44 @@ final class ScreenshotTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.buttons["Kész"].tap()
         XCTAssertTrue(app.buttons["scratch"].waitForExistence(timeout: 5), "the hidden card did not come back")
+    }
+
+    /// Two started drawings: the newer is on "Folytasd", the older in the bin. A tap takes it out; after 7 days it is deleted.
+    func testBin() {
+        for _ in 0..<2 {
+            let canvas = openSheet(mode: "mode-free")
+            draw(canvas, tool: "tool-crayon", from: (0.35, 0.45), to: (0.65, 0.55))
+            sleep(3) // autosave
+            app.buttons["home"].firstMatch.tap()
+        }
+        func binned() -> Int { app.buttons.matching(NSPredicate(format: "identifier MATCHES 'bin-[0-9]+'")).count }
+        openGallery()
+        shot("02g-gallery-bin-button")
+        let bin = app.buttons["bin-open"]
+        XCTAssertTrue(bin.waitForExistence(timeout: 5), "no bin button")
+        bin.tap()
+        pause(1)
+        shot("02h-bin")
+        let before = binned()
+        XCTAssertGreaterThanOrEqual(before, 1, "the older drawing is not in the bin")
+        app.buttons["bin-0"].tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "the binned drawing did not open")
+        app.buttons["home"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["continue"].waitForExistence(timeout: 10), "no Folytasd card")
+        openGallery()
+        bin.tap()
+        pause(1)
+        XCTAssertEqual(binned(), before, "the two drawings must change places")
+
+        app.terminate()
+        app.launchArguments = ["-test.noWelcome", "YES", "-test.binExpired", "YES"]
+        app.launch()
+        XCTAssertTrue(app.buttons["continue"].waitForExistence(timeout: 10), "the bin deleted the Folytasd drawing")
+        pause(2)
+        openGallery()
+        pause(1)
+        XCTAssertFalse(bin.exists, "the old drawings are still in the bin")
     }
 
     /// Home, the parents' sum, then the list of menu cards.
@@ -361,8 +404,11 @@ final class ScreenshotTests: XCTestCase {
         pause(0.5)
         shot("26-dots-colour")
 
-        // Gallery: select two pictures and delete them.
-        sleep(2)
+        // Gallery: only finished pictures are there. Select two and delete them.
+        app.buttons["done"].tap()
+        let letter = app.buttons["word-letter-0"]
+        if letter.waitForExistence(timeout: 5) { sleep(3); letter.tap() }
+        sleep(9) // the party
         openGallery()
         let select = app.buttons["select"]
         XCTAssertTrue(select.waitForExistence(timeout: 5), "no select button")

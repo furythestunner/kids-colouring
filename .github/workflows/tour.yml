@@ -69,7 +69,7 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
-          FULL='{"run":true,"matrix":[{"shard":"a","tests":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle"},{"shard":"b","tests":"testPixel,testPaperAndScratch,testMirrorMenu"},{"shard":"c","tests":"","skip":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu"}]}'
+          FULL='{"run":true,"matrix":[{"shard":"a","tests":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle"},{"shard":"b","tests":"testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},{"shard":"c","tests":"","skip":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"}]}'
           P="$FULL"
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ -n "$TESTS" ]; then
             P=$(jq -cn --arg t "$TESTS" '{run:true,matrix:[{shard:"picked",tests:$t}]}')
@@ -149,7 +149,7 @@ jobs:
           echo "Args: ${ONLY[*]:-all tests}"
           xcodebuild test -project Colouring.xcodeproj -scheme Colouring \
             -destination "id=$UDID" "${ONLY[@]}" \
-            -test-timeouts-enabled YES -maximum-test-execution-time-allowance 150 \
+            -test-timeouts-enabled YES -maximum-test-execution-time-allowance 200 \
             CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || { grep -E "error|failed|Fail" test.log | head -n 60; tail -n 60 test.log; exit 1; }
           grep -E "Test Case|passed|failed" test.log | tail -n 20
 

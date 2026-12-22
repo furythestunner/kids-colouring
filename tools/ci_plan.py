@@ -11,8 +11,8 @@ import sys
 
 FULL = [
     {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle"},
-    {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu"},
-    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu"},
+    {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},
+    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},
 ]
 
 # file pattern -> tests. Order does not matter.
@@ -34,7 +34,7 @@ RULES = [
     (r"^Colouring/Screens/MirrorMenu\.swift$", ["testMirrorMenu"]),
     (r"^Colouring/Screens/ObjectPicture\.swift$", ["testCountGame", "testPairsGame", "testLearning"]),
     (r"^Colouring/Screens/(MenuOrder|HomeView)\.swift$", ["testMenuOrder", "testMenuTabs"]),
-    (r"^Colouring/Screens/(MenuCards|GalleryView)\.swift$", ["testMenuTabs"]),
+    (r"^Colouring/Screens/(MenuCards|GalleryView)\.swift$", ["testMenuTabs", "testBin"]),
     (r"^Colouring/Screens/ParentArea\.swift$", ["testParentGateAndScratchNext", "testJigsaw"]),
     (r"^Colouring/Screens/SoundPanel\.swift$|^Colouring/App/(Sound|Speech)\.swift$", ["testSoundAndPortrait"]),
     (r"^Colouring/Model/Favourites\.swift$", ["testFavourites"]),

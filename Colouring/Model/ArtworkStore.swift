@@ -22,8 +22,12 @@ struct ArtworkMeta: Codable, Identifiable, Hashable {
     /// true after the green "done", false while she still works on it. Missing on pictures from before 2026-12-22.
     var finished: Bool? = nil
 
+    /// The sticker of the green "done". It stays when she paints on a finished picture, so that one keeps its place in
+    /// Kész rajzok while it is also on the "Folytasd" card.
+    static func doneSticker(_ id: UUID) -> String { "art:\(id.uuidString)" }
+
     /// She still works on it. Older pictures have no mark, but the green "done" left a sticker for them.
-    var unfinished: Bool { !(finished ?? StickerBook.items.contains("art:\(id.uuidString)")) }
+    var unfinished: Bool { !(finished ?? StickerBook.items.contains(Self.doneSticker(id))) }
 }
 
 /// Saves each picture in Documents/Artworks/<id>/: meta.json, paint.png, thumb.jpg.
@@ -56,6 +60,79 @@ final class ArtworkStore: ObservableObject {
             return meta
         }
         artworks = metas.sorted { $0.updated > $1.updated }
+    }
+
+    /// Version 476 (2026-12-22 19:00 UTC) brought the mark. Every picture made before it stays in Kész rajzok, also when
+    /// she paints on it again (Balázs, 2026-12-22).
+    private static let markStart = Date(timeIntervalSince1970: 1_797_966_000)
+
+    /// Kész rajzok: the pictures that got the green "done", and every picture from before the mark, newest first.
+    var doneArtworks: [ArtworkMeta] {
+        let stickers = Set(StickerBook.items)
+        return artworks.filter { $0.finished != false || $0.created < Self.markStart || stickers.contains(ArtworkMeta.doneSticker($0.id)) }
+    }
+
+    /// The "Folytasd" card: the newest picture she still works on (and whose sheet is still on the iPad).
+    func continued(in library: ThemeLibrary) -> ArtworkMeta? {
+        artworks.first { $0.unfinished && Self.hasSheet($0, in: library) }
+    }
+
+    /// Without its sheet (the theme is off the iPad) a picture cannot be opened.
+    static func hasSheet(_ art: ArtworkMeta, in library: ThemeLibrary) -> Bool {
+        BlankPaper.paper(themeID: art.themeID, sheetID: art.sheetID) != nil
+            || library.theme(id: art.themeID)?.sheet(id: art.sheetID) != nil
+    }
+
+    /// The bin: every other unfinished picture. One that was finished once is never here.
+    func binned(in library: ThemeLibrary) -> [ArtworkMeta] {
+        let kept = Set(doneArtworks.map(\.id)), current = continued(in: library)?.id
+        return artworks.filter { !kept.contains($0.id) && $0.id != current }
+    }
+
+    // MARK: The bin empties itself
+
+    static let binDays = 7
+    private static let binKey = "bin.entered"
+
+    /// When each picture came into the bin. Counted from there, not from the last stroke: a picture that sat on the
+    /// "Folytasd" card for two weeks must not vanish the moment she starts a new one.
+    private static var binEntered: [String: Date] {
+        get { UserDefaults.standard.dictionary(forKey: binKey) as? [String: Date] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: binKey) }
+    }
+
+    /// Days until the bin deletes this picture.
+    static func binDaysLeft(_ id: UUID, now: Date = Date()) -> Int {
+#if DEBUG
+        if UserDefaults.standard.bool(forKey: "test.binExpired") { return 0 }
+#endif
+        guard let entered = binEntered[id.uuidString] else { return binDays }
+        let left = Double(binDays) - now.timeIntervalSince(entered) / 86_400
+        return min(binDays, max(0, Int(left.rounded(.up))))
+    }
+
+    /// Notes what came into the bin, and deletes what was in it for 7 days (Balázs, 2026-12-22).
+    /// Called on the home screen only, so an open picture is never touched. A picture without its sheet has no clock:
+    /// nobody can take it out, so it waits until the theme is back or the parent deletes it.
+    func emptyBin(library: ThemeLibrary) {
+        let binned = binned(in: library).filter { Self.hasSheet($0, in: library) }, old = Self.binEntered
+        var entered: [String: Date] = [:]
+        for art in binned { entered[art.id.uuidString] = old[art.id.uuidString] ?? Date() }
+        if entered != old { Self.binEntered = entered }
+        let expired = binned.filter { Self.binDaysLeft($0.id) == 0 }
+        if !expired.isEmpty { delete(Set(expired.map(\.id))) }
+    }
+
+    /// Takes a picture out of the bin: it becomes the newest one, so it is on the "Folytasd" card.
+    func takeFromBin(_ id: UUID) {
+        guard let i = artworks.firstIndex(where: { $0.id == id }) else { return }
+        artworks[i].updated = Date()
+        let meta = artworks[i]
+        artworks.sort { $0.updated > $1.updated }
+        queue.async { [weak self] in
+            guard let self, let data = try? JSONEncoder().encode(meta) else { return }
+            try? data.write(to: self.metaURL(id), options: .atomic)
+        }
     }
 
     func meta(_ id: UUID) -> ArtworkMeta? { artworks.first { $0.id == id } }

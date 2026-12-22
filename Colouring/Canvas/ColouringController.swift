@@ -291,7 +291,7 @@ final class ColouringController: ObservableObject {
             hasChanges = true
         }
         saveNow()
-        StickerBook.add("art:\(meta.id.uuidString)")
+        StickerBook.add(ArtworkMeta.doneSticker(meta.id))
         if !wordShown, let word = Words.forSheet(meta.sheetID) {
             wordShown = true
             wordCard = word
