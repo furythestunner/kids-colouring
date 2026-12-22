@@ -127,6 +127,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Memory cards "Memória" (home card, 2026-12-22, `Screens/MemoryView.swift`): turn two cards, find the same picture (random sheets in their real colours,
   from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 2, 3, 4 or 6 pairs (small grid
   buttons, remembered). All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.
+- Maze "Labirintus" (home card, 2026-12-22, `Screens/MazeView.swift`, `Model/Maze.swift`): lead the cat to the winter princess with a finger. The cat follows,
+  never through a wall; a trail shows the way and is taken up when going back. A new random maze every time (one way only), four sizes from 4x3 to 9x6 (small
+  grid buttons, remembered). There: party, then a new maze. Idle for 10 s: stars on the next three cells. No score, no timer.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop

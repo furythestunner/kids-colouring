@@ -55,6 +55,13 @@ struct HomeView: View {
                             .foregroundStyle(Cartoon.sound)
                             .padding(.bottom, 18)
                     }
+                    folder(title: "Labirintus", tint: Color(rgb: 0xD3F2C4), id: "maze-game",
+                           action: { router.go(.maze) }) {
+                        Image(systemName: "point.topleft.down.to.point.bottomright.curvepath.fill")
+                            .font(.system(size: 84, weight: .bold))
+                            .foregroundStyle(Cartoon.back)
+                            .padding(.bottom, 18)
+                    }
                 }
                 // The child's finished drawings sit alone at the bottom, behind one more line.
                 sectionLine("Kész rajzok")
