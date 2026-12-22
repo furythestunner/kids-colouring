@@ -86,11 +86,11 @@ enum ColouredSheet {
         }
     }
 
-    /// Sheets for a game, in random order: half of them characters (when there are any), half simple pictures.
+    /// Sheets for a game, in random order: half of them characters or mascots, half simple pictures.
     /// Only sheets with a colour map, unless no sheet has one.
     static func randomSheets(_ count: Int, library: ThemeLibrary) -> [(theme: Theme, sheet: SheetInfo)] {
         func sheets(_ group: ThemeGroup) -> [(theme: Theme, sheet: SheetInfo)] {
-            library.themes.filter { $0.group == group }.flatMap { theme in
+            library.themes.filter { $0.group == group || (group == .characters && $0.group == .mascots) }.flatMap { theme in
                 theme.sheets.filter { $0.colours?.isEmpty == false }.map { (theme: theme, sheet: $0) }
             }.shuffled()
         }
