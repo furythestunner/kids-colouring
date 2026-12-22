@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Start screen: first the game (one big card per game with its example picture, then the extra drawing folder and
 /// the tasks folder); a game opens the picture folders for that game. Each card has a small title under it
@@ -11,6 +12,9 @@ struct HomeView: View {
     @EnvironmentObject private var sync: ThemeSync
     @State private var showParent = false
     @State private var pickPaper = false
+    @AppStorage(MenuOrder.drawingKey) private var drawingOrder = ""
+    @AppStorage(MenuOrder.tasksKey) private var taskOrder = ""
+    @State private var drag = CardDrag()
 
     private let columns = [GridItem(.adaptive(minimum: 250), spacing: 44)]
 
@@ -19,41 +23,9 @@ struct HomeView: View {
             VStack(spacing: 44) {
                 // Drawing and colouring first, a black line, then the learning games.
                 sectionLine("Rajzolás")
-                LazyVGrid(columns: columns, spacing: 50) {
-                    modeCard(.free)
-                    paperFolder
-                    drawingFolders
-                    ForEach(Self.modes.filter { Self.drawingModes.contains($0) && $0 != .free }, id: \.self) { mode in
-                        modeCard(mode)
-                    }
-                    folder(title: "Pixel", tint: Color(rgb: 0xCDEFC9), id: "pixel",
-                           action: { router.go(.pixelList) }) {
-                        menuIcon("menu_pixel")
-                    }
-                }
+                cardGrid(drawingCards, saved: $drawingOrder)
                 sectionLine("Feladatok")
-                LazyVGrid(columns: columns, spacing: 50) {
-                    ForEach(Self.modes.filter { !Self.drawingModes.contains($0) }, id: \.self) { mode in
-                        modeCard(mode)
-                    }
-                    taskCards
-                    folder(title: "Betűvadászat", tint: Color(rgb: 0xBFE6F8), id: "letter-hunt",
-                           action: { router.go(.letterHunt) }) {
-                        menuIcon("menu_hunt")
-                    }
-                    folder(title: "Kirakó", tint: Color(rgb: 0xFFDCA0), id: "puzzle-game",
-                           action: { router.go(.puzzleList) }) {
-                        menuIcon("menu_puzzle")
-                    }
-                    folder(title: "Memória", tint: Color(rgb: 0xCFE3FF), id: "memory-game",
-                           action: { router.go(.memory) }) {
-                        menuIcon("menu_memory")
-                    }
-                    folder(title: "Labirintus", tint: Color(rgb: 0xD3F2C4), id: "maze-game",
-                           action: { router.go(.maze) }) {
-                        menuIcon("menu_maze")
-                    }
-                }
+                cardGrid(taskCards, saved: $taskOrder)
                 // The child's finished drawings sit alone at the bottom, behind one more line.
                 sectionLine("Kész rajzok")
                 LazyVGrid(columns: columns, spacing: 50) {
@@ -63,6 +35,7 @@ struct HomeView: View {
             .padding(.horizontal, 60)
             .padding(.top, 28)
             .padding(.bottom, 96)
+            .onDrop(of: [UTType.data], delegate: GapDrop(drag: $drag))
         }
         .background(AppBackground())
         .overlay(alignment: .bottomTrailing) {
@@ -96,23 +69,73 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    /// The task cards, lifted onto the main menu (they used to sit in the Feladatok folder).
-    @ViewBuilder private var taskCards: some View {
-        folder(title: "Számok", tint: Color(red: 1.0, green: 0.88, blue: 0.70), id: "learn-numbers",
-               action: { router.go(.learn(.numbers)) }) {
-            menuIcon("menu_digits")
+    /// One movable card of the menu.
+    private struct MenuCard: Identifiable {
+        let id: String
+        let title: String
+        let tint: Color
+        let icon: String
+        let action: () -> Void
+    }
+
+    /// The cards of one group in the saved order. Hold a card and drag it to move it (inside its own group).
+    private func cardGrid(_ cards: [MenuCard], saved: Binding<String>) -> some View {
+        let all = cards.map(\.id)
+        let ordered = MenuOrder.ids(saved: saved.wrappedValue, all: all).compactMap { id in cards.first { $0.id == id } }
+        return LazyVGrid(columns: columns, spacing: 50) {
+            ForEach(ordered) { card in
+                folder(title: card.title, tint: card.tint, id: card.id, action: card.action) {
+                    menuIcon(card.icon)
+                }
+                .modifier(MovableCard(id: card.id, drag: $drag) { moved, target in
+                    let old = MenuOrder.ids(saved: saved.wrappedValue, all: all)
+                    let new = MenuOrder.moving(moved, to: target, in: old)
+                    guard new != old else { return }
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { saved.wrappedValue = new.joined(separator: ",") }
+                })
+            }
         }
-        folder(title: "Betűk", tint: Color(red: 0.80, green: 0.90, blue: 1.0), id: "learn-letters",
-               action: { router.go(.learn(.letters)) }) {
-            menuIcon("menu_letters")
-        }
-        folder(title: "Mennyi van?", tint: Color(red: 1.0, green: 0.93, blue: 0.62), id: "count-game",
-               action: { router.go(.countGame) }) {
-            menuIcon("menu_count")
-        }
-        folder(title: "Párosító", tint: Color(red: 0.86, green: 0.80, blue: 0.98), id: "pairs-game",
-               action: { router.go(.pairs) }) {
-            menuIcon("menu_pairs")
+    }
+
+    /// The drawing group in its original order.
+    private var drawingCards: [MenuCard] {
+        var cards = [
+            modeCard(.free),
+            MenuCard(id: "paper", title: "Rajzlap", tint: .white, icon: "menu_paper") { pickPaper = true },
+            MenuCard(id: "mirror-menu", title: "Tükörrajz", tint: Color(red: 0.93, green: 0.88, blue: 1.0),
+                     icon: "menu_mirror") { router.go(.mirrorMenu) },
+            MenuCard(id: "scratch", title: "Kaparós kép", tint: Color(rgb: 0xD9D6F5), icon: "menu_scratch") { router.go(.scratch) },
+        ]
+        cards += Self.modes.filter { Self.drawingModes.contains($0) && $0 != .free }.map(modeCard)
+        cards.append(MenuCard(id: "pixel", title: "Pixel", tint: Color(rgb: 0xCDEFC9), icon: "menu_pixel") { router.go(.pixelList) })
+        return cards
+    }
+
+    /// The tasks group in its original order. A new game goes to the end.
+    private var taskCards: [MenuCard] {
+        var cards = Self.modes.filter { !Self.drawingModes.contains($0) }.map(modeCard)
+        cards += [
+            MenuCard(id: "learn-numbers", title: "Számok", tint: Color(red: 1.0, green: 0.88, blue: 0.70),
+                     icon: "menu_digits") { router.go(.learn(.numbers)) },
+            MenuCard(id: "learn-letters", title: "Betűk", tint: Color(red: 0.80, green: 0.90, blue: 1.0),
+                     icon: "menu_letters") { router.go(.learn(.letters)) },
+            MenuCard(id: "count-game", title: "Mennyi van?", tint: Color(red: 1.0, green: 0.93, blue: 0.62),
+                     icon: "menu_count") { router.go(.countGame) },
+            MenuCard(id: "pairs-game", title: "Párosító", tint: Color(red: 0.86, green: 0.80, blue: 0.98),
+                     icon: "menu_pairs") { router.go(.pairs) },
+        ]
+        cards += [
+            MenuCard(id: "letter-hunt", title: "Betűvadászat", tint: Color(rgb: 0xBFE6F8), icon: "menu_hunt") { router.go(.letterHunt) },
+            MenuCard(id: "puzzle-game", title: "Kirakó", tint: Color(rgb: 0xFFDCA0), icon: "menu_puzzle") { router.go(.puzzleList) },
+            MenuCard(id: "memory-game", title: "Memória", tint: Color(rgb: 0xCFE3FF), icon: "menu_memory") { router.go(.memory) },
+            MenuCard(id: "maze-game", title: "Labirintus", tint: Color(rgb: 0xD3F2C4), icon: "menu_maze") { router.go(.maze) },
+        ]
+        return cards
+    }
+
+    private func modeCard(_ mode: GameMode) -> MenuCard {
+        MenuCard(id: "mode-\(mode.rawValue)", title: mode.label, tint: Self.tint(mode), icon: Self.icon(mode)) {
+            router.go(.modeHome(mode))
         }
     }
 
@@ -165,31 +188,6 @@ struct HomeView: View {
         case .free: return Color(rgb: 0xFFF1B0)
         case .parts: return Color(rgb: 0xC4ECE6)
         }
-    }
-
-    private var paperFolder: some View {
-        folder(title: "Rajzlap", tint: Color.white, id: "paper", action: { pickPaper = true }) {
-                        menuIcon("menu_paper")
-                    }
-    }
-
-    private func modeCard(_ mode: GameMode) -> some View {
-        folder(title: mode.label, tint: Self.tint(mode), id: "mode-\(mode.rawValue)",
-               action: { router.go(.modeHome(mode)) }) {
-            menuIcon(Self.icon(mode))
-        }
-    }
-
-    @ViewBuilder
-    private var drawingFolders: some View {
-        folder(title: "Tükörrajz", tint: Color(red: 0.93, green: 0.88, blue: 1.0), id: "mirror-menu",
-                           action: { router.go(.mirrorMenu) }) {
-                        menuIcon("menu_mirror")
-                    }
-                    folder(title: "Kaparós kép", tint: Color(rgb: 0xD9D6F5), id: "scratch",
-                           action: { router.go(.scratch) }) {
-                        menuIcon("menu_scratch")
-                    }
     }
 
     private var galleryFolder: some View {

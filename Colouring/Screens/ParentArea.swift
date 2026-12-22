@@ -89,6 +89,8 @@ struct ParentSettings: View {
     @State private var askRemoveToken = false
     @State private var tracedCount = StickerBook.items.filter { $0.hasPrefix("trace:") }.count
     @AppStorage("hand.left") private var leftHanded = false
+    @AppStorage(MenuOrder.drawingKey) private var drawingOrder = ""
+    @AppStorage(MenuOrder.tasksKey) private var taskOrder = ""
     @StateObject private var update = UpdateCheck()
     @Environment(\.openURL) private var openURL
 
@@ -194,6 +196,15 @@ struct ParentSettings: View {
                 Section("Elrendezés") {
                     Toggle("Balkezes (eszközök jobb oldalon)", isOn: $leftHanded)
                         .accessibilityIdentifier("left-handed")
+                    Button("Menü eredeti sorrendje") {
+                        drawingOrder = ""
+                        taskOrder = ""
+                    }
+                    .disabled(drawingOrder.isEmpty && taskOrder.isEmpty)
+                    .accessibilityIdentifier("reset-menu-order")
+                    Text("A főmenüben a kártyák áthelyezhetők: tartsd nyomva az egyiket, és húzd az új helyére.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 Section("Témák a készüléken") {
                     ForEach(library.themes) { theme in

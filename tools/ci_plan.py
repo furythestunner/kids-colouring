@@ -28,6 +28,7 @@ RULES = [
     (r"^Colouring/Model/Learning\.swift$", ["testLearning", "testNumbersAndWord", "testNumbersAllParts", "testNumbersVeilSwitch"]),
     (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),
     (r"^Colouring/Screens/MirrorMenu\.swift$", ["testMirrorMenu"]),
+    (r"^Colouring/Screens/MenuOrder\.swift$", ["testMenuOrder"]),
     (r"^Colouring/Screens/ParentArea\.swift$", ["testParentGateAndScratchNext"]),
     (r"^Colouring/Screens/SoundPanel\.swift$|^Colouring/App/(Sound|Speech)\.swift$", ["testSoundAndPortrait"]),
     (r"^Colouring/Model/Favourites\.swift$", ["testFavourites"]),

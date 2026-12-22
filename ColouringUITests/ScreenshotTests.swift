@@ -207,6 +207,37 @@ final class ScreenshotTests: XCTestCase {
         shot("w6-home")
     }
 
+    /// Hold a card and drag it: the cards change places, a held card alone does not move, and the order survives a restart.
+    func testMenuOrder() {
+        let free = app.buttons["mode-free"], paper = app.buttons["paper"], mirror = app.buttons["mirror-menu"]
+        XCTAssertTrue(free.waitForExistence(timeout: 10), "no game cards on the home screen")
+        let first = free.frame, second = paper.frame
+        XCTAssertLessThan(first.minX, second.minX)
+
+        free.press(forDuration: 1.2)
+        pause(1.0)
+        XCTAssertTrue(free.exists, "holding a card opened the game")
+        XCTAssertEqual(free.frame.minX, first.minX, accuracy: 4, "holding alone moved the card")
+
+        free.press(forDuration: 1.2, thenDragTo: mirror)
+        pause(1.5)
+        shot("01c-menu-moved")
+        XCTAssertGreaterThan(free.frame.minX, second.maxX, "the card did not move to the third place")
+        XCTAssertEqual(paper.frame.minX, first.minX, accuracy: 4, "the other cards did not make room")
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(free.waitForExistence(timeout: 10), "no game cards after the restart")
+        XCTAssertGreaterThan(free.frame.minX, second.maxX, "the order was not remembered")
+
+        // Back to the first place, so the other tests see the original menu. A tap still opens a game.
+        free.press(forDuration: 1.2, thenDragTo: paper)
+        pause(1.5)
+        XCTAssertEqual(free.frame.minX, first.minX, accuracy: 4, "the card did not move back")
+        free.tap()
+        XCTAssertTrue(app.buttons["folder-basic"].waitForExistence(timeout: 10), "a tap no longer opens the game")
+    }
+
     /// A sheet's invisible barrier: the fill stops at it, the drawing shows no line there.
     func testBarrier() {
         app.terminate()
