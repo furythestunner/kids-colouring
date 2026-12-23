@@ -31,6 +31,10 @@ on:
         description: "Tests to run, comma separated (for example testDots,testLearning). Empty runs all."
         type: string
         default: ""
+      device:
+        description: "iPad for the tests above (for example iPad mini (5th generation), 768 x 1024 points like the child's). Empty: the first one."
+        type: string
+        default: ""
 
 # A newer run cancels the older one on the same branch (on main: the newer build holds the older changes). A label other than "screens" must not cancel.
 concurrency:
@@ -64,15 +68,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TESTS: ${{ inputs.tests }}
+          DEVICE: ${{ inputs.device }}
           LABELLED: ${{ github.event.label.name == 'screens' || contains(github.event.pull_request.labels.*.name, 'screens') }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
-          FULL='{"run":true,"matrix":[{"shard":"a","tests":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle"},{"shard":"b","tests":"testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},{"shard":"c","tests":"","skip":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"}]}'
+          FULL='{"run":true,"matrix":[{"shard":"a","tests":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle"},{"shard":"b","tests":"testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},{"shard":"c","tests":"","skip":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testScreensDrawing,testScreensBoard,testScreensModes,testScreensLearning,testScreensGames,testScreensPuzzle"},{"shard":"d","tests":"testScreensDrawing,testScreensBoard,testScreensModes,testScreensLearning,testScreensGames,testScreensPuzzle","device":"iPad mini (5th generation)"}]}'
           P="$FULL"
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ -n "$TESTS" ]; then
-            P=$(jq -cn --arg t "$TESTS" '{run:true,matrix:[{shard:"picked",tests:$t}]}')
+            P=$(jq -cn --arg t "$TESTS" --arg d "$DEVICE" '{run:true,matrix:[{shard:"picked",tests:$t,device:$d}]}')
           elif [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$LABELLED" = "true" ]; then
             P="$FULL"
           elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
@@ -119,8 +124,16 @@ jobs:
         run: xcodegen generate
 
       - name: Pick an iPad simulator
+        env:
+          DEVICE: ${{ matrix.device }}
         run: |
-          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("^iPad"))][0].udid')
+          UDID=""
+          if [ -n "$DEVICE" ]; then
+            RUNTIME=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.name | startswith("iOS"))][-1].identifier')
+            UDID=$(xcrun simctl create "Kid iPad" "$DEVICE" "$RUNTIME" || true)
+            [ -n "$UDID" ] || echo "::warning::No simulator for $DEVICE on $RUNTIME, using the first iPad."
+          fi
+          [ -n "$UDID" ] || UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("^iPad"))][0].udid')
           echo "Simulator: $UDID"
           xcrun simctl list devices available | grep -i ipad | head -n 5
           echo "UDID=$UDID" >> "$GITHUB_ENV"

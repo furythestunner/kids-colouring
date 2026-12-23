@@ -1507,6 +1507,180 @@ final class ScreenshotTests: XCTestCase {
         shot("70h-scratch-no-overlap")
     }
 
+    // MARK: Every screen, lying and standing
+
+    /// The screens of the drawing tab, each lying and standing.
+    func testScreensDrawing() {
+        openGallery()
+        both("s01-gallery")
+        goHome()
+        both("s02-home-drawing")
+        openMenu("paper")
+        both("s03-paper")
+        app.buttons["paper-black"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["canvas"].waitForExistence(timeout: 10), "no paper canvas")
+        both("s04-paper-canvas")
+        goHome()
+        openMenu("mirror-menu")
+        both("s05-mirror-menu")
+        goHome()
+        openMenu("mode-free")
+        both("s06-mode-folders")
+        app.buttons["folder-basic"].tap()
+        both("s07-theme-folders")
+        app.buttons["theme-hazi"].tap()
+        both("s08-sheets")
+        goHome()
+        openMenu("scratch")
+        _ = app.descendants(matching: .any)["scratch-board"].waitForExistence(timeout: 40)
+        both("s09-scratch")
+    }
+
+    /// The drawing screen with its panels, each lying and standing.
+    func testScreensBoard() {
+        _ = openSheet(mode: "mode-free")
+        both("s10-free")
+        app.buttons["colour-button"].tap()
+        pause(0.5)
+        both("s11-colours")
+        app.buttons["swatch-4"].tap()
+        app.buttons["tool-sticker"].tap()
+        pause(0.5)
+        both("s12-stickers")
+        app.buttons["sticker-0"].tap()
+        app.buttons["drawing-voice"].tap()
+        pause(0.5)
+        both("s13-sound")
+        app.buttons["sound-close"].tap()
+        app.buttons["clear"].tap()
+        pause(0.5)
+        both("s14-clear")
+        app.buttons["clear-no"].tap()
+        app.buttons["done"].tap()
+        if app.buttons["word-letter-0"].waitForExistence(timeout: 5) { both("s15-word") }
+    }
+
+    /// The other ways to colour a sheet, each lying and standing.
+    func testScreensModes() {
+        for (i, mode) in ["tapFill", "assisted", "numbers", "trace", "parts"].enumerated() {
+            let canvas = openSheet(mode: "mode-\(mode)")
+            if mode == "numbers" { _ = waitForNumbers(canvas) }
+            both("s2\(i)-\(mode)")
+        }
+    }
+
+    /// Pixel pictures, numbers and letters, each lying and standing.
+    func testScreensLearning() {
+        openMenu("pixel")
+        both("s30-pixel-list")
+        app.buttons["pixel-0"].tap()
+        pause(0.5)
+        both("s31-pixel-small")
+        app.buttons["back"].firstMatch.tap()
+        let big = app.buttons["pixel-22"]
+        scrollTo(big, in: app)
+        big.tap()
+        pause(0.5)
+        both("s32-pixel-big")
+        goHome()
+        openMenu("learn-numbers")
+        both("s33-numbers")
+        app.buttons["learn-8"].tap()
+        pause(0.5)
+        both("s34-trace-8")
+        goHome()
+        openMenu("learn-letters")
+        both("s35-letters")
+        app.buttons["learn-0"].tap()
+        pause(0.5)
+        both("s36-trace-a")
+        goHome()
+        openMenu("count-game")
+        both("s37-count")
+        goHome()
+        openMenu("pairs-game")
+        both("s38-pairs")
+    }
+
+    /// The games, each lying and standing.
+    func testScreensGames() {
+        app.buttons["tab-games"].tap()
+        both("s40-home-games")
+        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story"].enumerated() {
+            openMenu(id)
+            pause(1)
+            both("s4\(i + 1)-\(id)")
+            goHome()
+        }
+    }
+
+    /// Puzzle and memory with the most pieces, then the parents' screens, each lying and standing.
+    func testScreensPuzzle() {
+        openMenu("memory-game")
+        app.buttons["memory-level-3"].tap()
+        _ = app.descendants(matching: .any)["memory-card-11"].waitForExistence(timeout: 40)
+        both("s50-memory-12")
+        app.buttons["memory-level-0"].tap()
+        goHome()
+        openMenu("puzzle-game")
+        both("s51-puzzle-pick")
+        app.buttons["puzzle-surprise"].tap()
+        app.buttons["puzzle-level-3"].tap()
+        _ = app.descendants(matching: .any)["puzzle-piece-11"].waitForExistence(timeout: 40)
+        both("s52-puzzle-12")
+        app.buttons["puzzle-level-0"].tap()
+        goHome()
+        app.buttons["parent"].tap()
+        both("s53-parent-sum")
+        let sum = app.staticTexts["parent-sum"]
+        let numbers = sum.label.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+        guard numbers.count >= 2 else { return XCTFail("unreadable sum: \(sum.label)") }
+        for digit in String(numbers[0] + numbers[1]) { app.buttons["key-\(digit)"].tap() }
+        app.buttons["key-OK"].tap()
+        pause(0.5)
+        both("s54-parent-settings")
+    }
+
+    /// Two pictures of the screen, lying and standing, with a check of the buttons on each.
+    private func both(_ name: String) {
+        pause(0.4)
+        shot("\(name)-L")
+        checkButtons("\(name)-L")
+        XCUIDevice.shared.orientation = .portrait
+        pause(1.5)
+        shot("\(name)-P")
+        checkButtons("\(name)-P")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        pause(1.2)
+    }
+
+    /// No button may be cut off at the side of the screen, and outside a list none may be cut off at the top or bottom.
+    /// Buttons that lie over each other are only noted (a panel covers the buttons under it on purpose).
+    private func checkButtons(_ name: String) {
+        guard let root = try? app.snapshot() else { return }
+        let screen = app.windows.firstMatch.frame
+        var buttons: [(id: String, frame: CGRect)] = []
+        func walk(_ e: XCUIElementSnapshot, inList: Bool) {
+            if e.elementType == .button, !e.identifier.isEmpty, e.frame.width > 0 {
+                let f = e.frame
+                let cutAtSide = f.minX < -1 || f.maxX > screen.width + 1
+                let cutAtEnd = !inList && (f.minY < -1 || f.maxY > screen.height + 1)
+                if cutAtSide || cutAtEnd { XCTFail("\(name): \(e.identifier) is cut off: \(f) on \(screen.size)") }
+                if !inList { buttons.append((e.identifier, f)) }
+            }
+            for child in e.children { walk(child, inList: inList || e.elementType == .scrollView || e.elementType == .collectionView) }
+        }
+        walk(root, inList: false)
+        var notes: [String] = []
+        for i in buttons.indices {
+            for j in buttons.indices where j > i {
+                let common = buttons[i].frame.intersection(buttons[j].frame)
+                if common.width > 4, common.height > 4 { notes.append("\(buttons[i].id) + \(buttons[j].id)") }
+            }
+        }
+        if !notes.isEmpty { print("OVERLAP \(name): \(notes.joined(separator: ", "))") }
+    }
+
     /// Presses back until the home screen shows (its drawing folder card is there).
     private func goHome() {
         var tries = 0
