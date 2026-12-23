@@ -1305,6 +1305,82 @@ final class ScreenshotTests: XCTestCase {
         shot("125-balloon-digits")
     }
 
+    /// The story: what the child colours is kept on the later pages, a page turns back, and after the end the book is white again.
+    func testStory() {
+        openMenu("story")
+        let page = app.descendants(matching: .any)["story-page"].firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "no story page")
+        func wait(for value: String, _ why: String) {
+            let deadline = Date().addingTimeInterval(8)
+            while (page.value as? String) != value && Date() < deadline { pause(0.2) }
+            XCTAssertEqual(page.value as? String, value, why)
+        }
+        // A point of the 1024 x 768 page.
+        func touch(_ x: CGFloat, _ y: CGFloat) {
+            let f = page.frame
+            let k = min(f.width / 1024, f.height / 768)
+            page.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: (f.width - 1024 * k) / 2 + x * k, dy: (f.height - 768 * k) / 2 + y * k)).tap()
+        }
+        func turn(_ id: String) { app.buttons[id].tap() }
+        wait(for: "1/0", "the story does not start on page 1")
+        shot("130-story-start")
+        turn("story-next")
+        wait(for: "2/0", "page 2 did not come")
+        app.buttons["story-paint-7"].tap()
+        touch(410, 180) // left stripe
+        wait(for: "2/1", "the balloon was not coloured")
+        app.buttons["story-paint-2"].tap()
+        touch(545, 90) // middle stripe
+        app.buttons["story-paint-4"].tap()
+        touch(660, 150) // right stripe
+        app.buttons["story-paint-0"].tap()
+        touch(545, 190) // heart
+        wait(for: "2/4", "four parts of the balloon must be coloured")
+        shot("131-story-balloon")
+        app.buttons["story-paint-1"].tap()
+        touch(545, 596) // basket
+        wait(for: "2/5", "the basket was not coloured")
+        turn("story-next")
+        wait(for: "3/5", "page 3 did not come")
+        shot("132-story-flying")
+        turn("story-prev")
+        wait(for: "2/5", "the page did not turn back")
+        turn("story-next")
+        wait(for: "3/5", "page 3 did not come again")
+        turn("story-next")
+        wait(for: "4/5", "page 4 did not come")
+        app.buttons["story-paint-6"].tap()
+        touch(560, 400) // body of the whale
+        app.buttons["story-paint-5"].tap()
+        touch(830, 262) // tail
+        wait(for: "4/7", "the whale was not coloured")
+        shot("133-story-whale")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        shot("134-story-portrait")
+        app.buttons["story-paint-7"].tap()
+        touch(430, 505) // belly
+        wait(for: "4/8", "colouring does not work on a standing iPad")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        turn("story-next")
+        wait(for: "5/8", "page 5 did not come")
+        shot("135-story-whale-helps")
+        turn("story-next")
+        wait(for: "6/8", "page 6 did not come")
+        app.buttons["story-paint-2"].tap()
+        touch(520, 425) // face of the star
+        touch(520, 160) // top tip
+        wait(for: "6/10", "the star was not coloured")
+        shot("136-story-star")
+        turn("story-next")
+        wait(for: "7/10", "the last page did not come")
+        shot("137-story-end")
+        turn("story-again")
+        wait(for: "1/0", "the story did not start again")
+    }
+
     /// Number tracing after 20: pressing the green Next arrow loads 21 right away without leaving the screen.
     func testTraceNextAfter20() {
         openMenu("learn-numbers")
