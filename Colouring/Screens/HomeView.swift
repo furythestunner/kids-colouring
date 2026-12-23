@@ -219,7 +219,7 @@ struct HomeView: View {
             let rows = CGFloat((places + columns - 1) / columns)
             // The list stops with a whole row on top, also at its end: the last stop gets the space it needs below.
             let end = top + rows * row - gap + bottom - height
-            let rest = end > 0 ? (end / row).rounded(.up) * row - end : 0
+            let rest = end > 0.5 ? max(0, ((end - 0.5) / row).rounded(.up) * row - end) : 0 // 0.5: rounding is no extra row
             ScrollView {
                 grid {
                     if let unfinished { continueCard(unfinished) }
