@@ -99,7 +99,8 @@ struct JigsawPickerView: View {
     }
 }
 
-/// One of the puzzle's own pictures in the list.
+/// One of the puzzle's own pictures in the list. The picture is cut to a square first: one that is wider than its tile
+/// (scaledToFill) sticks out of the button, and in the test a tap then opened the puzzle one row lower.
 private struct OwnPictureTile: View {
     let name: String
     let action: () -> Void
@@ -108,13 +109,17 @@ private struct OwnPictureTile: View {
     var body: some View {
         Button { Sound.tap.play(); action() } label: {
             Color.white
-                .overlay { if let picture { Image(uiImage: picture).resizable().scaledToFill().allowsHitTesting(false) } } // wider than the tile
+                .overlay { if let picture { Image(uiImage: picture).resizable().scaledToFit() } }
                 .aspectRatio(1, contentMode: .fit)
                 .tilePicture()
         }
         .buttonStyle(.tile)
         .task {
-            picture = await UIImage(named: "jigsaw_\(name)")?.byPreparingThumbnail(ofSize: CGSize(width: 640, height: 480))
+            guard let whole = UIImage(named: "jigsaw_\(name)")?.cgImage else { return }
+            let side = min(whole.width, whole.height)
+            let square = CGRect(x: (whole.width - side) / 2, y: (whole.height - side) / 2, width: side, height: side)
+            guard let middle = whole.cropping(to: square) else { return }
+            picture = await UIImage(cgImage: middle).byPreparingThumbnail(ofSize: CGSize(width: 480, height: 480))
         }
     }
 }

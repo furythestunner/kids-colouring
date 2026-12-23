@@ -730,9 +730,12 @@ final class ScreenshotTests: XCTestCase {
         let first = app.buttons["jigsaw-sheet-0"]
         XCTAssertTrue(first.waitForExistence(timeout: 10), "no pictures for the grown-up puzzle")
         app.buttons["jigsaw-level-0"].tap()
-        first.tap()
+        pause(3)
+        let sheet = first.label
+        first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let board = app.descendants(matching: .any)["jigsaw-board"].firstMatch
         XCTAssertTrue(board.waitForExistence(timeout: 90), "no jigsaw board")
+        XCTAssertEqual(board.label, sheet, "a tap must open the picture that was tapped")
         pause(1)
         let grid = (board.value as? String ?? "").split(separator: "x").compactMap { Int($0) }
         guard grid.count == 2 else { return XCTFail("no grid size") }
@@ -781,6 +784,7 @@ final class ScreenshotTests: XCTestCase {
         first.tap()
         let board = app.descendants(matching: .any)["jigsaw-board"].firstMatch
         XCTAssertTrue(board.waitForExistence(timeout: 90), "no jigsaw board") // slow in a debug build
+        XCTAssertEqual(board.label, sheet, "a tap must open the picture that was tapped")
         pause(1)
         shot("122-jigsaw-start")
         let count = app.staticTexts["jigsaw-count"]

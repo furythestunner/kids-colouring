@@ -103,6 +103,7 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         board.layer.borderWidth = 3
         board.isAccessibilityElement = true
         board.accessibilityIdentifier = "jigsaw-board"
+        board.accessibilityLabel = game.source.sheetID
         board.accessibilityValue = "\(art.cols)x\(art.rows)"
         content.addSubview(board)
         full.image = art.full
