@@ -1671,6 +1671,8 @@ final class ScreenshotTests: XCTestCase {
         shot("137-story-end")
         turn("story-again")
         wait(for: "1/0", "the story did not start again")
+        app.buttons["back"].tap()
+        waitCover("star", for: "10", "the cover lost the child's colours when the story started again")
     }
 
     /// The shelf: every other book opens, takes a colour on its second page, and turns to its last page.
@@ -1704,8 +1706,11 @@ final class ScreenshotTests: XCTestCase {
             }
             XCTAssertTrue(app.buttons["story-again"].exists, "\(book.id): no button to start again")
             app.buttons["back"].tap()
+            waitCover(book.id, for: "1", "\(book.id): the cover does not have the child's colour")
         }
-        XCTAssertTrue(app.buttons["story-book-star"].waitForExistence(timeout: 5), "Back does not lead to the shelf")
+        waitCover("star", for: "0", "a book nobody coloured has a colour of the child")
+        pause(0.8)
+        shot("149-story-shelf-own-colours")
     }
 
     private var storyPage: XCUIElement { app.descendants(matching: .any)["story-page"].firstMatch }
@@ -1715,6 +1720,15 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(book.waitForExistence(timeout: 5), "no book \(id) on the shelf")
         book.tap()
         XCTAssertTrue(storyPage.waitForExistence(timeout: 5), "no story page")
+    }
+
+    /// Waits for the shelf and the number of parts on a book that have the child's own colour.
+    private func waitCover(_ id: String, for value: String, _ why: String) {
+        let book = app.buttons["story-book-\(id)"]
+        XCTAssertTrue(book.waitForExistence(timeout: 5), "Back does not lead to the shelf")
+        let deadline = Date().addingTimeInterval(5)
+        while (book.value as? String) != value && Date() < deadline { pause(0.2) }
+        XCTAssertEqual(book.value as? String, value, why)
     }
 
     /// Waits for "page number/number of coloured parts".

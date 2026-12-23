@@ -141,16 +141,31 @@ struct StoryProgress: Codable {
     var colours: [String: UInt32] = [:]
 
     private static func key(_ story: Story) -> String { "story.\(story.id)" }
+    private static func coverKey(_ story: Story) -> String { "story-cover.\(story.id)" }
+
+    private static func read<T: Decodable>(_ type: T.Type, _ key: String) -> T? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
+    }
 
     /// The saved place; a story that was read to the end starts again.
     static func load(_ story: Story) -> StoryProgress {
-        guard let data = UserDefaults.standard.data(forKey: key(story)),
-              let saved = try? JSONDecoder().decode(StoryProgress.self, from: data),
+        guard let saved = read(StoryProgress.self, key(story)),
               saved.page >= 0, saved.page < story.pages.count - 1 else { return StoryProgress() }
         return saved
     }
 
+    /// The child's latest colour of every part, for the cover on the shelf. It stays when the book starts again, white.
+    static func latest(_ story: Story) -> [String: UInt32] {
+        // A book coloured before the shelf showed this has only its saved place, also when it was read to the end.
+        let place = read(StoryProgress.self, key(story))?.colours ?? [:]
+        return place.merging(read([String: UInt32].self, coverKey(story)) ?? [:]) { $1 }
+    }
+
     func save(_ story: Story) {
+        // Before the place is written: starting again empties its colours.
+        if let data = try? JSONEncoder().encode(Self.latest(story).merging(colours) { $1 }) {
+            UserDefaults.standard.set(data, forKey: Self.coverKey(story))
+        }
         if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data, forKey: Self.key(story)) }
     }
 }
