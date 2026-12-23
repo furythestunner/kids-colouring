@@ -14,7 +14,7 @@ struct Story: Decodable, Identifiable {
     static let size = CGSize(width: 1024, height: 768)
 
     /// The books in the order of the shelf.
-    private static let ids = ["star", "snow", "rain", "dragon", "train", "butterfly"]
+    private static let ids = ["star", "snow", "rain", "dragon", "train", "butterfly", "egg", "chameleon"]
 
     static let all: [Story] = ids.compactMap { id in
         guard let url = Bundle.main.url(forResource: "story-\(id)", withExtension: "json"),
