@@ -1292,12 +1292,12 @@ final class ScreenshotTests: XCTestCase {
         let figures = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'scene-figure-'"))
         let figure = figures.firstMatch
         func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
-        // Cutting the drawing takes a while in a debug build: pull until the picture is there.
         app.buttons["scene-background-1"].tap()
-        for _ in 0..<12 where figures.count == 0 {
-            pause(2)
-            first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: at(0.5, 0.45))
-        }
+        // Cutting the drawing takes a while in a debug build.
+        let cut = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == 'ready'"), object: first)
+        XCTAssertEqual(XCTWaiter().wait(for: [cut], timeout: 60), .completed, "the drawing was not cut out")
+        first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: at(0.5, 0.45))
+        pause(0.5)
         XCTAssertEqual(figures.count, 1, "the pull must put one figure on the scene")
         shot("130-scene-sea")
         func height() -> Int { Int((figure.value as? String ?? "").split(separator: " ").first ?? "") ?? 0 }

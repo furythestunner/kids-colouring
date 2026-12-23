@@ -103,6 +103,7 @@ private final class TrayCell: UICollectionViewCell {
         super.prepareForReuse()
         task?.cancel()
         picture.image = nil
+        accessibilityValue = nil
     }
 
     func show(_ art: String, model: StickerSceneModel) {
@@ -110,6 +111,7 @@ private final class TrayCell: UICollectionViewCell {
         task?.cancel()
         if let kept = Self.small.object(forKey: art as NSString) {
             picture.image = kept
+            accessibilityValue = "ready"
             return
         }
         task = Task { [weak self] in
@@ -119,6 +121,7 @@ private final class TrayCell: UICollectionViewCell {
             guard let self, !Task.isCancelled, self.art == art else { return }
             Self.small.setObject(image, forKey: art as NSString)
             self.picture.image = image
+            self.accessibilityValue = "ready"
         }
     }
 
@@ -393,11 +396,11 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
         views[id]?.hop()
     }
 
-    /// Up pulls a figure out, sideways scrolls the tray.
+    /// Up pulls a figure out, also at a slant (towards the middle of the scene); sideways scrolls the tray.
     override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
         guard let pan = gesture as? UIPanGestureRecognizer, pan.view === row else { return super.gestureRecognizerShouldBegin(gesture) }
         let v = pan.velocity(in: self)
-        return drag == nil && !model.dancing && v.y < 0 && -v.y > abs(v.x) * 0.8
+        return drag == nil && !model.dancing && v.y < 0 && -v.y > abs(v.x) * 0.5
     }
 
     @objc private func pulled(_ pan: UIPanGestureRecognizer) {
