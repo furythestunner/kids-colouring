@@ -48,6 +48,8 @@ final class RailwayBoardView: UIView {
 
     /// Holds everything, in the sizes of `RailwayLayout`.
     private let stage = UIView()
+    /// One picture of the land and the finished tracks: only the trains cost work in every frame.
+    private let ground = CALayer()
     private let land = CALayer()
     private let trackLayer = CALayer()
     private let strokeEdge = CAShapeLayer()
@@ -66,6 +68,8 @@ final class RailwayBoardView: UIView {
         var stops: [RailTrain.Stop] = []
         /// The track is still being laid: the train comes after this.
         var readyAt: CFTimeInterval
+        /// It is a part of the ground picture now.
+        var painted = false
         var nextSmoke = 0.0
 
         func remove() {
@@ -102,12 +106,13 @@ final class RailwayBoardView: UIView {
         self.model = model
         super.init(frame: .zero)
         isMultipleTouchEnabled = true
-        backgroundColor = UIColor(hex: 0xBFE4B2)
+        backgroundColor = UIColor(hex: Self.grass)
         clipsToBounds = true
         hand.isHidden = true
         hand.contentMode = .scaleAspectFit
         addSubview(stage)
-        for layer in [land, trackLayer, strokeEdge, strokeFill, hint, trainLayer] { stage.layer.addSublayer(layer) }
+        ground.isOpaque = true
+        for layer in [ground, trackLayer, strokeEdge, strokeFill, hint, trainLayer] { stage.layer.addSublayer(layer) }
         stage.addSubview(garden)
         stage.layer.addSublayer(puffs)
         stage.addSubview(hand)
@@ -133,6 +138,7 @@ final class RailwayBoardView: UIView {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
+    private static let grass: UInt32 = 0xBFE4B2
     static let ink = UIColor(hex: Cartoon.inkHex).cgColor
 
     // MARK: Layout
@@ -149,11 +155,13 @@ final class RailwayBoardView: UIView {
             stage.center = CGPoint(x: bounds.midX, y: bounds.midY)
             stage.transform = CGAffineTransform(scaleX: new.scale, y: new.scale)
             garden.frame = stage.bounds
+            ground.frame = stage.bounds
             drawLand()
             for layer in [strokeEdge, strokeFill, hint] { layer.contentsScale = sharp }
             hint.path = hintPath()
             for track in tracks.values { track.remove() }
             tracks = [:]
+            ground.contents = nil
         }
         update()
     }
@@ -225,13 +233,14 @@ final class RailwayBoardView: UIView {
     /// Brings the board to what the model holds.
     func update() {
         guard !stage.bounds.isEmpty else { return }
+        let old = Set(tracks.keys)
         quietly {
             for (id, track) in tracks where !model.lines.contains(where: { $0.id == id }) {
                 track.remove()
                 tracks[id] = nil
             }
             for line in model.lines where tracks[line.id] == nil { lay(line) }
-            for (i, line) in model.lines.enumerated() { tracks[line.id]?.layer.zPosition = CGFloat(i) }
+            if old != Set(tracks.keys) || ground.contents == nil { paintGround() }
             showThings()
             hint.isHidden = touched || !model.lines.isEmpty
         }
@@ -309,6 +318,27 @@ final class RailwayBoardView: UIView {
         return all
     }
 
+    /// Paints the land and every track that is laid, the oldest first. A track that still grows stays a layer above it.
+    private func paintGround() {
+        let now = CACurrentMediaTime()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = sharp
+        format.opaque = true
+        let image = UIGraphicsImageRenderer(size: stage.bounds.size, format: format).image { context in
+            UIColor(hex: Self.grass).setFill()
+            context.fill(stage.bounds)
+            land.render(in: context.cgContext)
+            for line in model.lines {
+                guard let track = tracks[line.id], now >= track.readyAt else { continue }
+                track.layer.isHidden = false
+                track.layer.render(in: context.cgContext)
+                track.layer.isHidden = true
+                tracks[line.id]?.painted = true
+            }
+        }
+        ground.contents = image.cgImage
+    }
+
     private func showThings() {
         for (id, view) in thingViews where !model.things.contains(where: { $0.id == id }) {
             view.removeFromSuperview()
@@ -370,6 +400,7 @@ final class RailwayBoardView: UIView {
     private func tick(_ dt: Double) {
         let now = CACurrentMediaTime()
         quietly {
+            if tracks.values.contains(where: { !$0.painted && now >= $0.readyAt }) { paintGround() }
             for id in tracks.keys {
                 guard var track = tracks[id], var train = trains[id] else { continue }
                 let ready = now >= track.readyAt
