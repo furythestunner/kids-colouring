@@ -61,6 +61,8 @@ final class ColouringController: ObservableObject {
     private var currentUIColor: UIColor { customColour ?? Palette.uiColors[colourIndex] }
     private var wordShown = false
     private var finishedAlready = false
+    /// Colour by number: every numbered area is coloured.
+    private var numbersDone = false
     /// When the oldest change that is not saved yet was made.
     private var unsavedSince: Date?
 
@@ -194,6 +196,11 @@ final class ColouringController: ObservableObject {
         numberColours = canvas.numberColors.map { Color(uiColor: $0) }
         let left = canvas.numbersLeft
         numbersLeft = left
+        if numbersActive, left.isEmpty {
+            // The last area is coloured. Done already now: she may leave before the finish starts.
+            numbersDone = true
+            meta.finished = true
+        }
         guard numbersActive, !left.isEmpty else {
             if !numbersActive { canvas.color = currentUIColor }
             return
@@ -210,9 +217,6 @@ final class ColouringController: ObservableObject {
     private func numbersFinished() {
         guard !finishedAlready else { return }
         finishedAlready = true
-        // Done already now: she may leave before the finish below starts.
-        meta.finished = true
-        hasChanges = true
         canvas.isUserInteractionEnabled = false
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
             guard let self, self.wordCard == nil, self.celebration == nil else { return }
@@ -326,7 +330,7 @@ final class ColouringController: ObservableObject {
     }
 
     private func changed() {
-        if wordCard == nil, celebration == nil, canvas.isUserInteractionEnabled { meta.finished = false }
+        if wordCard == nil, celebration == nil, !numbersDone { meta.finished = false }
         hasChanges = true
         canUndo = canvas.canUndo
         saveTask?.cancel()

@@ -1538,8 +1538,13 @@ final class ScreenshotTests: XCTestCase {
 
     /// The drawing screen with its panels, each lying and standing.
     func testScreensBoard() {
-        _ = openSheet(mode: "mode-free")
+        let canvas = openSheet(mode: "mode-free")
         both("s10-free")
+        canvas.pinch(withScale: 2, velocity: 2) // the zoom button makes the function column taller
+        pause(0.5)
+        both("s16-zoomed")
+        app.buttons["zoom-reset"].tap()
+        pause(0.5)
         app.buttons["colour-button"].tap()
         pause(0.5)
         both("s11-colours")
@@ -1562,11 +1567,19 @@ final class ScreenshotTests: XCTestCase {
 
     /// The other ways to colour a sheet, each lying and standing.
     func testScreensModes() {
-        for (i, mode) in ["tapFill", "assisted", "numbers", "trace", "parts"].enumerated() {
+        for (i, mode) in ["tapFill", "assisted", "numbers", "trace"].enumerated() {
             let canvas = openSheet(mode: "mode-\(mode)")
             if mode == "numbers" { _ = waitForNumbers(canvas) }
             both("s2\(i)-\(mode)")
         }
+    }
+
+    /// The part game: its first part must be in view after a turn too.
+    func testScreensParts() {
+        let canvas = openSheet(mode: "mode-parts")
+        for _ in 0..<40 where (canvas.value as? String ?? "").isEmpty { sleep(1) }
+        sleep(1)
+        both("s24-parts")
     }
 
     /// Pixel pictures, numbers and letters, each lying and standing.
@@ -1665,7 +1678,8 @@ final class ScreenshotTests: XCTestCase {
                 let f = e.frame
                 let cutAtSide = f.minX < -1 || f.maxX > screen.width + 1
                 let cutAtEnd = !inList && (f.minY < -1 || f.maxY > screen.height + 1)
-                if cutAtSide || cutAtEnd { XCTFail("\(name): \(e.identifier) is cut off: \(f) on \(screen.size)") }
+                // The balloons fly in and out of the screen on purpose.
+                if cutAtSide || cutAtEnd, Int(e.identifier.dropFirst("balloon-".count)) == nil || !e.identifier.hasPrefix("balloon-") { XCTFail("\(name): \(e.identifier) is cut off: \(f) on \(screen.size)") }
                 if !inList { buttons.append((e.identifier, f)) }
             }
             for child in e.children { walk(child, inList: inList || e.elementType == .scrollView || e.elementType == .collectionView) }
@@ -1751,7 +1765,10 @@ final class ScreenshotTests: XCTestCase {
         let hazi = app.buttons["theme-hazi"]
         XCTAssertTrue(hazi.waitForExistence(timeout: 10), "no Háziállatok folder")
         hazi.tap()
-        app.buttons["sheet-0"].tap()
+        // The part game finds its simple sheets one by one, and the first one need not be sheet 0.
+        let sheet = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'sheet-'")).firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 100), "no sheet")
+        sheet.tap()
         let canvas = app.descendants(matching: .any)["canvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
         sleep(4) // the area map is built in the background

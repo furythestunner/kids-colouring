@@ -368,7 +368,9 @@ struct ColouringBoard: View {
             controller.closePanels()
             let v = controller.canvas
             if v.bounds.width > 0 {
-                clearPreview = UIGraphicsImageRenderer(bounds: v.bounds).image { _ in
+                let format = UIGraphicsImageRendererFormat()
+                format.scale = 1 // it shows small, and stays in memory
+                clearPreview = UIGraphicsImageRenderer(bounds: v.bounds, format: format).image { _ in
                     v.drawHierarchy(in: v.bounds, afterScreenUpdates: false)
                 }
             } else {
@@ -411,8 +413,22 @@ struct ColouringBoard: View {
             .allowsHitTesting(!hideTools)
     }
 
-    /// Landscape function column: back, home, voice, clear, done, mirror on top, undo at the bottom.
+    /// Landscape function column. With the zoom button it is a little too tall for a small iPad (768 points): then the
+    /// whole column shrinks to fit, or undo would hang over the edge.
     private var rightRail: some View {
+        GeometryReader { geo in
+            // Eight buttons of 86 and their gaps.
+            let scale = controller.zoomed && !controller.numbersActive ? min(1, max(0.8, geo.size.height / 775)) : 1
+            functionColumn
+                .frame(width: fnColumnWidth, height: geo.size.height / scale)
+                .scaleEffect(scale, anchor: .top)
+                .frame(width: fnColumnWidth, height: geo.size.height, alignment: .top)
+        }
+        .frame(width: fnColumnWidth)
+    }
+
+    /// Back, home, voice, clear, done, mirror on top, undo at the bottom.
+    private var functionColumn: some View {
         VStack(spacing: controller.zoomed ? 10 : 14) {
             backButton
             homeButton
@@ -441,7 +457,6 @@ struct ColouringBoard: View {
             if controller.zoomed { zoomResetButton }
             if !controller.numbersActive { undoButton }
         }
-        .frame(width: fnColumnWidth)
         .animation(.easeInOut(duration: 0.4), value: hideTools)
     }
 

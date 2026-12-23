@@ -4,7 +4,13 @@ import UIKit
 /// All layers live in `container`, which uses canvas pixels and is scaled to fit the view.
 final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// The other hand may pick a new tool, size or colour while a finger draws: the stroke ends there, as it was.
-    var tool: Tool = .crayon { willSet { if newValue != tool { endStroke() } } }
+    var tool: Tool = .crayon {
+        willSet {
+            guard newValue != tool else { return }
+            endStroke()
+            pendingTap = nil
+        }
+    }
     /// Brush size chosen by the child (1 = the tool's normal width).
     var widthScale: CGFloat = 1 { willSet { if newValue != widthScale { endStroke() } } }
     /// The whole current stroke. Pencil and marker are see-through: each new segment redraws the
@@ -38,6 +44,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private let mirrorLine = CAShapeLayer()
     /// The sheet's areas, built in the background for tap fill and assisted colouring.
     private var regions: RegionMap?
+    /// The search for the areas has ended (also when it found none).
+    private var regionsSearched = false
 
     let canvasSize: CGSize
     private let surface: PaintSurface
@@ -124,6 +132,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// Called with true when the picture is zoomed in, false when it fits again.
     var onZoomChange: ((Bool) -> Void)?
     private var displayLink: CADisplayLink?
+    private var laidOut = CGSize.zero
+    private var twinkling = false
     private let veilQueue = DispatchQueue(label: "hu.family.colouring.veil", qos: .userInitiated)
     private var burstGeneration = 0
 
@@ -185,6 +195,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 let plan = numbersGame ? Self.numberPlan(map: map, colourMap: colourMap) : nil
                 DispatchQueue.main.async {
                     self?.regions = map
+                    self?.regionsSearched = true
                     if dotCount > 0 { self?.startDots(dots) }
                     if partsGame { self?.startParts(outlines) }
                     if let plan { self?.startNumbers(plan) }
@@ -278,7 +289,15 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        applyTransform(animated: false)
+        let turned = bounds.size != laidOut && laidOut != .zero
+        laidOut = bounds.size
+        if turned, dotsActive, parts.indices.contains(partIndex), !dotLayers.isEmpty {
+            // The iPad was turned in the part game: the part comes back into view (the child cannot move it there).
+            zoomTo(parts[partIndex].box, animated: false)
+            updatePartsValue()
+        } else {
+            applyTransform(animated: false)
+        }
     }
 
     // MARK: Zoom (two fingers)
@@ -393,7 +412,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         sprayStill()
         if paintNeedsRefresh { refreshPaint() }
         let now = CACurrentMediaTime()
-        if !glitterPoints.isEmpty { twinkles.update(points: glitterPoints, now: now) }
+        // Once more after the last glitter is gone, so no star stays on the empty sheet.
+        if twinkling || !glitterPoints.isEmpty { twinkles.update(points: glitterPoints, now: now) }
+        twinkling = !glitterPoints.isEmpty
         // One silent hop after 12 s of no touch; it does not repeat until the child touches again.
         if (dotsActive || numbersActive), strokeTouch == nil, !hintShown, now - lastTouch > 12 {
             hintShown = true
@@ -422,6 +443,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             dropStroke()
             pendingTap = nil
             strokeTouch = nil
+            rubberBand.path = nil
             return
         }
         guard let touch = touches.first else { return }
@@ -582,6 +604,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         mirrorClip = nil
         mirrorArea = 0
         copies = mirrorCopies(mirrorFold)
+        // The areas are not known yet (the first moment after opening): no paint outside the lines.
+        if mode == .assisted, !regionsSearched { return }
         if mode == .assisted, let map = regions {
             // Paint stays inside the area the finger started in. No area (a thick black part): no paint.
             let area = map.area(at: p)
@@ -943,8 +967,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private func spray(at p: CGPoint, width w: CGFloat, dots: Int, clip: (rect: CGRect, image: CGImage)?) {
         let ctx = surface.context
         let r = w / 2
-        dirtyRect = dirtyRect.union(CGRect(x: p.x - r - 4, y: p.y - r - 4, width: 2 * r + 8, height: 2 * r + 8))
+        let box = CGRect(x: p.x - r - 4, y: p.y - r - 4, width: 2 * r + 8, height: 2 * r + 8)
+        dirtyRect = dirtyRect.union(box)
         ctx.saveGState()
+        ctx.clip(to: box) // first the small box, as in `ribbon`
         if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
         ctx.setFillColor(color.withAlphaComponent(0.55).cgColor)
         for _ in 0..<dots {
@@ -1377,13 +1403,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
 
     /// Fills the view with one part, with room around it. Never smaller than the whole sheet, at most 3x.
-    private func zoomTo(_ box: CGRect) {
+    private func zoomTo(_ box: CGRect, animated: Bool = true) {
         let fit = fitScale
         let target = min(bounds.width * 0.6 / max(box.width * fit, 1), bounds.height * 0.6 / max(box.height * fit, 1))
         zoom = min(max(target, 1), 3)
         let s = fit * zoom
         pan = CGPoint(x: (canvasSize.width / 2 - box.midX) * s, y: (canvasSize.height / 2 - box.midY) * s)
-        applyTransform(animated: true, duration: 0.8)
+        applyTransform(animated: animated, duration: 0.8)
     }
 
     /// For UI tests: this part's dots as fractions of the visible sheet, "x,y;x,y;...".
@@ -1428,7 +1454,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                                rainbow: true)
                 }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { Sound.fanfare.play() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                if self?.window != nil { Sound.fanfare.play() }
+            }
             onChange?() // the finished picture goes to the gallery
         }
         onDotsFinished?()
@@ -1679,8 +1707,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             updateNumberFocus()
         }
         if numberTargets.isEmpty {
+            // At once: she may leave, or the app may close, before the party.
+            fillTinyAreas()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-                self?.fillTinyAreas()
                 self?.finishNumbers(animated: true)
             }
         }
