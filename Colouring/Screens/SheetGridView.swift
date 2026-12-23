@@ -4,7 +4,7 @@ import UIKit
 /// Every picture of one home folder, theme after theme, for the game picked on the home screen.
 /// Tapping a picture opens it in that game (no second choice).
 struct SheetGridView: View {
-    /// Either a whole home group (basic folder) or one theme.
+    /// Either a whole home group (basic folder), one theme, or (both nil) the easy colour by number pictures.
     private let group: ThemeGroup?
     private let themeID: String?
     private let mode: GameMode
@@ -20,6 +20,15 @@ struct SheetGridView: View {
         self.themeID = themeID
         self.mode = mode
     }
+
+    /// The easy colour by number pictures of all themes (`EasyNumbers`).
+    init() {
+        self.group = nil
+        self.themeID = nil
+        self.mode = .numbers
+    }
+
+    private var easy: Bool { group == nil && themeID == nil }
 
     @EnvironmentObject private var library: ThemeLibrary
     @EnvironmentObject private var router: Router
@@ -86,7 +95,8 @@ struct SheetGridView: View {
 
     /// The folder's pictures, theme after theme in library order.
     private var allItems: [(theme: Theme, sheet: SheetInfo, key: String)] {
-        library.themes.filter { theme -> Bool in
+        if easy { return EasyNumbers.sheets(library: library).map { ($0.theme, $0.sheet, $0.theme.id + "/" + $0.sheet.id) } }
+        return library.themes.filter { theme -> Bool in
             if let themeID { return theme.id == themeID }
             return theme.group == group
         }
@@ -144,7 +154,7 @@ struct SheetGridView: View {
     }
 
     private func open(theme: Theme, sheet: SheetInfo) {
-        router.go(.colouring(.new(themeID: theme.id, sheetID: sheet.id, mode: mode)))
+        router.go(.colouring(.new(themeID: theme.id, sheetID: sheet.id, mode: mode, easy: easy)))
     }
 }
 

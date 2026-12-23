@@ -76,11 +76,12 @@ final class ColouringController: ObservableObject {
         var startMirror = 1
         var fromAquarium = false
         switch ref {
-        case .new(let themeID, let sheetID, let mode, let mirror, let quiet):
+        case .new(let themeID, let sheetID, let mode, let mirror, let quiet, let easy):
             startMirror = mirror
             fromAquarium = quiet
             meta = ArtworkMeta(id: UUID(), themeID: themeID, sheetID: sheetID, mode: mode,
                                created: Date(), updated: Date(), stickers: [], glitter: [])
+            if easy { meta.easy = true }
         case .existing(let id):
             guard let found = store.meta(id) else { return nil }
             meta = found
@@ -123,7 +124,7 @@ final class ColouringController: ObservableObject {
         guard let line = lineImage,
               let canvas = CanvasView(lineArt: line, paint: paint, glitter: meta.glitter, stickers: meta.stickers,
                                       mode: meta.mode, dotCount: dotCount, partsGame: partsGame,
-                                      numbersGame: numbersGame, paper: paper, colourMap: colourMap,
+                                      numbersGame: numbersGame, easyNumbers: meta.easy == true, paper: paper, colourMap: colourMap,
                                       barrier: barrier, vector: vector, figureOnly: fromAquarium)
         else { return nil }
 
