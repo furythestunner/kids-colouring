@@ -19,7 +19,7 @@ FULL = [
 
 # file pattern -> tests. Order does not matter.
 RULES = [
-    (r"^Colouring/Screens/(PixelGameView)\.swift$|^Colouring/Model/PixelArt\w*\.swift$", ["testPixel"]),
+    (r"^Colouring/Screens/Pixel(GameView|Grid)\.swift$|^Colouring/Model/PixelArt\w*\.swift$", ["testPixel"]),
     (r"^Colouring/Screens/CountGameView\.swift$", ["testCountGame"]),
     (r"^Colouring/Screens/ParosView\.swift$", ["testPairsGame"]),
     (r"^Colouring/Screens/MazeView\.swift$|^Colouring/Model/Maze\.swift$", ["testMaze"]),

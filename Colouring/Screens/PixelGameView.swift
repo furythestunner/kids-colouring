@@ -135,13 +135,13 @@ private struct PixelBoard: View {
     let picture: PixelPicture
     @EnvironmentObject private var router: Router
 
-    @State private var filled: [Bool]
+    /// The squares. Colouring one does not build this screen again; only a finished colour does (`doneSlots`).
+    @State private var fill: PixelFill
+    @State private var doneSlots: Set<Int>
     @State private var selected: Int
     @State private var finished: Bool
     @State private var party: Celebration?
     @State private var askClear = false
-    @State private var shakes: [Int: Int] = [:]
-    @State private var lastCell: Int?
     /// Pinch zoom of the grid (1 to 4) and its shift. Two fingers zoom and move; one finger colours.
     @State private var zoom: CGFloat = 1
     @State private var baseZoom: CGFloat = 1
@@ -160,23 +160,16 @@ private struct PixelBoard: View {
     /// How far two fingers moved since they came down.
     @State private var dragDelta: CGSize = .zero
 
-    private let cells: [Int?]
     private let gap: CGFloat = 3
-    private let lineColour = Color(rgb: 0xDDD3E6)
     @State private var pendingTask: Task<Void, Never>?
 
     init(picture: PixelPicture) {
         self.picture = picture
-        let cells = picture.cells
-        self.cells = cells
-        let loaded = PixelProgress.load(picture)
-        _filled = State(initialValue: loaded)
-        let done = zip(cells, loaded).allSatisfy { $0 == nil || $1 }
-        _finished = State(initialValue: done)
-        let firstOpen = (0..<picture.colours.count).first { slot in
-            cells.indices.contains { cells[$0] == slot && !loaded[$0] }
-        }
-        _selected = State(initialValue: firstOpen ?? 0)
+        let fill = PixelFill(picture: picture)
+        _fill = State(initialValue: fill)
+        _doneSlots = State(initialValue: Set(picture.colours.indices.filter { fill.isDone($0) }))
+        _finished = State(initialValue: fill.firstOpen == nil)
+        _selected = State(initialValue: fill.firstOpen ?? 0)
     }
 
     var body: some View {
@@ -253,7 +246,13 @@ private struct PixelBoard: View {
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: askClear)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: selected)
-        .onDisappear { pendingTask?.cancel() }
+        .onDisappear {
+            pendingTask?.cancel()
+            fill.saveIfNeeded()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            fill.saveIfNeeded()
+        }
     }
 
     // MARK: Grid
@@ -272,19 +271,10 @@ private struct PixelBoard: View {
         let viewW = zoomed ? frameW : gridW, viewH = zoomed ? frameH : gridH
         let gridSize = CGSize(width: gridW, height: gridH), window = CGSize(width: viewW, height: viewH)
         let centre = CGSize(width: frameW, height: frameH)
-        return VStack(spacing: g) {
-            ForEach(0..<rows, id: \.self) { r in
-                HStack(spacing: g) {
-                    ForEach(0..<cols, id: \.self) { c in
-                        cellView(r * cols + c, side: side)
-                    }
-                }
-            }
-        }
-        .background(finished || picture.shaped ? Color.white : lineColour)
+        return PixelGrid(fill: fill, setup: .init(side: side, gap: g, selected: selected, finished: finished))
+        .frame(width: frameW, height: frameH)
         .scaleEffect(zoom)
         .offset(shift)
-        .frame(width: frameW, height: frameH)
         .mask(RoundedRectangle(cornerRadius: 28, style: .continuous).frame(width: viewW, height: viewH))
         .background(
             ZStack {
@@ -297,7 +287,10 @@ private struct PixelBoard: View {
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
-                    if dragStart != value.startLocation { dragStart = value.startLocation }
+                    if dragStart != value.startLocation {
+                        dragStart = value.startLocation
+                        fill.liftFinger() // a new finger: no line from where the last one was
+                    }
                     if moving {
                         pinchedDrag = value.startLocation
                         // Two fingers down: the grid follows them.
@@ -312,12 +305,11 @@ private struct PixelBoard: View {
                     // Screen point to grid point: undo the shift and the zoom around the centre.
                     let x = (value.location.x - frameW / 2 - shift.width) / zoom + gridW / 2
                     let y = (value.location.y - frameH / 2 - shift.height) / zoom + gridH / 2
-                    let c = Int(x / pitch), r = Int(y / pitch)
-                    guard x >= 0, y >= 0, c < cols, r < rows else { return }
-                    touch(r * cols + c)
+                    for i in fill.squares(to: CGPoint(x: x, y: y), pitch: pitch) { touch(i) }
                 }
                 .onEnded { _ in
-                    lastCell = nil
+                    fill.liftFinger()
+                    fill.saveIfNeeded()
                     dragStart = nil
                     pinchedDrag = nil
                     moving = false
@@ -330,7 +322,7 @@ private struct PixelBoard: View {
                         guard !finished else { return }
                         moving = true
                         pinchedDrag = dragStart
-                        lastCell = nil
+                        fill.liftFinger()
                         if pinchShift == nil { pinchShift = shift; pinchPoint = value.startLocation }
                         zoom = min(4, max(1, baseZoom * value.magnification))
                         updateShift(grid: gridSize, window: window, centre: centre)
@@ -352,7 +344,7 @@ private struct PixelBoard: View {
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: zoomed)
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("pixel-grid")
-        .accessibilityValue(zoom > 1.01 ? "zoomed" : "")
+        .accessibilityValue(zoom > 1.01 ? "zoomed" : finished ? "done" : "")
     }
 
     /// One place sets the shift: the zoom around the pinch point, plus how far the fingers moved.
@@ -382,67 +374,22 @@ private struct PixelBoard: View {
         baseShift = .zero
     }
 
-    private func isLightColour(_ slot: Int) -> Bool {
-        guard picture.colours.indices.contains(slot) else { return false }
-        let hex = picture.colours[slot]
-        let r = Double((hex >> 16) & 0xFF) / 255.0
-        let g = Double((hex >> 8) & 0xFF) / 255.0
-        let b = Double(hex & 0xFF) / 255.0
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.80
-    }
-
-    @ViewBuilder
-    private func cellView(_ i: Int, side: CGFloat) -> some View {
-        ZStack {
-            if let slot = cells[i] {
-                if filled[i] {
-                    Rectangle().fill(picture.colour(slot))
-                        .transition(.scale(scale: 0.3).combined(with: .opacity))
-                } else {
-                    let light = isLightColour(slot)
-                    Rectangle().fill(slot == selected ? picture.colour(slot).opacity(light ? 0.45 : 0.18) : Color.white)
-                    Image(systemName: PixelShape.symbol(slot, filled: slot == selected))
-                        .font(.system(size: side * 0.42, weight: .bold))
-                        .foregroundStyle(light ? Cartoon.ink.opacity(0.65) : picture.colour(slot))
-                }
-            } else {
-                Rectangle().fill(Color.white)
-            }
-        }
-        .frame(width: side, height: side)
-        .background(Color.white)
-        .overlay {
-            // A shaped grid draws its lines only around the picture's own squares.
-            if picture.shaped && !finished && cells[i] != nil {
-                Rectangle().strokeBorder(lineColour, lineWidth: 1.5)
-            }
-        }
-        .modifier(Shake(shakes: CGFloat(shakes[i] ?? 0)))
-    }
-
     /// A square under the finger: the right shape takes the colour, a wrong one wiggles.
     private func touch(_ i: Int) {
-        guard !finished, i != lastCell, i < cells.count, let slot = cells[i] else { return }
-        lastCell = i
-        guard !filled[i] else { return }
-        guard slot == selected else {
-            withAnimation(.linear(duration: 0.35)) { shakes[i, default: 0] += 1 }
-            return
-        }
-        withAnimation(.spring(response: 0.25, dampingFraction: 0.6)) { filled[i] = true }
-        Sound.pop.play()
-        PixelProgress.save(picture, filled: filled)
-
-        if !cells.indices.contains(where: { cells[$0] == slot && !filled[$0] }) {
+        guard !finished, i != fill.lastCell, let slot = fill.cells[i] else { return }
+        fill.lastCell = i
+        guard !fill.filled[i] else { return }
+        guard slot == selected else { return fill.wiggle(i) }
+        fill.fill(i)
+        if fill.isDone(slot) {
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.6)) { _ = doneSlots.insert(slot) }
             colourDone()
         }
     }
 
     /// One colour is finished: go to the next one, or celebrate the whole picture.
     private func colourDone() {
-        let next = (0..<picture.colours.count).first { s in
-            cells.indices.contains { cells[$0] == s && !filled[$0] }
-        }
+        let next = fill.firstOpen
         if let next {
             Sound.twinkle.play()
             pendingTask?.cancel()
@@ -453,7 +400,8 @@ private struct PixelBoard: View {
                 Speech.say(PixelShape.spoken(next))
             }
         } else {
-            lastCell = nil
+            fill.liftFinger()
+            fill.saveIfNeeded()
             resetZoom()
             withAnimation { finished = true }
             StickerBook.add("pixel:\(picture.id)")
@@ -507,12 +455,12 @@ private struct PixelBoard: View {
     }
 
     private func slotDone(_ slot: Int) -> Bool {
-        !cells.indices.contains { cells[$0] == slot && !filled[$0] }
+        doneSlots.contains(slot)
     }
 
     private func slotButton(_ slot: Int, size: CGFloat) -> some View {
         let done = slotDone(slot)
-        let light = isLightColour(slot)
+        let light = PixelPicture.isLight(picture.colours[slot])
         return Button {
                     pendingTask?.cancel()
                     Sound.colour.play()
@@ -562,27 +510,11 @@ private struct PixelBoard: View {
         pendingTask?.cancel()
         askClear = false
         resetZoom()
-        let firstOpen = (0..<picture.colours.count).first { slot in
-            cells.indices.contains { cells[$0] == slot }
-        } ?? 0
+        fill.clear()
         withAnimation {
-            filled = Array(repeating: false, count: cells.count)
+            doneSlots = Set(picture.colours.indices.filter { fill.isDone($0) })
             finished = false
-            selected = firstOpen
+            selected = fill.firstOpen ?? 0
         }
-        PixelProgress.save(picture, filled: filled)
-    }
-}
-
-/// A short side-to-side wiggle; each +1 on `shakes` plays it once.
-private struct Shake: GeometryEffect {
-    var shakes: CGFloat
-    var animatableData: CGFloat {
-        get { shakes }
-        set { shakes = newValue }
-    }
-
-    func effectValue(size: CGSize) -> ProjectionTransform {
-        ProjectionTransform(CGAffineTransform(translationX: 7 * sin(shakes * .pi * 4), y: 0))
     }
 }
