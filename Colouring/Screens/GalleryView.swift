@@ -64,7 +64,6 @@ struct GalleryView: View {
             .padding(.horizontal, 20) // in line with the cards of the other tabs
             .padding(.top, 18)
             .padding(.bottom, 14) // the list starts below the buttons, not under them
-            .zIndex(1) // tiles scroll under the buttons, no hard clip edge
 
             if pictures.isEmpty {
                 Spacer()
@@ -98,9 +97,10 @@ struct GalleryView: View {
                         }
                     }
                     .padding(.horizontal, 20)
-                    .padding(.vertical, 28)
+                    .padding(.top, 28)
+                    .padding(.bottom, 28 + HomeView.stripHeight)
                 }
-            .scrollClipDisabled()
+                .softEdges(HomeTab.gallery.page, top: 28)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

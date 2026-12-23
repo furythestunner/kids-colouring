@@ -182,10 +182,10 @@ struct MenuGrid: Layout {
         }
     }
 
-    private func cellWidth(_ width: CGFloat) -> CGFloat { max(0, (width + spacing) / CGFloat(columns) - spacing) }
+    func cellWidth(_ width: CGFloat) -> CGFloat { max(0, (width + spacing) / CGFloat(columns) - spacing) }
 
     /// Every card, the wide one too, has this height: the natural shape of a small `FolderCard`, or less.
-    private func cellHeight(_ width: CGFloat) -> CGFloat {
+    func cellHeight(_ width: CGFloat) -> CGFloat {
         let frame = FolderCardSize.smallFrame
         let natural = max(0, width - frame.leading - frame.trailing) * 206 / 346 + frame.top + frame.bottom
         return min(natural, maxCell)
