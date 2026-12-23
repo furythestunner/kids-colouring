@@ -12,8 +12,8 @@ enum Jigsaw {
     /// The puzzle's own pictures, 1344 x 1008 (Balázs, 2026-12-23: they need not look like a child's drawing). Made with
     /// FLUX.2 klein; the prompts are in `tools/jigsaw_pictures.txt`. A new one = an asset jigsaw_<name> and its name here.
     static let ownTheme = "jigsaw"
-    static let ownPictures = ["alps", "bookshop", "reef", "harbour", "sweets", "christmas", "garden", "toyshop",
-                              "balloons", "jungle", "canal", "spices", "flowers", "winter", "workshop"]
+    static let ownPictures = ["alps", "bookshop", "reef", "harbour", "tulips", "christmas", "garden", "lanterns",
+                              "balloons", "jungle", "canal", "spices", "flowers", "winter", "castle"]
 
     /// As large as a sheet, so the pieces get the same smooth cut.
     static func ownPicture(_ name: String) async -> UIImage? {
