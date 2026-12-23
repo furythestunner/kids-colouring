@@ -78,6 +78,12 @@ private final class FigureView: UIView {
     }
 }
 
+/// Lets every touch through to the board. Not `isUserInteractionEnabled = false`: that may hide the figures in it
+/// from accessibility, which the screen test reads.
+private final class PassThroughView: UIView {
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { false }
+}
+
 private final class TrayCell: UICollectionViewCell {
     static let reuse = "figure"
     let picture = UIImageView()
@@ -136,9 +142,9 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
     var onDragging: (Bool) -> Void = { _ in }
 
     private let model: StickerSceneModel
-    private let field = UIView()
+    private let field = PassThroughView()
     /// The figure under a finger is above the tray, the others are behind it.
-    private let lift = UIView()
+    private let lift = PassThroughView()
     private let tray = UIView()
     private let row: UICollectionView
     private var views: [UUID: FigureView] = [:]
@@ -170,7 +176,6 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
         row = UICollectionView(frame: .zero, collectionViewLayout: layout)
         super.init(frame: .zero)
         isMultipleTouchEnabled = true
-        for view in [field, lift] { view.isUserInteractionEnabled = false }
         addSubview(field)
         tray.layer.cornerRadius = 28
         tray.layer.cornerCurve = .continuous
