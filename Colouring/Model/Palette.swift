@@ -27,6 +27,13 @@ enum NumberPalette {
     static let names = ["piros", "sárga", "kék", "zöld", "narancssárga"]
     static let uiColors: [UIColor] = hex.map { UIColor(hex: $0) }
     static let colors: [Color] = uiColors.map { Color(uiColor: $0) }
+
+    /// White, or a grey so light that it looks white on the sheet. Pale blue, cream and pink are colours.
+    static func isWhite(_ hex: UInt32) -> Bool {
+        let c = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255]
+        guard let low = c.min(), let high = c.max() else { return false }
+        return low >= 0xE0 && high - low <= 8
+    }
 }
 
 extension UIColor {

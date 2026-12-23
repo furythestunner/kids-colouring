@@ -1510,7 +1510,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         }
         CATransaction.begin()
         CATransaction.setAnimationDuration(0.25)
-        for t in numberTargets { t.layer.opacity = t.number == numberPick ? 1 : 0.35 }
+        for t in numberTargets { t.layer.opacity = t.number == numberPick ? 1 : 0.3 }
         CATransaction.commit()
     }
     /// True while numbered areas are left. The child picks numbers, not colours, until then.
@@ -1526,9 +1526,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// Works out the numbers. With a colour map: one number per real colour (at most 8), a badge in every
     /// area the map names. Without one, or when it gives fewer than 2 badges: the old round-robin.
     private static func numberPlan(map: RegionMap?, colourMap: [MapColour]?) -> NumberPlan {
-        func plain() -> NumberPlan {
+        func plain(without white: Set<Int32> = []) -> NumberPlan {
             // Every area a finger can tap gets a number, thin ones too (ear rings, slivers between shapes).
-            let spots = map?.numberSpots(minRoom: 5, limit: 40, minPixels: 0) ?? []
+            let spots = (map?.numberSpots(minRoom: 5, limit: 40, minPixels: 0) ?? []).filter { !white.contains($0.label) }
             let kinds = spots.count <= 6 ? 3 : spots.count <= 12 ? 4 : 5
             let badges = spots.enumerated().map { (spot: $0.element, number: $0.offset % kinds + 1) }
             return NumberPlan(colors: NumberPalette.uiColors, badges: badges, autoFill: [], mapped: false)
@@ -1572,6 +1572,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 }
             }
         }
+        // White is not a colour to fill in: a white area stays paper, without a number (Balázs, 2026-12-23).
+        let white = Set(hexOfLabel.filter { NumberPalette.isWhite($0.value) }.keys)
+        hexOfLabel = hexOfLabel.filter { !white.contains($0.key) }
         // Distinct colours, biggest total area first; the first 8 get a number.
         var pixelsOfHex: [UInt32: Int] = [:]
         for (label, hex) in hexOfLabel {
@@ -1614,7 +1617,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         for (label, n) in numberOfLabel.sorted(by: { $0.key < $1.key }) where !spotted.contains(label) {
             autoFill.append((label, colors[n - 1])) // too small for a badge
         }
-        guard badges.count >= 2 else { return plain() }
+        guard badges.count >= 2 else { return plain(without: white) }
         // A colour whose areas all fill by themselves has no badge: close the gap, so the column reads 1, 2, 3...
         let used = Array(Set(badges.map(\.number))).sorted()
         var renumber: [Int: Int] = [:]
@@ -1627,6 +1630,17 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// A picture she left half way goes on: the areas that already have their colour get no digit.
     private func startNumbers(_ plan: NumberPlan) {
         let open = plan.badges.filter { !surface.isPainted(at: $0.spot.point) }
+        if plan.badges.count >= 2, open.isEmpty {
+            // Nothing is left to colour (an older picture that only missed its white areas): it finishes by itself.
+            autoFillAreas = plan.autoFill
+            onNumbersChanged?()
+            onChange?() // saves the "finished" mark
+            fillTinyAreas()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                self?.finishNumbers(animated: true)
+            }
+            return
+        }
         guard plan.badges.count >= 2, !open.isEmpty else {
             numbersActive = false
             numbersLayer.removeFromSuperlayer()
