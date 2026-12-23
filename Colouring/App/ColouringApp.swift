@@ -101,6 +101,8 @@ struct RootView: View {
                         BalloonGameView()
                     case .stickerScene:
                         StickerSceneView()
+                    case .story:
+                        StoryView()
                     case .scratch:
                         ScratchView()
                     case .letterHunt:

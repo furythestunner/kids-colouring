@@ -30,6 +30,7 @@ RULES = [
     (r"^Colouring/Screens/ColourMixView\.swift$", ["testColourMix"]),
     (r"^Colouring/Screens/BalloonGameView\.swift$", ["testBalloons"]),
     (r"^Colouring/Screens/Sticker(Scene\w*|Board)\.swift$|^Colouring/Model/FigureCut\.swift$", ["testStickerScene"]),
+    (r"^Colouring/Screens/StoryView\.swift$|^Colouring/Model/Story\.swift$|^Colouring/Stories/", ["testStory"]),
     (r"^Colouring/Model/Learning\.swift$", ["testLearning", "testNumbersAndWord", "testNumbersAllParts", "testNumbersVeilSwitch"]),
     (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),
     (r"^Colouring/Screens/MirrorMenu\.swift$", ["testMirrorMenu"]),

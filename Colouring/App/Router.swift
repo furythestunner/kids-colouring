@@ -46,6 +46,8 @@ enum Route: Hashable {
     case balloons
     /// The sticker scene (Matricás jelenet): her finished drawings on a background.
     case stickerScene
+    /// The picture story (Mese).
+    case story
     /// The mirror drawing menu: X2, X4 and X6 cards that open white paper with that mirror on.
     case mirrorMenu
 }

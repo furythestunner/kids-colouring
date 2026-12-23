@@ -80,9 +80,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Home screen (2026-12-22, Balázs): a folder with three tabs, Rajzolás, Játékok and Kész rajzok (`HomeTab`), from edge to edge of the page, with
   the parents' gear as a plain icon in a strip at the bottom right, under the cards (`parentStrip`). Four cards in a row (three on a standing iPad), so all 22 fit a lying iPad without scrolling. Rajzolás starts with the wide "Folytasd" card: the newest
   picture without the green "done" (`ArtworkMeta.finished`; for older pictures the sticker of the green "done" tells); no such picture, no card.
-  Kész rajzok shows the pictures that got the green "done", and all from before version 476 (Balázs, 2026-12-22; `doneArtworks`); the small bin button there opens the
+  Kész rajzok shows the pictures that got the green "done" (Balázs, 2026-12-22 and 2026-12-23; `doneArtworks`; also those from before 2026-12-15, where nobody can tell); the small bin button there opens the
   other unfinished ones; a tap takes one out (it is on "Folytasd" again), and each is deleted after 7 days in the bin
-  (`emptyBin`). The picture on "Folytasd", one from before 476, and one whose theme is off the iPad are never deleted by themselves. A half-done Számos színező picture
+  (`emptyBin`). The picture on "Folytasd" and one whose theme is off the iPad are never deleted by themselves. A half-done Számos színező picture
   goes on with its numbers (`startNumbers`). Szülői
   beállítások > Elrendezés > "Főmenü kártyái" has a switch per card (`HiddenCards`, nothing is deleted, the last card of a tab stays). The cards are listed in
   `MenuCards.swift`. Each card has a small title. A game card opens "Egyszerű rajzok"
@@ -166,6 +166,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   drawings, cut out by the app: the paper, the ground lines and far small things (sun, clouds) go, a white rim comes. She pulls a figure up or taps it, moves it
   with one finger, scales it with two. The figure touched last has three buttons: smaller, mirror, bigger. Back in the tray it is gone from the scene. Green "done":
   the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). While she has no finished drawing, the two mascots are in the tray. At most 20 figures on a background.
+- Picture story "Mese" (home card, 2026-12-23, `Screens/StoryView.swift`, `Model/Story.swift`, art and texts: `tools/draw_story.py` writes `Stories/star.json`):
+  seven pages the child turns; the voice reads each one, no text on the screen. The mascots find a little star that fell from the sky and take it home. On three pages the
+  child colours by tapping (balloon, whale, star; ten paints) and they stay in those colours on every later page. A part may stay white, the next page is always open.
+  A tap on a figure makes it hop. The place and the colours are remembered; after the last page the story starts again, white. No score, no timer.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop
