@@ -61,10 +61,13 @@ final class RailwayBoardView: UIView {
     private let hand = UIImageView()
     /// The bunny that walks out of the tray by itself.
     private var guide: UIImageView?
+    /// The animals that get on in a moment.
+    private var boarding: [(thing: UUID, line: UUID, at: CFTimeInterval)] = []
 
     /// A track on the screen.
     @MainActor private struct Track {
-        let way: RailWay
+        /// The routes of the train; a track that was not joined to another one has only one.
+        let ways: [RailWay]
         let layer: CALayer
         let train: TrainLayers
         var stops: [RailTrain.Stop] = []
@@ -175,6 +178,7 @@ final class RailwayBoardView: UIView {
             hint.path = hintPath()
             for track in tracks.values { track.remove() }
             tracks = [:]
+            for id in trains.keys { trains[id]?.leaveLeg() }
             ground.contents = nil
         }
         update()
@@ -254,6 +258,7 @@ final class RailwayBoardView: UIView {
                 tracks[id] = nil
             }
             for line in model.lines where tracks[line.id] == nil { lay(line) }
+            for (id, track) in tracks { trains[id]?.pull(model.riders(on: id).count, on: track.ways) }
             if old != Set(tracks.keys) || ground.contents == nil { paintGround() }
             arrange()
             showThings()
@@ -293,16 +298,17 @@ final class RailwayBoardView: UIView {
     /// Nil when there is nothing to show.
     private func guidePlace() -> CGPoint? {
         guard window != nil, pull == nil, !model.knowsThings, model.things.isEmpty, let line = model.lines.first else { return nil }
-        return tracks[line.id]?.way.freePlace(in: layout.garden)
+        return tracks[line.id]?.ways.first?.freePlace(in: layout.garden)
     }
 
     private func lay(_ line: RailLine) {
-        let way = RailWay(drawn: line.points.map { Self.place($0, in: layout.area) }, in: layout.area)
-        var train = trains[line.id] ?? RailTrain(on: way)
+        let ways = Self.ways(line, in: layout.area)
+        var train = trains[line.id] ?? RailTrain(on: ways[0])
+        train.pull(model.riders(on: line.id).count, on: ways)
         // Kept as a part of the way, so a turned iPad does not move the train to another place.
-        if let part = model.places[line.id] { train.move(to: part * way.length, on: way) }
+        if let part = model.places[line.id], train.leg == nil { train.move(to: part * ways[0].length, on: ways[0]) }
         trains[line.id] = train
-        let layer = trackPicture(way, paint: line.paint)
+        let layer = trackPicture(ways, paint: line.paint)
         trackLayer.addSublayer(layer)
         let cars = TrainLayers(paint: line.paint, sharp: sharp)
         trainLayer.addSublayer(cars.layer)
@@ -321,40 +327,51 @@ final class RailwayBoardView: UIView {
                 part.add(grow, forKey: "grow")
             }
         }
-        tracks[line.id] = Track(way: way, layer: layer, train: cars, readyAt: ready)
+        tracks[line.id] = Track(ways: ways, layer: layer, train: cars, readyAt: ready)
     }
 
     /// The bed in the colour of the line, the sleepers, the two rails and, on a track with ends, the red buffers.
-    private func trackPicture(_ way: RailWay, paint: Int) -> CALayer {
-        let all = CALayer(), points = way.points, n = points.count
-        func point(_ i: Int) -> CGPoint { points[way.ring ? (i + n) % n : min(max(i, 0), n - 1)] }
-        func aside(_ i: Int, _ d: CGFloat) -> CGPoint {
-            let a = point(i - 1), b = point(i + 1), angle = atan2(b.y - a.y, b.x - a.x)
-            return CGPoint(x: points[i].x - sin(angle) * d, y: points[i].y + cos(angle) * d)
-        }
-        func path(_ line: [CGPoint]) -> CGPath {
+    private func trackPicture(_ ways: [RailWay], paint: Int) -> CALayer {
+        let all = CALayer(), pieces = RailWay.pieces(ways)
+        /// All pieces, moved a little to one side.
+        func path(aside d: CGFloat) -> CGPath {
             let path = CGMutablePath()
-            path.addLines(between: line)
-            if way.ring { path.closeSubpath() }
+            for piece in pieces {
+                path.addLines(between: d == 0 ? piece.points : piece.points.indices.map { aside(piece, $0, d) })
+                if piece.ring { path.closeSubpath() }
+            }
             return path
         }
-        let bed = path(points)
+        func aside(_ piece: (points: [CGPoint], ring: Bool), _ i: Int, _ d: CGFloat) -> CGPoint {
+            let points = piece.points, n = points.count
+            let a = points[piece.ring ? (i - 1 + n) % n : max(i - 1, 0)], b = points[piece.ring ? (i + 1) % n : min(i + 1, n - 1)]
+            let angle = atan2(b.y - a.y, b.x - a.x)
+            return CGPoint(x: points[i].x - sin(angle) * d, y: points[i].y + cos(angle) * d)
+        }
+        let bed = path(aside: 0)
         all.addSublayer(shape(bed, fill: nil, line: 51))
         let top = shape(bed, fill: nil, line: 44)
         top.strokeColor = RailwayModel.colour(paint, white: 0.55).cgColor
         all.addSublayer(top)
         let wood = CGMutablePath()
-        for i in stride(from: 2, to: n - 1, by: 4) {
-            wood.move(to: aside(i, 17))
-            wood.addLine(to: aside(i, -17))
+        for piece in pieces {
+            for i in stride(from: 2, to: piece.points.count - 1, by: 4) {
+                wood.move(to: aside(piece, i, 17))
+                wood.addLine(to: aside(piece, i, -17))
+            }
         }
         let sleepers = shape(wood, fill: nil, line: 7)
         sleepers.strokeColor = UIColor(hex: 0xB98660).cgColor
         all.addSublayer(sleepers)
-        for side in [CGFloat(-11), 11] { all.addSublayer(shape(path(points.indices.map { aside($0, side) }), fill: nil, line: 4.5)) }
-        if !way.ring {
+        for side in [CGFloat(-11), 11] { all.addSublayer(shape(path(aside: side), fill: nil, line: 4.5)) }
+        if !ways[0].ring {
             let ends = CGMutablePath()
-            for (end, inner) in [(points[0], points[3]), (points[n - 1], points[n - 4])] {
+            var done: [CGPoint] = []
+            for points in ways.flatMap({ [$0.points, $0.reversed().points] }) {
+                let end = points[0], inner = points[3]
+                // Several routes end at the same place.
+                guard !done.contains(where: { $0.distance(to: end) < 30 }) else { continue }
+                done.append(end)
                 let angle = atan2(end.y - inner.y, end.x - inner.x)
                 let turn = CGAffineTransform(translationX: end.x + cos(angle) * 8, y: end.y + sin(angle) * 8).rotated(by: angle)
                 ends.addRoundedRect(in: CGRect(x: -6, y: -22, width: 12, height: 44), cornerWidth: 5, cornerHeight: 5, transform: turn)
@@ -399,9 +416,8 @@ final class RailwayBoardView: UIView {
         guard new != turned else { return }
         turned = new
         let before = RailwayLayout(model.screen), g = layout.garden
-        let ways = model.lines.compactMap { line -> (old: RailWay, new: RailWay)? in
-            guard let way = tracks[line.id]?.way else { return nil }
-            return (RailWay(drawn: line.points.map { Self.place($0, in: before.area) }, in: before.area), way)
+        let ways = model.lines.flatMap { line in
+            zip(Self.ways(line, in: before.area), tracks[line.id]?.ways ?? []).map { (old: $0, new: $1) }
         }
         shown = model.things.map { thing in
             let at = Self.place(thing.at, in: before.garden)
@@ -421,11 +437,15 @@ final class RailwayBoardView: UIView {
     }
 
     private func showThings() {
-        for (id, view) in thingViews where !shown.contains(where: { $0.id == id }) {
+        let standing = shown.filter { $0.train == nil }
+        for (id, track) in tracks {
+            track.train.show(model.riders(on: id), without: pull?.thing, sharp: sharp)
+        }
+        for (id, view) in thingViews where !standing.contains(where: { $0.id == id }) {
             view.removeFromSuperview()
             thingViews[id] = nil
         }
-        for thing in shown {
+        for thing in standing {
             let view = thingViews[thing.id] ?? {
                 let new = RailThingView(kind: thing.kind)
                 garden.addSubview(new)
@@ -439,11 +459,15 @@ final class RailwayBoardView: UIView {
     }
 
     private func findStops() {
-        let standing = shown.filter { $0.id != pull?.thing }.map { (id: $0.id, at: Self.place($0.at, in: layout.garden)) }
+        let standing = shown.filter { $0.train == nil && $0.id != pull?.thing }.map { (id: $0.id, at: Self.place($0.at, in: layout.garden)) }
         for id in tracks.keys {
-            guard let way = tracks[id]?.way else { continue }
-            tracks[id]?.stops = RailTrain.stops(standing, on: way)
+            guard let ways = tracks[id]?.ways, let train = trains[id] else { continue }
+            tracks[id]?.stops = train.stops(standing, on: train.leg ?? ways[0])
         }
+    }
+
+    private static func ways(_ line: RailLine, in area: CGRect) -> [RailWay] {
+        ([line.points] + (line.more ?? [])).map { RailWay(drawn: $0.map { place($0, in: area) }, in: area, ring: line.ring) }
     }
 
     /// The model keeps every place as a part of the free area (0 to 1), so it fits a turned iPad too.
@@ -480,6 +504,7 @@ final class RailwayBoardView: UIView {
 
     private func tick(_ dt: Double) {
         let now = CACurrentMediaTime()
+        var turned = false
         quietly {
             if tracks.values.contains(where: { !$0.painted && now >= $0.readyAt }) { paintGround() }
             for id in tracks.keys {
@@ -487,23 +512,68 @@ final class RailwayBoardView: UIView {
                 let ready = now >= track.readyAt
                 track.train.layer.isHidden = !ready
                 if ready {
-                    let reached = dt > 0 ? train.go(dt, on: track.way, stops: track.stops) : []
-                    trains[id] = train
-                    model.places[id] = train.s / track.way.length
-                    track.train.place(train, on: track.way)
+                    let forward = train.forward
+                    let reached = dt > 0 ? train.go(dt, on: train.leg ?? track.ways[0], stops: track.stops) : []
+                    if train.forward != forward, track.ways.count > 1 {
+                        train.turn(on: track.ways)
+                        turned = true
+                    }
                     if !reached.isEmpty {
                         Self.toot()
                         reached.forEach(greet)
+                        let on = reached.filter { thing in model.things.contains { $0.id == thing && RailwayModel.animals.contains($0.kind) } }
+                            .prefix(train.wagons < RailTrain.most(on: track.ways) ? 1 : 0)
+                        if !on.isEmpty { train.wait = 2.8 }
+                        boarding += on.map { (thing: $0, line: id, at: now + 1) }
                     }
+                    let way = train.leg ?? track.ways[0]
+                    trains[id] = train
+                    model.places[id] = train.s / way.length
+                    track.train.place(train, on: way)
                     track.nextSmoke -= dt
                     if track.nextSmoke < 0, train.wait <= 0, !calm {
                         track.nextSmoke = 0.38
-                        let engine = track.way.pose(train.s - RailTrain.cars[0])
+                        let engine = way.pose(train.s - train.car(0))
                         smoke(CGPoint(x: engine.point.x + cos(engine.angle) * 20, y: engine.point.y + sin(engine.angle) * 20))
                     }
                 }
                 tracks[id] = track
             }
+        }
+        if turned { findStops() }
+        let due = boarding.filter { $0.at <= now }
+        guard !due.isEmpty else { return }
+        boarding.removeAll { $0.at <= now }
+        for one in due { getOn(one.thing, line: one.line) }
+    }
+
+    /// The train gets a new wagon, and the animal jumps into it.
+    private func getOn(_ thing: UUID, line: UUID) {
+        // In the meantime the child may have taken the animal or the track away.
+        guard pull?.thing != thing, let track = tracks[line], let from = thingViews[thing]?.center,
+              let kind = model.things.first(where: { $0.id == thing && $0.train == nil })?.kind else { return }
+        model.ride(thing, on: line)
+        update()
+        Sound.pop.play()
+        guard !calm, let to = track.train.lastSeat else { return }
+        let time = 0.55
+        track.train.arrive(after: time)
+        let jumper = UIImageView(image: UIImage(named: kind))
+        jumper.contentMode = .scaleAspectFit
+        jumper.bounds = CGRect(x: 0, y: 0, width: 88, height: 88)
+        jumper.center = from
+        stage.addSubview(jumper)
+        let small = TrainLayers.seat / 88
+        UIView.animateKeyframes(withDuration: time, delay: 0) {
+            UIView.addKeyframe(withRelativeStartTime: 0, relativeDuration: 0.5) {
+                jumper.center = CGPoint(x: (from.x + to.x) / 2, y: min(from.y, to.y) - 50)
+            }
+            UIView.addKeyframe(withRelativeStartTime: 0.5, relativeDuration: 0.5) {
+                jumper.center = to
+                jumper.transform = CGAffineTransform(scaleX: small, y: small)
+            }
+        } completion: { _ in
+            jumper.removeFromSuperview()
         }
     }
 
@@ -574,7 +644,7 @@ final class RailwayBoardView: UIView {
             return
         }
         guard p.y < layout.tray.minY - 8, !layout.paints.insetBy(dx: -8, dy: -8).contains(p), !layout.buttons.contains(p) else { return }
-        let near = shown.last { Self.place($0.at, in: layout.garden).distance(to: p) < 46 }
+        let near = shown.last { $0.train == nil && Self.place($0.at, in: layout.garden).distance(to: p) < 46 }
         if let near {
             finger = touch
             take(Pull(kind: near.kind, thing: near.id), at: p)
@@ -582,7 +652,20 @@ final class RailwayBoardView: UIView {
         }
         for (id, track) in tracks {
             guard let train = trains[id], !track.train.layer.isHidden else { continue }
-            if RailTrain.cars.contains(where: { track.way.pose(train.s - $0).point.distance(to: p) < 44 }) {
+            let way = train.leg ?? track.ways[0], riders = model.riders(on: id)
+            let plain = train.count - riders.count
+            let gaps = (0..<train.count).map { car -> CGFloat in
+                let at = way.pose(train.s - train.car(car)).point
+                return CGPoint(x: at.x, y: at.y - (car < plain ? 0 : TrainLayers.lift)).distance(to: p)
+            }
+            if let car = gaps.indices.min(by: { gaps[$0] < gaps[$1] }), gaps[car] < 44 {
+                let seat = car - plain
+                if riders.indices.contains(seat) {
+                    // An animal can be lifted out of its wagon again.
+                    finger = touch
+                    take(Pull(kind: riders[seat].kind, thing: riders[seat].id), at: p)
+                    return
+                }
                 Self.toot()
                 track.train.hop()
                 return
@@ -591,8 +674,7 @@ final class RailwayBoardView: UIView {
         finger = touch
         // At the end of a track the line goes on in the colour of the track.
         let from = model.lines.last { line in
-            guard let way = tracks[line.id]?.way, !way.ring, let a = way.points.first, let b = way.points.last else { return false }
-            return min(a.distance(to: p), b.distance(to: p)) < 62
+            tracks[line.id]?.ways.contains { $0.end(near: p) != nil } ?? false
         }
         stroke = Stroke(points: [inside(p)], paint: from?.paint ?? model.paint, from: from?.id)
         touched = true
@@ -669,29 +751,81 @@ final class RailwayBoardView: UIView {
     private func finishStroke() {
         guard let done = stroke else { return dropFinger() }
         dropFinger()
-        var points = done.points, start: (id: UUID, at: CGPoint)?
-        if let from = done.from, let way = tracks[from]?.way {
+        let area = layout.area
+        var points = done.points, own = points, old: [UUID] = [], start: CGPoint?
+        if let from = done.from, let ways = tracks[from]?.ways {
             // A tap on the end of a track is no new piece.
-            guard Self.reach(points) > 20, let first = points.first, let a = way.points.first, let b = way.points.last else { return }
-            if a.distance(to: first) < b.distance(to: first) { points = points.reversed() + way.points } else { points = way.points + points }
-            if let train = trains[from] { start = (from, way.point(train.s)) }
+            guard Self.reach(points) > 20, let first = points.first else { return }
+            start = ways.lazy.compactMap { $0.end(near: first) }.first
+            if let start { own = [start] + points }
+            if ways.count == 1, !RailWay(drawn: own, in: area, short: true).ring {
+                let way = ways[0].points
+                points = way[0].distance(to: first) < way[way.count - 1].distance(to: first) ? points.backwards + way : way + points
+                own = points
+                old = [from]
+            }
         }
-        let line = RailLine(paint: done.paint, points: points.map { Self.part($0, of: layout.area) })
-        if let start {
-            // The train goes on from where it is.
-            let way = RailWay(drawn: points, in: layout.area)
-            trains[line.id] = trains[start.id]
-            model.places[line.id] = way.nearest(start.at).s / way.length
+        var joined: RailWay.Joined?
+        if Self.reach(own) > 60 { joined = join(own, paint: done.paint, old: &old) }
+        if joined == nil, old.isEmpty, let from = done.from, let way = tracks[from]?.ways.first?.points, tracks[from]?.ways.count == 1,
+           let first = points.first {
+            // A ring that could not be joined to the end where it began: the track simply goes on.
+            points = way[0].distance(to: first) < way[way.count - 1].distance(to: first) ? points.backwards + way : way + points
+            old = [from]
+        }
+        if joined == nil, old.isEmpty, let from = done.from, let ways = tracks[from]?.ways, ways.count > 1, let start {
+            // A short piece at an end of a joined track: every route that ends there goes on.
+            let longer = ways.map { way -> [CGPoint] in
+                let own = way.points
+                if own[own.count - 1].distance(to: start) < 30 { return own + points }
+                if own[0].distance(to: start) < 30 { return points.backwards + own }
+                return own
+            }
+            joined = RailWay.Joined(routes: longer, ring: false)
+            old = [from]
+        }
+        let routes = (joined?.routes ?? [points]).map { $0.map { Self.part($0, of: area) } }
+        let line = RailLine(paint: done.paint, points: routes[0], ring: joined?.ring, more: routes.count > 1 ? Array(routes[1...]) : nil)
+        let now = Self.ways(line, in: area), most = RailTrain.most(on: now)
+        if let before = old.first(where: { trains[$0] != nil }), var train = trains[before], let ways = tracks[before]?.ways {
+            // The train goes on from where it is, with all the animals of the joined trains.
+            let way = train.leg ?? ways[0]
+            let nose = way.point(train.s), angle = way.pose(train.s).angle
+            train.change(to: now, nose: nose, angle: angle)
+            train.pull(min(old.reduce(0) { $0 + model.riders(on: $1).count }, most), on: now)
+            trains[line.id] = train
         } else {
             model.fresh.insert(line.id)
         }
         Sound.twinkle.play()
         settle()
-        model.add(line, insteadOf: done.from)
+        model.add(line, insteadOf: old, most: most)
+    }
+
+    /// Joins the line to every track of its colour that it touches. `old` gets the tracks that are a part of it now.
+    private func join(_ line: [CGPoint], paint: Int, old: inout [UUID]) -> RailWay.Joined? {
+        let area = layout.area
+        var now = [RailWay(drawn: line, in: area, short: true)], all: RailWay.Joined?, again = true
+        while again {
+            again = false
+            for other in model.lines where other.paint == paint && !old.contains(other.id) {
+                guard let ways = tracks[other.id]?.ways else { continue }
+                let new = now.count == 1 ? RailWay.join(ways, with: now[0], in: area)
+                    : ways.count == 1 ? RailWay.join(now, with: ways[0], in: area) : nil
+                guard let new else { continue }
+                all = new
+                now = new.routes.map { RailWay(drawn: $0, in: area, ring: new.ring) }
+                old.append(other.id)
+                again = true
+                break
+            }
+        }
+        return all
     }
 
     private func take(_ new: Pull, at p: CGPoint) {
         pull = new
+        boarding.removeAll { $0.thing == new.thing }
         model.knowsThings = true
         Sound.pop.play()
         hand.image = UIImage(named: new.kind)
@@ -762,32 +896,79 @@ private final class RailThingView: UIView {
     }
 }
 
-/// The engine, a carriage with balls and one with logs, seen from above, with the bars between them.
+/// The engine, a carriage with balls and one with logs, seen from above, with the bars between them. Then a wagon for
+/// every animal that got on; the animals stay upright.
 @MainActor private final class TrainLayers {
     let layer = CALayer()
-    private let cars: [CALayer]
-    private let bars: [CALayer]
+    private var cars: [CALayer]
+    private var bars: [CALayer]
+    private var animals: [CALayer] = []
+    private let paint: Int
+    static let seat: CGFloat = 58
+    /// An animal sits this much above the middle of its wagon.
+    static let lift: CGFloat = 12
 
     init(paint: Int, sharp: CGFloat) {
+        self.paint = paint
         cars = (0..<3).map { i in
-            let car = CALayer(), picture = Self.picture(i, paint, sharp)
-            car.contents = picture.cgImage
-            car.bounds = CGRect(origin: .zero, size: Self.box)
-            return car
+            Self.car(i, paint, sharp)
         }
-        bars = (0..<2).map { _ in
-            let bar = CALayer()
-            bar.backgroundColor = RailwayBoardView.ink
-            bar.bounds = CGRect(x: 0, y: 0, width: 30, height: 6)
-            return bar
-        }
+        bars = (0..<2).map { _ in Self.bar() }
         for part in bars + cars.reversed() { layer.addSublayer(part) }
+    }
+
+    private static func car(_ i: Int, _ paint: Int, _ sharp: CGFloat) -> CALayer {
+        let car = CALayer()
+        car.contents = picture(i, paint, sharp).cgImage
+        car.bounds = CGRect(origin: .zero, size: box)
+        return car
+    }
+
+    private static func bar() -> CALayer {
+        let bar = CALayer()
+        bar.backgroundColor = RailwayBoardView.ink
+        bar.bounds = CGRect(x: 0, y: 0, width: 30, height: 6)
+        return bar
+    }
+
+    /// One wagon for every rider. The one that is in the finger (`without`) leaves its wagon empty.
+    func show(_ riders: [RailThing], without lifted: UUID?, sharp: CGFloat) {
+        while animals.count > riders.count {
+            for part in [cars.removeLast(), bars.removeLast(), animals.removeLast()] { part.removeFromSuperlayer() }
+        }
+        while animals.count < riders.count {
+            let car = Self.car(3, paint, sharp), bar = Self.bar(), animal = CALayer()
+            animal.bounds = CGRect(x: 0, y: 0, width: Self.seat, height: Self.seat)
+            animal.contentsGravity = .resizeAspect
+            layer.insertSublayer(car, at: 0)
+            layer.insertSublayer(bar, at: 0)
+            layer.addSublayer(animal)
+            cars.append(car)
+            bars.append(bar)
+            animals.append(animal)
+        }
+        for (animal, rider) in zip(animals, riders) {
+            animal.contents = UIImage(named: rider.kind)?.cgImage
+            animal.isHidden = rider.id == lifted
+        }
+    }
+
+    /// Where the last animal sits.
+    var lastSeat: CGPoint? { animals.last?.position }
+
+    /// The new animal is still in the air.
+    func arrive(after time: Double) {
+        let wait = CABasicAnimation(keyPath: "opacity")
+        wait.fromValue = 0
+        wait.toValue = 0
+        wait.duration = time
+        animals.last?.add(wait, forKey: "arrive")
     }
 
     func place(_ train: RailTrain, on way: RailWay) {
         var before: CGPoint?
         for (i, car) in cars.enumerated() {
-            let pose = way.pose(train.s - RailTrain.cars[i])
+            let pose = way.pose(train.s - train.car(i))
             car.position = pose.point
             car.setAffineTransform(CGAffineTransform(rotationAngle: pose.angle))
             if let before {
@@ -796,6 +977,10 @@ private final class RailThingView: UIView {
                 bar.setAffineTransform(CGAffineTransform(rotationAngle: atan2(before.y - pose.point.y, before.x - pose.point.x)))
             }
             before = pose.point
+            // Its feet in the wagon, its head above it.
+            if i >= cars.count - animals.count {
+                animals[i - cars.count + animals.count].position = CGPoint(x: pose.point.x, y: pose.point.y - Self.lift)
+            }
         }
     }
 
@@ -864,7 +1049,7 @@ private final class RailThingView: UIView {
                 fill(ball(7, -5, 7), UIColor(hex: 0xFBD562), 2.5)
                 fill(ball(-1, 6, 7), UIColor(hex: 0x79B4EC), 2.5)
             } else {
-                for y in [CGFloat(-10), -3, 4] { fill(box(-15, y, 30, 7, 3), UIColor(hex: 0xE0B48C), 2) }
+                for y in [CGFloat(-10), -3, 4] where i == 2 { fill(box(-15, y, 30, 7, 3), UIColor(hex: 0xE0B48C), 2) }
             }
         }
     }

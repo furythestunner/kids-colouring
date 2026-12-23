@@ -17,21 +17,33 @@ struct RailWay {
 
     var length: CGFloat { CGFloat(points.count - (ring ? 0 : 1)) * Self.step }
 
-    init(drawn: [CGPoint], in area: CGRect) {
+    /// The points as they are.
+    init(points: [CGPoint], ring: Bool) {
+        self.points = points
+        self.ring = ring
+    }
+
+    func reversed() -> RailWay { RailWay(points: points.backwards, ring: ring) }
+
+    /// `known`: whether it is a ring, when that is known already (joined tracks). `short`: a short track stays short.
+    init(drawn: [CGPoint], in area: CGRect, ring known: Bool? = nil, short: Bool = false) {
         var way = Self.even(drawn)
         if way.count < 4 { // only a tap: a straight track through it
             let at = drawn.first ?? CGPoint(x: area.midX, y: area.midY)
             way = Self.even([CGPoint(x: at.x - 170, y: at.y), CGPoint(x: at.x + 170, y: at.y)])
         }
         var ring = false
-        if let part = Self.ringPart(way) {
+        if let known {
+            ring = known
+            if ring { way = Self.spaced(way, ring: true) }
+        } else if let part = Self.ringPart(way) {
             ring = true
             way = Self.spaced(Array(way[part]), ring: true)
         }
         way = Self.spaced(Self.softened(way, ring: ring, passes: 24), ring: ring)
         way = Self.relaxed(way, ring: ring)
         if ring, CGFloat(way.count) * Self.step < Self.shortestRing { ring = false }
-        if !ring { way = Self.lengthened(way) }
+        if !ring, !short { way = Self.lengthened(way) }
         self.points = Self.moved(way, into: area)
         self.ring = ring
     }
@@ -75,6 +87,12 @@ struct RailWay {
         let along = x * cos(a) + y * sin(a), aside = y * cos(a) - x * sin(a)
         let s = nearest(turn(from)).s, to = point(s), b = pose(s).angle
         return CGPoint(x: to.x + along * cos(b) - aside * sin(b), y: to.y + along * sin(b) + aside * cos(b))
+    }
+
+    /// The end of the track that lies near `spot`.
+    func end(near spot: CGPoint) -> CGPoint? {
+        guard !ring else { return nil }
+        return [points[0], points[points.count - 1]].filter { $0.distance(to: spot) < 62 }.min { $0.distance(to: spot) < $1.distance(to: spot) }
     }
 
     /// A free place beside the way, near its middle, for a thing at which the train stops.
@@ -205,14 +223,16 @@ struct RailWay {
     }
 }
 
-/// The train on one way: an engine and two carriages. On a ring it goes round, on a track with ends it goes back
-/// from each end. It waits a little at every thing that stands beside the track.
+/// The train on one track: an engine, two carriages and a wagon for every animal that got on. On a ring it goes round,
+/// on a track with ends it goes back from each end. It waits a little at every thing that stands beside the track.
 struct RailTrain {
     /// How far the middle of the engine and of each carriage is behind the nose.
-    static let cars: [CGFloat] = [20, 98, 164]
-    /// The nose of a train that stands at the start of the track, and how far from the other end it turns back.
-    static let room: CGFloat = 182
+    private static let cars: [CGFloat] = [20, 98, 164]
+    /// From one wagon to the next.
+    private static let wagon: CGFloat = 66
+    /// How far from the end of the track it turns back.
     static let end: CGFloat = 24
+    static let mostWagons = 6
     private static let speed: CGFloat = 105
 
     struct Stop: Equatable {
@@ -227,22 +247,47 @@ struct RailTrain {
     private var v: CGFloat = 0
     /// The things it has just stopped at: it does not stop there again before it has left them.
     private var greeted: Set<UUID> = []
+    /// The animals that ride along, each in its own wagon.
+    private(set) var wagons = 0
+    /// The way it goes now, when that is not simply the first route of its track.
+    private(set) var leg: RailWay?
+    /// When it last took each route, there and back.
+    private var taken: [Int: Int] = [:]
+    private var trips = 0
 
-    init(on way: RailWay) { s = way.ring ? 0 : Self.room }
+    init(on way: RailWay) { s = way.ring ? 0 : Self.room(0) }
+
+    var count: Int { Self.cars.count + wagons }
+
+    /// How far the middle of a car is behind the nose.
+    func car(_ i: Int) -> CGFloat {
+        i < Self.cars.count ? Self.cars[i] : Self.cars[Self.cars.count - 1] + Self.wagon * CGFloat(i - Self.cars.count + 1)
+    }
+
+    /// The nose of a train that stands at the start of the track.
+    private static func room(_ wagons: Int) -> CGFloat { 182 + wagon * CGFloat(wagons) }
+    private var room: CGFloat { Self.room(wagons) }
+
+    /// How many wagons it may pull: it must have room to move on the shortest route.
+    static func most(on ways: [RailWay]) -> Int {
+        let free = ways.map { $0.ring ? $0.length * 0.8 : $0.length - end - 60 }.min() ?? 0
+        return min(max(Int((free - room(0)) / wagon), 0), mostWagons)
+    }
 
     /// A thing within this distance of the track makes the train stop.
     static let sight: CGFloat = 125
 
     /// Where trains stop on `way`: the engine stands beside the thing. Things far from the track are no stops.
-    static func stops(_ things: [(id: UUID, at: CGPoint)], on way: RailWay) -> [Stop] {
+    func stops(_ things: [(id: UUID, at: CGPoint)], on way: RailWay) -> [Stop] {
         things.compactMap { thing in
             let near = way.nearest(thing.at)
-            guard near.distance < sight else { return nil }
-            var s = near.s + cars[0]
+            guard near.distance < Self.sight else { return nil }
+            var s = near.s + Self.cars[0]
             if way.ring {
                 if s >= way.length { s -= way.length }
             } else {
-                s = min(max(s, room + 1), way.length - end - 1)
+                // One wagon more: an animal may get on here.
+                s = min(max(s, Self.room(wagons + 1) + 1), way.length - Self.end - 1)
             }
             return Stop(thing: thing.id, s: s)
         }
@@ -250,8 +295,74 @@ struct RailTrain {
 
     /// The way got another shape (a new piece, a turned iPad): the train goes on from the same place.
     mutating func move(to s: CGFloat, on way: RailWay) {
-        self.s = way.ring ? min(max(s, 0), way.length - 1) : min(max(s, Self.room), way.length - Self.end)
+        self.s = way.ring ? min(max(s, 0), way.length - 1) : min(max(s, room), way.length - Self.end)
         if way.ring { forward = true }
+    }
+
+    /// An animal got on or off.
+    mutating func pull(_ count: Int, on ways: [RailWay]) {
+        guard count != wagons else { return }
+        wagons = count
+        move(to: s, on: leg ?? ways[0])
+    }
+
+    /// The tracks were laid anew: the way it went is gone.
+    mutating func leaveLeg() { leg = nil }
+
+    /// The track became a part of a bigger one: the train goes on there from the same place, in the same direction.
+    mutating func change(to ways: [RailWay], nose: CGPoint, angle: CGFloat) {
+        guard var way = ways.min(by: { $0.nearest(nose).distance < $1.nearest(nose).distance }) else { return }
+        let to = way.pose(way.nearest(nose).s).angle
+        if cos(to - angle) < 0 { way = way.reversed() }
+        leg = way
+        taken = [:]
+        move(to: way.nearest(nose).s, on: way)
+    }
+
+    /// At the end of a track with more than one route: the train goes back over the track it stands on, and from there
+    /// along the route that it has not taken for the longest time.
+    mutating func turn(on ways: [RailWay]) {
+        let now = (leg ?? ways[0]).points, nose = min(Int((s / RailWay.step).rounded()), now.count - 1)
+        let low = forward ? 0 : max(0, nose - Int(room / RailWay.step))
+        let stands = Array(forward ? now[...nose] : now[low...])
+        guard stands.count > 4 else { return }
+        let tip = forward ? stands[stands.count - 1] : stands[0], inner = forward ? stands[stands.count - 4] : stands[3]
+        let d = max(tip.distance(to: inner), 0.001), out = CGPoint(x: (tip.x - inner.x) / d, y: (tip.y - inner.y) / d)
+
+        // A route that ends right here is no use.
+        func worth(_ rest: [CGPoint], _ last: Int) -> Int { (rest.count > 5 ? 1_000_000 : 0) - last }
+        var best: (key: Int, last: Int, rest: [CGPoint])?
+        for (r, way) in ways.enumerated() {
+            for there in [true, false] {
+                var at: Int?, least: CGFloat = 18
+                for (i, p) in way.points.enumerated() {
+                    let gap = p.distance(to: tip)
+                    guard gap < least else { continue }
+                    let along = way.direction(i), same = along.x * out.x + along.y * out.y
+                    if (there ? same : -same) > 0.9 { at = i; least = gap }
+                }
+                guard let at else { continue }
+                let rest: [CGPoint] = there ? Array(way.points[(at + 1)...]) : Array(way.points[..<at]).backwards
+                let key = 2 * r + (there ? 1 : 0), last = taken[key] ?? -1
+                if let best, worth(rest, last) <= worth(best.rest, best.last) { continue }
+                // Two routes over the same track can lie a little beside each other: go over softly.
+                let dx = tip.x - way.points[at].x, dy = tip.y - way.points[at].y
+                let soft = rest.enumerated().map { (k, p) -> CGPoint in
+                    let part = max(0, 1 - CGFloat(k + 1) / 12)
+                    return CGPoint(x: p.x + dx * part, y: p.y + dy * part)
+                }
+                best = (key, last, soft)
+            }
+        }
+        guard let best else { return }
+        trips += 1
+        taken[best.key] = trips
+        if forward {
+            leg = RailWay(points: stands + best.rest, ring: false)
+        } else {
+            leg = RailWay(points: best.rest.backwards + stands, ring: false)
+            s += CGFloat(best.rest.count - low) * RailWay.step
+        }
     }
 
     /// Goes on for `dt` seconds. Returns the things it has just reached (two can stand at the same place).
@@ -289,8 +400,8 @@ struct RailTrain {
             s = length - Self.end
             forward = false
             wait = max(wait, 1)
-        } else if !forward, s <= Self.room {
-            s = Self.room
+        } else if !forward, s <= room {
+            s = room
             forward = true
             wait = max(wait, 1)
         }
