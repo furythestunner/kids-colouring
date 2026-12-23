@@ -101,6 +101,12 @@ struct RailwayView: View {
             let layout = RailwayLayout(geo.size), k = layout.scale
             ZStack(alignment: .topLeading) {
                 RailwayBoard(model: model, lines: model.lines, things: model.things)
+                // For the screen test and VoiceOver. Under the buttons: above them it would cover them there.
+                Color.clear
+                    .allowsHitTesting(false)
+                    .accessibilityElement()
+                    .accessibilityIdentifier("rail-board")
+                    .accessibilityValue("\(model.lines.count)/\(model.things.count)/\(model.stops)")
                 panel(layout.paints, radius: 40, k)
                 panel(layout.tray, radius: 28, k)
                 ForEach(RailwayModel.kinds.indices, id: \.self) { i in
@@ -118,11 +124,6 @@ struct RailwayView: View {
                 ForEach(RailwayModel.paints.indices, id: \.self) { i in
                     paintButton(i, k).position(layout.paint(i).scaled(k))
                 }
-                Color.clear
-                    .allowsHitTesting(false)
-                    .accessibilityElement()
-                    .accessibilityIdentifier("rail-board")
-                    .accessibilityValue("\(model.lines.count)/\(model.things.count)/\(model.stops)")
                 VStack(spacing: 20) {
                     RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")

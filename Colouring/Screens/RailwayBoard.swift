@@ -59,7 +59,7 @@ final class RailwayBoardView: UIView {
     private let hand = UIImageView()
 
     /// A track on the screen.
-    private struct Track {
+    @MainActor private struct Track {
         let way: RailWay
         let layer: CALayer
         let train: TrainLayers
