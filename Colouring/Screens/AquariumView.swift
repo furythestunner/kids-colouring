@@ -63,11 +63,11 @@ struct AquariumView: View {
         .accessibilityIdentifier(id)
     }
 
-    /// The normal drawing screen. After the green "done" it steps back here.
+    /// The drawing screen, paint stays inside the lines and no letter card (Balázs, 2026-12-23). After the green "done" it steps back here.
     private func open(_ sheet: String) {
         trayOpen = false
         choosing = false
-        router.go(.colouring(.new(themeID: SeaAnimal.themeID, sheetID: sheet, mode: .free)))
+        router.go(.colouring(.new(themeID: SeaAnimal.themeID, sheetID: sheet, mode: .assisted, letterCard: false)))
     }
 
     // MARK: Tray

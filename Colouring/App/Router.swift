@@ -2,7 +2,8 @@ import SwiftUI
 
 enum ColouringRef: Hashable {
     /// `mirror`: the mirror fold the picture starts with (1 = off; 2, 4 or 6 from the mirror drawing menu).
-    case new(themeID: String, sheetID: String, mode: GameMode, mirror: Int = 1)
+    /// `letterCard`: the word card ("té, mint teknős") comes before the party.
+    case new(themeID: String, sheetID: String, mode: GameMode, mirror: Int = 1, letterCard: Bool = true)
     case existing(UUID)
 }
 

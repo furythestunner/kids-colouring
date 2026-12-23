@@ -59,6 +59,7 @@ final class ColouringController: ObservableObject {
 
     /// The colour the canvas draws with when no number is active.
     private var currentUIColor: UIColor { customColour ?? Palette.uiColors[colourIndex] }
+    /// The letter card came already, or this picture gets none (from the aquarium).
     private var wordShown = false
     private var finishedAlready = false
     /// Colour by number: every numbered area is coloured.
@@ -71,8 +72,9 @@ final class ColouringController: ObservableObject {
         var meta: ArtworkMeta
         var startMirror = 1
         switch ref {
-        case .new(let themeID, let sheetID, let mode, let mirror):
+        case .new(let themeID, let sheetID, let mode, let mirror, let letterCard):
             startMirror = mirror
+            wordShown = !letterCard
             meta = ArtworkMeta(id: UUID(), themeID: themeID, sheetID: sheetID, mode: mode,
                                created: Date(), updated: Date(), stickers: [], glitter: [])
         case .existing(let id):

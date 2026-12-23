@@ -1409,8 +1409,7 @@ final class ScreenshotTests: XCTestCase {
             app.buttons["tool-bucket"].tap()
             for at in [(0.5, 0.5), (0.2, 0.5), (0.8, 0.4)] as [(CGFloat, CGFloat)] { tap(canvas, at); pause(0.4) }
             app.buttons["done"].tap()
-            let letter = app.buttons["word-letter-0"]
-            if letter.waitForExistence(timeout: 5) { sleep(3); letter.tap() }
+            XCTAssertFalse(app.buttons["word-letter-0"].waitForExistence(timeout: 3), "no letter card from the aquarium")
             XCTAssertTrue(app.buttons["aquarium-food"].waitForExistence(timeout: 30), "after the party the aquarium must come back")
             wait(60, "the coloured animal must be in the water") { $0[0] == "\(n + 1)" && $0[2] == "own" }
             pause(0.8)
