@@ -6,6 +6,9 @@ struct RailLine: Identifiable, Equatable, Codable {
     var id = UUID()
     let paint: Int
     let points: [CGPoint]
+    /// Only for joined tracks: whether `points` make a ring, and the other routes of the train.
+    var ring: Bool?
+    var more: [[CGPoint]]?
 }
 
 /// An animal, a tree, a flower or a house beside the tracks; `at` is a part (0 to 1) of the free area.
@@ -13,6 +16,8 @@ struct RailThing: Identifiable, Equatable, Codable {
     var id = UUID()
     let kind: String
     var at: CGPoint
+    /// The track on whose train this animal rides. Without that track it stands at `at` again.
+    var train: UUID?
 }
 
 final class RailwayModel: ObservableObject {
@@ -20,6 +25,8 @@ final class RailwayModel: ObservableObject {
         (0xEF7C78, "Piros"), (0xF9AE62, "Narancs"), (0xFBD562, "Sárga"), (0x9AD493, "Zöld"),
         (0x79C9C0, "Türkiz"), (0x79B4EC, "Kék"), (0xB99AE6, "Lila"), (0xF9B9CB, "Rózsaszín"),
     ]
+    /// These get on the train. The tree, the flower and the house stay where they are.
+    static let animals: Set<String> = ["obj_bunny", "obj_cow", "obj_teddy", "obj_hen", "obj_dino"]
     static let kinds: [(picture: String, name: String)] = [
         ("obj_bunny", "Nyuszi"), ("obj_cow", "Tehén"), ("obj_teddy", "Maci"), ("obj_hen", "Tyúk"),
         ("obj_tree", "Fa"), ("obj_flower", "Virág"), ("obj_house", "Ház"), ("obj_dino", "Dínó"),
@@ -61,6 +68,24 @@ final class RailwayModel: ObservableObject {
         screen = kept.screen
         lines = kept.lines
         things = kept.things
+        getOff()
+    }
+
+    /// The animals of a train that is gone stand beside the place of the track again.
+    private func getOff() {
+        for i in things.indices where !lines.contains(where: { $0.id == things[i].train }) { things[i].train = nil }
+    }
+
+    func riders(on line: UUID) -> [RailThing] { things.filter { $0.train == line } }
+
+    /// The train took an animal along. No step of the child: undo goes back to what she did herself.
+    func ride(_ id: UUID, on line: UUID) {
+        guard let i = things.firstIndex(where: { $0.id == id }) else { return }
+        // The last one that got on sits in the last wagon.
+        var thing = things.remove(at: i)
+        thing.train = line
+        things.append(thing)
+        save()
     }
 
     private func save() {
@@ -80,9 +105,17 @@ final class RailwayModel: ObservableObject {
         if things != now { things = now }
     }
 
-    func add(_ line: RailLine, insteadOf old: UUID?) {
+    /// A new track; the `old` ones are parts of it now, and their animals ride on, as many as the train may pull (`most`).
+    func add(_ line: RailLine, insteadOf old: [UUID], most: Int) {
         keep()
-        lines = Array((lines.filter { $0.id != old } + [line]).suffix(Self.mostLines))
+        lines = Array((lines.filter { !old.contains($0.id) } + [line]).suffix(Self.mostLines))
+        var seats = most
+        for i in things.indices {
+            guard let train = things[i].train, old.contains(train) else { continue }
+            things[i].train = seats > 0 ? line.id : nil
+            seats -= 1
+        }
+        getOff()
         save()
     }
 
@@ -141,7 +174,8 @@ final class RailwayModel: ObservableObject {
 }
 
 /// "Rajzvasút": the child draws a line, it becomes a railway track, and a little train goes along it. Things pulled out
-/// of the tray stand beside the track; the train stops at them and toots. A line from the end of a track makes it longer.
+/// of the tray stand beside the track; the train stops at them and toots, and an animal gets on, in a wagon of its own. A line
+/// from the end of a track makes it longer, and a line that touches a track of its colour is joined to it.
 /// No goal, no score, no voice. Everything is still there the next time; the bin gives an empty field.
 struct RailwayView: View {
     @EnvironmentObject private var router: Router
@@ -157,7 +191,7 @@ struct RailwayView: View {
                     .allowsHitTesting(false)
                     .accessibilityElement()
                     .accessibilityIdentifier("rail-board")
-                    .accessibilityValue("\(model.lines.count)/\(model.things.count)/\(model.stops)")
+                    .accessibilityValue("\(model.lines.count)/\(model.things.count)/\(model.stops)/\(model.things.filter { $0.train != nil }.count)")
                 panel(layout.paints, radius: 40, k)
                 panel(layout.tray, radius: 28, k)
                 ForEach(RailwayModel.kinds.indices, id: \.self) { i in

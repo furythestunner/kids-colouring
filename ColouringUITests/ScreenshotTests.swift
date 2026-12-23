@@ -1696,16 +1696,18 @@ final class ScreenshotTests: XCTestCase {
         shot("125-balloon-digits")
     }
 
-    /// The drawn railway: a shaky line becomes a track, the train stops at an animal beside it (also on a turned iPad),
+    /// The drawn railway: a shaky line becomes a track, a bunny gets on the train, the train stops at a tree (also on a
+    /// turned iPad), a line of the same colour that touches the track is joined to it,
     /// undo and bin work, and everything is still there the next time.
     func testRailway() {
         openMenu("railway")
         let board = app.descendants(matching: .any)["rail-board"].firstMatch
         XCTAssertTrue(board.waitForExistence(timeout: 5), "no railway board")
+        /// Tracks, things, stops, animals on the trains.
         func counts() -> [Int] { (board.value as? String ?? "").split(separator: "/").compactMap { Int($0) } }
         func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { board.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
         func line(_ a: XCUICoordinate, _ b: XCUICoordinate) { a.press(forDuration: 0.05, thenDragTo: b); pause(1.2) }
-        XCTAssertEqual(counts(), [0, 0, 0])
+        XCTAssertEqual(counts(), [0, 0, 0, 0])
         shot("140-rail-start")
         app.buttons["rail-paint-5"].tap()
         line(at(0.2, 0.3), at(0.75, 0.35))
@@ -1718,14 +1720,19 @@ final class ScreenshotTests: XCTestCase {
         let coming = Date().addingTimeInterval(10)
         while counts().dropFirst().first == 0 && Date() < coming { pause(0.3) }
         XCTAssertEqual(counts().dropFirst().first, 1, "the bunny did not come out of the tray by itself")
-        let teddy = app.descendants(matching: .any)["rail-kind-2"].firstMatch
-        teddy.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: at(0.45, 0.45))
+        let tree = app.descendants(matching: .any)["rail-kind-4"].firstMatch
+        tree.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: at(0.3, 0.45))
         pause(0.5)
-        XCTAssertEqual(counts().dropFirst().first, 2, "the teddy does not stand beside the track")
+        XCTAssertEqual(counts().dropFirst().first, 2, "the tree does not stand beside the track")
         let deadline = Date().addingTimeInterval(40)
         while counts().last == 0 && Date() < deadline { pause(0.3) }
-        XCTAssertGreaterThan(counts().last ?? 0, 0, "the train did not stop at an animal")
+        XCTAssertEqual(counts().last, 1, "the bunny did not get on the train")
+        pause(1)
         shot("142-rail-stop")
+        line(at(0.47, 0.6), at(0.47, 0.33))
+        XCTAssertEqual(Array(counts().prefix(2)), [1, 2], "a line of the same colour that touches the track must be joined to it")
+        XCTAssertEqual(counts().last, 1, "the bunny must stay on the train of the joined track")
+        shot("142b-rail-joined")
         app.buttons["rail-paint-0"].tap()
         line(at(0.2, 0.62), at(0.42, 0.72))
         XCTAssertEqual(counts().first, 2, "a line beside the track must be a second track")
@@ -1733,9 +1740,9 @@ final class ScreenshotTests: XCTestCase {
         pause(1.5)
         XCTAssertEqual(Array(counts().prefix(2)), [2, 2], "something was lost when the iPad turned")
         shot("143-rail-portrait")
-        let before = counts().last ?? 0, turned = Date().addingTimeInterval(40)
-        while counts().last == before && Date() < turned { pause(0.3) }
-        XCTAssertGreaterThan(counts().last ?? 0, before, "the train does not stop at an animal on the turned iPad")
+        let before = counts()[2], turned = Date().addingTimeInterval(45)
+        while counts()[2] == before && Date() < turned { pause(0.3) }
+        XCTAssertGreaterThan(counts()[2], before, "the train does not stop at the tree on the turned iPad")
         XCUIDevice.shared.orientation = .landscapeLeft
         pause(1.5)
         app.buttons["rail-clear"].tap()
