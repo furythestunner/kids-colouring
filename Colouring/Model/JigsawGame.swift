@@ -53,6 +53,12 @@ struct JigsawArt {
         return c == 0 || r == 0 || c == cols - 1 || r == rows - 1
     }
 
+    /// The pieces that share a side with this one.
+    func neighbours(_ i: Int) -> [Int] {
+        let c = i % cols, r = i / cols
+        return [r > 0 ? i - cols : nil, r < rows - 1 ? i + cols : nil, c > 0 ? i - 1 : nil, c < cols - 1 ? i + 1 : nil].compactMap { $0 }
+    }
+
     static func make(_ picture: UIImage, sheetID: String, level: Int, seed: UInt64) async -> JigsawArt {
         await Task.detached(priority: .userInitiated) {
             cut(JigsawScene.fillPaper(of: picture, sheetID: sheetID), level: level, seed: seed)
@@ -305,6 +311,12 @@ final class JigsawGame: ObservableObject {
         JigsawSave.delete(source, level: level)
         art = nil
         _ = await start(library: library)
+    }
+
+    /// Edge and corner pieces find their place alone; an inner piece needs a neighbour that is in its place.
+    func canSnap(_ piece: Int) -> Bool {
+        guard let art else { return false }
+        return art.isEdge(piece) || art.neighbours(piece).contains { placed.contains($0) }
     }
 
     /// The piece is in its place.
