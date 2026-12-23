@@ -2,14 +2,14 @@ import SwiftUI
 import UIKit
 
 /// A line the child drew, that became a track. The points are parts (0 to 1) of the free area of the screen.
-struct RailLine: Identifiable, Equatable {
+struct RailLine: Identifiable, Equatable, Codable {
     var id = UUID()
     let paint: Int
     let points: [CGPoint]
 }
 
 /// An animal, a tree, a flower or a house beside the tracks; `at` is a part (0 to 1) of the free area.
-struct RailThing: Identifiable, Equatable {
+struct RailThing: Identifiable, Equatable, Codable {
     var id = UUID()
     let kind: String
     var at: CGPoint
@@ -31,25 +31,59 @@ final class RailwayModel: ObservableObject {
     @Published var paint = 0
     @Published private(set) var lines: [RailLine] = []
     @Published private(set) var things: [RailThing] = []
+    /// The size of the board on which the things stand like this. On a turned iPad the board moves them with their track.
+    private(set) var screen = CGSize.zero
     /// How many times a train stopped at a thing (read by the screen test).
     @Published var stops = 0
     /// The tracks that are not shown yet: they grow along the drawn line.
     var fresh: Set<UUID> = []
     /// Where each train is, as a part of its track.
     var places: [UUID: CGFloat] = [:]
-    private var history: [(lines: [RailLine], things: [RailThing])] = []
+    private var history: [Kept] = []
 
     var empty: Bool { lines.isEmpty && things.isEmpty }
     var canUndo: Bool { !history.isEmpty }
 
+    /// The tracks and the things stay on the iPad, for the next time.
+    private struct Kept: Codable {
+        var lines: [RailLine]
+        var things: [RailThing]
+        var screen: CGSize
+    }
+    private static var file: URL { URL.applicationSupportDirectory.appendingPathComponent("Railway.json") }
+
+    init() {
+        guard let data = try? Data(contentsOf: Self.file), let kept = try? JSONDecoder().decode(Kept.self, from: data) else { return }
+        show(kept)
+    }
+
+    private func show(_ kept: Kept) {
+        screen = kept.screen
+        lines = kept.lines
+        things = kept.things
+    }
+
+    private func save() {
+        try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
+        guard let data = try? JSONEncoder().encode(Kept(lines: lines, things: things, screen: screen)) else { return }
+        try? data.write(to: Self.file, options: .atomic)
+    }
+
     private func keep() {
-        history.append((lines, things))
+        history.append(Kept(lines: lines, things: things, screen: screen))
         if history.count > 30 { history.removeFirst() }
+    }
+
+    /// Before a change on a turned iPad: the things stand where the board shows them now.
+    func stand(_ now: [RailThing], on size: CGSize) {
+        screen = size
+        if things != now { things = now }
     }
 
     func add(_ line: RailLine, insteadOf old: UUID?) {
         keep()
         lines = Array((lines.filter { $0.id != old } + [line]).suffix(Self.mostLines))
+        save()
     }
 
     /// A new thing, or (with `id`) a new place for one that is there.
@@ -57,18 +91,34 @@ final class RailwayModel: ObservableObject {
         keep()
         let thing = RailThing(id: id ?? UUID(), kind: kind, at: at)
         things = Array((things.filter { $0.id != thing.id } + [thing]).suffix(Self.mostThings))
+        save()
+        return thing.id
+    }
+
+    /// She has moved a thing herself, once. Until then the bunny shows how (see `RailwayBoardView.showHow`).
+    var knowsThings: Bool {
+        get { UserDefaults.standard.bool(forKey: "railway.knowsThings") }
+        set { UserDefaults.standard.set(newValue, forKey: "railway.knowsThings") }
+    }
+
+    /// A thing that came by itself. It is no step of the child: undo takes it away together with the track.
+    func bring(_ kind: String, at: CGPoint) -> UUID {
+        let thing = RailThing(kind: kind, at: at)
+        things.append(thing)
+        save()
         return thing.id
     }
 
     func remove(_ id: UUID) {
         keep()
         things.removeAll { $0.id == id }
+        save()
     }
 
     func undo() {
         guard let last = history.popLast() else { return }
-        lines = last.lines
-        things = last.things
+        show(last)
+        save()
     }
 
     func clear() {
@@ -76,6 +126,7 @@ final class RailwayModel: ObservableObject {
         keep()
         lines = []
         things = []
+        save()
     }
 
     /// The paint itself, or mixed with white or with the brown of the outlines.
@@ -91,7 +142,7 @@ final class RailwayModel: ObservableObject {
 
 /// "Rajzvasút": the child draws a line, it becomes a railway track, and a little train goes along it. Things pulled out
 /// of the tray stand beside the track; the train stops at them and toots. A line from the end of a track makes it longer.
-/// No goal, no score, no voice.
+/// No goal, no score, no voice. Everything is still there the next time; the bin gives an empty field.
 struct RailwayView: View {
     @EnvironmentObject private var router: Router
     @StateObject private var model = RailwayModel()

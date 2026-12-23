@@ -1686,8 +1686,8 @@ final class ScreenshotTests: XCTestCase {
         shot("125-balloon-digits")
     }
 
-    /// The drawn railway: a shaky line becomes a track, the train stops at a bunny beside it, undo and bin work, and
-    /// everything stays when the iPad is turned.
+    /// The drawn railway: a shaky line becomes a track, the train stops at an animal beside it (also on a turned iPad),
+    /// undo and bin work, and everything is still there the next time.
     func testRailway() {
         openMenu("railway")
         let board = app.descendants(matching: .any)["rail-board"].firstMatch
@@ -1704,21 +1704,28 @@ final class ScreenshotTests: XCTestCase {
         line(at(0.75, 0.35), at(0.6, 0.7))
         XCTAssertEqual(counts().first, 1, "the line from the end must make the track longer")
         shot("141-rail-longer")
-        let bunny = app.descendants(matching: .any)["rail-kind-0"].firstMatch
-        bunny.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: at(0.45, 0.45))
+        // The bunny shows by itself what the animals are for.
+        let coming = Date().addingTimeInterval(10)
+        while counts().dropFirst().first == 0 && Date() < coming { pause(0.3) }
+        XCTAssertEqual(counts().dropFirst().first, 1, "the bunny did not come out of the tray by itself")
+        let teddy = app.descendants(matching: .any)["rail-kind-2"].firstMatch
+        teddy.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: at(0.45, 0.45))
         pause(0.5)
-        XCTAssertEqual(counts().dropFirst().first, 1, "the bunny does not stand beside the track")
+        XCTAssertEqual(counts().dropFirst().first, 2, "the teddy does not stand beside the track")
         let deadline = Date().addingTimeInterval(40)
         while counts().last == 0 && Date() < deadline { pause(0.3) }
-        XCTAssertGreaterThan(counts().last ?? 0, 0, "the train did not stop at the bunny")
+        XCTAssertGreaterThan(counts().last ?? 0, 0, "the train did not stop at an animal")
         shot("142-rail-stop")
         app.buttons["rail-paint-0"].tap()
         line(at(0.2, 0.62), at(0.42, 0.72))
         XCTAssertEqual(counts().first, 2, "a line beside the track must be a second track")
         XCUIDevice.shared.orientation = .portrait
         pause(1.5)
-        XCTAssertEqual(Array(counts().prefix(2)), [2, 1], "something was lost when the iPad turned")
+        XCTAssertEqual(Array(counts().prefix(2)), [2, 2], "something was lost when the iPad turned")
         shot("143-rail-portrait")
+        let before = counts().last ?? 0, turned = Date().addingTimeInterval(40)
+        while counts().last == before && Date() < turned { pause(0.3) }
+        XCTAssertGreaterThan(counts().last ?? 0, before, "the train does not stop at an animal on the turned iPad")
         XCUIDevice.shared.orientation = .landscapeLeft
         pause(1.5)
         app.buttons["rail-clear"].tap()
@@ -1726,11 +1733,16 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(Array(counts().prefix(2)), [0, 0], "the bin must take everything away")
         app.buttons["rail-undo"].tap()
         pause(0.4)
-        XCTAssertEqual(Array(counts().prefix(2)), [2, 1], "undo must bring everything back")
+        XCTAssertEqual(Array(counts().prefix(2)), [2, 2], "undo must bring everything back")
         app.buttons["rail-undo"].tap()
         pause(0.4)
-        XCTAssertEqual(Array(counts().prefix(2)), [1, 1], "the second undo must take the second track away")
+        XCTAssertEqual(Array(counts().prefix(2)), [1, 2], "the second undo must take the second track away")
         shot("144-rail-undo")
+        app.buttons["back"].tap()
+        openMenu("railway")
+        XCTAssertTrue(board.waitForExistence(timeout: 5), "no railway board the second time")
+        XCTAssertEqual(Array(counts().prefix(2)), [1, 2], "the track and the animals must still be there")
+        shot("145-rail-again")
     }
 
     /// The story: what the child colours is kept on the later pages, a page turns back, and after the end the book is white again.

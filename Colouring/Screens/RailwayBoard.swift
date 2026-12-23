@@ -59,6 +59,8 @@ final class RailwayBoardView: UIView {
     private let garden = UIView()
     private let puffs = CALayer()
     private let hand = UIImageView()
+    /// The bunny that walks out of the tray by itself.
+    private var guide: UIImageView?
 
     /// A track on the screen.
     @MainActor private struct Track {
@@ -81,6 +83,16 @@ final class RailwayBoardView: UIView {
     /// The place of every train, also of the ones that an undo may bring back.
     private var trains: [UUID: RailTrain] = [:]
     private var thingViews: [UUID: RailThingView] = [:]
+    /// The things as they stand on this screen. On a turned iPad they keep their distance from the track.
+    private var shown: [RailThing] = []
+    private struct Turned: Equatable {
+        let lines: [RailLine]
+        let things: [RailThing]
+        let from: CGSize
+        let to: CGSize
+    }
+    /// What `shown` was worked out for.
+    private var turned: Turned?
 
     private struct Stroke {
         var points: [CGPoint]
@@ -150,6 +162,8 @@ final class RailwayBoardView: UIView {
         guard new.size != layout.size || new.scale != layout.scale || stage.bounds.isEmpty else { return }
         layout = new
         dropFinger()
+        guide?.removeFromSuperview()
+        guide = nil
         quietly {
             stage.bounds = CGRect(origin: .zero, size: new.size)
             stage.center = CGPoint(x: bounds.midX, y: bounds.midY)
@@ -241,11 +255,45 @@ final class RailwayBoardView: UIView {
             }
             for line in model.lines where tracks[line.id] == nil { lay(line) }
             if old != Set(tracks.keys) || ground.contents == nil { paintGround() }
+            arrange()
             showThings()
             hint.isHidden = touched || !model.lines.isEmpty
         }
         findStops()
         tick(0)
+        showHow()
+    }
+
+    /// What are the animals in the tray for? Beside the first track the bunny comes out of the tray by itself and stands
+    /// there, and the train stops at it. This goes on until the child has moved a thing herself.
+    private func showHow() {
+        guard guide == nil, let to = guidePlace() else { return }
+        let bunny = UIImageView(image: UIImage(named: RailwayModel.kinds[0].picture))
+        bunny.contentMode = .scaleAspectFit
+        bunny.bounds = CGRect(x: 0, y: 0, width: 104, height: 104)
+        bunny.center = layout.slot(0)
+        stage.addSubview(bunny)
+        guide = bunny
+        UIView.animate(withDuration: calm ? 0.01 : 1.4, delay: 1.1, options: .curveEaseInOut) {
+            bunny.center = to
+        } completion: { [weak self] _ in
+            bunny.removeFromSuperview()
+            guard let self, self.guide === bunny else { return }
+            self.guide = nil
+            // The track may have grown in the meantime.
+            guard let to = self.guidePlace() else { return }
+            self.settle()
+            let id = self.model.bring(RailwayModel.kinds[0].picture, at: Self.part(to, of: self.layout.garden))
+            Sound.sticker.play()
+            self.update()
+            self.thingViews[id]?.hop(times: 2)
+        }
+    }
+
+    /// Nil when there is nothing to show.
+    private func guidePlace() -> CGPoint? {
+        guard window != nil, pull == nil, !model.knowsThings, model.things.isEmpty, let line = model.lines.first else { return nil }
+        return tracks[line.id]?.way.freePlace(in: layout.garden)
     }
 
     private func lay(_ line: RailLine) {
@@ -339,12 +387,45 @@ final class RailwayBoardView: UIView {
         ground.contents = image.cgImage
     }
 
+    /// Finds the places of the things. The tracks change their shape when the iPad is turned: a thing beside a track goes
+    /// with it, or the train would no longer stop there.
+    private func arrange() {
+        guard model.screen != .zero, model.screen != layout.size, !model.lines.isEmpty else {
+            shown = model.things
+            turned = nil
+            return
+        }
+        let new = Turned(lines: model.lines, things: model.things, from: model.screen, to: layout.size)
+        guard new != turned else { return }
+        turned = new
+        let before = RailwayLayout(model.screen), g = layout.garden
+        let ways = model.lines.compactMap { line -> (old: RailWay, new: RailWay)? in
+            guard let way = tracks[line.id]?.way else { return nil }
+            return (RailWay(drawn: line.points.map { Self.place($0, in: before.area) }, in: before.area), way)
+        }
+        shown = model.things.map { thing in
+            let at = Self.place(thing.at, in: before.garden)
+            guard let way = ways.min(by: { $0.old.nearest(at).distance < $1.old.nearest(at).distance }),
+                  way.old.nearest(at).distance < RailTrain.sight else { return thing }
+            let to = way.new.beside(at, of: way.old) { Self.place(Self.part($0, of: before.area), in: layout.area) }
+            var moved = thing
+            moved.at = Self.part(CGPoint(x: min(max(to.x, g.minX), g.maxX), y: min(max(to.y, g.minY), g.maxY)), of: g)
+            return moved
+        }
+    }
+
+    /// Before a change: from now on the things stand as this screen shows them.
+    private func settle() {
+        guard model.screen != layout.size else { return }
+        model.stand(shown, on: layout.size)
+    }
+
     private func showThings() {
-        for (id, view) in thingViews where !model.things.contains(where: { $0.id == id }) {
+        for (id, view) in thingViews where !shown.contains(where: { $0.id == id }) {
             view.removeFromSuperview()
             thingViews[id] = nil
         }
-        for thing in model.things {
+        for thing in shown {
             let view = thingViews[thing.id] ?? {
                 let new = RailThingView(kind: thing.kind)
                 garden.addSubview(new)
@@ -358,7 +439,7 @@ final class RailwayBoardView: UIView {
     }
 
     private func findStops() {
-        let standing = model.things.filter { $0.id != pull?.thing }.map { (id: $0.id, at: Self.place($0.at, in: layout.garden)) }
+        let standing = shown.filter { $0.id != pull?.thing }.map { (id: $0.id, at: Self.place($0.at, in: layout.garden)) }
         for id in tracks.keys {
             guard let way = tracks[id]?.way else { continue }
             tracks[id]?.stops = RailTrain.stops(standing, on: way)
@@ -493,7 +574,7 @@ final class RailwayBoardView: UIView {
             return
         }
         guard p.y < layout.tray.minY - 8, !layout.paints.insetBy(dx: -8, dy: -8).contains(p), !layout.buttons.contains(p) else { return }
-        let near = model.things.last { Self.place($0.at, in: layout.garden).distance(to: p) < 46 }
+        let near = shown.last { Self.place($0.at, in: layout.garden).distance(to: p) < 46 }
         if let near {
             finger = touch
             take(Pull(kind: near.kind, thing: near.id), at: p)
@@ -605,11 +686,13 @@ final class RailwayBoardView: UIView {
             model.fresh.insert(line.id)
         }
         Sound.twinkle.play()
+        settle()
         model.add(line, insteadOf: done.from)
     }
 
     private func take(_ new: Pull, at p: CGPoint) {
         pull = new
+        model.knowsThings = true
         Sound.pop.play()
         hand.image = UIImage(named: new.kind)
         hand.bounds = CGRect(x: 0, y: 0, width: 104, height: 104)
@@ -623,6 +706,7 @@ final class RailwayBoardView: UIView {
     private func putDown(at p: CGPoint) {
         guard let done = pull else { return dropFinger() }
         dropFinger()
+        settle()
         guard p.y < layout.tray.minY - 8 else {
             if let id = done.thing { model.remove(id) }
             return
