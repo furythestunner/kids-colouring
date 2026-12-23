@@ -165,6 +165,8 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
     private var stretched = false
     /// The fingers on the drag, in the order they came.
     private var fingers: [UITouch] = []
+    /// A finger that came down beside the figures, and when.
+    private var beside: (touch: UITouch, since: TimeInterval)?
 
     init(model: StickerSceneModel) {
         self.model = model
@@ -307,6 +309,7 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
     /// The screen closes or the background changes in the middle of a drag.
     func endTouches() {
         fingers = []
+        beside = nil
         stretched = false
         guard let last = drag else { return }
         drag = nil
@@ -326,18 +329,38 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
         for touch in touches {
             let p = touch.location(in: self)
             if drag == nil {
-                guard let hit = figure(at: p) else {
+                // Two fingers at the same moment. A hand that rested on the glass before does not count.
+                let other = beside.flatMap { touch.timestamp - $0.since < 0.4 ? $0.touch : nil }
+                beside = nil
+                if let hit = figure(at: p) {
+                    fingers = [touch]
+                    beginDrag(hit.id, at: p, moved: false)
+                    if let other { beginPinch(with: other) }
+                } else if let other, let between = figure(between: p, and: other.location(in: self)) {
+                    fingers = [touch]
+                    beginDrag(between.id, at: p, moved: false)
+                    beginPinch(with: other)
+                } else {
+                    beside = (touch, touch.timestamp)
                     model.selected = nil
-                    continue
                 }
-                fingers = [touch]
-                beginDrag(hit.id, at: p, moved: false)
-            } else if fingers.count == 1, let id = drag?.id, let figure = model.figures.first(where: { $0.id == id }) {
-                fingers.append(touch)
-                let q = fingers[0].location(in: self)
-                drag?.pinch = (max(20, hypot(p.x - q.x, p.y - q.y)), figure.height)
+            } else if fingers.count == 1 {
+                beginPinch(with: touch)
             }
         }
+    }
+
+    private func beginPinch(with second: UITouch) {
+        guard let first = fingers.first, let id = drag?.id, let figure = model.figures.first(where: { $0.id == id }) else { return }
+        fingers.append(second)
+        let p = first.location(in: self), q = second.location(in: self)
+        drag?.pinch = (max(20, hypot(p.x - q.x, p.y - q.y)), figure.height)
+    }
+
+    /// Two fingers beside a small figure: the one in the middle between them.
+    private func figure(between p: CGPoint, and q: CGPoint) -> SceneFigure? {
+        let middle = CGPoint(x: (p.x + q.x) / 2, y: (p.y + q.y) / 2)
+        return model.figures.last { model.frame($0, in: bounds.size)?.insetBy(dx: -30, dy: -30).contains(middle) == true }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -357,6 +380,7 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { lifted(touches, cancelled: true) }
 
     private func lifted(_ touches: Set<UITouch>, cancelled: Bool) {
+        if let resting = beside?.touch, touches.contains(resting) { beside = nil }
         let mine = fingers.filter(touches.contains)
         guard let last = mine.first else { return }
         fingers.removeAll(where: touches.contains)
