@@ -9,12 +9,12 @@ struct JigsawPickerView: View {
     @State private var items: [Item] = []
 
     private struct Item: Identifiable {
-        let theme: Theme
-        let sheet: SheetInfo
+        let source: PuzzleSource
+        /// nil: one of the puzzle's own pictures.
+        let sheet: (theme: Theme, info: SheetInfo)?
         /// Done pieces in percent; nil: not started.
         let done: Int?
-        var id: String { "\(theme.id)/\(sheet.id)" }
-        var source: PuzzleSource { PuzzleSource(themeID: theme.id, sheetID: sheet.id) }
+        var id: String { "\(source.themeID)/\(source.sheetID)" }
     }
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 18), count: 4)
@@ -38,11 +38,11 @@ struct JigsawPickerView: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 22) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        PuzzleTile(theme: item.theme, sheet: item.sheet) { router.go(.jigsaw(item.source, level: level)) }
+                        tile(item)
                             .overlay(alignment: .bottomTrailing) {
                                 if let done = item.done { badge(done).padding(10).allowsHitTesting(false) }
                             }
-                            .accessibilityLabel(item.sheet.id)
+                            .accessibilityLabel(item.source.sheetID)
                             .accessibilityIdentifier("jigsaw-sheet-\(index)")
                     }
                 }
@@ -54,6 +54,14 @@ struct JigsawPickerView: View {
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { refresh() }
         .onChange(of: level) { refresh() }
+    }
+
+    @ViewBuilder private func tile(_ item: Item) -> some View {
+        if let sheet = item.sheet {
+            PuzzleTile(theme: sheet.theme, sheet: sheet.info) { router.go(.jigsaw(item.source, level: level)) }
+        } else {
+            OwnPictureTile(name: item.source.sheetID) { router.go(.jigsaw(item.source, level: level)) }
+        }
     }
 
     private func levelButton(_ i: Int) -> some View {
@@ -79,11 +87,35 @@ struct JigsawPickerView: View {
     }
 
     private func refresh() {
-        let all = Jigsaw.sheets(library: library).map { theme, sheet in
-            let save = JigsawSave.load(PuzzleSource(themeID: theme.id, sheetID: sheet.id), level: level)
-            return Item(theme: theme, sheet: sheet, done: save.map { $0.placed.count * 100 / Jigsaw.count(level) })
+        func item(_ source: PuzzleSource, _ sheet: (theme: Theme, info: SheetInfo)?) -> Item {
+            let save = JigsawSave.load(source, level: level)
+            return Item(source: source, sheet: sheet, done: save.map { $0.placed.count * 100 / Jigsaw.count(level) })
+        }
+        let own = Jigsaw.ownPictures.map { item(PuzzleSource(themeID: Jigsaw.ownTheme, sheetID: $0), nil) }
+        let all = own + Jigsaw.sheets(library: library).map { theme, sheet in
+            item(PuzzleSource(themeID: theme.id, sheetID: sheet.id), (theme: theme, info: sheet))
         }
         items = all.filter { $0.done != nil } + all.filter { $0.done == nil }
+    }
+}
+
+/// One of the puzzle's own pictures in the list.
+private struct OwnPictureTile: View {
+    let name: String
+    let action: () -> Void
+    @State private var picture: UIImage?
+
+    var body: some View {
+        Button { Sound.tap.play(); action() } label: {
+            Color.white
+                .overlay { if let picture { Image(uiImage: picture).resizable().scaledToFill().allowsHitTesting(false) } } // wider than the tile
+                .aspectRatio(1, contentMode: .fit)
+                .tilePicture()
+        }
+        .buttonStyle(.tile)
+        .task {
+            picture = await UIImage(named: "jigsaw_\(name)")?.byPreparingThumbnail(ofSize: CGSize(width: 640, height: 480))
+        }
     }
 }
 

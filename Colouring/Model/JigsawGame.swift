@@ -9,6 +9,27 @@ enum Jigsaw {
 
     static func count(_ level: Int) -> Int { levels[level].short * levels[level].long }
 
+    /// The puzzle's own pictures, 1344 x 1008 (Balázs, 2026-12-23: they need not look like a child's drawing). Made with
+    /// FLUX.2 klein; the prompts are in `tools/jigsaw_pictures.txt`. A new one = an asset jigsaw_<name> and its name here.
+    static let ownTheme = "jigsaw"
+    static let ownPictures = ["alps", "bookshop", "reef", "harbour", "sweets", "christmas", "garden", "toyshop",
+                              "balloons", "jungle", "canal", "spices", "flowers", "winter", "workshop"]
+
+    /// As large as a sheet, so the pieces get the same smooth cut.
+    static func ownPicture(_ name: String) async -> UIImage? {
+        await Task.detached(priority: .userInitiated) { () -> UIImage? in
+            guard let picture = UIImage(named: "jigsaw_\(name)") else { return nil }
+            let size = CGSize(width: 2048, height: 1536)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            format.opaque = true
+            return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+                ctx.cgContext.interpolationQuality = .high
+                picture.draw(in: CGRect(origin: .zero, size: size))
+            }
+        }.value
+    }
+
     /// Sheets that have a drawn background of their own, the fullest first.
     private static let fullSheets = ["jegvarazs-03", "mesehosok-08", "mesehosok-11", "jegvarazs-04", "mesehosok-06",
                                      "jegvarazs-06", "jegvarazs-02", "jegvarazs-13", "jegvarazs-05"]
@@ -75,9 +96,9 @@ struct JigsawArt {
         return [r > 0 ? i - cols : nil, r < rows - 1 ? i + cols : nil, c > 0 ? i - 1 : nil, c < cols - 1 ? i + 1 : nil].compactMap { $0 }
     }
 
-    static func make(_ picture: UIImage, sheetID: String, level: Int, seed: UInt64) async -> JigsawArt {
+    static func make(_ picture: UIImage, source: PuzzleSource, level: Int, seed: UInt64) async -> JigsawArt {
         await Task.detached(priority: .userInitiated) {
-            cut(JigsawScene.fillPaper(of: picture, sheetID: sheetID), level: level, seed: seed)
+            cut(source.themeID == Jigsaw.ownTheme ? picture : JigsawScene.fillPaper(of: picture, sheetID: source.sheetID), level: level, seed: seed)
         }.value
     }
 
@@ -306,14 +327,16 @@ final class JigsawGame: ObservableObject {
     /// Goes on with the saved puzzle, or cuts a new one. false: the picture is gone.
     func start(library: ThemeLibrary) async -> Bool {
         guard art == nil else { return true }
-        if picture == nil {
+        if picture == nil, source.themeID == Jigsaw.ownTheme {
+            picture = await Jigsaw.ownPicture(source.sheetID)
+        } else if picture == nil {
             guard let theme = library.theme(id: source.themeID), let sheet = theme.sheet(id: source.sheetID) else { return false }
             picture = await ColouredSheet.picture(theme: theme, sheet: sheet, maxSide: 2048)
         }
         guard let picture else { return false }
         let save = JigsawSave.load(source, level: level)
             ?? JigsawSave(seed: .random(in: 0...UInt64.max), placed: [], loose: [], tray: Array(0..<Jigsaw.count(level)).shuffled())
-        let cut = await JigsawArt.make(picture, sheetID: source.sheetID, level: level, seed: save.seed)
+        let cut = await JigsawArt.make(picture, source: source, level: level, seed: save.seed)
         guard !Task.isCancelled else { return true }
         seed = save.seed
         placed = Set(save.placed)

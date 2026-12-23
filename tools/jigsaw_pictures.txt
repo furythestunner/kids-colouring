@@ -1,0 +1,22 @@
+Pictures of the grown-up puzzle (Colouring/Assets.xcassets/jigsaw_*), made 2026-12-23.
+Model: Cloudflare Workers AI @cf/black-forest-labs/flux-2-klein-4b, 1344 x 1008 (free plan; 18 pictures a day worked).
+Never write 'jigsaw puzzle' in the prompt: the model then draws cut lines. harbour and christmas are cropped at the bottom (an invented signature).
+
+Added to each prompt below: Every part of the frame is filled with rich, varied detail and many different colours, no large empty areas, no text, no letters, no watermark.
+alps: Professional landscape photograph of a colourful alpine village beside a lake in autumn, wooden houses with flower balconies, church tower, orange and red forest, rowing boats at a jetty, snowy mountains with clouds behind, sharp from front to back.
+harbour: Detailed oil painting of a Mediterranean fishing harbour at golden hour, stacked pastel houses on a steep hill, many colourful boats, nets and crates, market umbrellas, bougainvillea, visible brush strokes.
+flowers: Overhead angled photograph of a busy flower market street, buckets of tulips, roses, sunflowers, peonies and lavender in every colour, striped awnings, a bicycle with a basket, cobblestones.
+
+Added to each prompt below: The picture fills the whole frame from edge to edge, with rich, varied detail and many different colours in every part, no large empty areas, no text, no signature, no watermark, no border.
+bookshop: Highly detailed cosy illustration of an old bookshop interior crammed with books in red, blue, yellow, green and pink, ladders, globes, plants, coloured lamps, a sleeping cat on an armchair, patterned rugs, a sunny window with a street view.
+christmas: Classic nostalgic painting of a snowy Christmas market in an old town square in the evening, glowing wooden stalls, a big decorated tree, a carousel, people in coloured coats, half-timbered houses with lit windows, falling snow.
+reef: Bright colourful photograph of a dense coral reef in shallow sunlit water, corals of every colour, many different tropical fish, a sea turtle, crisp detail everywhere, wide rectilinear lens.
+balloons: Photograph of dozens of colourful hot air balloons over a valley of rock towers, vineyards and cave houses at sunrise, balloons of many patterns near and far.
+sweets: Overhead photograph of a table completely covered with colourful cakes, macarons, doughnuts, fruit tarts, sweets in jars and berries, patterned plates.
+canal: Detailed oil painting of a canal street in spring, tall narrow coloured houses, tulip boxes, bicycles on a bridge, houseboats covered with flower pots, reflections.
+garden: Photograph of a lush cottage garden in full bloom, foxgloves, roses, delphiniums, poppies, a stone path to a thatched cottage, a wooden gate, butterflies.
+toyshop: Highly detailed cosy illustration of a vintage toy shop window from inside, wooden trains, teddy bears, rocking horse, puppets, kites, tin robots, coloured lanterns, shelves full to the ceiling.
+spices: Photograph of an oriental bazaar alley with mounds of coloured spices, hanging mosaic lamps, carpets, ceramic bowls, fabrics, brass pots.
+jungle: Highly detailed painting of a tropical rainforest with parrots, toucans, a leopard, monkeys, orchids, butterflies, a waterfall and huge leaves.
+winter: Professional photograph of a snow covered mountain village at blue hour, dozens of lit chalets, fir trees full of snow, a frozen stream with a wooden bridge, coloured evening sky with clouds.
+workshop: Highly detailed illustration of a clockmaker workshop crammed with clocks, gears, tools, drawers, lamps, blueprints, a window with a view of rooftops, warm light and coloured objects.
