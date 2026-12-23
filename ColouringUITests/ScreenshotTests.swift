@@ -1311,7 +1311,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["scene-smaller"].tap()
         app.buttons["scene-flip"].tap()
         XCTAssertTrue((figure.value as? String ?? "").hasSuffix("mirrored"), "the mirror button must turn it")
-        app.pinch(withScale: 1.8, velocity: 1.5)
+        figure.pinch(withScale: 1.8, velocity: 1.5) // app.pinch lands left of the middle, beside the figure
         pause(0.5)
         XCTAssertGreaterThan(height(), start, "two fingers must make it bigger")
         shot("131-scene-scaled")
