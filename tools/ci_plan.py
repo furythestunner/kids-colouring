@@ -42,6 +42,7 @@ RULES = [
     (r"^Colouring/Screens/ObjectPicture\.swift$", ["testCountGame", "testPairsGame", "testLearning"]),
     (r"^Colouring/Screens/(MenuOrder|HomeView)\.swift$", ["testMenuOrder", "testMenuTabs"]),
     (r"^Colouring/Screens/(MenuCards|GalleryView)\.swift$", ["testMenuTabs", "testBin"]),
+    (r"^Colouring/Model/EasyNumbers\.swift$", ["testEasyNumbers"]),
     (r"^Colouring/Screens/ParentArea\.swift$", ["testParentGateAndScratchNext", "testJigsaw"]),
     (r"^Colouring/Screens/SoundPanel\.swift$|^Colouring/App/(Sound|Speech)\.swift$", ["testSoundAndPortrait"]),
     (r"^Colouring/Model/Favourites\.swift$", ["testFavourites"]),

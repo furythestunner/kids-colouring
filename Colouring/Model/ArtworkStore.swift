@@ -21,6 +21,8 @@ struct ArtworkMeta: Codable, Identifiable, Hashable {
     var paper: UInt32? = nil
     /// true after the green "done", false while she still works on it. Missing on pictures from before 2026-12-22.
     var finished: Bool? = nil
+    /// true: colour by number with few colours on big areas (`EasyNumbers`), so it goes on that way. Missing: the full game.
+    var easy: Bool? = nil
 
     /// The sticker of the green "done". It stays when she paints on a finished picture, so that one keeps its place in
     /// Kész rajzok while it is also on the "Folytasd" card.

@@ -140,7 +140,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var burstGeneration = 0
 
     init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode,
-          dotCount: Int = 0, partsGame: Bool = false, numbersGame: Bool = false, paper: UIColor = .white,
+          dotCount: Int = 0, partsGame: Bool = false, numbersGame: Bool = false, easyNumbers: Bool = false,
+          paper: UIColor = .white,
           colourMap: [MapColour]? = nil, barrier: CGImage? = nil, vector: URL? = nil, figureOnly: Bool = false) {
         guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
         self.surface = surface
@@ -194,7 +195,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 let gap = min(130, Self.dotRadius(for: dotCount) * 2.4)
                 let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: gap) ?? [] : []
                 let outlines = partsGame ? map?.bodyParts().outlines ?? [] : []
-                let plan = numbersGame ? Self.numberPlan(map: map, colourMap: colourMap) : nil
+                let plan = numbersGame ? Self.numberPlan(map: map, colourMap: colourMap, easy: easyNumbers) : nil
                 var closed: Set<Int32> = []
                 if figureOnly, let map, let cut = FigureCut.figureOnly(line: lineArt, barrier: barrier) {
                     closed = map.areas(outside: cut.figure, cut.w, cut.h)
@@ -1532,7 +1533,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     /// Works out the numbers. With a colour map: one number per real colour (at most 8), a badge in every
     /// area the map names. Without one, or when it gives fewer than 2 badges: the old round-robin.
-    private static func numberPlan(map: RegionMap?, colourMap: [MapColour]?) -> NumberPlan {
+    /// `easy`: only big areas get a number, in at most 4 colours; every other area fills by itself at the end.
+    private static func numberPlan(map: RegionMap?, colourMap: [MapColour]?, easy: Bool) -> NumberPlan {
         func plain(without white: Set<Int32> = []) -> NumberPlan {
             // Every area a finger can tap gets a number, thin ones too (ear rings, slivers between shapes).
             let spots = (map?.numberSpots(minRoom: 5, limit: 40, minPixels: 0) ?? []).filter { !white.contains($0.label) }
@@ -1582,9 +1584,16 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         // White is not a colour to fill in: a white area stays paper, without a number (Balázs, 2026-12-23).
         let white = Set(hexOfLabel.filter { NumberPalette.isWhite($0.value) }.keys)
         hexOfLabel = hexOfLabel.filter { !white.contains($0.key) }
-        // Distinct colours, biggest total area first; the first 8 get a number.
+        var big = Set(hexOfLabel.keys)
+        if easy {
+            big = Set(map.numberSpots(minRoom: EasyNumbers.minRoom * CGFloat(map.width), limit: 500,
+                                      labels: big, minPixels: 0).map(\.label))
+            // The sheet changed and has too few big areas now: the full game.
+            guard big.count >= 2 else { return numberPlan(map: map, colourMap: wholeMap, easy: false) }
+        }
+        // Distinct colours, biggest total area first; the first 8 (easy: 4) get a number.
         var pixelsOfHex: [UInt32: Int] = [:]
-        for (label, hex) in hexOfLabel {
+        for (label, hex) in hexOfLabel where big.contains(label) {
             let i = Int(label)
             if i < map.pixelCount.count { pixelsOfHex[hex, default: 0] += Int(map.pixelCount[i]) }
         }
@@ -1592,7 +1601,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             let lhs = pixelsOfHex[$0, default: 0], rhs = pixelsOfHex[$1, default: 0]
             return lhs != rhs ? lhs > rhs : $0 < $1
         }
-        let numbered = Array(hexes.prefix(8))
+        let numbered = Array(hexes.prefix(easy ? EasyNumbers.maxColours : 8))
         let colors = numbered.map { UIColor(hex: $0) }
         var numberOfHex: [UInt32: Int] = [:]
         for (i, hex) in numbered.enumerated() { numberOfHex[hex] = i + 1 }
@@ -1607,10 +1616,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         }
         var numberOfLabel: [Int32: Int] = [:]
         for (label, hex) in hexOfLabel.sorted(by: { $0.key < $1.key }) {
-            if let n = numberOfHex[hex] {
+            if big.contains(label), let n = numberOfHex[hex] {
                 numberOfLabel[label] = n
             } else {
-                autoFill.append((label, UIColor(hex: hex))) // a 9th or later colour
+                autoFill.append((label, UIColor(hex: hex))) // a 9th (easy: 5th) or later colour, or a small area of the easy game
             }
         }
         let spots = map.numberSpots(minRoom: 12, limit: 500, labels: Set(numberOfLabel.keys), minPixels: 0)

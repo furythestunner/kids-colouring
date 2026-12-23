@@ -35,6 +35,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   areas, more numbers; thin areas like ear rings and slivers get a small badge, up to 40 areas). A wrong number wiggles and the voice says the right one. While numbers are left, only
   open numbered areas take paint (done areas and areas without a number stay as they are). When all are coloured:
   fanfare, then the normal finish (word card or party, the picture closes; no painting on top, Balázs 2026-12-15). The picked number's open areas stay bright, done areas show their colour, and the rest (paper, open areas of other numbers) is greyed out with a clear mid grey; the other digits fade (veil in `CanvasView.updateNumberFocus`, `RegionMap.veilImage`). While the tools are hidden (numbers, dot games) their rail takes no room, so the sheet uses the full width.
+- Easy colour by number (Balázs, 2026-12-23): the first folder of Számos színező, "Könnyű képek" (with a star). At most 5 sheets per theme, chosen by `tools/easy_numbers.py`
+  (`Model/EasyNumbers.swift`; a new theme needs a new run). A picture has 2 to 4 colours, only the big areas have a number, and the small areas fill by themselves at the end. The same sheet in the other folders is the full game with up to 8 colours. A picture left half way goes on as it was started (`ArtworkMeta.easy`).
 - Tools: pencil, crayon, marker, brush (covering paint with bristle lines), roller (wide flat band),
   spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (a garland: a
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
