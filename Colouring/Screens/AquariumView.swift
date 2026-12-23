@@ -30,7 +30,7 @@ struct AquariumView: View {
                     Spacer()
                 }
                 bigButton("obj_fish", Cartoon.selected, "Rajzaim", "aquarium-mine") {
-                    choosing = false
+                    choosing = model.drawings.isEmpty // nothing of hers yet: the white sheets at once
                     withAnimation(.easeOut(duration: 0.25)) { trayOpen.toggle() }
                 }
             }
@@ -63,11 +63,12 @@ struct AquariumView: View {
         .accessibilityIdentifier(id)
     }
 
-    /// The normal drawing screen. After the green "done" it steps back here.
+    /// The drawing screen; paint stays inside the lines. The green "done" steps back here at once: no letter card, no party
+    /// (Balázs, 2026-12-23).
     private func open(_ sheet: String) {
         trayOpen = false
         choosing = false
-        router.go(.colouring(.new(themeID: SeaAnimal.themeID, sheetID: sheet, mode: .free)))
+        router.go(.colouring(.new(themeID: SeaAnimal.themeID, sheetID: sheet, mode: .assisted, quiet: true)))
     }
 
     // MARK: Tray

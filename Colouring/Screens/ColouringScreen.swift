@@ -147,6 +147,7 @@ struct ColouringBoard: View {
                     .id(party.id)
             }
         }
+        .onChange(of: controller.closes) { if controller.closes { router.tapBack() } }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showColours)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.showStickers)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.askClear)

@@ -31,7 +31,7 @@ struct SeaAnimal {
         SeaAnimal(sheet: "viz-04b-tengericsillag", label: "Tengeri csillag", face: 0, move: .sit, size: 135),
     ]
     static let bySheet = Dictionary(uniqueKeysWithValues: all.map { ($0.sheet, $0) })
-    /// Who swims, still white, while she has no finished sea animal.
+    /// Who swims, still white, while none of her own is in the water: the tank is never empty.
     static let firstWhite = ["viz-01-hal", "viz-02b-teknos", "viz-05b-polip"]
 }
 
@@ -54,11 +54,20 @@ struct SeaAnimal {
 
     let scene = AquariumScene()
     private var loading: Set<String> = []
+    /// Drawings whose picture could not be cut, so they do not count as being in the water.
+    private var broken: Set<String> = []
+    private var white: [(id: String, animal: SeaAnimal, job: FigureCut.Job)] = []
+    private var hasOwn: Bool { wet.contains { !broken.contains($0) } }
 
     /// Called when the screen shows, and again when a picture is saved meanwhile.
     func start(store: ArtworkStore, library: ThemeLibrary) {
         // Without the theme nothing can be shown, and nothing may be forgotten.
-        guard library.theme(id: SeaAnimal.themeID) != nil else { return }
+        guard let theme = library.theme(id: SeaAnimal.themeID) else { return }
+        white = SeaAnimal.firstWhite.compactMap { id in
+            guard let sheet = theme.sheet(id: id), let animal = SeaAnimal.bySheet[id] else { return nil }
+            return ("white:" + id, animal, FigureCut.blank(sheet, of: theme))
+        }
+        broken = []
         drawings = store.doneArtworks.compactMap { art in
             guard art.themeID == SeaAnimal.themeID, let animal = SeaAnimal.bySheet[art.sheetID],
                   var job = FigureCut.job(art, store: store, library: library) else { return nil }
@@ -79,8 +88,9 @@ struct SeaAnimal {
         defaults.set(ids, forKey: Self.seenKey)
         save()
 
-        if drawings.isEmpty {
-            showWhite(library)
+        if wet.isEmpty {
+            scene.keep(only: Set(white.map(\.id)))
+            showWhite(drop: false)
         } else {
             scene.keep(only: Set(wet))
             for (n, id) in wet.enumerated() {
@@ -91,13 +101,9 @@ struct SeaAnimal {
         }
     }
 
-    private func showWhite(_ library: ThemeLibrary) {
-        guard let theme = library.theme(id: SeaAnimal.themeID) else { return }
-        let sheets = SeaAnimal.firstWhite.compactMap { theme.sheet(id: $0) }
-        scene.keep(only: Set(sheets.map { "white:" + $0.id }))
-        for sheet in sheets {
-            guard let animal = SeaAnimal.bySheet[sheet.id] else { continue }
-            bringIn("white:" + sheet.id, animal, FigureCut.blank(sheet, of: theme), drop: false, delay: 0)
+    private func showWhite(drop: Bool) {
+        for (n, one) in white.enumerated() {
+            bringIn(one.id, one.animal, one.job, drop: drop, delay: drop ? 0.5 + Double(n) * 0.7 : 0)
         }
     }
 
@@ -113,7 +119,15 @@ struct SeaAnimal {
             if let now = drawings.first(where: { $0.id == id }), now.job.key != job.key, wet.contains(id) {
                 return bringIn(id, animal, now.job, drop: drop, delay: 0)
             }
-            guard let image, id.hasPrefix("white:") ? drawings.isEmpty : wet.contains(id) else { return }
+            let isWhite = id.hasPrefix("white:")
+            guard let image else {
+                if !isWhite {
+                    broken.insert(id)
+                    if !hasOwn { showWhite(drop: false) }
+                }
+                return
+            }
+            guard isWhite ? !hasOwn : wet.contains(id) else { return }
             scene.put(id, key: job.key, animal: animal, image: image, drop: drop)
         }
     }
@@ -123,7 +137,10 @@ struct SeaAnimal {
         if wet.contains(drawing.id) {
             wet.removeAll { $0 == drawing.id }
             scene.leave(drawing.id)
+            if !hasOwn { showWhite(drop: true) }
         } else {
+            broken.remove(drawing.id)
+            for one in white { scene.leave(one.id) }
             wet.append(drawing.id)
             while wet.count > Self.most { scene.leave(wet.removeFirst()) }
             bringIn(drawing.id, drawing.animal, drawing.job, drop: true, delay: 0)
