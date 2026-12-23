@@ -155,18 +155,20 @@ struct MenuGrid: Layout {
     var columns: Int
     var spacing: CGFloat = 20
     var rowSpacing: CGFloat = 30
+    /// The highest a card may be, so that the rows fit the page. A card is lower than its natural shape then.
+    var maxCell: CGFloat = .infinity
 
     struct Span: LayoutValueKey { static let defaultValue = 1 }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? 960
         let rows = CGFloat(places(subviews).rows)
-        let height = cellHeight(subviews, cellWidth(width))
+        let height = cellHeight(cellWidth(width))
         return CGSize(width: width, height: max(0, rows * height + (rows - 1) * rowSpacing))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let cell = cellWidth(bounds.width), height = cellHeight(subviews, cell)
+        let cell = cellWidth(bounds.width), height = cellHeight(cell)
         for (view, place) in zip(subviews, places(subviews).list) {
             let size = ProposedViewSize(width: CGFloat(place.span) * (cell + spacing) - spacing, height: height)
             view.place(at: CGPoint(x: bounds.minX + CGFloat(place.column) * (cell + spacing),
@@ -177,10 +179,11 @@ struct MenuGrid: Layout {
 
     private func cellWidth(_ width: CGFloat) -> CGFloat { max(0, (width + spacing) / CGFloat(columns) - spacing) }
 
-    /// The wide card takes the height of the others.
-    private func cellHeight(_ subviews: Subviews, _ width: CGFloat) -> CGFloat {
-        subviews.filter { $0[Span.self] == 1 }
-            .map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }.max() ?? 0
+    /// Every card, the wide one too, has this height: the natural shape of a small `FolderCard`, or less.
+    private func cellHeight(_ width: CGFloat) -> CGFloat {
+        let frame = FolderCardSize.smallFrame
+        let natural = max(0, width - frame.leading - frame.trailing) * 206 / 346 + frame.top + frame.bottom
+        return min(natural, maxCell)
     }
 
     private func places(_ subviews: Subviews) -> (list: [(row: Int, column: Int, span: Int)], rows: Int) {

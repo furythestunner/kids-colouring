@@ -61,7 +61,7 @@ struct GalleryView: View {
                     }
                 }
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, 20) // in line with the cards of the other tabs
             .padding(.top, 18)
             .padding(.bottom, 14) // the list starts below the buttons, not under them
             .zIndex(1) // tiles scroll under the buttons, no hard clip edge
@@ -97,7 +97,8 @@ struct GalleryView: View {
                             .accessibilityIdentifier(picks.bin ? "bin-\(index)" : "art-\(index)")
                         }
                     }
-                    .padding(28)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 28)
                 }
             .scrollClipDisabled()
             }

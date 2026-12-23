@@ -204,15 +204,20 @@ struct HomeView: View {
     // MARK: Cards
 
     private func cardPage(_ cards: [MenuCard], saved: Binding<String>, columns: Int, unfinished: ArtworkMeta?) -> some View {
-        ScrollView {
-            MenuGrid(columns: columns, spacing: 18, rowSpacing: 28) {
-                if let unfinished { continueCard(unfinished) }
-                movableCards(cards, saved: saved)
+        GeometryReader { geo in
+            // Three rows fit a lying iPad of any size, whole, above the parents' strip.
+            let top: CGFloat = 20, bottom: CGFloat = 10, gap: CGFloat = 28
+            let fit = max(130, (geo.size.height - top - bottom - 2 * gap) / 3)
+            ScrollView {
+                MenuGrid(columns: columns, spacing: 18, rowSpacing: gap, maxCell: columns == 4 ? fit : .infinity) {
+                    if let unfinished { continueCard(unfinished) }
+                    movableCards(cards, saved: saved)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, top)
+                .padding(.bottom, bottom)
+                .onDrop(of: [UTType.data], delegate: GapDrop(drag: $drag))
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
-            .padding(.bottom, 10) // with the parents' strip below, three rows still fit a lying iPad
-            .onDrop(of: [UTType.data], delegate: GapDrop(drag: $drag))
         }
         .id(tab) // each tab starts at its top
     }
@@ -298,13 +303,13 @@ struct FolderCard<Cover: View>: View {
 
     private var small: Bool { size != .large }
 
-    /// The preview in the game's colour. The wide card fills the height it gets, the others keep one shape.
+    /// The preview in the game's colour. The home cards fill the height that `MenuGrid` gives, the others keep one shape.
     @ViewBuilder private var window: some View {
         let picture = ZStack {
             tint
             cover
         }
-        if size == .menuWide {
+        if small {
             picture.frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             picture.aspectRatio(346 / 206, contentMode: .fit)
@@ -317,7 +322,7 @@ struct FolderCard<Cover: View>: View {
                 window
                     .clipShape(RoundedRectangle(cornerRadius: small ? 19 : 22, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: small ? 19 : 22, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
-                    .padding(small ? EdgeInsets(top: 10, leading: 10, bottom: 26, trailing: 10)
+                    .padding(small ? FolderCardSize.smallFrame
                                    : EdgeInsets(top: 16, leading: 16, bottom: 34, trailing: 16))
 
                 Text(title)
@@ -340,7 +345,12 @@ struct FolderCard<Cover: View>: View {
 }
 
 /// `large`: the folder screens. `menu`: the home screen, four in a row. `menuWide`: two places, as high as its neighbours.
-enum FolderCardSize { case large, menu, menuWide }
+enum FolderCardSize {
+    case large, menu, menuWide
+
+    /// The frame around the window of a home card.
+    static let smallFrame = EdgeInsets(top: 10, leading: 10, bottom: 26, trailing: 10)
+}
 
 extension Color {
     /// This colour with `amount` of the ink colour mixed in (the card frame is 14% darker than its window).

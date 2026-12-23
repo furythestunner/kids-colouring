@@ -252,6 +252,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["tab-games"].tap()
         XCTAssertTrue(app.buttons["balloon-game"].waitForExistence(timeout: 5), "no games on the games tab")
         XCTAssertFalse(app.buttons["mode-free"].exists, "a drawing card is on the games tab")
+        XCTAssertLessThanOrEqual(app.buttons["balloon-game"].frame.maxY, app.buttons["parent"].frame.minY, "the last row of cards is cut off")
         shot("02a-tab-games")
 
         let canvas = openSheet(mode: "mode-free")
