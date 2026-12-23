@@ -38,7 +38,7 @@ struct JigsawPickerView: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 22) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        PuzzleTile(theme: item.theme, sheet: item.sheet, scene: true) { router.go(.jigsaw(item.source, level: level)) }
+                        PuzzleTile(theme: item.theme, sheet: item.sheet) { router.go(.jigsaw(item.source, level: level)) }
                             .overlay(alignment: .bottomTrailing) {
                                 if let done = item.done { badge(done).padding(10).allowsHitTesting(false) }
                             }

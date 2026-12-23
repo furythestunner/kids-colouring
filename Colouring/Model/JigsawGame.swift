@@ -75,9 +75,9 @@ struct JigsawArt {
         return [r > 0 ? i - cols : nil, r < rows - 1 ? i + cols : nil, c > 0 ? i - 1 : nil, c < cols - 1 ? i + 1 : nil].compactMap { $0 }
     }
 
-    static func make(_ picture: UIImage, source: PuzzleSource, level: Int, seed: UInt64) async -> JigsawArt {
+    static func make(_ picture: UIImage, sheetID: String, level: Int, seed: UInt64) async -> JigsawArt {
         await Task.detached(priority: .userInitiated) {
-            cut(JigsawScene.fillPaper(of: picture, themeID: source.themeID, sheetID: source.sheetID), level: level, seed: seed)
+            cut(JigsawScene.fillPaper(of: picture, sheetID: sheetID), level: level, seed: seed)
         }.value
     }
 
@@ -162,33 +162,23 @@ struct JigsawArt {
 }
 
 /// The background of a grown-up puzzle. The sheets have one plain paper colour around the drawing, and dozens of
-/// pieces in one colour are no fun. So a busy picture goes behind the figure (Balázs, 2026-12-23): a village, the sea,
-/// a shelf full of toys, winter or space. `tools/draw_jigsaw_scenes.py` draws them (jigsaw_*).
+/// pieces in one colour are no fun. So the paper becomes a colour run with stars, flowers and rings.
 enum JigsawScene {
-    private static let scenes = ["viz": "sea", "jegvarazs": "winter", "karacsony": "winter", "ur": "space",
-                                 "otthon": "room", "gyumi": "room", "edesseg": "room", "babak": "room"]
-
-    static func filled(_ picture: UIImage, themeID: String, sheetID: String) async -> UIImage {
-        await Task.detached(priority: .userInitiated) { fillPaper(of: picture, themeID: themeID, sheetID: sheetID) }.value
-    }
+    private static let run: [UInt32] = [0xF9B4C4, 0xFDD99A, 0xB5E3B0, 0x9FD3F2, 0xC9B2EE]
+    private static let shapes: [UInt32] = [0xFFFFFF, 0xF07F9B, 0xF7B24A, 0x6DBE7B, 0x5BA8E0, 0x9A79D3]
 
     /// Swaps the paper colour of `ColouredSheet` for the background. A pixel that is the paper colour made darker
-    /// (the soft rim of a line) keeps its darkness.
-    static func fillPaper(of picture: UIImage, themeID: String, sheetID: String) -> UIImage {
+    /// (the soft rim of a line) keeps its darkness. The same sheet always gets the same background.
+    static func fillPaper(of picture: UIImage, sheetID: String) -> UIImage {
         guard let image = picture.cgImage else { return picture }
         let w = image.width, h = image.height
-        guard let scene = UIImage(named: "jigsaw_\(scenes[themeID] ?? "village")_\(w >= h ? "land" : "port")")?.cgImage else { return picture }
         func context() -> CGContext? {
             CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
                       space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         }
         guard let front = context(), let back = context() else { return picture }
         front.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
-        // The scene covers the whole sheet; what is too much falls off evenly at two sides.
-        let scale = max(CGFloat(w) / CGFloat(scene.width), CGFloat(h) / CGFloat(scene.height))
-        let sw = CGFloat(scene.width) * scale, sh = CGFloat(scene.height) * scale
-        back.interpolationQuality = .high
-        back.draw(scene, in: CGRect(x: (CGFloat(w) - sw) / 2, y: (CGFloat(h) - sh) / 2, width: sw, height: sh))
+        paint(back, width: CGFloat(w), height: CGFloat(h), seed: UInt64(sheetID.unicodeScalars.reduce(0) { $0 + Int($1.value) }))
         guard let a = front.data?.assumingMemoryBound(to: UInt8.self),
               let b = back.data?.assumingMemoryBound(to: UInt8.self) else { return picture }
         let paper = ColouredSheet.paper(for: sheetID)
@@ -205,6 +195,55 @@ enum JigsawScene {
             i += 4
         }
         return front.makeImage().map { UIImage(cgImage: $0) } ?? picture
+    }
+
+    private static func paint(_ cg: CGContext, width w: CGFloat, height h: CGFloat, seed: UInt64) {
+        var random = SeededRandom(seed: seed)
+        let first = Int.random(in: 0..<run.count, using: &random)
+        let colours = run.indices.map { UIColor(hex: run[($0 + first) % run.count]).cgColor }
+        if let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colours as CFArray, locations: nil) {
+            cg.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: w, y: h),
+                                  options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        }
+        // At least one shape on nearly every piece, also on the smallest (1/16 of the long side).
+        let step = max(w, h) / 17
+        for row in 0...Int(h / step) {
+            for col in -1...Int(w / step) {
+                func jitter() -> CGFloat { CGFloat.random(in: -0.22...0.22, using: &random) }
+                let x = (CGFloat(col) + (row % 2 == 0 ? 0.5 : 1) + jitter()) * step
+                let y = (CGFloat(row) + 0.5 + jitter()) * step
+                let s = step * CGFloat.random(in: 0.2...0.36, using: &random)
+                let turn = CGFloat.random(in: 0...(2 * .pi), using: &random)
+                let colour = UIColor(hex: shapes[Int.random(in: 0..<shapes.count, using: &random)]).withAlphaComponent(0.6).cgColor
+                cg.setFillColor(colour)
+                cg.setStrokeColor(colour)
+                func circle(_ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat) -> CGRect {
+                    CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)
+                }
+                switch Int.random(in: 0..<4, using: &random) {
+                case 0:
+                    cg.fillEllipse(in: circle(x, y, s * 0.8))
+                case 1:
+                    for i in 0..<10 {
+                        let angle = turn + CGFloat(i) * .pi / 5, r = s * (i % 2 == 0 ? 1.1 : 0.5)
+                        let p = CGPoint(x: x + cos(angle) * r, y: y + sin(angle) * r)
+                        if i == 0 { cg.move(to: p) } else { cg.addLine(to: p) }
+                    }
+                    cg.closePath()
+                    cg.fillPath()
+                case 2:
+                    for i in 0..<5 {
+                        let angle = turn + CGFloat(i) * 2 * .pi / 5
+                        cg.fillEllipse(in: circle(x + cos(angle) * s * 0.6, y + sin(angle) * s * 0.6, s * 0.42))
+                    }
+                    cg.setFillColor(UIColor.white.cgColor)
+                    cg.fillEllipse(in: circle(x, y, s * 0.3))
+                default:
+                    cg.setLineWidth(s * 0.32)
+                    cg.strokeEllipse(in: circle(x, y, s * 0.84))
+                }
+            }
+        }
     }
 }
 
@@ -274,7 +313,7 @@ final class JigsawGame: ObservableObject {
         guard let picture else { return false }
         let save = JigsawSave.load(source, level: level)
             ?? JigsawSave(seed: .random(in: 0...UInt64.max), placed: [], loose: [], tray: Array(0..<Jigsaw.count(level)).shuffled())
-        let cut = await JigsawArt.make(picture, source: source, level: level, seed: save.seed)
+        let cut = await JigsawArt.make(picture, sheetID: source.sheetID, level: level, seed: save.seed)
         guard !Task.isCancelled else { return true }
         seed = save.seed
         placed = Set(save.placed)
