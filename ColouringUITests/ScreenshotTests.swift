@@ -1504,6 +1504,7 @@ final class ScreenshotTests: XCTestCase {
         // A point of something to colour on page 2 of each book.
         let books: [(id: String, x: CGFloat, y: CGFloat)] = [
             ("snow", 570, 148), ("rain", 504, 249), ("dragon", 600, 451), ("train", 361, 413), ("butterfly", 560, 251),
+            ("egg", 575, 340), ("chameleon", 590, 220),
         ]
         for (n, book) in books.enumerated() {
             openStory(book.id)

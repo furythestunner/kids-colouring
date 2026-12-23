@@ -168,8 +168,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   with one finger, scales it with two (they may land just beside it). The figure touched last has three buttons: smaller, mirror, bigger. Back in the tray it is gone from the scene. Green "done":
   the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). While she has no finished drawing, the two mascots are in the tray. At most 20 figures on a background.
 - Picture stories "Mese" (home card, 2026-12-23, `Screens/StoryShelfView.swift` (the shelf), `Screens/StoryView.swift` (a book), `Model/Story.swift`; art and texts:
-  `tools/draw_story.py` and `tools/story_tales.py` write `Stories/story-<id>.json`): six books with the two mascots: the little star, the cold snowman, the wet little rabbit,
-  the dragon's birthday, the little engine, the little caterpillar. The shelf shows only covers. A book has seven pages the child turns; the voice reads each one, no text on the
+  `tools/draw_story.py` and `tools/story_tales.py` write `Stories/story-<id>.json`): eight books with the two mascots: the little star, the cold snowman, the wet little rabbit,
+  the dragon's birthday, the little engine, the little caterpillar, the egg (the baby dinosaur and its mother wear its colours), the chameleon (it takes the colours
+  of the leaf, the flower and the rock). The shelf shows only covers. A book has seven pages the child turns; the voice reads each one, no text on the
   screen. On three pages the child colours by tapping (ten paints), and those things stay in the child's colours on every later page (the butterfly gets the caterpillar's). A part may
   stay white, the next page is always open. A tap on a figure makes it hop. The place and the colours are remembered for each book; after the last page it starts again, white.
   No score, no timer.
