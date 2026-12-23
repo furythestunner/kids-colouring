@@ -205,9 +205,12 @@ struct HomeView: View {
 
     private func cardPage(_ cards: [MenuCard], saved: Binding<String>, columns: Int, unfinished: ArtworkMeta?) -> some View {
         GeometryReader { geo in
-            // Three rows fit a lying iPad of any size, whole, above the parents' strip.
+            // Three rows fit a lying iPad of any size, whole, above the parents' strip. With a fourth row the cards are a
+            // little lower, so that its top shows and the child sees that there is more below.
             let top: CGFloat = 20, bottom: CGFloat = 10, gap: CGFloat = 28
-            let fit = max(130, (geo.size.height - top - bottom - 2 * gap) / 3)
+            let places = HiddenCards.visible(cards, hidden: hidden).count + (unfinished == nil ? 0 : 2)
+            let fit = max(120, places > 12 ? (geo.size.height - top - 3 * gap) / 3.35
+                                           : (geo.size.height - top - bottom - 2 * gap) / 3)
             ScrollView {
                 MenuGrid(columns: columns, spacing: 18, rowSpacing: gap, maxCell: columns == 4 ? fit : .infinity) {
                     if let unfinished { continueCard(unfinished) }
