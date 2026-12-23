@@ -1576,14 +1576,19 @@ final class ScreenshotTests: XCTestCase {
             tile.tap()
             let canvas = app.descendants(matching: .any)["canvas"]
             XCTAssertTrue(canvas.waitForExistence(timeout: 15), "the drawing screen did not open")
-            sleep(4) // the area map is built in the background
             app.buttons["colour-button"].tap()
             pause(0.4)
             app.buttons["swatch-\(4 + n * 3)"].tap()
             app.buttons["tool-bucket"].tap()
+            // The areas are found in the background; before that a tap paints nothing. That can take many seconds in a debug
+            // build on a busy Mac (issue 160), so tap until the first paint is there.
+            let undo = app.buttons["undo"], ready = Date().addingTimeInterval(60)
+            repeat { tap(canvas, (0.5, 0.5)); pause(1) } while !undo.isEnabled && Date() < ready
+            XCTAssertTrue(undo.isEnabled, "the bucket must paint the animal")
+            for _ in 0..<5 where undo.isEnabled { undo.tap(); pause(0.4) }
             tap(canvas, (0.04, 0.05))
             pause(0.6)
-            XCTAssertFalse(app.buttons["undo"].isEnabled, "the background must take no paint")
+            XCTAssertFalse(undo.isEnabled, "the background must take no paint")
             for at in [(0.5, 0.5), (0.2, 0.5), (0.8, 0.4)] as [(CGFloat, CGFloat)] { tap(canvas, at); pause(0.4) }
             app.buttons["done"].tap()
             // No letter card and no party on the way: the water comes back at once.
