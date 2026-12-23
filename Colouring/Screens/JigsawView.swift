@@ -88,12 +88,12 @@ struct JigsawPickerView: View {
 }
 
 /// The puzzle for grown-ups: the empty board, and a tray that scrolls. The board zooms with two fingers. Buttons:
-/// only the edge pieces in the tray, the pale picture on the board, zoom out. No voice, no hints.
+/// only the edge pieces in the tray, zoom out. No voice, and nothing on the board shows where a piece goes
+/// (Balázs, 2026-12-23).
 struct JigsawView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
     @StateObject private var game: JigsawGame
-    @AppStorage("jigsaw.guide") private var showGuide = false
     @State private var edgesOnly = false
     @State private var zoomed = false
     @State private var zoomOut = 0
@@ -109,7 +109,7 @@ struct JigsawView: View {
             VStack(spacing: 14) {
                 header
                 if let art = game.art {
-                    JigsawBoard(game: game, art: art, edgesOnly: edgesOnly, showGuide: showGuide, zoomOut: zoomOut, zoomed: $zoomed)
+                    JigsawBoard(game: game, art: art, edgesOnly: edgesOnly, zoomOut: zoomOut, zoomed: $zoomed)
                         .id(game.seed)
                 } else {
                     ProgressView().scaleEffect(1.6).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -143,7 +143,6 @@ struct JigsawView: View {
                 .accessibilityIdentifier("jigsaw-again")
             } else {
                 toggle("square.dashed", on: edgesOnly, label: "Csak a szélek", id: "jigsaw-edges") { edgesOnly.toggle() }
-                toggle("eye.fill", on: showGuide, label: "Halvány kép", id: "jigsaw-guide") { showGuide.toggle() }
                 if zoomed {
                     toggle("arrow.down.right.and.arrow.up.left", on: false, label: "Egész kép", id: "jigsaw-zoom-out") { zoomOut += 1 }
                 }
