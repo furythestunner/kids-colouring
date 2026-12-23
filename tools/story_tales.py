@@ -1,4 +1,4 @@
-"""Five picture stories for the bookshelf of the Mese game. draw_story.py draws them; see there for the format.
+"""Seven picture stories for the bookshelf of the Mese game. draw_story.py draws them; see there for the format.
 
 Every story has seven pages: three to colour (2, 4, 6) and four that tell. Things are drawn round their own (0, 0).
 """
@@ -579,7 +579,278 @@ def butterflystory():
     ]}
 
 
-TALES = (snowstory, rainstory, dragonstory, trainstory, butterflystory)
+# --- 6. Who lives in the egg? ------------------------------------------------------------------------------------------
+
+def ribbon(points, wide):
+    """A closed band along the points; wide is half its width at each of them."""
+    left, right = [], []
+    for i, (x, y) in enumerate(points):
+        (a, b), (c, d) = points[max(i - 1, 0)], points[min(i + 1, len(points) - 1)]
+        n = math.hypot(c - a, d - b)
+        u, v = (d - b) / n * wide[i], (a - c) / n * wide[i]
+        left.append((x + u, y + v))
+        right.append((x - u, y - v))
+    return 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in left + right[::-1]) + 'Z'
+
+
+def heart(x, y, k=1.0):
+    return f'M{x} {y + 24 * k}C{x - 46 * k} {y - 6 * k} {x - 26 * k} {y - 36 * k} {x} {y - 14 * k}C{x + 26 * k} {y - 36 * k} {x + 46 * k} {y - 6 * k} {x} {y + 24 * k}Z'
+
+
+def egg_side(y):
+    """How wide half of the egg is at this height."""
+    a, b, c, d = ((0, -190), (80, -190), (140, -60), (140, 20)) if y < 20 else ((140, 20), (140, 110), (80, 160), (0, 160))
+    low, high = 0.0, 1.0
+    for _ in range(40):
+        t = (low + high) / 2
+        x, h = (((1 - t) ** 3 * a[i] + 3 * (1 - t) ** 2 * t * b[i] + 3 * (1 - t) * t * t * c[i] + t ** 3 * d[i]) for i in (0, 1))
+        low, high = (t, high) if h < y else (low, t)
+    return x
+
+
+def zigzag(y, deep, n=6):
+    """Points from the left side of the egg to its right one."""
+    w = egg_side(y)
+    return [(-w + 2 * w * i / n, y + (deep if i % 2 else 0)) for i in range(n + 1)]
+
+
+def band(name, top, low, deep):
+    """A stripe round the egg between two zigzags; its ends follow the shell."""
+    side = [(egg_side(top + (low - top) * i / 6), top + (low - top) * i / 6) for i in range(1, 6)]
+    pts = zigzag(top, deep) + side + zigzag(low, deep)[::-1] + [(-x, y) for x, y in side[::-1]]
+    return area(name, 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + 'Z', 4.5)
+
+
+EGG = 'M0 -190C80 -190 140 -60 140 20C140 110 80 160 0 160S-140 110 -140 20C-140 -60 -80 -190 0 -190Z'
+
+
+def egg(plain=False):
+    """It stands on y = 160."""
+    out = area('e1', EGG, 5) + band('e2', -46, 14, 26) + band('e4', 88, 118, 16)
+    for x, y, a, b in ((-34, -104, 21, 25), (38, -122, 17, 20), (30, -72, 15, 17), (-74, 64, 18, 17), (0, 68, 20, 18), (76, 64, 18, 17)):
+        out += area('e3', oval(x, y, a, b), 4.5)
+    if plain:
+        out = shape(EGG, 'FFFDF6', 5) + shape('M128 -30C150 90 90 160 0 160C-30 160 -60 152 -84 138C50 140 110 70 128 -30Z', 'EADFCB', 0)
+    return out + stroke('M-92 -66Q-78 -120 -48 -148', WHITE, 9, alpha=.75)
+
+
+def shell_low():
+    """The lower half of the open egg."""
+    top = zigzag(20, -30, 8)
+    d = 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in top) + 'C140 110 80 160 0 160S-140 110 -140 20Z'
+    out = area('e1', d, 5) + band('e4', 88, 118, 16)
+    return out + [it for x in (-74, 0, 76) for it in area('e3', oval(x, 62, 18, 17), 4.5)]
+
+
+def shell_hat():
+    """The top of the egg, worn as a hat; its lower edge is on y = 0."""
+    return area('e1', 'M-66 0C-60 -54 -30 -90 0 -90S60 -54 66 0L44 -16L22 2L0 -16L-22 2L-44 -16Z', 4.5) + area('e3', oval(-14, -52, 13, 14), 4) + area('e3', oval(24, -36, 10, 11), 4)
+
+
+def dino(hatch=False):
+    """A long-necked dinosaur that looks to the left and stands on y = 152. It has the colours of the egg. hatch: only the part above the shell."""
+    out = []
+    for x, y, r in ((-46, -106, 62), (-44, -66, 74), (-26, -38, 28), (18, -44, 6), (62, -30, 24), (104, -8, 34))[:2 if hatch else 6]:
+        out += at(x, y, 1, area('e4', 'M-19 12C-18 -14 -8 -26 0 -26S18 -14 19 12Z', 4.5), r)
+    if hatch:
+        out += area('e1', 'M-128 -130C-120 -60 -136 0 -150 50H-20C-34 0 -62 -60 -56 -130Z', 5)
+        out += area('e2', 'M-124 -30Q-130 10 -142 50H-78C-90 10 -94 -30 -96 -60C-98 -80 -112 -80 -121 -66Z', 4.5)
+    else:
+        leg = 'M{0} 80V138Q{0} 152 {1} 152H{2}Q{3} 152 {3} 138V80'
+        for x in (-34, 92):
+            out += area('e1', leg.format(x, x + 14, x + 40, x + 54), 5)
+        out += area('e1', 'M-128 -130C-120 -60 -130 -10 -118 40C-112 100 -60 120 10 120C90 120 120 100 150 84C190 66 236 62 264 20C268 10 258 4 250 12'
+                             'C210 34 170 26 130 -2C90 -36 30 -50 -20 -40C-50 -36 -60 -80 -56 -130Z', 5)
+        out += area('e2', 'M-120 -4C-124 90 -80 120 10 120C64 120 96 110 122 98C70 96 30 92 -14 78C-70 62 -92 40 -96 -60C-98 -80 -112 -80 -121 -66Z', 4.5)
+        for x, y, r in ((8, 0, 20), (62, 22, 17), (112, 38, 13), (-26, 30, 14)):
+            out += area('e3', oval(x, y, r, r * .9), 4.5)
+        for x in (-92, 36):
+            out += area('e1', leg.format(x, x + 14, x + 42, x + 56), 5) + stroke(f'M{x + 18} 140v11M{x + 36} 140v11', line=3.5)
+    out += area('e1', 'M-54 -134C-46 -190 -86 -216 -130 -210C-184 -204 -218 -178 -218 -146C-218 -116 -184 -102 -142 -104C-100 -104 -60 -106 -54 -134Z', 5)
+    return (out + eye(-128, -162, 17) + cheek(-108, -130, 13) + shape(oval(-198, -160, 4, 5), INK, 0) + stroke('M-206 -134Q-172 -112 -138 -130', line=5))
+
+
+def nest(front=True, back=True):
+    """The egg stands in it on y = 60; the nest stands on y = 134."""
+    out = []
+    if back:
+        out += area('n3', 'M-196 6C-232 -30 -196 -74 -156 -60C-140 -96 -84 -96 -66 -68C-44 -98 44 -98 66 -68C84 -96 140 -96 156 -60C196 -74 232 -30 196 6Z', 5)
+    if front:
+        out += area('n1', 'M-216 10H216C212 94 130 134 0 134S-212 94 -216 10Z', 5)
+        out += stroke('M-186 62Q-130 84 -96 64M-150 100Q-104 116 -70 98M186 62Q130 84 96 64M150 100Q104 116 70 98M-30 118Q0 126 30 118', line=4, alpha=.45)
+        out += area('n2', 'M-222 -14H222Q240 -14 240 4V12Q240 30 222 30H-222Q-240 30 -240 12V4Q-240 -14 -222 -14Z', 5)
+        out += stroke('M-190 -2L-168 18M-130 -2L-108 18M-70 -2L-48 18M70 -2L48 18M130 -2L108 18M190 -2L168 18', line=3.5, alpha=.45)
+        for x, y in ((-62, 74), (0, 84), (62, 74)):
+            out += area('n4', heart(x, y, .95), 4.5)
+    return out
+
+
+def fruit():
+    """A bowl with a pear, an apple and a bunch of grapes; it stands on y = 130."""
+    out = stroke('M-118 -120Q-112 -146 -96 -158M10 -104Q8 -132 26 -150M124 -112V-140', line=8)
+    out += area('g1', 'M-118 -122C-86 -122 -88 -84 -70 -58C-44 -20 -58 46 -118 46S-192 -20 -166 -58C-148 -84 -150 -122 -118 -122Z', 5)
+    for x, y in ((92, -84), (156, -84), (124, -92), (76, -44), (124, -46), (172, -44), (100, -6), (150, -6)):
+        out += area('g3', oval(x, y, 29, 28), 5)
+    out += area('g2', 'M10 -92C44 -122 92 -98 90 -46C88 14 48 44 10 34C-28 44 -68 14 -70 -46C-72 -98 -24 -122 10 -92Z', 5)
+    out += shape('M24 -124Q44 -160 86 -150Q68 -112 24 -124Z', '9AD493', 4.5)
+    out += area('g4', 'M-226 8H226Q240 8 238 22C228 92 150 130 0 130S-228 92 -238 22Q-240 8 -226 8Z', 5)
+    out += stroke('M-138 -72Q-132 -88 -126 -94M-44 -52Q-42 -74 -26 -82', WHITE, 8, alpha=.75)
+    return out + stroke('M-206 50Q-120 96 0 96T206 50', line=4, alpha=.4)
+
+
+def eggstory():
+    hills = ground((500, 'Q-200 480 0 450Q260 360 560 450T1040 400Q1130 315 1424 380'), 'CDEBC0')
+    near = ground((620, 'Q-200 610 -10 590Q420 520 1040 580Q1230 600 1424 590'), 'AEDDA9')
+    fern = lambda x, y, k=1.0: at(x, y, k, stroke('M0 0Q-4 -60 -44 -96M0 0Q2 -70 4 -122M0 0Q10 -60 52 -90', '6FB07A', 9))
+    bits = grass(130, 740) + grass(880, 730) + flower(250, 742, 'F9B9CB') + flower(810, 748, WHITE) + fern(965, 660) + fern(20, 640, .8)
+    volcano = shape('M640 520L770 270Q820 250 870 270L1010 520Z', 'D9BFD9') + shape('M752 304L770 270Q820 250 870 270L890 306Q862 324 846 304Q824 330 800 306Q776 326 752 304Z', 'F08A86', 3.5)
+    return {'id': 'egg', 'title': 'Mi lakik a tojásban?', 'cover': 4, 'pages': [
+        {'say': 'A hercegnő és a cica egy óriási tojást talált a fűben. Kipp-kopp, kipp-kopp! Valaki kopog belülről. Vajon ki lakik benne?', 'sky': 'CFE5FA', 'layers': [
+            layer(cloud(330, 140, 1), cloud(610, 180, .7), volcano, hills, near, shape(oval(530, 684, 150, 17), '8CC48F', 0), bits),
+            layer(picture(GIRL, 60, 300, 350), tap=True),
+            layer(picture(CAT, 670, 315, 330, flip=True), tap=True),
+            layer(at(530, 532, .96, egg(plain=True)), move='bob', tap=True),
+            layer(stroke('M424 392l-20 -24M460 342l-12 -30M636 392l20 -24M600 342l12 -30', 'F5B64A', 8), move='bob')]},
+        colouring('Színezd ki a nagy tojást!', ['e1', 'e2', 'e3', 'e4'], at(575, 335, 1.6, egg()), picture(CAT, 60, 340, 265)),
+        {'say': 'Jaj, hideg szél fúj, és a tojás didereg! Keressünk neki egy puha, meleg fészket!', 'sky': 'C3D3EA', 'layers': [
+            layer(cloud(200, 170, 1.2, 'E4EAF2'), cloud(700, 140, 1.4, 'D7E0EA'), hills, near, shape(oval(520, 694, 140, 16), '8CC48F', 0), bits),
+            layer(at(520, 548, .92, egg()), move='bob', tap=True),
+            layer(picture(GIRL, 80, 360, 300), tap=True), layer(picture(CAT, 665, 375, 285, flip=True), tap=True),
+            layer(stroke('M40 300H300C360 300 360 236 312 240C284 244 288 276 312 272M420 330H820C890 330 890 256 836 262C804 268 812 302 836 296M120 370H250M600 380H720', WHITE, 9, alpha=.85), move='slow')]},
+        colouring('Színezd ki a puha fészket!', ['n1', 'n2', 'n3', 'n4'], at(590, 390, 1.5, nest()), picture(GIRL, 5, 385, 235)),
+        {'say': 'Reccs, roppan a tojás! Kibújt belőle egy kis dinó! És pont ugyanolyan, mint a tojása volt. De hol van az anyukája?', 'sky': 'CFE5FA', 'layers': [
+            layer(sun(170, 170, 50), cloud(800, 160, .9), hills, near, shape(oval(530, 716, 260, 16), '8CC48F', 0), bits),
+            layer(at(530, 580, 1.05, nest(front=False))),
+            layer(at(625, 415, 1.08, dino(True)) + at(494, 207, 1.08, shell_hat()) + at(530, 455, 1.14, shell_low()), tap=True),
+            layer(at(530, 580, 1.05, nest(back=False))),
+            layer(picture(GIRL, 20, 400, 285), tap=True), layer(picture(CAT, 755, 420, 265, flip=True), tap=True)]},
+        colouring('A kis dinó megéhezett. Színezd ki neki a gyümölcsöket!', ['g1', 'g2', 'g3', 'g4'], at(590, 400, 1.5, fruit()), picture(CAT, 10, 400, 230)),
+        {'say': 'Megjött az anyukája! Rögtön megismerte, hiszen pont ugyanolyan, mint ő. Összebújnak, és mindig együtt lesznek. Szép álmokat, kis dinó!', 'sky': '7F8CCB', 'layers': [
+            layer(night(150, 170), ground((520, 'Q200 440 640 500T1424 460'), '7FB08E'), ground((620, 'Q300 570 700 620T1424 600'), '8FC093')),
+            layer(at(655, 440, 1.32, dino()), move='slow', tap=True),
+            layer(at(500, 610, .62, dino()) + at(424, 491, .62, shell_hat()), tap=True),
+            layer(at(880, 680, .6, fruit()), tap=True),
+            layer(picture(GIRL, 0, 480, 230), tap=True), layer(picture(CAT, 155, 520, 200), tap=True)]},
+    ]}
+
+
+# --- 7. The chameleon hides --------------------------------------------------------------------------------------------
+
+def mirror(items):
+    """Left and right changed round, for drawn things only."""
+    return [{**it, 'd': [(cmd, [(-x, y) for x, y in pts]) for cmd, pts in it['d']]} for it in items]
+
+
+def chameleon(names=None, scared=False):
+    """It looks to the left and stands on y = 112. names: the areas whose colours its body, stripes and spots take; none: it is white.
+    Its thick outline and its big light eye keep it easy to see on that thing."""
+    part = lambda i, d, line=5: area(names[i - 1], d, line) if names else shape(d, WHITE, line)
+    turn = [(150 + (66 - 34 * t) * math.sin(2 * math.pi * t), 44 - (66 - 34 * t) * math.cos(2 * math.pi * t)) for t in (i / 36 for i in range(56))]
+    points = [(70, -26), (110, -24)] + turn
+    out = part(1, ribbon(points, [24, 20] + [17 - 10 * i / 55 for i in range(56)]), 6)
+    for x, y, r in ((-14, -92, -14), (22, -94, 4), (58, -84, 22), (90, -62, 42)):
+        out += at(x, y, 1, part(3, 'M-17 14Q-8 -22 0 -24Q8 -22 17 14Z'), r)
+    foot = 'M{0} 40L{1} 92Q{2} 92 {2} 102T{3} 112H{4}Q{5} 112 {5} 102T{6} 90L{7} 40'
+    leg = lambda x: part(1, foot.format(x - 15, x - 12, x - 32, x - 22, x + 22, x + 32, x + 14, x + 17), 6)
+    out += leg(-6) + leg(98)
+    out += part(1, 'M-76 44C-96 -20 -60 -86 20 -90C92 -92 130 -44 126 8C120 46 60 64 0 64C-40 64 -66 60 -76 44Z', 6)
+    for x, k in ((0, 1), (44, .95), (86, .72)):
+        out += part(2, f'M{x - 10} {-82 * k:.0f}Q{x - 26} -20 {x - 8} {42 * k:.0f}Q{x + 8} -20 {x + 14} {-84 * k:.0f}Z', 4.5)
+    out += leg(-44) + leg(62)
+    out += part(1, 'M-52 44C-104 60 -186 52 -200 20C-206 -6 -176 -24 -156 -38C-146 -78 -104 -118 -36 -122C-24 -76 -24 6 -52 44Z', 6)
+    out += part(3, oval(-62, -72, 13, 12), 4.5) + part(3, oval(-54, -36, 9, 9), 4.5)
+    out += shape(oval(-120, -24, 36, 35), 'FFF6DC', 6) + eye(-124, -24, 18) + cheek(-74, 8, 14)
+    return out + (stroke('M-194 26Q-150 8 -104 28', line=6) if scared else stroke('M-198 16Q-146 46 -94 18', line=6))
+
+
+def bird(sad=False, fly=False):
+    """A big round bird that looks to the left; it stands on y = 120 or flies."""
+    out = [] if fly else stroke('M-14 92V118M22 92V118M-30 120H-2M6 120H38', 'E08A3C', 8)
+    out += shape('M84 20L176 -22Q186 0 168 14Q190 26 172 44Q178 62 150 62L84 60Z', '5E93CF', 5)
+    out += shape('M-6 -104Q-20 -150 6 -158Q14 -140 14 -126Q26 -156 48 -148Q44 -116 26 -100Z', 'F9AE62', 5)
+    out += shape('M-100 -20C-100 -80 -54 -112 4 -112C74 -112 112 -60 112 0C112 64 66 100 0 100S-100 50 -100 -20Z', '79B4EC', 5)
+    out += shape('M-94 10C-60 0 -8 20 -4 98C-60 96 -92 60 -94 10Z', 'EAF4FF', 0)
+    out += shape('M0 -6C-10 -70 50 -150 128 -160C116 -132 134 -112 112 -92C124 -66 104 -50 88 -42C84 4 24 32 0 -6Z' if fly else 'M12 -6C60 -34 108 0 104 44C80 62 30 58 12 -6Z', '5E93CF', 5)
+    out += shape('M-92 -44Q-150 -46 -166 -14Q-130 -2 -92 -8Z', 'F9AE62', 5) + stroke('M-162 -16Q-126 -28 -94 -26', line=4)
+    out += eye(-48, -50, 17) + cheek(-46, -14, 14)
+    return out + (stroke('M-68 -78Q-50 -84 -30 -71', line=5) if sad else [])
+
+
+def big_leaf():
+    """The stem is on the right; the upper side is the place for the chameleon."""
+    out = stroke('M236 8Q300 20 330 66', INK, 21) + stroke('M236 8Q300 20 330 66', '8CC98C', 12)
+    out += area('a1', 'M-300 26C-220 -150 -60 -216 80 -190C190 -170 244 -80 240 8C120 -20 -140 -26 -300 26Z', 5)
+    out += area('a2', 'M-300 26C-140 -26 120 -20 240 8C220 100 110 160 -10 156C-130 150 -240 96 -300 26Z', 5)
+    out += stroke('M-150 -8Q-120 -80 -70 -124M-40 -20Q0 -100 50 -140M76 -16Q110 -80 160 -110M-150 0Q-110 60 -60 92M-30 -10Q10 60 60 100M90 -6Q120 40 160 62', line=3.5, alpha=.4)
+    for x, y, r in ((-104, -56, 18), (4, -148, 17), (132, -56, 19), (-128, 72, 15), (0, 84, 18), (124, 80, 14)):
+        out += area('a3', oval(x, y, r, r * .92), 4.5)
+    return out
+
+
+def big_flower():
+    """A round flower seen from the front, 400 wide."""
+    out = []
+    for i in range(8):
+        out += at(0, 0, 1, area('c1', 'M-34 -70C-84 -120 -62 -196 0 -196S84 -120 34 -70Z', 5) + stroke('M0 -104V-150', line=3.5, alpha=.4), 45 * i)
+    out += area('c2', oval(0, 0, 92, 90), 5)
+    for i in range(6):
+        out += area('c3', oval(round(54 * math.cos(math.pi / 3 * i)), round(53 * math.sin(math.pi / 3 * i)), 19, 19), 4.5)
+    return out + area('c3', oval(0, 0, 22, 22), 4.5)
+
+
+def rock():
+    """It stands on y = 170."""
+    out = area('b1', 'M-290 168C-320 80 -270 -20 -190 -60C-150 -150 -40 -190 60 -166C150 -160 200 -90 220 -30C290 10 310 100 280 168Q0 184 -290 168Z', 5)
+    out += area('b2', 'M-190 -60C-150 -150 -40 -190 60 -166C110 -162 148 -138 174 -106C140 -76 110 -118 78 -96C50 -60 20 -120 -20 -92C-60 -50 -90 -110 -118 -72C-140 -40 -176 -40 -190 -60Z', 5)
+    out += area('b2', 'M190 170C180 120 214 96 238 116C262 98 296 120 284 168Z', 5) + area('b2', 'M-294 168C-308 124 -274 104 -252 124C-226 106 -196 128 -204 171Z', 5)
+    for x, y, a, b in ((-196, 40, 28, 23), (-60, 0, 25, 20), (36, 112, 32, 23), (160, 34, 28, 23), (-104, 116, 24, 19)):
+        out += area('b3', oval(x, y, a, b), 4.5)
+    return out
+
+
+def palm(x, y, k=1.0, green='8CCB94'):
+    out = shape('M-16 0Q-4 -150 -26 -290H10Q26 -150 24 0Z', 'C99468') + stroke('M-10 -50H22M-8 -110H20M-10 -170H16M-16 -230H12', line=3, alpha=.4)
+    for r in (-164, -122, -20, 22, -70):
+        out += at(-8, -290, 1, shape('M0 0C40 -56 120 -62 176 -10C120 -16 60 -6 0 0Z', green), r)
+    return at(x, y, k, out)
+
+
+def chameleonstory():
+    back = ground((520, 'Q-200 500 0 470Q300 400 600 460T1040 430Q1120 380 1424 420'), 'BFE3B4')
+    near = ground((640, 'Q-200 630 -10 610Q420 550 1040 600Q1230 620 1424 610'), '9FD6A0')
+    jungle = palm(70, 560, 1.05) + palm(965, 540, 1.1) + back
+    bits = grass(110, 735) + grass(900, 730) + flower(330, 745, 'F9B9CB') + flower(720, 748, WHITE)
+    return {'id': 'chameleon', 'title': 'A kaméleon elbújik', 'cover': 6, 'pages': [
+        {'say': 'A dzsungelben egy fehér kaméleon sétál. Jaj, jön egy nagy madár! A kaméleon félős, és szeretne elbújni. Segítsünk neki!', 'sky': 'D3EEF2', 'layers': [
+            layer(cloud(330, 110, .8), jungle, near, shape(oval(520, 682, 190, 16), '7FBF86', 0), bits),
+            layer(at(750, 200, .9, bird(fly=True)), move='bob', tap=True),
+            layer(picture(GIRL, 10, 330, 310), tap=True), layer(picture(CAT, 735, 365, 280, flip=True), tap=True),
+            layer(at(520, 578, .95, chameleon(scared=True)), tap=True)]},
+        colouring('Színezd ki a nagy levelet, hogy elbújhasson rajta!', ['a1', 'a2', 'a3'], at(590, 320, 1.3, big_leaf()), picture(GIRL, 5, 395, 225)),
+        {'say': 'Nézd csak! A kaméleon pont olyan színű lett, mint a levél. A madár keresi, de nem látja. Hihihi, kuncog a kaméleon!', 'sky': 'D3EEF2', 'layers': [
+            layer(jungle, near, bits, shape(oval(600, 706, 260, 16), '7FBF86', 0), stroke('M930 529Q928 630 900 706', INK, 24), stroke('M930 529Q928 630 900 706', '8CC98C', 14)),
+            layer(at(560, 455, 1.12, big_leaf()) + at(585, 400, .92, chameleon(('a1', 'a2', 'a3'))), tap=True),
+            layer(at(300, 190, .8, bird(fly=True)), move='bob', tap=True),
+            layer(picture(CAT, 20, 430, 260), tap=True)]},
+        colouring('Itt jön megint a madár! Színezz ki gyorsan egy nagy virágot!', ['c1', 'c2', 'c3'], at(590, 350, 1.55, big_flower()), picture(CAT, 0, 420, 215)),
+        {'say': 'Most meg olyan a kaméleon, mint a virág! A madár megint nem látja. Szomorúan leül: nem bántalak, csak játszani szeretnék veled!', 'sky': 'D3EEF2', 'layers': [
+            layer(cloud(420, 130, .8), jungle, near, shape(oval(660, 706, 250, 16), '7FBF86', 0), bits, stroke('M660 500V706', INK, 28), stroke('M660 500V706', '8CC98C', 18)),
+            layer(at(660, 400, 1.42, big_flower()) + at(680, 410, 1.2, chameleon(('c1', 'c2', 'c3'))), tap=True),
+            layer(at(225, 560, 1, mirror(bird(sad=True))), tap=True),
+            layer(picture(GIRL, 800, 505, 220), tap=True)]},
+        colouring('Akkor játsszunk bújócskát! Színezd ki a nagy követ is!', ['b1', 'b2', 'b3'], at(600, 355, 1.25, rock()), picture(GIRL, 0, 430, 200)),
+        {'say': 'A kaméleon a kőre ül, és felveszi a levél, a virág és a kő színét is. Már nem fél! A madárral egész nap együtt bújócskáznak. Vége a mesének!', 'sky': 'CFE5FA', 'layers': [
+            layer(sun(520, 130, 46), jungle, near, shape(oval(540, 752, 300, 16), '7FBF86', 0), grass(60, 740), grass(930, 740),
+                  stroke('M885 400V640', INK, 18), stroke('M885 400V640', '8CC98C', 10)),
+            layer(at(885, 385, .5, big_flower()), move='slow', tap=True), layer(at(150, 410, .5, big_leaf(), -20), move='slow', tap=True),
+            layer(at(540, 610, .85, rock()), tap=True),
+            layer(at(545, 380, 1.05, chameleon(('a1', 'c1', 'b1'))), tap=True),
+            layer(at(770, 170, .8, bird(fly=True)), move='bob', tap=True),
+            layer(picture(GIRL, 70, 480, 250), tap=True), layer(picture(CAT, 755, 495, 230, flip=True), tap=True)]},
+    ]}
+
+
+TALES = (snowstory, rainstory, dragonstory, trainstory, butterflystory, eggstory, chameleonstory)
 
 # Colours of the book covers on the shelf, and of the preview.
 COVERS = {
@@ -593,4 +864,7 @@ COVERS = {
                   q1='F9B9CB', q2='FBD562', q3='F9AE62', q4='B98660', q5='EF7C78'),
     'butterfly': dict(p1='F9B9CB', p2='EF7C78', p3='9AD493', p4='FBD562', c1='79C9C0', c2='FBD562', c3='F9AE62', c4='F9B9CB', c5='9AD493',
                       v1='FBD562', v2='EF7C78', v3='B99AE6', v4='FFFFFF'),
+    'egg': dict(e1='F9B9CB', e2='FBD562', e3='79C9C0', e4='B99AE6', n1='F9AE62', n2='B98660', n3='FFFFFF', n4='EF7C78',
+                g1='9AD493', g2='EF7C78', g3='B99AE6', g4='79B4EC'),
+    'chameleon': dict(a1='9AD493', a2='79C9C0', a3='FBD562', b1='B99AE6', b2='9AD493', b3='F9B9CB', c1='EF7C78', c2='FBD562', c3='F9AE62'),
 }

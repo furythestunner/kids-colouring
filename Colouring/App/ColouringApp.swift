@@ -101,6 +101,8 @@ struct RootView: View {
                         BalloonGameView()
                     case .stickerScene:
                         StickerSceneView()
+                    case .aquarium:
+                        AquariumView()
                     case .stories:
                         StoryShelfView()
                     case .story(let id):

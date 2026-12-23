@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The shelf of "Mese": six picture books, only their covers (the child cannot read). A tap opens the book.
+/// The shelf of "Mese": eight picture books, only their covers (the child cannot read). A tap opens the book.
 struct StoryShelfView: View {
     @EnvironmentObject private var router: Router
 
@@ -14,8 +14,8 @@ struct StoryShelfView: View {
             .padding(.horizontal, 28)
             .padding(.top, 20)
             GeometryReader { geo in
-                // Three books in a row on a lying iPad, two on a standing one, as big as fits.
-                let columns = geo.size.width >= geo.size.height ? 3 : 2
+                // Four books in a row on a lying iPad, two on a standing one, as big as fits: no scrolling.
+                let columns = geo.size.width >= geo.size.height ? 4 : 2
                 let rows = (Story.all.count + columns - 1) / columns
                 let gap: CGFloat = 34
                 let widest = (geo.size.width - 56 - gap * CGFloat(columns - 1)) / CGFloat(columns)
@@ -49,7 +49,7 @@ private struct BookCover: View {
 
     /// Width to height of the whole book.
     static let ratio: CGFloat = 1.32
-    private static let covers: [UInt32] = [0xB99AE6, 0x79B4EC, 0x9AD493, 0xF9AE62, 0xEF7C78, 0x79C9C0]
+    private static let covers: [UInt32] = [0xB99AE6, 0x79B4EC, 0x9AD493, 0xF9AE62, 0xEF7C78, 0x79C9C0, 0xF9B9CB, 0xFBD562]
 
     private var colour: Color {
         let n = Story.all.firstIndex { $0.id == story.id } ?? 0
