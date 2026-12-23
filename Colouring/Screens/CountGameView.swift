@@ -2,9 +2,16 @@ import SwiftUI
 
 /// "Mennyi van?" (counting game): things appear, the child taps them one by one and the voice counts aloud.
 /// Then three big number buttons show up and the child picks how many there were. A wrong pick only wiggles
-/// (no penalty, no text); the right one starts a party and then the next round. Needs no network.
+/// (no penalty, no text); the right one starts a party and then the next round. Three buttons with dots set how many
+/// things there can be: up to 3, 5 or 10 (remembered). Needs no network.
 struct CountGameView: View {
     @EnvironmentObject private var router: Router
+
+    @AppStorage("count.level") private var level = 0
+
+    /// The most things per level.
+    private static let levels = [3, 5, 10]
+    private var most: Int { Self.levels[min(max(level, 0), Self.levels.count - 1)] }
 
     @State private var total = 3
     @State private var things: [String] = []
@@ -26,6 +33,7 @@ struct CountGameView: View {
             AppBackground()
             VStack(spacing: 16) {
                 HStack(spacing: 20) {
+                    ForEach(Self.levels.indices, id: \.self) { i in levelButton(i) }
                     Spacer()
                     RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
@@ -59,6 +67,32 @@ struct CountGameView: View {
         .toolbar(.hidden, for: .navigationBar)
         .animation(.spring(response: 0.45, dampingFraction: 0.75), value: allCounted)
         .onAppear { if things.isEmpty { nextRound() } }
+    }
+
+    /// As many dots as there can be things.
+    private func levelButton(_ i: Int) -> some View {
+        let n = Self.levels[i], perRow = n > 5 ? 5 : 3
+        let picked = most == n
+        return Button {
+            Sound.tap.play()
+            guard !picked, party == nil else { return }
+            level = i
+            nextRound()
+        } label: {
+            VStack(spacing: 5) {
+                ForEach(0..<((n + perRow - 1) / perRow), id: \.self) { row in
+                    HStack(spacing: 5) {
+                        ForEach(0..<min(perRow, n - row * perRow), id: \.self) { _ in
+                            Circle().fill(Cartoon.ink).frame(width: 9, height: 9)
+                        }
+                    }
+                }
+            }
+            .frame(width: 80, height: 60)
+        }
+        .buttonStyle(CartoonButtonStyle(fill: picked ? Cartoon.selected : .white, radius: 20, selected: picked))
+        .accessibilityLabel("\(n)-ig")
+        .accessibilityIdentifier("count-level-\(i)")
     }
 
     private func things(in size: CGSize) -> some View {
@@ -124,15 +158,15 @@ struct CountGameView: View {
     }
 
     private func nextRound() {
-        var n = Int.random(in: 1...10)
-        while n == total && things.count > 0 { n = Int.random(in: 1...10) }
+        var n = Int.random(in: 1...most)
+        while n == total && things.count > 0 { n = Int.random(in: 1...most) }
         total = n
         things = Array(repeating: Self.emojis.randomElement() ?? "🍎", count: n)
         hops = [:]
         counted = 0
         wrongPick = nil
         var set: Set<Int> = [n]
-        while set.count < 3 { set.insert(Int.random(in: 1...10)) }
+        while set.count < 3 { set.insert(Int.random(in: 1...most)) }
         options = set.shuffled()
     }
 }

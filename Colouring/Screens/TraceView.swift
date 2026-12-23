@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Numbers 0 to 100 or the 44 letters, as big tiles. A traced one has a green check.
+/// Numbers from 0 to 10 (or 100) or the letters the parent chose (`LearnSettings`), as big tiles. A traced one has a green check.
 struct LearnListView: View {
     let kind: LearnKind
     @EnvironmentObject private var router: Router
@@ -61,8 +61,8 @@ enum LearnKind: String, Hashable {
 
     var items: [String] {
         switch self {
-        case .numbers: return (0...100).map(String.init)
-        case .letters: return Alphabet.all.map(\.text)
+        case .numbers: return (0...LearnSettings.highestTraced).map(String.init)
+        case .letters: return LearnSettings.letters
         }
     }
 

@@ -92,17 +92,20 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Menu order (2026-12-22, Balázs): hold a card on the home screen and drag it, as on the iPad home screen; the others make room and the
   order is remembered. A card moves inside its own tab (Rajzolás or Játékok); "Folytasd" stays first. There is no edit mode
   and nothing can be deleted; a card only held and let go stays. Parent area > Elrendezés > "Menü eredeti sorrendje" puts it back (`MenuOrder.swift`).
-- Learning: trace the numbers 0 to 100 (round numbers 10, 20 ... 100 have a coloured tile; Back top right, Home next to it; the board sits on a cartoon panel; the voice says the Hungarian name, 100 = száz) and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
+- Number and letter range (parents' menu, "Tanulás", 2026-12-23, `Model/LearnSettings.swift`, `Screens/LetterSetSettings.swift`): Számok goes to 10 and Párosító to 5;
+  the switch "Nagyobb számok is" makes it 100 and 10. "Betűkészlet": the parent taps letters or types a name (not saved). Betűk, Betűvadászat, Lufipukkasztó and
+  Párosító use only these (fewer than three: other letters fill up; CS, SZ, ZS ... only in Betűk and Párosító). Nothing chosen: every letter. Ticks stay.
+- Learning: trace the numbers 0 to 10 (0 to 100 with the parents' switch; round numbers 10, 20 ... 100 have a coloured tile; Back top right, Home next to it; the board sits on a cartoon panel; the voice says the Hungarian name, 100 = száz) and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
 
   Directions follow Balázs's sketch (2026-12-14): O (and Q, Ó, Ö, Ő) goes clockwise from the top; 0 starts at 2 o'clock and goes counter-clockwise (Balázs, 2026-12-15, replaces clockwise); 8 starts top right;
   5 is the down stroke and belly first, then the top bar; M, N and A start at the bottom.
   A number 1 to 10 then asks to count that many things; a number over ten shows the big number with its tens (bars) and ones (dots), a tap says it again, then a party (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one. The counted things shrink to fit, so five in a row
   stay inside a narrow portrait iPad.
-- "Mennyi van?" (Játékok tab, `CountGameView`): 1 to 10 things (random drawn pictures, `obj_*`); the child taps each, the voice counts
+- "Mennyi van?" (Játékok tab, `CountGameView`): 1 to 3 things, or up to 5 or 10 (three buttons with dots, remembered; random drawn pictures, `obj_*`); the child taps each, the voice counts
   (1, 2, 3...), then three big number buttons appear. A wrong number only wiggles; the right one starts a party, then a new round.
 - Matching game "Párosító" (Játékok tab, `Screens/ParosView.swift`, 2026-12-15): three cards left, three right. The child drags a line
-  from one card to its pair, or taps one and then the other. A number goes with that many dots (1 to 10); a letter goes with a picture
+  from one card to its pair, or taps one and then the other. A number goes with that many dots (1 to 5; to 10 with the parents' switch); a letter goes with a picture
   that starts with it (A, alma). A wrong pair only shakes; a right pair keeps a coloured line and the voice says the number or the letter and word.
   All three joined: fanfare, then a new round (the two kinds alternate). Stuck for 10 s: one card hops. No score, no timer, no penalty. Back button top right.
 - No sticker book (removed 2026-12-14: no unlock progress). Finished digits and letters keep a tick in their list.
@@ -131,7 +134,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   colour of its place, some partly behind the curtain, the door or the bush. The cat in the corner shows the asked letter in a bubble; the
   voice asks "Keresd meg az A betűt!" (the speaker button or a tap on the bubble asks again). The asked letter hides 5 times. A right tap: the letter becomes a cookie, flies to the cat
   and is eaten, and a small cookie in the bubble fills. A wrong tap only wiggles with a soft sound; taps never name the letter (Balázs, 2026-12-22). All 5 eaten: mascot party, praise,
-  next letter (random order, every single-sign letter incl. accented; no accented twin of the asked letter hides). Stuck for 10 s: one asked letter hops. No score, no timer, no penalty.
+  next letter (random order, every single-sign letter incl. accented, or the parent's letter set, which then hides more than once; no accented twin of the asked letter hides). Stuck for 10 s: one asked letter hops. No score, no timer, no penalty.
 - Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise) or
   one of the 5 best sheets of each theme (`Model/PuzzlePicks.swift`; a new theme gets its 5 most colourful sheets by itself), in three groups: easy, medium,
   hard (one, two, three stars on top; by the number of areas). They show in
