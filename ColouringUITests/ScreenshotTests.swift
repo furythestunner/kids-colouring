@@ -1435,7 +1435,8 @@ final class ScreenshotTests: XCTestCase {
         goHome()
         openMenu("sticker-scene")
 
-        let first = app.descendants(matching: .any)["scene-tray-0"].firstMatch
+        func tray(_ i: Int) -> XCUIElement { app.descendants(matching: .any)["scene-tray-\(i)"].firstMatch }
+        let first = tray(5) // her drawing comes after the two mascots, the tree, the house and the flower
         XCTAssertTrue(first.waitForExistence(timeout: 10), "no figure in the tray")
         let figures = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'scene-figure-'"))
         let figure = figures.firstMatch
@@ -1464,6 +1465,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(figures.count, 0, "the forest must start empty")
         for _ in 0..<2 { first.tap(); pause(0.6) }
         XCTAssertEqual(figures.count, 2, "a tap in the tray must put a figure on the scene")
+        for i in [0, 3] { tray(i).tap(); pause(0.6) }
+        XCTAssertEqual(figures.count, 4, "a mascot and the house must be in the tray beside her drawing")
         shot("132-scene-forest")
         XCUIDevice.shared.orientation = .portrait
         sleep(2)
