@@ -95,6 +95,20 @@ final class RailwayModel: ObservableObject {
         return thing.id
     }
 
+    /// She has moved a thing herself, once. Until then the bunny shows how (see `RailwayBoardView.showHow`).
+    var knowsThings: Bool {
+        get { UserDefaults.standard.bool(forKey: "railway.knowsThings") }
+        set { UserDefaults.standard.set(newValue, forKey: "railway.knowsThings") }
+    }
+
+    /// A thing that came by itself. It is no step of the child: undo takes it away together with the track.
+    func bring(_ kind: String, at: CGPoint) -> UUID {
+        let thing = RailThing(kind: kind, at: at)
+        things.append(thing)
+        save()
+        return thing.id
+    }
+
     func remove(_ id: UUID) {
         keep()
         things.removeAll { $0.id == id }

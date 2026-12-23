@@ -77,6 +77,17 @@ struct RailWay {
         return CGPoint(x: to.x + along * cos(b) - aside * sin(b), y: to.y + along * sin(b) + aside * cos(b))
     }
 
+    /// A free place beside the way, near its middle, for a thing at which the train stops.
+    func freePlace(in area: CGRect) -> CGPoint? {
+        for part in [CGFloat(0.5), 0.6, 0.4, 0.7, 0.3] {
+            let at = pose(part * length)
+            let sides = [CGFloat(-88), 88].map { CGPoint(x: at.point.x - sin(at.angle) * $0, y: at.point.y + cos(at.angle) * $0) }
+            // Above the track first: there the thing covers nothing.
+            for spot in sides.sorted(by: { $0.y < $1.y }) where area.contains(spot) && nearest(spot).distance > 70 { return spot }
+        }
+        return nil
+    }
+
     // MARK: From a scribble to a way
 
     /// The same line with a point after every `step`.

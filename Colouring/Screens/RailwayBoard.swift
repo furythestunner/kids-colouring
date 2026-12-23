@@ -59,6 +59,8 @@ final class RailwayBoardView: UIView {
     private let garden = UIView()
     private let puffs = CALayer()
     private let hand = UIImageView()
+    /// The bunny that walks out of the tray by itself.
+    private var guide: UIImageView?
 
     /// A track on the screen.
     @MainActor private struct Track {
@@ -160,6 +162,8 @@ final class RailwayBoardView: UIView {
         guard new.size != layout.size || new.scale != layout.scale || stage.bounds.isEmpty else { return }
         layout = new
         dropFinger()
+        guide?.removeFromSuperview()
+        guide = nil
         quietly {
             stage.bounds = CGRect(origin: .zero, size: new.size)
             stage.center = CGPoint(x: bounds.midX, y: bounds.midY)
@@ -257,6 +261,39 @@ final class RailwayBoardView: UIView {
         }
         findStops()
         tick(0)
+        showHow()
+    }
+
+    /// What are the animals in the tray for? Beside the first track the bunny comes out of the tray by itself and stands
+    /// there, and the train stops at it. This goes on until the child has moved a thing herself.
+    private func showHow() {
+        guard guide == nil, let to = guidePlace() else { return }
+        let bunny = UIImageView(image: UIImage(named: RailwayModel.kinds[0].picture))
+        bunny.contentMode = .scaleAspectFit
+        bunny.bounds = CGRect(x: 0, y: 0, width: 104, height: 104)
+        bunny.center = layout.slot(0)
+        stage.addSubview(bunny)
+        guide = bunny
+        UIView.animate(withDuration: calm ? 0.01 : 1.4, delay: 1.1, options: .curveEaseInOut) {
+            bunny.center = to
+        } completion: { [weak self] _ in
+            bunny.removeFromSuperview()
+            guard let self, self.guide === bunny else { return }
+            self.guide = nil
+            // The track may have grown in the meantime.
+            guard let to = self.guidePlace() else { return }
+            self.settle()
+            let id = self.model.bring(RailwayModel.kinds[0].picture, at: Self.part(to, of: self.layout.garden))
+            Sound.sticker.play()
+            self.update()
+            self.thingViews[id]?.hop(times: 2)
+        }
+    }
+
+    /// Nil when there is nothing to show.
+    private func guidePlace() -> CGPoint? {
+        guard window != nil, pull == nil, !model.knowsThings, model.things.isEmpty, let line = model.lines.first else { return nil }
+        return tracks[line.id]?.way.freePlace(in: layout.garden)
     }
 
     private func lay(_ line: RailLine) {
@@ -655,6 +692,7 @@ final class RailwayBoardView: UIView {
 
     private func take(_ new: Pull, at p: CGPoint) {
         pull = new
+        model.knowsThings = true
         Sound.pop.play()
         hand.image = UIImage(named: new.kind)
         hand.bounds = CGRect(x: 0, y: 0, width: 104, height: 104)
