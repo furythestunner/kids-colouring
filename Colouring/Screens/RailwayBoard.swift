@@ -760,7 +760,7 @@ final class RailwayBoardView: UIView {
             if let start { own = [start] + points }
             if ways.count == 1, !RailWay(drawn: own, in: area, short: true).ring {
                 let way = ways[0].points
-                points = way[0].distance(to: first) < way[way.count - 1].distance(to: first) ? points.reversed() + way : way + points
+                points = way[0].distance(to: first) < way[way.count - 1].distance(to: first) ? points.backwards + way : way + points
                 own = points
                 old = [from]
             }
@@ -770,7 +770,7 @@ final class RailwayBoardView: UIView {
         if joined == nil, old.isEmpty, let from = done.from, let way = tracks[from]?.ways.first?.points, tracks[from]?.ways.count == 1,
            let first = points.first {
             // A ring that could not be joined to the end where it began: the track simply goes on.
-            points = way[0].distance(to: first) < way[way.count - 1].distance(to: first) ? points.reversed() + way : way + points
+            points = way[0].distance(to: first) < way[way.count - 1].distance(to: first) ? points.backwards + way : way + points
             old = [from]
         }
         if joined == nil, old.isEmpty, let from = done.from, let ways = tracks[from]?.ways, ways.count > 1, let start {
@@ -778,7 +778,7 @@ final class RailwayBoardView: UIView {
             let longer = ways.map { way -> [CGPoint] in
                 let own = way.points
                 if own[own.count - 1].distance(to: start) < 30 { return own + points }
-                if own[0].distance(to: start) < 30 { return points.reversed() + own }
+                if own[0].distance(to: start) < 30 { return points.backwards + own }
                 return own
             }
             joined = RailWay.Joined(routes: longer, ring: false)

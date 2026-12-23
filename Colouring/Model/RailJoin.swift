@@ -87,25 +87,25 @@ extension RailWay {
         if other.ring {
             guard let c = contact(with: other) else { return nil }
             let own = round(from: c.i), more = other.round(from: c.j)
-            return Self.better(own + more, own + more.reversed(), ring: true, in: area)
+            return Self.better(own + more, own + more.backwards, ring: true, in: area)
         }
         let line = other.points, n = points.count
         if let i = nearestIndex(line[0]), let j = nearestIndex(line[line.count - 1]) {
             // Both ends of the line are on the ring: round the ring, over the line, and on along the ring.
             if min(abs(i - j), n - abs(i - j)) <= 10 {
-                return Self.better(round(from: i) + line, round(from: i).reversed() + line, ring: true, in: area)
+                return Self.better(round(from: i) + line, round(from: i).backwards + line, ring: true, in: area)
             }
             func trip(_ way: RailWay, _ i: Int, _ j: Int) -> [CGPoint] {
-                way.round(from: i) + line + way.round(from: j).prefix((i - j + n) % n + 1)
+                way.round(from: i) + line + Array(way.round(from: j).prefix((i - j + n) % n + 1))
             }
             return Self.better(trip(self, i, j), trip(reversed(), n - 1 - i, n - 1 - j), ring: true, in: area)
         }
         guard let c = contact(with: other) else { return nil }
         var before = Array(line[...c.j]), after = Array(line[c.j...])
         // The line only comes up to the ring: round it, and back the same way.
-        if before.count < Self.stub { before = after.reversed() } else if after.count < Self.stub { after = before.reversed() }
+        if before.count < Self.stub { before = after.backwards } else if after.count < Self.stub { after = before.backwards }
         let loop = round(from: c.i)
-        return Self.better(before + loop + after, before + loop.reversed() + after, ring: false, in: area)
+        return Self.better(before + loop + after, before + loop.backwards + after, ring: false, in: area)
     }
 
     // MARK: Two tracks with ends
@@ -118,17 +118,17 @@ extension RailWay {
 
         if let i = net[k].nearestIndex(line.points[0]), let j = net[k].nearestIndex(line.points[line.points.count - 1]), abs(i - j) > 10 {
             // Both ends of the line are on the track: a second way between two of its places.
-            let over = i < j ? line.points : line.points.reversed()
+            let over = i < j ? line.points : line.points.backwards
             let start = Array(own[...min(i, j)]), middle = Array(own[min(i, j)...max(i, j)]), end = Array(own[max(i, j)...])
             switch (start.count < stub, end.count < stub) {
             case (true, true):
-                return net.count == 1 ? Joined(routes: [middle + over.reversed()], ring: true) : nil
+                return net.count == 1 ? Joined(routes: [middle + over.backwards], ring: true) : nil
             case (true, false):
-                let there: [CGPoint] = end.reversed() + middle.reversed()
+                let there: [CGPoint] = end.backwards + middle.backwards
                 routes.append(there + over + end)
             case (false, true):
                 let there: [CGPoint] = start + middle
-                routes.append(there + over.reversed() + start.reversed())
+                routes.append(there + over.backwards + start.backwards)
             case (false, false):
                 routes += [own, start + over + end]
             }
@@ -137,7 +137,7 @@ extension RailWay {
 
         /// The pieces from the ends to the meeting place.
         func arms(_ points: [CGPoint], _ i: Int) -> [[CGPoint]] {
-            [Array(points[...i]), Array(points[i...].reversed())].filter { $0.count >= stub }
+            [Array(points[...i]), Array(points[i...]).backwards].filter { $0.count >= stub }
         }
         let a = arms(own, c.i), b = arms(line.points, c.j)
         if a.count == 2 { routes.append(own) }
@@ -146,7 +146,7 @@ extension RailWay {
         var joined = false
         for (x, from) in a.enumerated() {
             for (y, to) in b.enumerated() where !crossing || x != y {
-                let route = from + to.reversed()
+                let route = from + to.backwards
                 guard route.count >= 64,
                       RailWay(drawn: route, in: area, ring: false, short: true).length > CGFloat(route.count) * step * 0.8 else { continue }
                 routes.append(route)
@@ -201,4 +201,9 @@ extension RailWay {
         }
         return out
     }
+}
+
+extension [CGPoint] {
+    /// The same line, drawn from its other end.
+    var backwards: [CGPoint] { Array(reversed()) }
 }

@@ -23,7 +23,7 @@ struct RailWay {
         self.ring = ring
     }
 
-    func reversed() -> RailWay { RailWay(points: points.reversed(), ring: ring) }
+    func reversed() -> RailWay { RailWay(points: points.backwards, ring: ring) }
 
     /// `known`: whether it is a ring, when that is known already (joined tracks). `short`: a short track stays short.
     init(drawn: [CGPoint], in area: CGRect, ring known: Bool? = nil, short: Bool = false) {
@@ -342,7 +342,7 @@ struct RailTrain {
                     if (there ? same : -same) > 0.9 { at = i; least = gap }
                 }
                 guard let at else { continue }
-                let rest: [CGPoint] = there ? Array(way.points[(at + 1)...]) : way.points[..<at].reversed()
+                let rest: [CGPoint] = there ? Array(way.points[(at + 1)...]) : Array(way.points[..<at]).backwards
                 let key = 2 * r + (there ? 1 : 0), last = taken[key] ?? -1
                 if let best, worth(rest, last) <= worth(best.rest, best.last) { continue }
                 // Two routes over the same track can lie a little beside each other: go over softly.
@@ -360,7 +360,7 @@ struct RailTrain {
         if forward {
             leg = RailWay(points: stands + best.rest, ring: false)
         } else {
-            leg = RailWay(points: best.rest.reversed() + stands, ring: false)
+            leg = RailWay(points: best.rest.backwards + stands, ring: false)
             s += CGFloat(best.rest.count - low) * RailWay.step
         }
     }
