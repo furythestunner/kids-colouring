@@ -4,7 +4,7 @@ import AVFoundation
 /// Ambient audio: the iPad's silent switch mutes them, and other audio keeps playing.
 /// The parent can turn them off in the parent area ("sound.on").
 enum Sound: String {
-    case tap, colour, undo, fill, erase, clear, twinkle, sticker, pop, fanfare
+    case tap, colour, undo, fill, erase, clear, twinkle, sticker, pop, fanfare, wake, giggle
 
     /// The Hang panel on the drawing screen has two switches: effects (with the drawing voice) and music.
     /// Kept in "audio.effectsMuted" and "audio.musicMuted". The old single switch ("audio.muted") is copied to both once.

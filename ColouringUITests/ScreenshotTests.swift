@@ -1372,6 +1372,63 @@ final class ScreenshotTests: XCTestCase {
         shot("135-scene-gallery")
     }
 
+    /// Firkalény: a scribble gets eyes and wakes in the meadow, a tap makes it jump, and it is still there when the game opens again.
+    func testScribblePet() {
+        openMenu("scribble-pet")
+        let paper = app.descendants(matching: .any)["pet-paper"].firstMatch
+        XCTAssertTrue(paper.waitForExistence(timeout: 10), "no paper")
+        func on(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { paper.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+        func line(_ x: CGFloat, _ y: CGFloat, _ u: CGFloat, _ v: CGFloat) { on(x, y).press(forDuration: 0.05, thenDragTo: on(u, v)) }
+        XCTAssertFalse(app.buttons["pet-done"].exists, "nothing to wake yet")
+        shot("170-pet-empty")
+        // A closed four-sided body.
+        app.buttons["pet-colour-5"].tap()
+        line(0.3, 0.2, 0.68, 0.24)
+        line(0.68, 0.24, 0.64, 0.66)
+        line(0.64, 0.66, 0.34, 0.68)
+        app.buttons["pet-colour-0"].tap()
+        line(0.34, 0.68, 0.3, 0.2)
+        XCTAssertEqual(paper.value as? String, "4 0", "four lines must be on the paper")
+        XCTAssertTrue(app.buttons["pet-done"].waitForExistence(timeout: 5), "a scribble can wake")
+        let part = { (id: String) in self.app.descendants(matching: .any)["pet-part-\(id)"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)) }
+        part("eyes").press(forDuration: 0.05, thenDragTo: on(0.48, 0.38))
+        part("horns").press(forDuration: 0.05, thenDragTo: on(0.48, 0.2))
+        part("arms").tap()
+        pause(0.5)
+        XCTAssertEqual(paper.value as? String, "4 3", "three parts must be on the scribble")
+        shot("171-pet-parts")
+        app.buttons["pet-undo"].tap()
+        pause(0.3)
+        XCTAssertEqual(paper.value as? String, "4 2", "undo must take the arms off")
+        part("arms").tap()
+        app.buttons["pet-done"].tap()
+        let pet = app.descendants(matching: .any)["pet-figure-0"].firstMatch
+        XCTAssertTrue(pet.waitForExistence(timeout: 10), "no creature in the meadow")
+        pause(2)
+        shot("172-pet-meadow")
+        for _ in 0..<4 where pet.value as? String == "0" { pet.tap(); shot("173-pet-jump"); pause(0.5) }
+        XCTAssertNotEqual(pet.value as? String, "0", "a tap must make it jump")
+        // A second one, only an open line: legs, eyes and mouth come by themselves.
+        app.buttons["pet-new"].tap()
+        XCTAssertTrue(paper.waitForExistence(timeout: 5), "the pencil must bring a new paper")
+        XCTAssertEqual(paper.value as? String, "0 0", "the new paper must be empty")
+        line(0.2, 0.5, 0.8, 0.3)
+        XCTAssertTrue(app.buttons["pet-done"].waitForExistence(timeout: 5), "an open line can wake too")
+        app.buttons["pet-done"].tap()
+        pause(3)
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        shot("174-pet-portrait")
+        app.buttons["pet-new"].tap()
+        shot("175-pet-paper-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        goHome()
+        openMenu("scribble-pet")
+        XCTAssertTrue(app.descendants(matching: .any)["pet-figure-1"].firstMatch.waitForExistence(timeout: 10), "the creatures must stay in the meadow")
+        shot("176-pet-again")
+    }
+
     /// Balloon game: a wrong balloon changes nothing, the asked ones pop and free their chicks, then the hen asks for the next.
     func testBalloons() {
         let card = app.buttons["balloon-game"]
@@ -1764,7 +1821,7 @@ final class ScreenshotTests: XCTestCase {
     func testScreensGames() {
         app.buttons["tab-games"].tap()
         both("s40-home-games")
-        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story", "sticker-scene"].enumerated() {
+        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story", "sticker-scene", "scribble-pet"].enumerated() {
             openMenu(id)
             pause(1)
             both("s4\(i + 1)-\(id)")

@@ -108,3 +108,7 @@ fanfare = mix(
     (0.50, twinkle * 0.6),
 )
 save("fanfare", fanfare, peak=0.6)
+
+# Firkalény: it wakes with four rising notes, and giggles when it is touched
+save("wake", mix(*[(at, sweep(f, f * 1.35, 0.2, decay=9)) for at, f in [(0, 520), (0.12, 650), (0.24, 780), (0.4, 910)]]), peak=0.45)
+save("giggle", mix(*[(i * 0.11, sweep(760, 900, 0.1, decay=14) if i % 2 else sweep(900, 700, 0.1, decay=14)) for i in range(4)]), peak=0.45)
