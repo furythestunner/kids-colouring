@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Draws the picture story (Mese): writes Colouring/Stories/star.json, which StoryView.swift shows.
+"""Draws the picture stories (Mese): writes Colouring/Stories/story-<id>.json, which StoryView.swift shows.
 
 Usage: python3 tools/draw_story.py [preview folder]
-With a folder it also writes one SVG per page, coloured with sample colours, to look at in a browser.
+With a folder it also writes one SVG per page, in the colours of the book cover, to look at in a browser. The first story
+(A kis csillag) is here, the others are in story_tales.py. A new story also goes into `Story.ids` in Model/Story.swift.
 
+A story has an id, a title (only read aloud), the page that is its cover on the shelf (0 is the first one), the colours of
+that cover, and its pages.
 A page is 1024 x 768. It has the text the voice reads, a background colour, the areas the child colours (none on a story
 page) and layers. A layer stands still, or floats ("bob", "slow"); a layer with "tap" hops when touched. Its items:
   d      a path, only M L C Z with absolute numbers, already in page coordinates
@@ -22,7 +25,7 @@ import sys
 
 INK, WHITE = '4A2F3A', 'FFFFFF'
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '../Colouring/Stories/star.json')
+OUT = os.path.join(HERE, '../Colouring/Stories')
 NUMBER = re.compile(r'[MLHVCSQTZmlhvcsqtz]|-?(?:\d+\.?\d*|\.\d+)')
 
 
@@ -123,6 +126,9 @@ def at(x, y, k, items, turn=0):
                 if key in it:
                     a, b, w, h = it[key]
                     it[key] = [x + a * k, y + b * k, w * k, h * k]
+            if 'glow' in it:
+                a, b, r = it['glow']
+                it['glow'] = [x + a * k, y + b * k, r * k]
         out.append(it)
     return out
 
@@ -251,8 +257,8 @@ def colouring(say, areas, art, *mates):
             'layers': [layer(FLOOR)] + [layer(m, tap=True) for m in mates] + [layer(art)]}
 
 
-def pages():
-    return [
+def starstory():
+    return {'id': 'star', 'title': 'A kis csillag', 'cover': 6, 'pages': [
         {'say': 'Reggel a hercegnő és a cica egy kis csillagot talált a fűben. Leesett az égről! Vigyük haza!', 'sky': 'CFE5FA', 'layers': [
             layer(cloud(450, 140, 1), cloud(790, 90, .75),
                   shape('M-400 520Q-200 540 -10 470Q260 330 560 450T1040 400Q1130 315 1424 380V1100H-400Z', 'CDEBC0', 3.5),
@@ -292,7 +298,7 @@ def pages():
             layer(at(745, 655, .66, whale(asleep=True)), move='slow', tap=True),
             layer(waves(700, '5F78BD')),
             layer(at(270, 300, .72, balloon(crew=True)), move='bob', tap=True)]},
-    ]
+    ]}
 
 
 def text(steps):
@@ -301,24 +307,24 @@ def text(steps):
 
 
 def finish(book):
-    for page in book:
+    for page in book['pages']:
         for lay in page['layers']:
             for it in lay['items']:
                 if 'd' in it:
                     it['d'] = text(it['d'])
                     it['line'] = round(it['line'], 2)
-                for key in ('rect', 'clip'):
+                for key in ('rect', 'clip', 'glow'):
                     if key in it:
                         it[key] = [round(v, 1) for v in it[key]]
     return book
 
 
-# Sample colours for the preview.
-SAMPLE = dict(b1='F9B9CB', b2='FBD562', b3='79C9C0', b4='EF7C78', b5='F9AE62', w1='B99AE6', w2='F9B9CB', w3='79B4EC', w4='79B4EC',
+# The colours of its book cover, and of the preview.
+STAR = dict(b1='F9B9CB', b2='FBD562', b3='79C9C0', b4='EF7C78', b5='F9AE62', w1='B99AE6', w2='F9B9CB', w3='79B4EC', w4='79B4EC',
               w5='79C9C0', s1='EF7C78', s2='F9AE62', s3='9AD493', s4='79B4EC', s5='B99AE6', s6='FBD562')
 
 
-def preview(page, folder):
+def preview(page, colours, folder):
     import base64
     out = f'<rect x="-200" width="1424" height="768" fill="#{page["sky"]}"/>'
     clips = 0
@@ -326,7 +332,7 @@ def preview(page, folder):
         if 'd' in it:
             if it.get('when') == 'sad':
                 continue
-            fill = SAMPLE[it['area']] if 'area' in it else it.get('fill')
+            fill = colours.get(it['area'], WHITE) if 'area' in it else it.get('fill')
             dash = f'stroke-dasharray="{it["dash"][0]} {it["dash"][1]}"' if 'dash' in it else ''
             out += (f'<path d="{it["d"]}" fill="{"#" + fill if fill else "none"}" stroke="#{it.get("ink", INK)}" stroke-width="{it["line"]}" '
                     f'stroke-linecap="round" stroke-linejoin="round" opacity="{it.get("alpha", 1)}" {dash}/>')
@@ -351,13 +357,23 @@ def preview(page, folder):
 
 
 if __name__ == '__main__':
-    book = finish(pages())
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, 'w', encoding='utf-8') as fh:
-        json.dump({'pages': book}, fh, ensure_ascii=False, separators=(',', ':'))
-        fh.write('\n')
-    print(OUT, os.path.getsize(OUT), 'bytes')
-    if len(sys.argv) > 1:
-        os.makedirs(sys.argv[1], exist_ok=True)
-        for n, page in enumerate(book, 1):
-            preview(page, os.path.join(sys.argv[1], f'page{n}.svg'))
+    # Under its real name, so that story_tales.py uses this same module.
+    sys.modules['draw_story'] = sys.modules['__main__']
+    from story_tales import COVERS, TALES
+    os.makedirs(OUT, exist_ok=True)
+    for tale in (starstory, *TALES):
+        book = finish(tale())
+        colours = STAR if book['id'] == 'star' else COVERS[book['id']]
+        used = {it['area'] for page in book['pages'] for lay in page['layers'] for it in lay['items'] if 'area' in it}
+        asked = [a for page in book['pages'] for a in page.get('areas', [])]
+        assert used == set(asked) == set(colours), (book['id'], used ^ set(asked), used ^ set(colours))
+        book['colours'] = colours
+        path = os.path.join(OUT, f"story-{book['id']}.json")
+        with open(path, 'w', encoding='utf-8') as fh:
+            json.dump(book, fh, ensure_ascii=False, separators=(',', ':'))
+            fh.write('\n')
+        print(os.path.basename(path), os.path.getsize(path), 'bytes')
+        if len(sys.argv) > 1:
+            os.makedirs(sys.argv[1], exist_ok=True)
+            for n, page in enumerate(book['pages'], 1):
+                preview(page, colours, os.path.join(sys.argv[1], f"{book['id']}{n}.svg"))

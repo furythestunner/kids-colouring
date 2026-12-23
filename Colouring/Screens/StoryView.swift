@@ -1,15 +1,21 @@
 import SwiftUI
 
-/// "Mese": a picture story with the two mascots. The voice reads the page, the child turns it. On three pages the child
-/// colours something (balloon, whale, star) by tapping, and it stays in those colours on every later page.
+/// One book of "Mese": a picture story with the two mascots. The voice reads the page, the child turns it. On three pages
+/// the child colours something by tapping, and it stays in those colours on every later page.
 /// A part left white is fine: the next page is always open. No score, no timer, no text on the screen.
 struct StoryView: View {
+    let story: Story
     @EnvironmentObject private var router: Router
+
+    init(story: Story) {
+        self.story = story
+        _at = State(initialValue: StoryProgress.load(story))
+    }
 
     private static let paints: [UInt32] = [0xEF7C78, 0xF9AE62, 0xFBD562, 0x9AD493, 0x79C9C0, 0x79B4EC, 0xB99AE6, 0xF9B9CB, 0xB98660, 0xFFFFFF]
     private static let paintNames = ["piros", "narancssárga", "sárga", "zöld", "türkiz", "kék", "lila", "rózsaszín", "barna", "fehér"]
 
-    @State private var at = StoryProgress.load()
+    @State private var at: StoryProgress
     @State private var paint = 0
     /// The page that is coming while a page turns.
     @State private var coming: Int?
@@ -18,17 +24,15 @@ struct StoryView: View {
     @State private var turning: Task<Void, Never>?
     @State private var reading: Task<Void, Never>?
 
-    private var pages: [Story.Page] { Story.star.pages }
+    private var pages: [Story.Page] { story.pages }
 
     private func isDone(_ n: Int) -> Bool { (pages[n].areas ?? []).allSatisfy { at.colours[$0] != nil } }
 
     var body: some View {
         ZStack {
             Cartoon.background.ignoresSafeArea()
-            if !pages.isEmpty {
-                book
-                controls
-            }
+            book
+            controls
         }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { read(after: 0.6) }
@@ -173,7 +177,7 @@ struct StoryView: View {
         guard coming == nil else { return }
         let before = isDone(at.page)
         at.colours[area] = Self.paints[paint]
-        at.save()
+        at.save(story)
         if !before, isDone(at.page) { Sound.twinkle.play() } else { Sound.fill.play() }
     }
 
@@ -182,7 +186,8 @@ struct StoryView: View {
         reading = Task { @MainActor in
             if seconds > 0 { do { try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) } catch { return } }
             guard pages.indices.contains(at.page) else { return }
-            Speech.say(pages[at.page].say)
+            // The first page starts with the title of the book.
+            Speech.say((at.page == 0 ? story.title + ". " : "") + pages[at.page].say)
         }
     }
 
@@ -205,7 +210,7 @@ struct StoryView: View {
             coming = nil
             angle = 0
             if restart { at.colours = [:] }
-            at.save()
+            at.save(story)
             if n == pages.count - 1 { Sound.twinkle.play() }
             read(after: 0.2)
         }
@@ -213,12 +218,14 @@ struct StoryView: View {
 }
 
 /// One page of the story: its layers on top of each other, as big as fits, in the middle.
-private struct StoryPageView: View {
+struct StoryPageView: View {
     let page: Story.Page
     let colours: [String: UInt32]
     /// Everything on this page is coloured (the star smiles).
     let done: Bool
-    let onArea: (String) -> Void
+    /// A book cover: nothing moves on it and a tap goes to the book.
+    var cover = false
+    var onArea: (String) -> Void = { _ in }
 
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var hopping: Int?
@@ -236,12 +243,13 @@ private struct StoryPageView: View {
                         context.scaleBy(x: k, y: k)
                         for item in layer.items { draw(item, in: context) }
                     }
-                    .modifier(Floating(on: layer.move != nil && !still, seconds: layer.move == .slow ? 3.2 : 2.4))
+                    .modifier(Floating(on: layer.move != nil && !still && !cover, seconds: layer.move == .slow ? 3.2 : 2.4))
                     .offset(y: hopping == i ? -26 * k : 0)
                 }
             }
             .contentShape(Rectangle())
             .onTapGesture { p in tap(CGPoint(x: (p.x - corner.x) / k, y: (p.y - corner.y) / k)) }
+            .allowsHitTesting(!cover)
         }
         .clipped()
     }

@@ -1,21 +1,30 @@
 import SwiftUI
 
-/// The picture story (Mese), read from Colouring/Stories/star.json. tools/draw_story.py writes that file and explains it.
-struct Story: Decodable {
+/// A picture story (Mese), read from Colouring/Stories/story-<id>.json. tools/draw_story.py writes these files and explains them.
+struct Story: Decodable, Identifiable {
+    let id: String
+    /// Only read aloud and for VoiceOver: the child's screen shows no text.
+    let title: String
+    /// The page that is the cover of the book, in `colours`.
+    let cover: Int
+    let colours: [String: Hex]
     let pages: [Page]
 
     /// A page is drawn on 1024 x 768. The scenery goes on past both sides, for wider iPads.
     static let size = CGSize(width: 1024, height: 768)
 
-    static let star: Story = {
-        guard let url = Bundle.main.url(forResource: "star", withExtension: "json"),
+    /// The books in the order of the shelf.
+    private static let ids = ["star", "snow", "rain", "dragon", "train", "butterfly"]
+
+    static let all: [Story] = ids.compactMap { id in
+        guard let url = Bundle.main.url(forResource: "story-\(id)", withExtension: "json"),
               let data = try? Data(contentsOf: url),
-              let story = try? JSONDecoder().decode(Story.self, from: data), !story.pages.isEmpty else {
-            assertionFailure("star.json is missing or broken")
-            return Story(pages: [])
+              let story = try? JSONDecoder().decode(Story.self, from: data), story.pages.indices.contains(story.cover) else {
+            assertionFailure("story-\(id).json is missing or broken")
+            return nil
         }
         return story
-    }()
+    }
 
     struct Page: Decodable {
         /// What the voice reads.
@@ -126,22 +135,22 @@ extension CGRect {
     }
 }
 
-/// Where the child is in the story and what is coloured. Kept on the iPad, so a story left half way goes on.
+/// Where the child is in a story and what is coloured. Kept on the iPad, so a story left half way goes on.
 struct StoryProgress: Codable {
     var page = 0
     var colours: [String: UInt32] = [:]
 
-    private static let key = "story.star"
+    private static func key(_ story: Story) -> String { "story.\(story.id)" }
 
     /// The saved place; a story that was read to the end starts again.
-    static func load() -> StoryProgress {
-        guard let data = UserDefaults.standard.data(forKey: key),
+    static func load(_ story: Story) -> StoryProgress {
+        guard let data = UserDefaults.standard.data(forKey: key(story)),
               let saved = try? JSONDecoder().decode(StoryProgress.self, from: data),
-              Story.star.pages.indices.contains(saved.page), saved.page < Story.star.pages.count - 1 else { return StoryProgress() }
+              saved.page >= 0, saved.page < story.pages.count - 1 else { return StoryProgress() }
         return saved
     }
 
-    func save() {
-        if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data, forKey: Self.key) }
+    func save(_ story: Story) {
+        if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data, forKey: Self.key(story)) }
     }
 }
