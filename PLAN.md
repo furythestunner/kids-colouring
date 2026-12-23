@@ -166,10 +166,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   drawings, cut out by the app: the paper, the ground lines and far small things (sun, clouds) go, a white rim comes. She pulls a figure up or taps it, moves it
   with one finger, scales it with two (they may land just beside it). The figure touched last has three buttons: smaller, mirror, bigger. Back in the tray it is gone from the scene. Green "done":
   the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). While she has no finished drawing, the two mascots are in the tray. At most 20 figures on a background.
-- Picture story "Mese" (home card, 2026-12-23, `Screens/StoryView.swift`, `Model/Story.swift`, art and texts: `tools/draw_story.py` writes `Stories/star.json`):
-  seven pages the child turns; the voice reads each one, no text on the screen. The mascots find a little star that fell from the sky and take it home. On three pages the
-  child colours by tapping (balloon, whale, star; ten paints) and they stay in those colours on every later page. A part may stay white, the next page is always open.
-  A tap on a figure makes it hop. The place and the colours are remembered; after the last page the story starts again, white. No score, no timer.
+- Picture stories "Mese" (home card, 2026-12-23, `Screens/StoryShelfView.swift` (the shelf), `Screens/StoryView.swift` (a book), `Model/Story.swift`; art and texts:
+  `tools/draw_story.py` and `tools/story_tales.py` write `Stories/story-<id>.json`): six books with the two mascots: the little star, the cold snowman, the wet little rabbit,
+  the dragon's birthday, the little engine, the little caterpillar. The shelf shows only covers. A book has seven pages the child turns; the voice reads each one, no text on the
+  screen. On three pages the child colours by tapping (ten paints), and those things stay in the child's colours on every later page (the butterfly gets the caterpillar's). A part may
+  stay white, the next page is always open. A tap on a figure makes it hop. The place and the colours are remembered for each book; after the last page it starts again, white.
+  No score, no timer.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop

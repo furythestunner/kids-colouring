@@ -1400,20 +1400,9 @@ final class ScreenshotTests: XCTestCase {
     /// The story: what the child colours is kept on the later pages, a page turns back, and after the end the book is white again.
     func testStory() {
         openMenu("story")
-        let page = app.descendants(matching: .any)["story-page"].firstMatch
-        XCTAssertTrue(page.waitForExistence(timeout: 5), "no story page")
-        func wait(for value: String, _ why: String) {
-            let deadline = Date().addingTimeInterval(8)
-            while (page.value as? String) != value && Date() < deadline { pause(0.2) }
-            XCTAssertEqual(page.value as? String, value, why)
-        }
-        // A point of the 1024 x 768 page.
-        func touch(_ x: CGFloat, _ y: CGFloat) {
-            let f = page.frame
-            let k = min(f.width / 1024, f.height / 768)
-            page.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: (f.width - 1024 * k) / 2 + x * k, dy: (f.height - 768 * k) / 2 + y * k)).tap()
-        }
+        openStory("star")
+        func touch(_ x: CGFloat, _ y: CGFloat) { touchStory(x, y) }
+        func wait(for value: String, _ why: String) { waitStory(for: value, why) }
         func turn(_ id: String) { app.buttons[id].tap() }
         wait(for: "1/0", "the story does not start on page 1")
         shot("130-story-start")
@@ -1471,6 +1460,66 @@ final class ScreenshotTests: XCTestCase {
         shot("137-story-end")
         turn("story-again")
         wait(for: "1/0", "the story did not start again")
+    }
+
+    /// The shelf: every other book opens, takes a colour on its second page, and turns to its last page.
+    func testStoryShelf() {
+        openMenu("story")
+        XCTAssertTrue(app.buttons["story-book-star"].waitForExistence(timeout: 5), "no books on the shelf")
+        pause(0.8)
+        shot("140-story-shelf")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        shot("141-story-shelf-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        // A point of something to colour on page 2 of each book.
+        let books: [(id: String, x: CGFloat, y: CGFloat)] = [
+            ("snow", 570, 148), ("rain", 504, 249), ("dragon", 600, 451), ("train", 361, 413), ("butterfly", 560, 251),
+        ]
+        for (n, book) in books.enumerated() {
+            openStory(book.id)
+            waitStory(for: "1/0", "\(book.id) does not start on page 1")
+            app.buttons["story-next"].tap()
+            waitStory(for: "2/0", "\(book.id): page 2 did not come")
+            app.buttons["story-paint-\(n)"].tap()
+            touchStory(book.x, book.y)
+            waitStory(for: "2/1", "\(book.id): nothing was coloured")
+            for p in 3...7 {
+                app.buttons["story-next"].tap()
+                waitStory(for: "\(p)/1", "\(book.id): page \(p) did not come")
+                if p == 5 { shot("\(142 + n)-story-\(book.id)") }
+            }
+            XCTAssertTrue(app.buttons["story-again"].exists, "\(book.id): no button to start again")
+            app.buttons["back"].tap()
+        }
+        XCTAssertTrue(app.buttons["story-book-star"].waitForExistence(timeout: 5), "Back does not lead to the shelf")
+    }
+
+    private var storyPage: XCUIElement { app.descendants(matching: .any)["story-page"].firstMatch }
+
+    private func openStory(_ id: String) {
+        let book = app.buttons["story-book-\(id)"]
+        XCTAssertTrue(book.waitForExistence(timeout: 5), "no book \(id) on the shelf")
+        book.tap()
+        XCTAssertTrue(storyPage.waitForExistence(timeout: 5), "no story page")
+    }
+
+    /// Waits for "page number/number of coloured parts".
+    private func waitStory(for value: String, _ why: String) {
+        let page = storyPage
+        let deadline = Date().addingTimeInterval(8)
+        while (page.value as? String) != value && Date() < deadline { pause(0.2) }
+        XCTAssertEqual(page.value as? String, value, why)
+    }
+
+    /// Taps a point of the 1024 x 768 page.
+    private func touchStory(_ x: CGFloat, _ y: CGFloat) {
+        let page = storyPage
+        let f = page.frame
+        let k = min(f.width / 1024, f.height / 768)
+        page.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: (f.width - 1024 * k) / 2 + x * k, dy: (f.height - 768 * k) / 2 + y * k)).tap()
     }
 
     /// Number tracing after 20: pressing the green Next arrow loads 21 right away without leaving the screen.

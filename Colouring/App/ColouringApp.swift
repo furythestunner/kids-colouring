@@ -101,8 +101,10 @@ struct RootView: View {
                         BalloonGameView()
                     case .stickerScene:
                         StickerSceneView()
-                    case .story:
-                        StoryView()
+                    case .stories:
+                        StoryShelfView()
+                    case .story(let id):
+                        if let story = Story.all.first(where: { $0.id == id }) { StoryView(story: story) }
                     case .scratch:
                         ScratchView()
                     case .letterHunt:
