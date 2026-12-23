@@ -33,14 +33,15 @@ pull request that adds or changes a feature updates its line in `PLAN.md`. `INST
   `gh workflow run tour.yml --ref <branch> -f tests=<testName>`.
 - Themes: furythestunner/kids-colouring-themes (private), published by `tools/publish_themes.py`; the app downloads
   them on Wi-Fi. `tools/make_theme.py` cleans downloaded sheets from `inbox/<theme>/`. `publish_themes.py` refuses a
-  theme with a sheet that fails the flood-fill gate (`tools/sheet_floodcheck.py`).
+  theme with a sheet that fails the picture gate (`tools/picture_gate.py`).
 
 ## Before saying a change is done
 
 - A change to the app: the pull request's own build (smoke test) must pass before merging. Do not start a second
   run of the same commit by hand.
-- A change to the sheet tools or to theme sheets: `tools/sheet_floodcheck.py` on every affected theme shows no
-  LEAK, and the CHECK pictures (`--out`) are looked at, before merging or publishing.
+- Any new or changed picture (sheet, theme, icon, asset, story, puzzle): the skill `/picture-gate`; `picture_gate.py
+  verify` ends with 0 failing before merging or publishing. It holds the flood-fill check (no LEAK) too. A change to the
+  sheet tools: `tools/test_picture_gate.py` passes.
 - A change the child sees: say what Balázs should try on the iPad after the update, step by step.
 
 ## Hard rules
@@ -54,6 +55,6 @@ pull request that adds or changes a feature updates its line in `PLAN.md`. `INST
 ## Ask before
 
 Changes in the releases or themes repos by hand. Releases publish by themselves after a green `main` build, and
-theme packs publish once the flood-fill check shows no LEAK (Balázs, 2026-12-15); do not publish by hand.
+theme packs publish once the picture gate is green (Balázs, 2026-12-15); do not publish by hand.
 The `kids-colouring` repo is public on purpose (Balázs, 2026-12-14): never commit copyrighted sheets, tokens or theme
 content to it. The themes repo stays private.

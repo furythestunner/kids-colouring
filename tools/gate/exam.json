@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-23",
+ "what": "Which model may look. 24 built-in sheets: 12 with a drawing fault (as they were before commits d574016 and d31c3ba), 12 good ones.",
+ "bad": ["viz-11-bohochal", "kert-19-saska", "kert-10-szitakoto", "vad-04-majom", "hazi-05-tehen", "gyumi-18-kosar",
+         "kert-12b-kanna", "jarmu-15-tengeralattjaro", "viz-13b-kalozhajo", "kabala-04", "kabala-07", "kabala-11"],
+ "good": ["hazi-02-cica", "vad-01-elefant", "viz-01-hal", "viz-12-siraly", "kert-06-pillango", "jarmu-02-vonat",
+          "gyumi-04-eper", "viz-15b-capa", "hazi-06-lo", "vad-03-zsiraf", "kert-14-madar", "kabala-02"],
+ "results": {
+  "claude-sonnet-5-6": {
+   "allowed": true,
+   "one_look": {"bad_caught": 10, "good_flagged": 8},
+   "two_rounds_fail_in_both": {"bad_caught": 9, "good_flagged": 2,
+    "flagged": "the butterfly's black marks and the train's second cowcatcher, both real oddities"},
+   "missed": ["a tail not joined to a monkey", "odd table legs", "a zigzag udder (in one of two rounds)"]
+  },
+  "claude-haiku-5-5": {
+   "allowed": false,
+   "one_look": {"good_flagged": 7},
+   "why": "7 of 12 good cards flagged in one look, mostly for wrong reasons"
+  }
+ },
+ "note": "The questions were tuned on the same 24 cards, so expect somewhat worse on new ones. Repeat the exam when the looker model or the card changes."
+}

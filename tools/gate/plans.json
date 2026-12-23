@@ -1,0 +1,33 @@
+{
+ "_note": "Body plans for tools/picture_gate.py. counts: [fewest, most] per figure; 'a+b' adds two counts; more than the most blocks, fewer needs a 'hidden' reason. allow: looker findings this kind of picture may have (marks, cut_off). any_name: the looker's words for the subject are not checked. words: other words a looker may use for a subject.",
+ "plans": {
+  "fish": {"counts": {"eyes": [1, 2], "tails": [1, 1], "legs": [0, 0], "arms": [0, 0], "ears": [0, 0]}},
+  "whale": {"counts": {"eyes": [1, 2], "tails": [1, 1], "legs": [0, 0], "arms": [0, 0], "ears": [0, 0], "wings": [0, 0]}},
+  "animal": {"counts": {"eyes": [1, 2], "ears": [2, 2], "tails": [1, 1], "wings": [0, 0], "arms+legs": [4, 4]}},
+  "upright animal": {"counts": {"eyes": [2, 2], "ears": [2, 2], "tails": [1, 1], "wings": [0, 0], "arms+legs": [4, 4]}},
+  "reptile": {"counts": {"eyes": [1, 2], "ears": [0, 0], "tails": [0, 1], "wings": [0, 0], "arms+legs": [4, 4]}},
+  "bird": {"counts": {"eyes": [1, 2], "ears": [0, 0], "legs": [2, 2], "wings": [1, 2], "tails": [0, 1], "arms": [0, 0], "hands": [0, 0]}},
+  "person": {"counts": {"eyes": [1, 2], "ears": [0, 2], "arms": [2, 2], "hands": [2, 2], "legs": [2, 2], "tails": [0, 0], "wings": [0, 0]}, "fingers": [3, 5]},
+  "insect": {"counts": {"eyes": [1, 2], "ears": [0, 0], "legs": [6, 6], "wings": [0, 4], "tails": [0, 0], "arms": [0, 0]}},
+  "butterfly": {"counts": {"eyes": [0, 2], "wings": [4, 4], "legs": [0, 6], "tails": [0, 0], "arms": [0, 0]}},
+  "spider": {"counts": {"eyes": [2, 2], "arms+legs": [8, 8], "wings": [0, 0], "tails": [0, 0]}},
+  "octopus": {"counts": {"eyes": [1, 2], "arms+legs": [5, 8], "ears": [0, 0], "wings": [0, 0]}},
+  "crab": {"counts": {"eyes": [2, 2], "arms+legs": [6, 10], "ears": [0, 0], "wings": [0, 0], "tails": [0, 0]}},
+  "crawler": {"counts": {"eyes": [1, 2], "arms": [0, 0], "legs": [0, 0], "wings": [0, 0]}},
+  "jellyfish": {"counts": {"eyes": [0, 2], "wings": [0, 0]}},
+  "object": {"counts": {"eyes": [0, 0], "arms": [0, 0], "hands": [0, 0], "legs": [0, 4], "wings": [0, 0]}},
+  "vehicle": {"counts": {"eyes": [0, 0], "arms": [0, 0], "hands": [0, 0], "legs": [0, 0], "ears": [0, 0]}},
+  "plant": {"counts": {"eyes": [0, 0], "arms": [0, 0], "hands": [0, 0], "legs": [0, 0], "ears": [0, 0]}},
+  "icon": {"counts": {}, "allow": ["marks"]},
+  "scene": {"counts": {}, "allow": ["cut_off"], "any_name": true},
+  "story": {"counts": {}, "allow": ["cut_off", "marks"], "any_name": true}
+ },
+ "words": {
+  "train": ["locomotive", "engine"], "tram": ["train", "trolley"], "bus": ["coach"], "clownfish": ["fish"], "goldfish": ["fish"], "pufferfish": ["fish"], "shark": ["fish"], "seahorse": ["horse"],
+  "starfish": ["star"], "lighthouse fish": ["fish"], "seagull": ["bird", "gull"], "swan": ["bird"], "duck": ["duckling", "bird"],
+  "hen": ["chicken", "bird"], "rooster": ["chicken", "cockerel", "bird"], "turkey": ["bird"], "chick": ["chicken", "bird"], "owl": ["bird"],
+  "dog": ["puppy"], "cat": ["kitten", "kitty"], "rabbit": ["bunny"], "pig": ["piglet"], "sheep": ["lamb"], "lamb": ["sheep"],
+  "cow": ["calf"], "horse": ["pony"], "pony": ["horse"], "ladybird": ["ladybug", "beetle"], "car": ["auto"],
+  "plane": ["airplane", "aeroplane"], "ship": ["boat"], "boat": ["ship"], "balloon": ["hot air balloon"], "grasshopper": ["locust", "cricket", "insect", "bug"], "dragonfly": ["insect", "bug"]
+ }
+}

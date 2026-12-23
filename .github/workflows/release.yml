@@ -49,6 +49,8 @@ jobs:
           fi
 
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Build number and notes
         id: info
@@ -63,10 +65,24 @@ jobs:
           [ "$(jq -r .conclusion <<<"$RUN")" = "success" ] || { echo "::error::Run $RUN_ID is not green."; exit 1; }
           echo "number=$(jq -r .run_number <<<"$RUN")" >> "$GITHUB_OUTPUT"
           SHA=$(jq -r .head_sha <<<"$RUN")
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           NOTES="$NOTES_IN"
           [ -n "$NOTES" ] || NOTES=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" --jq '.[0].title // empty' || true)
           DELIM="EOF_$(openssl rand -hex 8)"
           echo "notes<<${DELIM}" >> "$GITHUB_OUTPUT"; echo "$NOTES" >> "$GITHUB_OUTPUT"; echo "${DELIM}" >> "$GITHUB_OUTPUT"
+
+      - uses: astral-sh/setup-uv@v6
+
+      # A run started by hand skips the gate in build.yml, so the released commit is verified here, as it is.
+      - name: Picture gate on the released commit
+        env:
+          GH_TOKEN: ""
+          SHA: ${{ steps.info.outputs.sha }}
+        run: |
+          git worktree add -q --detach "$RUNNER_TEMP/released" "$SHA"
+          [ -f "$RUNNER_TEMP/released/tools/picture_gate.py" ] || { echo "This commit is older than the picture gate."; exit 0; }
+          uv run --python 3.12 --with pillow --with numpy --with scipy --with pymupdf --with scikit-image \
+            python -I "$RUNNER_TEMP/released/tools/picture_gate.py" verify --base "$SHA^1"
 
       - uses: actions/download-artifact@v4
         with:

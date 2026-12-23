@@ -1,0 +1,181 @@
+{
+ "hazi-01-kutya": {
+  "hash": "57356e6b7c927928e8cf2eb240ed12b9910109fadcdde93c423fed3bb8f65a2f",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-02-cica": {
+  "hash": "8ecb7c48712dca66fee324c0bca9be2b07254ecfa1cb6b4684461d9dbcb04808",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-03-nyuszi": {
+  "hash": "2871736c9bf2cd10ef2c7c23c80aa66690d73ee5b725eb4c62b5ae6c184b642d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-04-malac": {
+  "hash": "c60b0364b6ca8f196dba7987b06b7b9c66ecc857a868c9b3605dc43ab0c07ba1",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-05-tehen": {
+  "hash": "eeb57c9eadb3351274298d35bb69a3f867359f23ab29e59d2847ba1b1d7e24b7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-06-lo": {
+  "hash": "ec7c6f9f39662cbda11d32f41fb60bc3c9986fa78ce7b8dc65cbfb363bbfe3f6",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.7% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-07b-birka": {
+  "hash": "2497a55c6edfa9105c528aa4fc0e9454b675c622111946acee5f9ced21b43584",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "marks",
+    "WARN",
+    "5 letter-like marks inside the figure; 6 letter-like marks inside the figure; title lettering (4 letters): run fix with --titles to remove"
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-08-kecske": {
+  "hash": "e01f56c7b1a49d76aab3f1db3faef5b74cd17938613af3ae2654fa0d86915cc6",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-09-kacsa": {
+  "hash": "2d90870acfa3f29cee600d2e968d69596df0f0c5aea8e4202380dbbc5c28cad9",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-10-tyuk": {
+  "hash": "80059ea21306ba45bff05642d2701f8d4140ec83f1f79203952dca01bc4d4ec5",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-11-kakas": {
+  "hash": "8275b0aa7a561248c27b7e31cbe83daeb3103f9477e8befd9a2595c9cdc9c4e7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-12-cica": {
+  "hash": "0abd4020013cf7ee4a77f1553ce1e2a84d2a49e9f9ec4018a6a40d0564e26659",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "7 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-13b-szamar": {
+  "hash": "e66f02ced364704c1151a85d38dbfa3da04afda9e16e964a94096501fa3683e3",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "edge",
+    "WARN",
+    "the drawing is near the edge, small or off centre."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-14-pulyka": {
+  "hash": "bd1f3aec946519716f8033b9bc7ebda0824b35c9d4d37fb868f93ccdec2c4afb",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.3% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-15b-horcsog": {
+  "hash": "467c3fa594152d9438ea92355cf6068700ffdceff8b6997d321ddbaad2d4cad5",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-16b-tengerimalac": {
+  "hash": "f82d2a8b74fec7458cbec7d73e8106fa75daf80cc7d75e7d51f63d72eb96bc40",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-17-csibe": {
+  "hash": "621014d4fd122b849cd4d8c452addc8a5d1ae0b22b099d56ca661016f89141a0",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-18-barany": {
+  "hash": "002c3a049e5b351d9d1efd886f06cc84e3f8f55153e1ca9d89e079806c20ed83",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-19-poni": {
+  "hash": "9c4b14331345abb6511b7ebedd9931bd1ae8fb0b985a2c467e13f5e858cefd26",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-20-aranyhal": {
+  "hash": "e4e0166fec154ce024519cb9c47bd209872327a7844bf19706fa26d939facd54",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ }
+}

@@ -1,6 +1,8 @@
 {
   "_note": "Per sheet: who is on it and which colour families the colour map must contain (share of the coloured area, white and black not counted). 'unconfirmed' = Claude is not sure of the real colour: Balázs decides. Families: orange brown blue lightblue pink red yellow green teal purple skin cream white grey dark.",
   "_eyes": "Iris colours (Balázs, 2026-12-22: the white of the eye stays white, the iris has the real eye colour). Rapunzel, Ariel, Cinderella, Merida, Anna 42A5F5 blue (Rapunzel blue is Balázs's choice); Elsa, Marshall 4FC3F7 light blue; Aurora 9575CD violet; Belle, Kristoff, Rocky A1662F light brown; Moana, Jasmine, Mulan, Pocahontas 7B4A21, Tiana 5D3318, Zuma 6D4C41, Chase, Rubble 8D5524 brown; Skye C2185B. Eyes drawn as solid black ink stay black.",
+  "_iris": {"Rapunzel": "42A5F5", "Ariel": "42A5F5", "Cinderella": "42A5F5", "Merida": "42A5F5", "Anna": "42A5F5", "Elsa": "4FC3F7", "Marshall": "4FC3F7", "Aurora": "9575CD", "Belle": "A1662F", "Kristoff": "A1662F", "Rocky": "A1662F", "Moana": "7B4A21", "Jasmine": "7B4A21", "Mulan": "7B4A21", "Pocahontas": "7B4A21", "Pascal": "7B4A21", "Tiana": "5D3318", "Zuma": "6D4C41", "Chase": "8D5524", "Rubble": "8D5524", "Skye": "C2185B"},
+  "_white": {"Olaf": {"parts": ["head", "body"], "ids": ["olaf"]}, "snowman": {"parts": ["head", "body"], "ids": ["snowman", "hoember"]}, "Bogyó": {"parts": ["face", "hands"], "ids": ["bogyo"]}, "Babóca": {"parts": ["face", "hands"], "ids": ["baboca", "babak"]}},
   "bluey-01": {"who": "Bingo", "need": {"orange": 0.25}},
   "bluey-02": {"who": "Bingo", "need": {"orange": 0.25}},
   "bluey-03": {"who": "Bingo", "need": {"orange": 0.25}},

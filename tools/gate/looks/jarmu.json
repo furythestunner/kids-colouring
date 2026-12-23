@@ -1,0 +1,303 @@
+{
+ "jarmu-01b-auto": {
+  "hash": "245dcc5ae049f5ad368a827dccdff200b2fdf3f42bd2e9e944af76e80a82a0ff",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "shared_area",
+    "BLOCK",
+    "1 area(s) carry two colours (3B2F2F, E2413C): two parts run together. Close the gap with a line or a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-02-vonat": {
+  "hash": "83f20bcee727d16674f8ba5c04b23db84128a96310ae48a2f2caecb86a5df426",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (1.0% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "line_width",
+    "WARN",
+    "lines are 20.0 px, the theme has 12.0 px."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-03b-repulo": {
+  "hash": "7621f0dcc02c519b4da80c8c12b33b21dfc63bfdc431d4984097dc1137596126",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jarmu-04-hajo": {
+  "hash": "40deb0142dc49c085376c0585490832b5fc26405d4f452ee28af81019a332f9c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jarmu-05-traktor": {
+  "hash": "b1f967fb923b28d5414ac732bb55a22ec812f73d5c26f05e0854e0ee36a00585",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (1.1% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "10 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-06-tuzolto": {
+  "hash": "c5b603e266d6d58305dedef96f8d19287171a45fdd4c25e4f59e271b59eaa3dd",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jarmu-07b-busz": {
+  "hash": "814163265375244ed450e05c53a142d8c2d0c06286749404872ef08b28a5f6f2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "marks",
+    "WARN",
+    "a page frame line may be left on the sheet"
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-08b-bicikli": {
+  "hash": "a147538c7ad42997cfc62927d3f3f1d359be66a1137c7bd39b319019f3d69668",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "shared_area",
+    "BLOCK",
+    "1 area(s) carry two colours (3B2F2F, 3B3B3B): two parts run together. Close the gap with a line or a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "63 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ],
+   [
+    "areas",
+    "WARN",
+    "8 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-09-helikopter": {
+  "hash": "123331fa4ddcc9e1030dc07a7b2dfb01441224620cdf19624dbdcbaae8f84110",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jarmu-10b-raketa": {
+  "hash": "3320ccceac70401bcc3cd1ea7306059bc8ad13d8102f0d917addf365fedbfed7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jarmu-11b-teherauto": {
+  "hash": "0f1215dab7c79dff5bf3acf28bcbb650422cc237bc8c3373f447702be1e3a170",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "shared_area",
+    "BLOCK",
+    "1 area(s) carry two colours (3B3B3B, 3D6FE0): two parts run together. Close the gap with a line or a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "64 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-12-mento": {
+  "hash": "a6affaf98ba65614339bed44590ef8cb51d6ab66868b9ecfe2731ef5ef652ff2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.4% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-13b-motor": {
+  "hash": "703b3817c76c21353efdc9a018a2bd22e4817a3cd3450af10179755706291308",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "shared_area",
+    "BLOCK",
+    "1 area(s) carry two colours (3B2F2F, 3B3B3B): two parts run together. Close the gap with a line or a barrier."
+   ],
+   [
+    "areas",
+    "BLOCK",
+    "11 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-14b-ballon": {
+  "hash": "e45c5cb85620772abcc1847be69757bffe6e247ae20ea508bd288b2c31a2496e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jarmu-15-tengeralattjaro": {
+  "hash": "471094ac45eb972306d81a81b9e118b127ceb9ddc55da2d51f3f1135596053b4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jarmu-16b-kotro": {
+  "hash": "2c4fb641d9c56826f1d29df114abbe0edd0f33364175757dc47cbfb0fb3cd135",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "shared_area",
+    "BLOCK",
+    "1 area(s) carry two colours (3B2F2F, F7CD2E): two parts run together. Close the gap with a line or a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "61 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ],
+   [
+    "areas",
+    "BLOCK",
+    "11 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-17-villamos": {
+  "hash": "f47202458f4849ba1c13cf1fb44c6fda3a990126f03b326a568509d678364b11",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "line_width",
+    "WARN",
+    "lines are 20.0 px, the theme has 12.0 px."
+   ],
+   [
+    "marks",
+    "WARN",
+    "a page frame line may be left on the sheet"
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-18b-roller": {
+  "hash": "39a3302971763c328118fc25172248f3db7de8f1f1ae44bb05d0f77de5663baa",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jarmu-19-billenos": {
+  "hash": "752dfb2f3cbffaf407c1d4b9c8e6bb86345347a8396efdaf52bd95740714209c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "line_width",
+    "WARN",
+    "lines are 26.8 px, the theme has 12.0 px."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-20b-gozmozdony": {
+  "hash": "aa48e262365d56c94819ff5f5c7c897c979510cee6032d2454841e448c3c540d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "areas",
+    "WARN",
+    "79 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ],
+   [
+    "areas",
+    "BLOCK",
+    "11 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-21b-hajo": {
+  "hash": "629c7b820fe4be409148138364c8018705fb6859ba72e0b223f3e7e252263792",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "marks",
+    "WARN",
+    "text or watermark found (3 marks)"
+   ]
+  ],
+  "state": "baseline"
+ },
+ "jarmu-22-iskolabusz": {
+  "hash": "a2f2224fb4d33b83c753e3fc66853286ad65e160101a9271ad35a3c5b4f4e08d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "line_width",
+    "WARN",
+    "lines are 21.0 px, the theme has 12.0 px."
+   ],
+   [
+    "marks",
+    "WARN",
+    "a page frame line may be left on the sheet"
+   ]
+  ],
+  "state": "baseline"
+ }
+}
