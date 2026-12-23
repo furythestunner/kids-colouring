@@ -109,6 +109,10 @@ struct SeaAnimal {
             let image = await FigureCut.picture(job)
             if delay > 0 { try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000)) }
             loading.remove(id)
+            // Saved again meanwhile: the newer picture.
+            if let now = drawings.first(where: { $0.id == id }), now.job.key != job.key, wet.contains(id) {
+                return bringIn(id, animal, now.job, drop: drop, delay: 0)
+            }
             guard let image, id.hasPrefix("white:") ? drawings.isEmpty : wet.contains(id) else { return }
             scene.put(id, key: job.key, animal: animal, image: image, drop: drop)
         }

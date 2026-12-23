@@ -50,6 +50,7 @@ struct AquariumView: View {
         .onDisappear {
             showing = false
             model.scene.isPaused = true
+            model.scene.onWhite = nil // it holds this view, and so the whole water
         }
     }
 

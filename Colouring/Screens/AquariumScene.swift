@@ -371,7 +371,8 @@ final class AquariumScene: SKScene {
             // The crab eats what has fallen down, the others what still floats.
             let down = f.at.y > size.height - (s.animal.low ? 168 : 128)
             guard s.animal.low == down else { continue }
-            var d = hypot(f.at.x - mouth.x, f.at.y - mouth.y)
+            // The crab cannot step up or down, so it only has to stand over its food.
+            var d = hypot(f.at.x - mouth.x, s.animal.low ? 0 : f.at.y - mouth.y)
             if let other = f.hunter, other !== s, other.flake === f { d *= 9 }
             if d < best?.way ?? .infinity { best = (f, d) }
         }
@@ -426,7 +427,7 @@ final class AquariumScene: SKScene {
             let mouth = s.mouth
             goal = CGPoint(x: found.flake.at.x - (mouth.x - s.at.x) * 0.8, y: found.flake.at.y - (mouth.y - s.at.y))
             pace *= 2.1
-            if found.way < (animal.low ? 60 : 34) {
+            if found.way < 34 {
                 found.flake.eaten = true
                 s.full = .random(in: 0.6...1.6)
                 s.gulp = 1
