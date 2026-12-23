@@ -1685,7 +1685,7 @@ final class ScreenshotTests: XCTestCase {
         waitCover("star", for: "10", "the cover lost the child's colours when the story started again")
     }
 
-    /// The shelf: every other book opens, takes a colour on its second page, and turns to its last page.
+    /// The shelf, lying and standing, and three of its books.
     func testStoryShelf() {
         openMenu("story")
         XCTAssertTrue(app.buttons["story-book-star"].waitForExistence(timeout: 5), "no books on the shelf")
@@ -1696,11 +1696,19 @@ final class ScreenshotTests: XCTestCase {
         shot("141-story-shelf-portrait")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
-        // A point of something to colour on page 2 of each book.
-        let books: [(id: String, x: CGFloat, y: CGFloat)] = [
-            ("snow", 570, 148), ("rain", 504, 249), ("dragon", 600, 451), ("train", 361, 413), ("butterfly", 560, 251),
-            ("egg", 575, 340), ("chameleon", 590, 220),
-        ]
+        readBooks([("snow", 570, 148), ("rain", 504, 249), ("dragon", 600, 451)], firstShot: 142)
+    }
+
+    /// The other books. A test of its own: all seven in one ran out of its time on a busy cloud Mac.
+    func testStoryBooks() {
+        openMenu("story")
+        readBooks([("train", 361, 413), ("butterfly", 560, 251), ("egg", 575, 340), ("chameleon", 590, 220)], firstShot: 145)
+        pause(0.8)
+        shot("149-story-shelf-own-colours")
+    }
+
+    /// Each book opens from the shelf, takes a colour at a point of its second page, turns to its last page, and has the colour on its cover.
+    private func readBooks(_ books: [(id: String, x: CGFloat, y: CGFloat)], firstShot: Int) {
         for (n, book) in books.enumerated() {
             openStory(book.id)
             waitStory(for: "1/0", "\(book.id) does not start on page 1")
@@ -1712,14 +1720,12 @@ final class ScreenshotTests: XCTestCase {
             for p in 3...7 {
                 app.buttons["story-next"].tap()
                 waitStory(for: "\(p)/1", "\(book.id): page \(p) did not come")
-                if p == 5 { shot("\(142 + n)-story-\(book.id)") }
+                if p == 5 { shot("\(firstShot + n)-story-\(book.id)") }
             }
             XCTAssertTrue(app.buttons["story-again"].exists, "\(book.id): no button to start again")
             app.buttons["back"].tap()
             waitCover(book.id, for: "1", "\(book.id): the cover does not have the child's colour")
         }
-        pause(0.8)
-        shot("149-story-shelf-own-colours")
     }
 
     /// The colour of the door decides which world opens; another colour opens another one, a white door the snow.
