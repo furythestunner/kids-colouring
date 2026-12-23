@@ -1276,6 +1276,74 @@ final class ScreenshotTests: XCTestCase {
         shot("90-mix-next")
     }
 
+    /// Sticker scene: a finished drawing is cut out, pulled onto the background, scaled, mirrored and pulled back;
+    /// another background keeps its own figures; the green "done" saves the scene in Kész rajzok.
+    func testStickerScene() {
+        let canvas = openSheet(mode: "mode-free")
+        app.buttons["colour-button"].tap()
+        pause(0.4)
+        app.buttons["swatch-4"].tap()
+        app.buttons["tool-bucket"].tap()
+        for at in [(0.5, 0.35), (0.5, 0.75), (0.05, 0.05)] as [(CGFloat, CGFloat)] { tap(canvas, at); pause(0.4) }
+        app.buttons["done"].tap()
+        let letter = app.buttons["word-letter-0"]
+        if letter.waitForExistence(timeout: 5) { sleep(3); letter.tap() }
+        sleep(9) // the party
+        goHome()
+        openMenu("sticker-scene")
+
+        let first = app.descendants(matching: .any)["scene-tray-0"].firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "no figure in the tray")
+        let figures = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'scene-figure-'"))
+        let figure = figures.firstMatch
+        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+        app.buttons["scene-background-1"].tap()
+        // Cutting the drawing takes a while in a debug build.
+        let cut = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == 'ready'"), object: first)
+        XCTAssertEqual(XCTWaiter().wait(for: [cut], timeout: 60), .completed, "the drawing was not cut out")
+        first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: at(0.5, 0.45))
+        pause(0.5)
+        XCTAssertEqual(figures.count, 1, "the pull must put one figure on the scene")
+        shot("130-scene-sea")
+        func height() -> Int { Int((figure.value as? String ?? "").split(separator: " ").first ?? "") ?? 0 }
+        let start = height()
+        app.buttons["scene-bigger"].tap()
+        XCTAssertGreaterThan(height(), start, "the plus button must make it bigger")
+        app.buttons["scene-smaller"].tap()
+        app.buttons["scene-flip"].tap()
+        XCTAssertTrue((figure.value as? String ?? "").hasSuffix("mirrored"), "the mirror button must turn it")
+        figure.pinch(withScale: 1.8, velocity: 1.5) // app.pinch lands left of the middle, beside the figure
+        pause(0.5)
+        XCTAssertGreaterThan(height(), start, "two fingers must make it bigger")
+        shot("131-scene-scaled")
+
+        app.buttons["scene-background-0"].tap()
+        XCTAssertEqual(figures.count, 0, "the forest must start empty")
+        for _ in 0..<2 { first.tap(); pause(0.6) }
+        XCTAssertEqual(figures.count, 2, "a tap in the tray must put a figure on the scene")
+        shot("132-scene-forest")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        shot("133-scene-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        app.buttons["scene-done"].tap()
+        sleep(2)
+        shot("134-scene-party")
+        sleep(9)
+
+        app.buttons["scene-background-1"].tap()
+        XCTAssertEqual(figures.count, 1, "the sea must keep its figure")
+        let f = figure.frame, whole = app.frame
+        at(f.midX / whole.width, f.midY / whole.height).press(forDuration: 0.05, thenDragTo: at(0.5, 0.92))
+        pause(0.5)
+        XCTAssertEqual(figures.count, 0, "back in the tray it must leave the scene")
+        openGallery()
+        pause(1)
+        XCTAssertTrue(app.buttons["art-1"].waitForExistence(timeout: 5), "the scene is not in Kész rajzok")
+        shot("135-scene-gallery")
+    }
+
     /// Balloon game: a wrong balloon changes nothing, the asked ones pop and free their chicks, then the hen asks for the next.
     func testBalloons() {
         let card = app.buttons["balloon-game"]
@@ -1619,7 +1687,7 @@ final class ScreenshotTests: XCTestCase {
     func testScreensGames() {
         app.buttons["tab-games"].tap()
         both("s40-home-games")
-        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story"].enumerated() {
+        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story", "sticker-scene"].enumerated() {
             openMenu(id)
             pause(1)
             both("s4\(i + 1)-\(id)")
