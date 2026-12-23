@@ -6,7 +6,6 @@ struct JigsawBoard: UIViewRepresentable {
     let game: JigsawGame
     let art: JigsawArt
     let edgesOnly: Bool
-    let showGuide: Bool
     /// A new value zooms out.
     let zoomOut: Int
     @Binding var zoomed: Bool
@@ -20,14 +19,13 @@ struct JigsawBoard: UIViewRepresentable {
 
     func updateUIView(_ view: JigsawBoardView, context: Context) {
         view.edgesOnly = edgesOnly
-        view.showGuide = showGuide
         view.zoomOutTick = zoomOut
     }
 }
 
 /// A piece leaves the tray when it is pulled towards the board, or after a short hold in any direction; along the
-/// tray the finger scrolls. Near its place it snaps in and stays. Elsewhere on the board it lies where it was put
-/// down. Dropped on the tray it goes back. Two fingers zoom the board; one finger on an empty part moves it.
+/// tray the finger scrolls. Near its place an edge or corner piece snaps in and stays; an inner piece only when a
+/// neighbour is already in its place (Balázs, 2026-12-23). Else it lies where it was put down, without a sign. Dropped on the tray it goes back. Two fingers zoom the board; one finger on an empty part moves it.
 final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataSource, UIGestureRecognizerDelegate {
     private let game: JigsawGame
     private let art: JigsawArt
@@ -37,7 +35,8 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
     /// Everything that zooms: the board, the placed pieces, then the loose ones on top.
     private let content = UIView()
     private let board = UIView()
-    private let guide = UIImageView()
+    /// The whole picture; shows only when the puzzle is done.
+    private let full = UIImageView()
     private let placedLayer = UIView()
     private let looseLayer = UIView()
     private let trayLayout = UICollectionViewFlowLayout()
@@ -64,9 +63,6 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
     var edgesOnly = false {
         didSet { if edgesOnly != oldValue { fillTray(); tray.setContentOffset(.zero, animated: false) } }
     }
-    var showGuide = false {
-        didSet { if showGuide != oldValue { updateGuide() } }
-    }
     var zoomOutTick = 0 {
         didSet { if zoomOutTick != oldValue { scroll.setZoomScale(1, animated: true) } }
     }
@@ -92,10 +88,12 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         board.layer.borderWidth = 3
         board.isAccessibilityElement = true
         board.accessibilityIdentifier = "jigsaw-board"
+        board.accessibilityValue = "\(art.cols)x\(art.rows)"
         content.addSubview(board)
-        guide.image = art.full
-        guide.isUserInteractionEnabled = false
-        content.addSubview(guide)
+        full.image = art.full
+        full.alpha = 0
+        full.isUserInteractionEnabled = false
+        content.addSubview(full)
         content.addSubview(placedLayer)
         content.addSubview(looseLayer)
 
@@ -121,7 +119,6 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         for piece in game.placed.sorted() { placedLayer.addSubview(pieceView(piece)) }
         for item in game.loose { looseLayer.addSubview(pieceView(item.piece)) }
         shown = game.tray
-        updateGuide()
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
@@ -162,7 +159,7 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         let space = content.bounds
         let w = min(space.width, space.height * art.aspect), h = w / art.aspect
         board.frame = CGRect(x: (space.width - w) / 2, y: (space.height - h) / 2, width: w, height: h)
-        guide.frame = board.frame
+        full.frame = board.frame
         placedLayer.frame = space
         looseLayer.frame = space
         for piece in game.placed { settle(piece, at: home(piece)) }
@@ -196,11 +193,6 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         view.layer.minificationFilter = .trilinear
         pieceViews[piece] = view
         return view
-    }
-
-    private func updateGuide() {
-        guide.alpha = game.finished ? 1 : (showGuide ? 0.3 : 0)
-        board.accessibilityValue = "\(art.cols)x\(art.rows)"
     }
 
     // MARK: Tray
@@ -360,14 +352,8 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         view.isHidden = false
         let p = inside(content.convert(lift.view.center, from: self))
         settle(piece, at: p)
-        let target = home(piece), small = min(cell.width, cell.height)
-        // Near enough: a third of a piece, or 16 points on the screen when the pieces are tiny.
-        let reach = max(small * 0.33, min(small * 0.5, 16 / scroll.zoomScale))
-        if hypot(p.x - target.x, p.y - target.y) <= reach {
-            placedLayer.addSubview(view)
-            UIView.animate(withDuration: 0.15) { view.center = target }
-            game.place(piece)
-            Sound.pop.play()
+        if isNearHome(piece), game.canSnap(piece) {
+            snap(piece)
             if game.finished { finish() }
         } else {
             looseLayer.addSubview(view)
@@ -379,11 +365,32 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         }
     }
 
+    /// Near enough: a third of a piece, or 16 points on the screen when the pieces are tiny.
+    private func isNearHome(_ piece: Int) -> Bool {
+        let p = pieceView(piece).center, target = home(piece), small = min(cell.width, cell.height)
+        return hypot(p.x - target.x, p.y - target.y) <= max(small * 0.33, min(small * 0.5, 16 / scroll.zoomScale))
+    }
+
+    /// Locks the piece in its place. A loose neighbour that already lies right beside it snaps to it, and so on.
+    private func snap(_ first: Int) {
+        var waiting = [first]
+        while let piece = waiting.popLast() {
+            guard !game.placed.contains(piece) else { continue }
+            let view = pieceView(piece), target = home(piece)
+            placedLayer.addSubview(view)
+            UIView.animate(withDuration: 0.15) { view.center = target }
+            game.place(piece)
+            let loose = Set(game.loose.map(\.piece))
+            waiting += art.neighbours(piece).filter { loose.contains($0) && isNearHome($0) }
+        }
+        Sound.pop.play()
+    }
+
     /// The whole picture, without its cut lines.
     private func finish() {
         scroll.setZoomScale(1, animated: true)
-        content.bringSubviewToFront(guide)
-        UIView.animate(withDuration: 0.8, delay: 0.3) { self.updateGuide() }
+        content.bringSubviewToFront(full)
+        UIView.animate(withDuration: 0.8, delay: 0.3) { self.full.alpha = 1 }
     }
 
     // MARK: Zoom
