@@ -680,16 +680,20 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(grid.count, 2, "no grid size")
         guard grid.count == 2 else { return }
 
-        let pieces = app.descendants(matching: .any).matching(NSPredicate(format: "identifier MATCHES 'jigsaw-tray-[0-9]+'"))
         let tray = app.descendants(matching: .any)["jigsaw-tray"].firstMatch
         var cols = grid[0], rows = grid[1]
         func isEdge(_ n: Int) -> Bool { n % cols == 0 || n % cols == cols - 1 || n / cols == 0 || n / cols == rows - 1 }
         func steps(_ a: Int, _ b: Int) -> Int { abs(a % cols - b % cols) + abs(a / cols - b / cols) }
-        /// The numbers of the pieces that show whole in the tray.
+        /// The numbers of the pieces that show whole in the tray. One snapshot: asking about 100 pieces one by one takes minutes.
         func inTray() -> [Int] {
-            let window = tray.frame.insetBy(dx: -2, dy: -2)
-            return pieces.allElementsBoundByIndex.filter { window.contains($0.frame) }
-                .compactMap { Int($0.identifier.dropFirst("jigsaw-tray-".count)) }
+            guard let picture = try? tray.snapshot() else { return [] }
+            let window = picture.frame.insetBy(dx: -2, dy: -2)
+            func pieces(in part: XCUIElementSnapshot) -> [Int] {
+                let own = part.identifier.hasPrefix("jigsaw-tray-") && window.contains(part.frame)
+                    ? Int(part.identifier.dropFirst("jigsaw-tray-".count)) : nil
+                return (own.map { [$0] } ?? []) + part.children.flatMap(pieces)
+            }
+            return pieces(in: picture)
         }
         /// Drags a piece from the tray to its place. A finger drags the piece 40 points above itself.
         func bringHome(_ n: Int) {
