@@ -170,7 +170,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Aquarium "Akvárium" (home card, 2026-12-23, `Screens/Aquarium*.swift`, `Model/FigureCut.swift`, pictures: `tools/draw_aquarium.py`): the ten sea animals of the
   built-in Víz theme swim in the child's own colours, cut out by the app. A newly finished one drops into the water by itself, and all are still there the next day. A finger held in the
   water calls the swimmers; the food jar drops flakes and they eat; a tap on an animal makes it turn or jump. The fish button opens a tray (with no drawing yet: the white sheets at once): the brush offers the ten white sheets (then the
-  drawing screen in "Vonalon belül", and the green "done" goes back to the water at once, without the letter card and the party), and a tap on a drawing lets it in or out (a grey shadow: it is in the water). At most 12 in the water, then the oldest leaves;
+  drawing screen in "Vonalon belül", only the animal takes paint, not the background; and the green "done" goes back to the water at once, without the letter card and the party), and a tap on a drawing lets it in or out (a grey shadow: it is in the water). At most 12 in the water, then the oldest leaves;
   its drawing stays. While none of her own is in the water, three white ones swim (the tank is never empty), and a tap on one opens its sheet. No score, no timer.
 - Picture stories "Mese" (home card, 2026-12-23, `Screens/StoryShelfView.swift` (the shelf), `Screens/StoryView.swift` (a book), `Model/Story.swift`; art and texts:
   `tools/draw_story.py` and `tools/story_tales.py` write `Stories/story-<id>.json`): eight books with the two mascots: the little star, the cold snowman, the wet little rabbit,

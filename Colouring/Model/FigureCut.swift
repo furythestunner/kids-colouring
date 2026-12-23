@@ -115,6 +115,16 @@ enum FigureCut {
         return sticker(picture: picture, gray: gray, keep: keep, w, h)
     }
 
+    /// The figure on a sheet nobody painted yet (1 = figure), for the drawing screen: only the animal can be coloured.
+    static func figureOnly(line: CGImage, barrier: CGImage?) -> (figure: [UInt8], w: Int, h: Int)? {
+        let k = min(1, workSide / CGFloat(max(line.width, line.height, 1)))
+        let w = Int(CGFloat(line.width) * k), h = Int(CGFloat(line.height) * k)
+        guard w > 8, h > 8 else { return nil }
+        let wall = grayPicture([line, barrier].compactMap { $0 }, w, h).map { $0 < 170 ? UInt8(1) : 0 }
+        guard let keep = figure(wall: wall, w, h, wholeDrawing: false, alone: true) else { return nil }
+        return (keep, w, h)
+    }
+
     /// Lines on white paper, in grey. Row 0 is the top.
     private static func grayPicture(_ images: [CGImage], _ w: Int, _ h: Int) -> [UInt8] {
         var gray = [UInt8](repeating: 255, count: w * h)

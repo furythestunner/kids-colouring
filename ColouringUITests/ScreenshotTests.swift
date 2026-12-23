@@ -1408,6 +1408,9 @@ final class ScreenshotTests: XCTestCase {
             pause(0.4)
             app.buttons["swatch-\(4 + n * 3)"].tap()
             app.buttons["tool-bucket"].tap()
+            tap(canvas, (0.04, 0.05))
+            pause(0.6)
+            XCTAssertFalse(app.buttons["undo"].isEnabled, "the background must take no paint")
             for at in [(0.5, 0.5), (0.2, 0.5), (0.8, 0.4)] as [(CGFloat, CGFloat)] { tap(canvas, at); pause(0.4) }
             app.buttons["done"].tap()
             // No letter card and no party on the way: the water comes back at once.

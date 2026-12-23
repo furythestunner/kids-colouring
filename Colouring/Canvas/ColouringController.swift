@@ -60,7 +60,7 @@ final class ColouringController: ObservableObject {
     /// The colour the canvas draws with when no number is active.
     private var currentUIColor: UIColor { customColour ?? Palette.uiColors[colourIndex] }
     private var wordShown = false
-    /// No letter card and no party after "done" (from the aquarium).
+    /// From the aquarium: no letter card and no party after "done", and the background takes no paint.
     private var quiet = false
     /// "Done" in a quiet picture: the screen steps back.
     @Published private(set) var closes = false
@@ -74,10 +74,11 @@ final class ColouringController: ObservableObject {
         var paint: CGImage?
         var meta: ArtworkMeta
         var startMirror = 1
+        var fromAquarium = false
         switch ref {
         case .new(let themeID, let sheetID, let mode, let mirror, let quiet):
             startMirror = mirror
-            self.quiet = quiet
+            fromAquarium = quiet
             meta = ArtworkMeta(id: UUID(), themeID: themeID, sheetID: sheetID, mode: mode,
                                created: Date(), updated: Date(), stickers: [], glitter: [])
         case .existing(let id):
@@ -123,10 +124,11 @@ final class ColouringController: ObservableObject {
               let canvas = CanvasView(lineArt: line, paint: paint, glitter: meta.glitter, stickers: meta.stickers,
                                       mode: meta.mode, dotCount: dotCount, partsGame: partsGame,
                                       numbersGame: numbersGame, paper: paper, colourMap: colourMap,
-                                      barrier: barrier, vector: vector)
+                                      barrier: barrier, vector: vector, figureOnly: fromAquarium)
         else { return nil }
 
         self.meta = meta
+        quiet = fromAquarium
         if case .existing = ref { saved = true }
         self.mirrorSteps = meta.paper != nil && meta.mode == .free ? [1, 2, 4, 6] : [1, 2]
         self.lineArt = line

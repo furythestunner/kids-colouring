@@ -387,17 +387,17 @@ final class RegionMap {
         return labels[y * width + x]
     }
 
-    /// The area under a finger. On a thick black part it looks around a little.
-    func area(at p: CGPoint, search: Int = 30) -> Int32 {
+    /// The area under a finger. On a thick black part, or in an area it may not take (`closed`), it looks around a little.
+    func area(at p: CGPoint, search: Int = 30, closed: Set<Int32> = []) -> Int32 {
         let l = label(at: p)
-        if l != 0 { return l }
+        if l != 0, !closed.contains(l) { return l }
         let cx = Int(p.x), cy = Int(p.y)
         for r in stride(from: 3, through: search, by: 3) {
             for d in stride(from: -r, through: r, by: 3) {
                 for (x, y) in [(cx + d, cy - r), (cx + d, cy + r), (cx - r, cy + d), (cx + r, cy + d)] {
                     guard x >= 0, y >= 0, x < width, y < height else { continue }
                     let found = labels[y * width + x]
-                    if found != 0 { return found }
+                    if found != 0, !closed.contains(found) { return found }
                 }
             }
         }
@@ -662,6 +662,21 @@ final class RegionMap {
             if mid < picked[at] { picked.sort() }
         }
         return picked.count >= 3 ? picked.map { edge[$0] } : []
+    }
+
+    /// The areas that lie mostly outside a figure: the paper and the things beside it. `figure`: 1 = figure, w x h pixels
+    /// for the whole sheet.
+    func areas(outside figure: [UInt8], _ w: Int, _ h: Int) -> Set<Int32> {
+        var all = [Int](repeating: 0, count: pixelCount.count), inside = all
+        for y in 0..<h {
+            for x in 0..<w {
+                let l = Int(labels[(y * height / h) * width + x * width / w])
+                guard l != 0, all.indices.contains(l) else { continue }
+                all[l] += 1
+                inside[l] += Int(figure[y * w + x])
+            }
+        }
+        return Set(all.indices.filter { all[$0] > 0 && inside[$0] * 2 < all[$0] }.map { Int32($0) })
     }
 
     /// The most common area number along the sheet border: the paper around the drawing.
