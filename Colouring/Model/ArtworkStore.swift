@@ -37,6 +37,9 @@ final class ArtworkStore: ObservableObject {
     let root: URL
     private let queue = DispatchQueue(label: "hu.family.colouring.save", qos: .userInitiated)
     private var pendingDeletes: Set<UUID> = []
+    /// Pictures whose files are being written. Opened again meanwhile, a picture comes from here: the old file would
+    /// lose the last strokes.
+    private var writing: [UUID: (meta: ArtworkMeta, paint: CGImage)] = [:]
 
     init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -136,10 +139,10 @@ final class ArtworkStore: ObservableObject {
         }
     }
 
-    func meta(_ id: UUID) -> ArtworkMeta? { artworks.first { $0.id == id } }
+    func meta(_ id: UUID) -> ArtworkMeta? { writing[id]?.meta ?? artworks.first { $0.id == id } }
 
     func loadPaint(_ id: UUID) -> CGImage? {
-        UIImage(contentsOfFile: paintURL(id).path)?.cgImage
+        writing[id]?.paint ?? UIImage(contentsOfFile: paintURL(id).path)?.cgImage
     }
 
     /// Deletes pictures for good. Runs on the save queue, so a save still in progress finishes first.
@@ -149,15 +152,16 @@ final class ArtworkStore: ObservableObject {
         queue.async { [weak self] in
             guard let self else { return }
             for id in ids { try? FileManager.default.removeItem(at: self.folder(id)) }
-            DispatchQueue.main.async {
-                self.pendingDeletes.subtract(ids)
-                self.reload()
-            }
+            DispatchQueue.main.async { self.pendingDeletes.subtract(ids) }
         }
     }
 
-    /// Writes the files on a background queue, then refreshes the list and reports success or failure.
+    /// Writes the files on a background queue, then updates the list and reports success or failure.
+    /// iPadOS lets the save finish when the app goes to the background meanwhile.
+    @MainActor
     func save(meta: ArtworkMeta, paint: CGImage, lineArt: CGImage, onDone: ((Bool) -> Void)? = nil) {
+        let hold = BackgroundHold()
+        writing[meta.id] = (meta, paint)
         queue.async { [weak self] in
             guard let self else { return }
             var ok = false
@@ -179,10 +183,36 @@ final class ArtworkStore: ObservableObject {
                 ok = false
             }
             DispatchQueue.main.async {
-                if ok { self.reload() }
+                // A newer save of the same picture may wait already.
+                if self.writing[meta.id]?.meta.updated == meta.updated { self.writing[meta.id] = nil }
+                if ok, !self.pendingDeletes.contains(meta.id) {
+                    // Only this picture changed: reading every saved picture again made the drawing stutter.
+                    var list = self.artworks.filter { $0.id != meta.id }
+                    list.append(meta)
+                    self.artworks = list.sorted { $0.updated > $1.updated }
+                }
                 onDone?(ok)
+                hold.end()
             }
         }
+    }
+}
+
+/// Asks iPadOS for some more seconds when the app leaves the screen, until `end`.
+@MainActor
+private final class BackgroundHold {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init() {
+        id = UIApplication.shared.beginBackgroundTask(withName: "save") { [weak self] in
+            MainActor.assumeIsolated { self?.end() }
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }
 

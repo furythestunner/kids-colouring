@@ -3,13 +3,18 @@ import UIKit
 /// The drawing board: paint bitmap under the sheet's line art, stickers and sparkles on top.
 /// All layers live in `container`, which uses canvas pixels and is scaled to fit the view.
 final class CanvasView: UIView, UIGestureRecognizerDelegate {
-    var tool: Tool = .crayon
+    /// The other hand may pick a new tool, size or colour while a finger draws: the stroke ends there, as it was.
+    var tool: Tool = .crayon { willSet { if newValue != tool { endStroke() } } }
     /// Brush size chosen by the child (1 = the tool's normal width).
-    var widthScale: CGFloat = 1
+    var widthScale: CGFloat = 1 { willSet { if newValue != widthScale { endStroke() } } }
     /// The whole current stroke. Pencil and marker are see-through: each new segment redraws the
     /// stroke in one go over the pre-stroke pixels, so the stroke does not darken where it joins itself.
-    private var strokePath = CGMutablePath()
-    var color: UIColor = Palette.uiColors[0]
+    /// It is kept in short pieces, so a redraw only takes the pieces it needs: a long scribble stays as quick as a
+    /// short one.
+    private var pieces: [StrokePiece] = []
+    /// The parts of the sheet that the new segments of the current stroke touch, not redrawn yet.
+    private var waiting: [CGRect] = []
+    var color: UIColor = Palette.uiColors[0] { willSet { if newValue != color { endStroke() } } }
     var stickerEmoji: String = Stickers.all[0]
     var onChange: (() -> Void)?
     let mode: GameMode
@@ -57,6 +62,24 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private(set) var glitterPoints: [CGPoint] = []
     private(set) var stickers: [StickerItem] = []
 
+    /// Some 24 points of the current stroke: the middle line, the bristle lines, and the box around the middle line.
+    private struct StrokePiece {
+        let path = CGMutablePath()
+        let bristles: [CGMutablePath]
+        var box: CGRect
+        var points = 1
+
+        init(at p: CGPoint, bristles starts: [CGPoint]) {
+            path.move(to: p)
+            bristles = starts.map { start in
+                let line = CGMutablePath()
+                line.move(to: start)
+                return line
+            }
+            box = CGRect(origin: p, size: .zero)
+        }
+    }
+
     private enum UndoAction {
         /// A stroke or fill: old pixels, old glitter, and stickers the eraser took off (index, sticker).
         case paint(PaintPatch?, glitter: [CGPoint], removed: [(Int, StickerItem)])
@@ -70,6 +93,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     // Stroke state
     private var lastPoint: CGPoint?
     private var strokeDistance: CGFloat = 0
+    private var strokeStart: CFTimeInterval = 0
     private var nextGlitterAt: CGFloat = 0
     private var dirtyRect: CGRect = .null
     private var glitterAtStart: [CGPoint] = []
@@ -84,8 +108,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var mirrorArea: Int32 = 0
     private var nextStampAt: CGFloat = 0
     private var stampIndex = 0
-    /// Brush: the bristle lines of the current stroke, each a thin path beside the middle line.
-    private var bristles: [(path: CGMutablePath, offset: CGFloat, shade: CGFloat, width: CGFloat)] = []
+    /// Brush: the bristle lines of the current stroke, each a thin line beside the middle one (paths in `pieces`).
+    private var bristles: [(offset: CGFloat, shade: CGFloat, width: CGFloat, end: CGPoint)] = []
     private var bristleNormal = CGPoint(x: 0, y: 1)
     /// When the finger last touched the sheet, for the "stuck?" hint.
     private var lastTouch = CACurrentMediaTime() { didSet { hintShown = false } }
@@ -301,7 +325,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         let v = g.location(in: self)
         switch g.state {
         case .began:
-            cancelStroke()
+            dropStroke()
             pinchStart = (zoom, container.convert(v, from: layer))
         case .changed:
             guard let start = pinchStart else { return }
@@ -392,10 +416,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        // A second finger means zoom: drop whatever the first finger started.
+        // A second finger means zoom (or a resting hand): the stroke of the first finger stops.
         // Only fingers on the sheet count: a hand resting on a button or the edge must not stop the drawing.
         if strokeTouch != nil || touches.count > 1 || (event?.touches(for: self)?.count ?? 1) > 1 {
-            cancelStroke()
+            dropStroke()
             pendingTap = nil
             strokeTouch = nil
             return
@@ -421,6 +445,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         guard let touch = strokeTouch, touches.contains(touch), lastPoint != nil else { return }
         let all = event?.coalescedTouches(for: touch) ?? [touch]
         for t in all { continueStroke(to: canvasPoint(t)) }
+        redrawWaiting()
         paintNeedsRefresh = true
     }
 
@@ -440,7 +465,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         rubberBand.path = nil
-        cancelStroke()
+        dropStroke()
         pendingTap = nil
         strokeTouch = nil
     }
@@ -460,11 +485,24 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         }
     }
 
+    /// The stroke was interrupted (a second finger, a resting hand, a system gesture). Only the short start of a pinch
+    /// is taken back; a real stroke stays on the sheet, or the child's drawing would vanish under the finger.
+    private func dropStroke() {
+        guard lastPoint != nil else { return }
+        if strokeDistance > 250 || (strokeDistance > 60 && CACurrentMediaTime() - strokeStart > 0.4) {
+            endStroke()
+        } else {
+            cancelStroke()
+        }
+    }
+
     /// Takes back a stroke that turned into a pinch: pixels, glitter and erased stickers.
     private func cancelStroke() {
         guard lastPoint != nil else { return }
         Sound.scrubEnd()
         lastPoint = nil
+        waiting = []
+        pieces = []
         stopEmitter()
         surface.restoreSnapshot(dirtyRect)
         glitterPoints = glitterAtStart
@@ -566,25 +604,25 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         removedInStroke = []
         lastPoint = p
         strokeDistance = 0
+        strokeStart = CACurrentMediaTime()
         nextGlitterAt = 0
         nextStampAt = 0
         stampIndex = 0
         dirtyRect = .null
         glitterAtStart = glitterPoints
-        strokePath = CGMutablePath()
-        strokePath.move(to: p)
+        waiting = []
         bristles = []
         bristleNormal = CGPoint(x: 0, y: 1)
         if tool == .brush {
             // 9 bristles across the brush, each a little lighter or darker than the paint.
             for k in 0..<9 {
-                let path = CGMutablePath()
-                path.move(to: p)
                 let offset = (CGFloat(k) / 8 - 0.5) * 0.86 + CGFloat.random(in: -0.04...0.04)
-                bristles.append((path, offset, CGFloat.random(in: -1...1), CGFloat.random(in: 0.05...0.11)))
+                bristles.append((offset, CGFloat.random(in: -1...1), CGFloat.random(in: 0.05...0.11), p))
             }
         }
+        pieces = [StrokePiece(at: p, bristles: bristles.map { $0.end })]
         drawSegment(from: p, to: p)
+        redrawWaiting()
         paintNeedsRefresh = true
         if tool == .glitter || tool == .rainbow {
             startEmitter(at: p)
@@ -611,6 +649,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     private func endStroke() {
         guard lastPoint != nil else { return }
+        redrawWaiting()
+        pieces = []
         Sound.scrubEnd()
         lastPoint = nil
         strokeClip = nil
@@ -641,38 +681,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             // Marker: bright but see-through, so crossing strokes get darker, like a felt-tip pen.
             // Brush: covering paint with bristle lines in it.
             // The whole stroke is redrawn over the pixels from before the stroke, in one go.
-            strokePath.addLine(to: b)
-            if tool == .brush { growBristles(from: a, to: b, width: w) }
-            var boxes = [Self.segmentBox(a, b, w)]
-            for t in copies {
-                boxes.append(Self.segmentBox(a.applying(t), b.applying(t), w))
-            }
-            let whole = strokePath.boundingBoxOfPath.insetBy(dx: -w, dy: -w)
-            // Merge overlapping boxes first so mirror X6 near the center redraws each region once, not 6 times.
-            var merged: [CGRect] = []
-            for box in boxes {
-                var r = box.insetBy(dx: -2, dy: -2).integral.intersection(CGRect(origin: .zero, size: canvasSize))
-                guard !r.isNull else { continue }
-                var idx = 0
-                while idx < merged.count {
-                    if merged[idx].intersects(r) {
-                        r = r.union(merged.remove(at: idx))
-                        idx = 0
-                    } else {
-                        idx += 1
-                    }
-                }
-                merged.append(r)
-            }
-            // Each box on its own (far-apart halves stay separate): restore it, then redraw copies that touch it.
-            for r in merged {
-                dirtyRect = dirtyRect.union(r)
-                surface.restoreSnapshot(r)
-                if whole.intersects(r) { strokeWhole(clip: strokeClip, in: r, width: w, transform: nil) }
-                for (k, t) in copies.enumerated() where whole.applying(t).intersects(r) {
-                    strokeWhole(clip: k == 0 ? mirrorClip : nil, in: r, width: w, transform: t)
-                }
-            }
+            grow(from: a, to: b, width: w)
+            waiting.append(Self.segmentBox(a, b, w))
+            for t in copies { waiting.append(Self.segmentBox(a.applying(t), b.applying(t), w)) }
         case .stamp:
             stampAlong(a, b, len)
         default:
@@ -685,10 +696,58 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         strokeDistance += len
     }
 
-    /// Pencil, marker and brush: the stroke so far as one path, so it does not darken where it joins itself.
+    /// Pencil, marker and brush: adds a segment to the stroke.
+    private func grow(from a: CGPoint, to b: CGPoint, width w: CGFloat) {
+        if let last = pieces.last, last.points >= 24 { pieces.append(StrokePiece(at: a, bristles: bristles.map { $0.end })) }
+        guard let last = pieces.indices.last else { return }
+        pieces[last].path.addLine(to: b)
+        pieces[last].box = pieces[last].box.union(CGRect(origin: b, size: .zero))
+        pieces[last].points += 1
+        if tool == .brush { growBristles(from: a, to: b, width: w) }
+    }
+
+    /// Pencil, marker and brush: redraws the parts of the sheet that the new segments touch. Called once for all the
+    /// touches of one screen frame.
+    private func redrawWaiting() {
+        guard !waiting.isEmpty else { return }
+        let w = tool.width * widthScale
+        // Merge overlapping boxes first so mirror X6 near the center redraws each region once, not 6 times.
+        var merged: [CGRect] = []
+        for box in waiting {
+            var r = box.insetBy(dx: -2, dy: -2).integral.intersection(CGRect(origin: .zero, size: canvasSize))
+            guard !r.isNull else { continue }
+            var idx = 0
+            while idx < merged.count {
+                if merged[idx].intersects(r) {
+                    r = r.union(merged.remove(at: idx))
+                    idx = 0
+                } else {
+                    idx += 1
+                }
+            }
+            merged.append(r)
+        }
+        waiting = []
+        // Each box on its own (far-apart halves stay separate): restore it, then redraw copies that touch it.
+        for r in merged {
+            dirtyRect = dirtyRect.union(r)
+            surface.restoreSnapshot(r)
+            strokeWhole(clip: strokeClip, in: r, width: w, transform: nil)
+            for (k, t) in copies.enumerated() {
+                strokeWhole(clip: k == 0 ? mirrorClip : nil, in: r, width: w, transform: t)
+            }
+        }
+    }
+
+    /// Pencil, marker and brush: the pieces of the stroke in `r` as one path, so it does not darken where it joins itself.
     /// `transform` draws a mirror copy of the stroke (nil: the stroke itself).
     private func strokeWhole(clip: (rect: CGRect, image: CGImage)?, in r: CGRect,
                              width w: CGFloat, transform: CGAffineTransform?) {
+        let near = pieces.filter { piece in
+            let box = piece.box.insetBy(dx: -w, dy: -w)
+            return (transform.map { box.applying($0) } ?? box).intersects(r)
+        }
+        guard !near.isEmpty else { return }
         let ctx = surface.context
         ctx.saveGState()
         if let clip { ctx.clip(to: clip.rect, mask: clip.image) }
@@ -699,15 +758,15 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         ctx.setLineJoin(.round)
         let alpha: CGFloat = tool == .brush ? 1 : tool == .pencil ? 0.65 : 0.72
         ctx.setStrokeColor(color.withAlphaComponent(alpha).cgColor)
-        ctx.addPath(strokePath)
+        for piece in near { ctx.addPath(piece.path) }
         ctx.strokePath()
         if tool == .brush {
-            for bristle in bristles {
+            for (i, bristle) in bristles.enumerated() {
                 ctx.setLineWidth(max(1.5, w * bristle.width))
                 let shade = bristle.shade
                 ctx.setStrokeColor(shade < 0 ? UIColor(white: 0, alpha: -shade * 0.22).cgColor
                                              : UIColor(white: 1, alpha: shade * 0.28).cgColor)
-                ctx.addPath(bristle.path)
+                for piece in near where piece.bristles.indices.contains(i) { ctx.addPath(piece.bristles[i]) }
                 ctx.strokePath()
             }
         }
@@ -719,7 +778,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private func growBristles(from a: CGPoint, to b: CGPoint, width w: CGFloat) {
         let dx = b.x - a.x, dy = b.y - a.y
         let len = hypot(dx, dy)
-        guard len > 0.5, !bristles.isEmpty else { return }
+        guard len > 0.5, let piece = pieces.last, piece.bristles.count == bristles.count else { return }
         let n = CGPoint(x: -dy / len, y: dx / len)
         // Keep the side the same as before, then blend a little towards the new direction.
         let sameSide: CGFloat = n.x * bristleNormal.x + n.y * bristleNormal.y >= 0 ? 1 : -1
@@ -728,9 +787,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         let m = max(hypot(mx, my), 0.001)
         mx /= m; my /= m
         bristleNormal = CGPoint(x: mx, y: my)
-        for bristle in bristles {
-            let d = bristle.offset * w
-            bristle.path.addLine(to: CGPoint(x: b.x + mx * d, y: b.y + my * d))
+        for i in bristles.indices {
+            let d = bristles[i].offset * w
+            bristles[i].end = CGPoint(x: b.x + mx * d, y: b.y + my * d)
+            piece.bristles[i].addLine(to: bristles[i].end)
         }
     }
 

@@ -214,7 +214,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 ## Odd cases
 - Download fails: keep current themes, retry next open, no message to the child.
 - Theme removed online: stays on the iPad until the parent deletes it.
-- Every picture autosaves.
+- Every picture autosaves: 1.5 s after the last stroke, at most 10 s after the first unsaved one, and when the app leaves the
+  screen (the save may finish in the background). Opened again during a save, it opens with the last strokes.
+- A second finger, a resting hand or a system gesture stops a stroke but leaves it on the sheet; only the short start of a
+  pinch is taken back.
 
 ## Build order
 1. Pipeline test: cloud build + AltStore install of a test canvas app. Done.

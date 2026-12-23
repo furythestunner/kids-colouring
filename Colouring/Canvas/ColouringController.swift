@@ -61,6 +61,8 @@ final class ColouringController: ObservableObject {
     private var currentUIColor: UIColor { customColour ?? Palette.uiColors[colourIndex] }
     private var wordShown = false
     private var finishedAlready = false
+    /// When the oldest change that is not saved yet was made.
+    private var unsavedSince: Date?
 
     init?(ref: ColouringRef, library: ThemeLibrary, store: ArtworkStore) {
         var paint: CGImage?
@@ -208,6 +210,9 @@ final class ColouringController: ObservableObject {
     private func numbersFinished() {
         guard !finishedAlready else { return }
         finishedAlready = true
+        // Done already now: she may leave before the finish below starts.
+        meta.finished = true
+        hasChanges = true
         canvas.isUserInteractionEnabled = false
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
             guard let self, self.wordCard == nil, self.celebration == nil else { return }
@@ -321,12 +326,17 @@ final class ColouringController: ObservableObject {
     }
 
     private func changed() {
-        if wordCard == nil, celebration == nil { meta.finished = false }
+        if wordCard == nil, celebration == nil, canvas.isUserInteractionEnabled { meta.finished = false }
         hasChanges = true
         canUndo = canvas.canUndo
         saveTask?.cancel()
+        // 1.5 s after the last stroke, but at most 10 s after the first one: a child who never stops drawing would
+        // otherwise never get a save.
+        let since = unsavedSince ?? Date()
+        unsavedSince = since
+        let wait = min(1.5, max(0, 10 - Date().timeIntervalSince(since)))
         saveTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
             guard !Task.isCancelled else { return }
             self?.saveNow()
         }
@@ -337,6 +347,7 @@ final class ColouringController: ObservableObject {
         saveTask?.cancel()
         guard hasChanges, let store, let paint = canvas.paintCopy() else { return }
         hasChanges = false
+        unsavedSince = nil
         saved = true
         meta.updated = Date()
         meta.stickers = canvas.stickers
