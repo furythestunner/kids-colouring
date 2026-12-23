@@ -1395,7 +1395,8 @@ final class ScreenshotTests: XCTestCase {
         // Two animals: one with the bucket all over, one half done.
         for (n, sheet) in ["viz-01-hal", "viz-02b-teknos"].enumerated() {
             app.buttons["aquarium-mine"].tap()
-            app.buttons["aquarium-new"].tap()
+            // With no drawing yet the tray shows the white sheets at once.
+            if n > 0 { app.buttons["aquarium-new"].tap() }
             let tile = app.buttons["aquarium-sheet-\(sheet)"]
             for _ in 0..<4 where !(tile.exists && tile.isHittable) { app.buttons["aquarium-sheet-viz-10-gombahal"].swipeLeft() }
             if n == 0 { shot("142-aquarium-sheets") }
@@ -1407,11 +1408,14 @@ final class ScreenshotTests: XCTestCase {
             pause(0.4)
             app.buttons["swatch-\(4 + n * 3)"].tap()
             app.buttons["tool-bucket"].tap()
+            tap(canvas, (0.04, 0.05))
+            pause(0.6)
+            XCTAssertFalse(app.buttons["undo"].isEnabled, "the background must take no paint")
             for at in [(0.5, 0.5), (0.2, 0.5), (0.8, 0.4)] as [(CGFloat, CGFloat)] { tap(canvas, at); pause(0.4) }
             app.buttons["done"].tap()
-            let letter = app.buttons["word-letter-0"]
-            if letter.waitForExistence(timeout: 5) { sleep(3); letter.tap() }
-            XCTAssertTrue(app.buttons["aquarium-food"].waitForExistence(timeout: 30), "after the party the aquarium must come back")
+            // No letter card and no party on the way: the water comes back at once.
+            XCTAssertTrue(app.buttons["aquarium-food"].waitForExistence(timeout: 8), "the aquarium must come back at once")
+            XCTAssertFalse(app.buttons["word-letter-0"].exists, "no letter card from the aquarium")
             wait(60, "the coloured animal must be in the water") { $0[0] == "\(n + 1)" && $0[2] == "own" }
             pause(0.8)
             shot("143-aquarium-new-\(n)")
@@ -1425,8 +1429,14 @@ final class ScreenshotTests: XCTestCase {
         first.tap()
         XCTAssertEqual(first.value as? String, "out", "a tap must take it out")
         wait(5, "it must leave the water") { $0[0] == "1" }
+        // The last one out too: the white ones come, so the tank is never empty.
+        let second = app.buttons["aquarium-drawing-1"]
+        second.tap()
+        wait(20, "an empty tank must get the white animals") { $0[0] == "3" && $0[2] == "white" }
+        shot("144b-aquarium-white-again")
+        second.tap()
         first.tap()
-        wait(20, "a second tap must let it in") { $0[0] == "2" }
+        wait(20, "a second tap must let them in") { $0[0] == "2" && $0[2] == "own" }
         pause(4)
         app.buttons["aquarium-mine"].tap()
         // A finger held in the water calls them.

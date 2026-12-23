@@ -46,6 +46,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     private var regions: RegionMap?
     /// The search for the areas has ended (also when it found none).
     private var regionsSearched = false
+    /// Areas that take no paint and no stickers: the background of an animal opened from the aquarium.
+    private var closed: Set<Int32> = []
 
     let canvasSize: CGSize
     private let surface: PaintSurface
@@ -139,7 +141,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode,
           dotCount: Int = 0, partsGame: Bool = false, numbersGame: Bool = false, paper: UIColor = .white,
-          colourMap: [MapColour]? = nil, barrier: CGImage? = nil, vector: URL? = nil) {
+          colourMap: [MapColour]? = nil, barrier: CGImage? = nil, vector: URL? = nil, figureOnly: Bool = false) {
         guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
         self.surface = surface
         let vectorLayer = vector.flatMap { VectorLineLayer.make(url: $0) }
@@ -193,8 +195,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: gap) ?? [] : []
                 let outlines = partsGame ? map?.bodyParts().outlines ?? [] : []
                 let plan = numbersGame ? Self.numberPlan(map: map, colourMap: colourMap) : nil
-                DispatchQueue.main.async {
+                var closed: Set<Int32> = []
+                if figureOnly, let map, let cut = FigureCut.figureOnly(line: lineArt, barrier: barrier) {
+                    closed = map.areas(outside: cut.figure, cut.w, cut.h)
+                }
+                DispatchQueue.main.async { [closed] in
                     self?.regions = map
+                    self?.closed = closed
                     self?.regionsSearched = true
                     if dotCount > 0 { self?.startDots(dots) }
                     if partsGame { self?.startParts(outlines) }
@@ -608,14 +615,14 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         if mode == .assisted, !regionsSearched { return }
         if mode == .assisted, let map = regions {
             // Paint stays inside the area the finger started in. No area (a thick black part): no paint.
-            let area = map.area(at: p)
+            let area = map.area(at: p, closed: closed)
             guard area != 0, let clip = map.mask(for: area) else { return }
             strokeArea = area
             strokeClip = clip
             if let t = copies.first {
                 // The mirrored half stays inside its own area. No area there: this stroke is not mirrored.
                 copies = [t] // assisted colouring has mirror X2 only
-                let other = map.area(at: p.applying(t))
+                let other = map.area(at: p.applying(t), closed: closed)
                 if other != 0, let otherClip = map.mask(for: other) {
                     mirrorArea = other
                     mirrorClip = otherClip
@@ -1782,7 +1789,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     private func fill(at p: CGPoint) {
         guard let map = regions else { return }
-        let area = map.area(at: p)
+        let area = map.area(at: p, closed: closed)
         guard area != 0, let clip = map.mask(for: area) else { return }
         if numberCheck(area: area) { return }
         let r = clip.rect
@@ -1907,6 +1914,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     // MARK: Stickers
 
     private func placeSticker(at p: CGPoint) {
+        if let map = regions, !closed.isEmpty, map.area(at: p, closed: closed) == 0 { return }
         let item = StickerItem(emoji: stickerEmoji, x: Double(p.x), y: Double(p.y), size: 220)
         stickers.append(item)
         Sound.sticker.play()
