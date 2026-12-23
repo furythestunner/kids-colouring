@@ -165,6 +165,12 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
     private var stretched = false
     /// The fingers on the drag, in the order they came.
     private var fingers: [UITouch] = []
+    private var trail = ""
+    private func note(_ k: String, _ t: Set<UITouch>) {
+        trail += " " + k + t.map { let p = $0.location(in: self); return "(\(Int(p.x)),\(Int(p.y)))" }.joined() + "f\(fingers.count)p\(drag?.pinch == nil ? 0 : 1)"
+        trail = String(trail.suffix(900))
+        update()
+    }
     /// A finger that came down beside the figures, and when.
     private var beside: (touch: UITouch, since: TimeInterval)?
 
@@ -242,7 +248,7 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
             view.layer.shadowOpacity = figure.id == model.selected ? 1 : 0
             view.dance(model.dancing, delay: Double(i) * 0.23)
             view.accessibilityIdentifier = "scene-figure-\(i)"
-            view.accessibilityLabel = "Figura \(i + 1)"
+            view.accessibilityLabel = "Figura \(i + 1)" + trail
             view.accessibilityValue = "\(Int(figure.height.rounded())) \(figure.flipped ? "mirrored" : "plain")"
         }
     }
@@ -325,6 +331,7 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
     // MARK: Fingers on the scene
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        defer { note("B", touches) }
         guard !model.dancing else { return }
         for touch in touches {
             let p = touch.location(in: self)
@@ -364,6 +371,7 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        defer { note("M", touches) }
         guard let now = drag, let first = fingers.first, touches.contains(where: fingers.contains) else { return }
         let p = first.location(in: self)
         guard let pinch = now.pinch, fingers.count > 1 else { return moveDrag(to: p) }
@@ -376,8 +384,8 @@ final class StickerBoardView: UIView, UICollectionViewDataSource, UICollectionVi
         update()
     }
 
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { lifted(touches, cancelled: false) }
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { lifted(touches, cancelled: true) }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { lifted(touches, cancelled: false); note("E", touches) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { lifted(touches, cancelled: true); note("C", touches) }
 
     private func lifted(_ touches: Set<UITouch>, cancelled: Bool) {
         if let resting = beside?.touch, touches.contains(resting) { beside = nil }

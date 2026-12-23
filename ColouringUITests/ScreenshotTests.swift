@@ -1277,6 +1277,22 @@ final class ScreenshotTests: XCTestCase {
 
     /// Sticker scene: a finished drawing is cut out, pulled onto the background, scaled, mirrored and pulled back;
     /// another background keeps its own figures; the green "done" saves the scene in Kész rajzok.
+    func testPinchDiag() {
+        openMenu("sticker-scene")
+        let first = app.descendants(matching: .any)["scene-tray-0"].firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        sleep(8)
+        first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        pause(1)
+        let figure = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'scene-figure-'")).firstMatch
+        func say(_ k: String) { XCTFail("DIAG \(k) app \(app.frame) fig \(figure.frame) hit \(figure.isHittable) value \(figure.value ?? "") label \(figure.label)") }
+        say("start")
+        app.pinch(withScale: 1.8, velocity: 1.5); pause(1); say("app-pinch")
+        app.pinch(withScale: 1.8, velocity: 0.6); pause(1); say("app-slow")
+        app.pinch(withScale: 0.6, velocity: -1); pause(1); say("app-in")
+        figure.pinch(withScale: 1.8, velocity: 1.5); pause(1); say("fig-pinch")
+    }
+
     func testStickerScene() {
         let canvas = openSheet(mode: "mode-free")
         app.buttons["colour-button"].tap()
