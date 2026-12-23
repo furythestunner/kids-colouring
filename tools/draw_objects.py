@@ -9,7 +9,7 @@ import math
 import os
 import sys
 
-from draw_icons import INK, P, c, g, heart, hi, l, p, r, star
+from draw_icons import INK, P, c, g, heart, hi, l, out, p, r, star
 
 P.update(brown=('#D9A273', '#BC8054'), dark=('#8D6A66', '#6E4F50'), aqua=('#B5E6E0', '#86CBC6'), lime=('#CFE8A0', '#A6CC78'))
 defs = ''.join(f'<linearGradient id="{k}" x1="0" y1="0" x2="0.35" y2="1"><stop offset=".45" stop-color="{a}"/>'
@@ -182,6 +182,9 @@ o['clock'] = (both(c(27, 20, 12, 'red', W) + l('M26 84L20 93', 5.4)) + l('M50 18
               + l('M50 54V39M50 54L61 60', 4) + spot(50, 54, 3.4, 3.4, INK))
 o['jar'] = (p('M26 26H74Q82 32 82 42V82Q82 92 72 92H28Q18 92 18 82V42Q18 32 26 26Z', 'blue', W) + p('M24 34H76Q79 38 79 44V52H21V44Q21 38 24 34Z', 'white', 0, 'opacity=".55"') + r(22, 10, 56, 17, 6, 'yel', W) + hi('M28 46V74', 4.4) + hi('M70 60V70', 3.4) + hi('M30 16H46', 3.2))
 o['toilet'] = (r(26, 8, 48, 30, 6, 'white', W) + r(56, 15, 10, 6, 3, 'yel', 2.2) + p('M30 60H70L66 86Q66 92 60 92H40Q34 92 34 86Z', 'white', W) + p('M16 46C16 68 32 76 50 76C68 76 84 68 84 46Z', 'white', W) + e(50, 45, 35, 13, 'white', W) + e(50, 45, 23, 7.4, 'blue', W) + hi('M32 14H46', 3))
+
+# The house of the railway is the picture of the home button.
+o['house'] = out['fn_home'][2]
 
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True)

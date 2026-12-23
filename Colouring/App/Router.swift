@@ -44,6 +44,8 @@ enum Route: Hashable {
     case whatNext
     /// The balloon popping game (Lufipukkasztó).
     case balloons
+    /// The drawn railway (Rajzvasút).
+    case railway
     /// The sticker scene (Matricás jelenet): her finished drawings on a background.
     case stickerScene
     /// The shelf of picture stories (Mese), and one book of it by its id.
