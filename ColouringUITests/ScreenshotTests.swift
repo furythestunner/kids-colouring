@@ -1072,6 +1072,53 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(left.count, start.count - 2, "the number game did not go on where it stopped")
     }
 
+    /// The easy colour by number folder: at most 4 colours; a picture left half way goes on with the same few numbers,
+    /// and it ends by itself when the big areas are done.
+    func testEasyNumbers() {
+        openMenu("mode-numbers")
+        let folder = app.buttons["folder-easy"]
+        XCTAssertTrue(folder.waitForExistence(timeout: 10), "no Könnyű képek folder")
+        pause(0.8)
+        shot("easy-1-folders")
+        folder.tap()
+        let sheet = app.buttons["sheet-0"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10), "the easy folder shows no sheets")
+        pause(0.8)
+        shot("easy-2-sheets")
+        sheet.tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
+        func targets() -> [(number: String, at: CGVector)] {
+            waitForNumbers(canvas).split(separator: ";").compactMap { item in
+                let parts = item.split(separator: "@")
+                let c = parts.last?.split(separator: ",").compactMap { Double($0) } ?? []
+                return parts.count == 2 && c.count == 2 ? (String(parts[0]), CGVector(dx: c[0], dy: c[1])) : nil
+            }
+        }
+        func colour(_ t: (number: String, at: CGVector)) {
+            app.buttons["number-\(t.number)"].tap()
+            canvas.coordinate(withNormalizedOffset: t.at).tap()
+        }
+        let start = targets()
+        XCTAssertGreaterThanOrEqual(start.count, 3, "too few numbers")
+        XCTAssertLessThanOrEqual(Set(start.map(\.number)).count, 4, "too many colours for an easy picture")
+        shot("easy-3-start")
+        colour(start[0])
+        sleep(3) // autosave
+        app.buttons["home"].firstMatch.tap()
+        let go = app.buttons["continue"]
+        XCTAssertTrue(go.waitForExistence(timeout: 10), "no Folytasd card")
+        go.tap()
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "Folytasd did not open the picture")
+        let left = targets()
+        XCTAssertEqual(left.count, start.count - 1, "the easy game did not go on as the easy game")
+        for t in left { colour(t) }
+        let deadline = Date().addingTimeInterval(15)
+        while Date() < deadline, canvas.exists, !app.buttons["word-letter-0"].exists { pause(0.5) }
+        shot("easy-4-done")
+        XCTAssertTrue(!canvas.exists || app.buttons["word-letter-0"].exists, "game did not finish")
+    }
+
     /// The third folder, Kabalák: it opens the mascot sheets at once, and a sheet can be coloured by number.
     func testMascotSheets() {
         let pick = app.buttons["mode-numbers"]

@@ -146,6 +146,7 @@ struct ModeFoldersView: View {
     var body: some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 36) {
+                if mode == .numbers { easyFolder }
                 folder(.basic, title: "Egyszerű rajzok")
                 folder(.characters, title: "Mesehősök")
                 folder(.mascots, title: "Kabalák")
@@ -165,6 +166,18 @@ struct ModeFoldersView: View {
         .task(id: mode) {
             guard mode == .parts else { return }
             await PartsCheck.scan(themes: library.themes) { scanned += 1 }
+        }
+    }
+
+    /// Colour by number, first folder: pictures with at most 4 colours on big areas. The star is the "easy" sign of the Kirakó list.
+    @ViewBuilder
+    private var easyFolder: some View {
+        if let first = EasyNumbers.sheets(library: library).first {
+            FolderCard(title: "Könnyű képek", tint: Color(rgb: 0xCDEFC9), id: "folder-easy",
+                       action: { router.go(.easyNumbers) }) {
+                ThumbView(url: first.theme.url(for: first.sheet.thumb))
+                    .overlay(alignment: .topLeading) { IconGlyph(symbol: "star.fill", size: 48).padding(12) }
+            }
         }
     }
 
