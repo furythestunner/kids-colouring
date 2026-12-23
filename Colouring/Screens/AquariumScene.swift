@@ -144,7 +144,7 @@ final class AquariumScene: SKScene {
         weeds = []
         let w = size.width
         weed("far", CGPoint(x: w * 0.2 + 45, y: 178), scale: 0.62, z: 2, pace: 6.5)
-        weed("far", CGPoint(x: w * 0.67, y: 188), scale: 0.55, z: 2, pace: 5)
+        weed("far", CGPoint(x: w * 0.67, y: 156), scale: 0.55, z: 2, pace: 5)
         weed("green", CGPoint(x: 40, y: 68), scale: 1.25, z: 60, pace: 5)
         weed("light", CGPoint(x: 104, y: 78), scale: 0.8, z: 60, pace: 6.5)
         weed("green", CGPoint(x: w - 34, y: 78), scale: 1.3, z: 60, pace: 6)
