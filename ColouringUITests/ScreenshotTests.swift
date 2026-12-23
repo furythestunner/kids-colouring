@@ -741,6 +741,8 @@ final class ScreenshotTests: XCTestCase {
         guard grid.count == 2 else { return XCTFail("no grid size") }
         let cols = grid[0], rows = grid[1]
         let count = app.staticTexts["jigsaw-count"]
+        // testJigsaw may have started this puzzle before: its placed pieces are kept.
+        guard let placed = Int(count.label.prefix { $0.isNumber }) else { return XCTFail("no piece count") }
         let tray = app.descendants(matching: .any)["jigsaw-tray"].firstMatch
         app.buttons["jigsaw-edges"].tap()
         pause(0.5)
@@ -760,7 +762,7 @@ final class ScreenshotTests: XCTestCase {
         piece.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             .press(forDuration: 0.5, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 40)), withVelocity: .slow, thenHoldForDuration: 0.3)
         pause(0.6)
-        XCTAssertEqual(count.label, "0 / 48", "in the middle of the board a corner piece only lies")
+        XCTAssertEqual(count.label, "\(placed) / 48", "in the middle of the board a corner piece only lies")
         let grip = width * 0.4
         let corner = board.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: top ? 0 : 1))
             .withOffset(CGVector(dx: -width / 2 + grip + 30, dy: (top ? height / 2 : -height / 2) + 40))
@@ -768,7 +770,7 @@ final class ScreenshotTests: XCTestCase {
             .press(forDuration: 0.1, thenDragTo: corner, withVelocity: .slow, thenHoldForDuration: 0.3)
         pause(0.6)
         shot("129b-jigsaw-corner")
-        XCTAssertEqual(count.label, "1 / 48", "a corner piece pushed a little too far must still snap")
+        XCTAssertEqual(count.label, "\(placed + 1) / 48", "a corner piece pushed a little too far must still snap")
     }
 
     /// The puzzle for grown-ups: behind the sum; an edge piece snaps in alone, an inner piece only beside a placed
