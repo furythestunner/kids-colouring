@@ -99,7 +99,7 @@ struct LetterHuntView: View {
                     .accessibilityLabel("Hallgasd újra")
                     .accessibilityIdentifier("hunt-say")
                     Spacer()
-                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { Speech.stop(); router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { Speech.stop(); router.tapBack() }
                         .accessibilityIdentifier("back")
                 }
                 .padding(.horizontal, 28)

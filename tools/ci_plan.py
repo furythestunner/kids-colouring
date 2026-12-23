@@ -12,7 +12,9 @@ import sys
 FULL = [
     {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle"},
     {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene"},
-    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene"},
+    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene,testScreensDrawing,testScreensBoard,testScreensModes,testScreensParts,testScreensLearning,testScreensGames,testScreensPuzzle"},
+    # Every screen, lying and standing, on a screen of 768 x 1024 points: the size of the child's iPad (6th generation).
+    {"shard": "d", "tests": "testScreensDrawing,testScreensBoard,testScreensModes,testScreensParts,testScreensLearning,testScreensGames,testScreensPuzzle", "device": "iPad mini (5th generation)"},
 ]
 
 # file pattern -> tests. Order does not matter.

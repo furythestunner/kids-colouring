@@ -27,7 +27,7 @@ struct StickerSceneView: View {
                     HStack(spacing: 14) {
                         ForEach(StickerSceneModel.backgrounds.indices, id: \.self, content: backgroundButton)
                         Spacer()
-                        RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                        RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                             .accessibilityIdentifier("back")
                     }
                     .padding(.horizontal, 28)

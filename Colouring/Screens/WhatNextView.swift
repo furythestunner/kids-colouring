@@ -77,7 +77,7 @@ struct WhatNextView: View {
                         levelButton(i)
                     }
                     Spacer()
-                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
                 }
                 .padding(.horizontal, 28)

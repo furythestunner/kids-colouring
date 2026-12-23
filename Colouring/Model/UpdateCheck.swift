@@ -49,13 +49,12 @@ final class UpdateCheck: ObservableObject {
         guard let installed = Self.installedBuild else { state = .failed; return }
         state = .checking
         task = Task {
-            defer { task = nil }
             do {
                 var request = URLRequest(url: Self.feed)
                 request.cachePolicy = .reloadIgnoringLocalCacheData
                 request.timeoutInterval = 20
                 let (data, response) = try await URLSession.shared.data(for: request)
-                try Task.checkCancellation()
+                guard !Task.isCancelled else { return } // `cancel` has set the state; a newer check may run already
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else { state = .failed; return }
                 let feed = try JSONDecoder().decode(Feed.self, from: data)
                 let bundleID = Bundle.main.bundleIdentifier
@@ -65,10 +64,8 @@ final class UpdateCheck: ObservableObject {
                     return Latest(version: v.version, build: build, notes: v.localizedDescription ?? "")
                 }).max(by: { $0.build < $1.build }) else { state = .failed; return }
                 state = best.build > installed ? .available(best) : .upToDate
-            } catch is CancellationError {
-                state = .idle
             } catch {
-                state = .failed
+                if !Task.isCancelled { state = .failed }
             }
         }
     }

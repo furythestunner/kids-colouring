@@ -162,9 +162,9 @@ final class SoundBank {
     func scrubEnd() {
         scrubIdle?.cancel()
         scrubIdle = nil
-        scrubStop?.cancel()
-        scrubStop = nil
+        // Already fading out: the stop that is on its way must stay, or the loop would run on silently.
         guard let p = scrub, p.isPlaying, scrubUp else { return }
+        scrubStop?.cancel()
         scrubUp = false
         p.setVolume(0, fadeDuration: 0.05)
         let stop = DispatchWorkItem { [weak self] in

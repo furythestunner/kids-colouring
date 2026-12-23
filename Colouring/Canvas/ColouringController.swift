@@ -61,6 +61,10 @@ final class ColouringController: ObservableObject {
     private var currentUIColor: UIColor { customColour ?? Palette.uiColors[colourIndex] }
     private var wordShown = false
     private var finishedAlready = false
+    /// Colour by number: every numbered area is coloured.
+    private var numbersDone = false
+    /// When the oldest change that is not saved yet was made.
+    private var unsavedSince: Date?
 
     init?(ref: ColouringRef, library: ThemeLibrary, store: ArtworkStore) {
         var paint: CGImage?
@@ -192,6 +196,11 @@ final class ColouringController: ObservableObject {
         numberColours = canvas.numberColors.map { Color(uiColor: $0) }
         let left = canvas.numbersLeft
         numbersLeft = left
+        if numbersActive, left.isEmpty {
+            // The last area is coloured. Done already now: she may leave before the finish starts.
+            numbersDone = true
+            meta.finished = true
+        }
         guard numbersActive, !left.isEmpty else {
             if !numbersActive { canvas.color = currentUIColor }
             return
@@ -321,12 +330,17 @@ final class ColouringController: ObservableObject {
     }
 
     private func changed() {
-        if wordCard == nil, celebration == nil { meta.finished = false }
+        if wordCard == nil, celebration == nil, !numbersDone { meta.finished = false }
         hasChanges = true
         canUndo = canvas.canUndo
         saveTask?.cancel()
+        // 1.5 s after the last stroke, but at most 10 s after the first one: a child who never stops drawing would
+        // otherwise never get a save.
+        let since = unsavedSince ?? Date()
+        unsavedSince = since
+        let wait = min(1.5, max(0, 10 - Date().timeIntervalSince(since)))
         saveTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
             guard !Task.isCancelled else { return }
             self?.saveNow()
         }
@@ -337,6 +351,7 @@ final class ColouringController: ObservableObject {
         saveTask?.cancel()
         guard hasChanges, let store, let paint = canvas.paintCopy() else { return }
         hasChanges = false
+        unsavedSince = nil
         saved = true
         meta.updated = Date()
         meta.stickers = canvas.stickers

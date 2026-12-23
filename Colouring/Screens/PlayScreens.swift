@@ -215,7 +215,7 @@ struct ScratchView: View {
                         .accessibilityIdentifier("scratch-next")
                         .transition(.scale.combined(with: .opacity))
                     }
-                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
                 }
                 .frame(height: 90)

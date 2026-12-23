@@ -12,7 +12,7 @@ struct LearnListView: View {
         VStack(spacing: 0) {
             HStack(spacing: 20) {
                 Spacer()
-                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                     .accessibilityIdentifier("back")
             }
             .padding(.horizontal, 28)
@@ -130,7 +130,7 @@ struct TraceView: View {
                         .accessibilityIdentifier("say-again")
                     RoundIconButton(symbol: "house.fill", fill: .white, label: "Főoldal") { Speech.stop(); router.home() }
                         .accessibilityIdentifier("home")
-                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
                 }
                 .frame(height: 90)
@@ -226,7 +226,10 @@ struct TraceView: View {
     private func board(in size: CGSize) -> some View {
         let g = glyph ?? Glyph(width: 100, strokes: [])
         let scale = min(size.width / g.width, size.height / Glyph.height) * 0.86
-        let origin = CGPoint(x: (size.width - g.width * scale) / 2, y: (size.height - Glyph.height * scale) / 2)
+        // The drawn part sits in the middle: the room above a shape is for accents, and most shapes have none.
+        let ys = g.strokes.joined().map(\.y)
+        let middle = ((ys.min() ?? 0) + (ys.max() ?? Glyph.height)) / 2
+        let origin = CGPoint(x: (size.width - g.width * scale) / 2, y: size.height / 2 - middle * scale)
         func v(_ p: CGPoint) -> CGPoint { CGPoint(x: origin.x + p.x * scale, y: origin.y + p.y * scale) }
 
         return ZStack {

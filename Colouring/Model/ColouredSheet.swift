@@ -46,7 +46,7 @@ enum ColouredSheet {
                 return values?.fileSize ?? 0
             }
             var text = "v3|\(theme.id)|\(sheet.id)|\(size(sheet.image))|\(size(sheet.barrier))"
-            for c in sheet.colours ?? [] { text += "|\(c.hex)\(c.at)\(c.iris ?? 0)" }
+            for c in sheet.colours ?? [] { text += "|\(c.hex)\(c.at)\(c.iris ?? 0)\(c.eye == true ? "e" : "")" }
             var hash: UInt64 = 0xcbf2_9ce4_8422_2325 // FNV-1a: the same in every run, unlike Hasher
             for byte in text.utf8 { hash = (hash ^ UInt64(byte)) &* 0x100_0000_01b3 }
             return URL.cachesDirectory.appendingPathComponent("ColouredSheets", isDirectory: true)

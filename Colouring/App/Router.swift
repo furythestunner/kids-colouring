@@ -55,10 +55,26 @@ enum Route: Hashable {
 final class Router: ObservableObject {
     @Published var path: [Route] = []
 
+    /// While a screen still slides in or out, a second tap (two fingers, a quick double tap) must not open a second
+    /// screen or step back twice.
+    private static let slide = 0.4
+    private var lastGo = -Double.infinity
+    private var lastBack = -Double.infinity
+
     func go(_ route: Route) {
-        if path.last == route { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        if path.last == route || now - lastGo < Self.slide { return }
+        lastGo = now
         path.append(route)
     }
+    /// The Back button.
+    func tapBack() {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now - lastBack >= Self.slide else { return }
+        lastBack = now
+        back()
+    }
+    /// A screen that has nothing to show steps back with this one, at any time.
     func back() {
         Speech.stop()
         if !path.isEmpty { path.removeLast() }

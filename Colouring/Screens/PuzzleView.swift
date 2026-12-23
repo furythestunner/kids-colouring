@@ -33,7 +33,7 @@ struct PuzzlePickerView: View {
                 Spacer()
                 // The Home button (RootView) sits here.
                 Color.clear.frame(width: 76, height: 1)
-                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                     .accessibilityIdentifier("back")
             }
             .padding(.horizontal, 28)
@@ -189,7 +189,7 @@ struct PuzzleBoardView: View {
                     }
                     // The Home button (RootView) sits between these and Back.
                     Color.clear.frame(width: 76, height: 1)
-                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
                 }
                 .frame(height: 78)

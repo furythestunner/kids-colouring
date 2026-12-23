@@ -93,7 +93,7 @@ struct StoryView: View {
                 .padding(.leading, 14)
                 .accessibilityHidden(true)
                 Spacer()
-                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { Speech.stop(); router.back() }
+                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { Speech.stop(); router.tapBack() }
                     .accessibilityIdentifier("back")
             }
             .padding(.top, 20)

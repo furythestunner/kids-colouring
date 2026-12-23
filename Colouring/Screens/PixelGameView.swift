@@ -11,7 +11,7 @@ struct PixelListView: View {
         VStack(spacing: 0) {
             HStack {
                 Spacer()
-                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                     .accessibilityIdentifier("back")
             }
             .padding(.horizontal, 28)
@@ -118,7 +118,7 @@ struct PixelGameView: View {
                         Spacer()
                         RoundIconButton(symbol: "house.fill", fill: .white, label: "Főoldal") { router.home() }
                             .accessibilityIdentifier("home")
-                        RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                        RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                             .accessibilityIdentifier("back")
                     }
                     .padding(.horizontal, 28)
@@ -201,7 +201,7 @@ private struct PixelBoard: View {
                         Spacer()
                         RoundIconButton(symbol: "house.fill", fill: .white, label: "Főoldal") { router.home() }
                             .accessibilityIdentifier("home")
-                        RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                        RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                             .accessibilityIdentifier("back")
                     }
                     .frame(height: 80)
