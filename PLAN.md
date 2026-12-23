@@ -161,6 +161,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   letter ("Pukkaszd ki az ef betűs lufikat!"; a tap on her bubble says it again). The first touch on an asked balloon pops it and its chick flutters down to her. 3 balloons, then the
   next letter, 3 letters in a game; the colours of the balloons say nothing about the letter (Balázs, 2026-12-22: letters instead of colours). The balloons drift up slowly and sway; one that leaves at the top comes up again from behind the hill. A wrong balloon only wobbles, without a
   sound. Second button: digits on purple balloons instead of letters (remembered). Third button: speed, snail, cat or bunny (slow, medium, fast; remembered). All 9 home: party, then new balloons. No right tap for 10 s: the asked balloons swell. No score, no timer.
+- Sticker scene "Matricás jelenet" (home card, 2026-12-23, `Screens/StickerScene*.swift`, `Screens/StickerBoard.swift`, `Model/FigureCut.swift`, pictures:
+  `tools/draw_sticker_scene.py`): three empty backgrounds (forest, sea, room; small picture buttons), each keeps its own figures. The tray holds her finished
+  drawings, cut out by the app: the paper, the ground lines and far small things (sun, clouds) go, a white rim comes. She pulls a figure up or taps it, moves it
+  with one finger, scales it with two (they may land just beside it). The figure touched last has three buttons: smaller, mirror, bigger. Back in the tray it is gone from the scene. Green "done":
+  the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). While she has no finished drawing, the two mascots are in the tray. At most 20 figures on a background.
 - Picture story "Mese" (home card, 2026-12-23, `Screens/StoryView.swift`, `Model/Story.swift`, art and texts: `tools/draw_story.py` writes `Stories/star.json`):
   seven pages the child turns; the voice reads each one, no text on the screen. The mascots find a little star that fell from the sky and take it home. On three pages the
   child colours by tapping (balloon, whale, star; ten paints) and they stay in those colours on every later page. A part may stay white, the next page is always open.

@@ -11,8 +11,8 @@ import sys
 
 FULL = [
     {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle"},
-    {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},
-    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},
+    {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene"},
+    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene"},
 ]
 
 # file pattern -> tests. Order does not matter.
@@ -29,6 +29,7 @@ RULES = [
     (r"^Colouring/Screens/LetterHuntView\.swift$", ["testLetterHunt"]),
     (r"^Colouring/Screens/ColourMixView\.swift$", ["testColourMix"]),
     (r"^Colouring/Screens/BalloonGameView\.swift$", ["testBalloons"]),
+    (r"^Colouring/Screens/Sticker(Scene\w*|Board)\.swift$|^Colouring/Model/FigureCut\.swift$", ["testStickerScene"]),
     (r"^Colouring/Screens/StoryView\.swift$|^Colouring/Model/Story\.swift$|^Colouring/Stories/", ["testStory"]),
     (r"^Colouring/Model/Learning\.swift$", ["testLearning", "testNumbersAndWord", "testNumbersAllParts", "testNumbersVeilSwitch"]),
     (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),

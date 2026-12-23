@@ -69,7 +69,7 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
-          FULL='{"run":true,"matrix":[{"shard":"a","tests":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle"},{"shard":"b","tests":"testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"},{"shard":"c","tests":"","skip":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin"}]}'
+          FULL='{"run":true,"matrix":[{"shard":"a","tests":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle"},{"shard":"b","tests":"testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene"},{"shard":"c","tests":"","skip":"testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene"}]}'
           P="$FULL"
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ -n "$TESTS" ]; then
             P=$(jq -cn --arg t "$TESTS" '{run:true,matrix:[{shard:"picked",tests:$t}]}')
