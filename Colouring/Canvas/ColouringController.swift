@@ -59,8 +59,11 @@ final class ColouringController: ObservableObject {
 
     /// The colour the canvas draws with when no number is active.
     private var currentUIColor: UIColor { customColour ?? Palette.uiColors[colourIndex] }
-    /// The letter card came already, or this picture gets none (from the aquarium).
     private var wordShown = false
+    /// No letter card and no party after "done" (from the aquarium).
+    private var quiet = false
+    /// "Done" in a quiet picture: the screen steps back.
+    @Published private(set) var closes = false
     private var finishedAlready = false
     /// Colour by number: every numbered area is coloured.
     private var numbersDone = false
@@ -72,9 +75,9 @@ final class ColouringController: ObservableObject {
         var meta: ArtworkMeta
         var startMirror = 1
         switch ref {
-        case .new(let themeID, let sheetID, let mode, let mirror, let letterCard):
+        case .new(let themeID, let sheetID, let mode, let mirror, let quiet):
             startMirror = mirror
-            wordShown = !letterCard
+            self.quiet = quiet
             meta = ArtworkMeta(id: UUID(), themeID: themeID, sheetID: sheetID, mode: mode,
                                created: Date(), updated: Date(), stickers: [], glitter: [])
         case .existing(let id):
@@ -294,7 +297,7 @@ final class ColouringController: ObservableObject {
 
     /// Green check: the picture is done. Saves it and starts a random party; after it the picture closes.
     func finish() {
-        guard wordCard == nil, celebration == nil else { return }
+        guard wordCard == nil, celebration == nil, !closes else { return }
         closePanels()
         // The mark takes the picture off the "Folytasd" card; an untouched new sheet is still not saved.
         if meta.finished != true, saved || hasChanges {
@@ -303,7 +306,9 @@ final class ColouringController: ObservableObject {
         }
         saveNow()
         StickerBook.add(ArtworkMeta.doneSticker(meta.id))
-        if !wordShown, let word = Words.forSheet(meta.sheetID) {
+        if quiet {
+            closes = true
+        } else if !wordShown, let word = Words.forSheet(meta.sheetID) {
             wordShown = true
             wordCard = word
         } else {
