@@ -1722,6 +1722,42 @@ final class ScreenshotTests: XCTestCase {
         shot("149-story-shelf-own-colours")
     }
 
+    /// The colour of the door decides which world opens; another colour opens another one, a white door the snow.
+    func testStoryDoor() {
+        openMenu("story")
+        openStory("door")
+        waitStory(for: "1/0", "the story does not start on page 1")
+        app.buttons["story-next"].tap()
+        waitStory(for: "2/0", "page 2 did not come")
+        shot("150-story-door")
+        func open(_ parts: Int, _ world: String) {
+            app.buttons["story-next"].tap()
+            waitStory(for: "3/\(parts)", "page 3 did not come")
+            XCTAssertTrue(storyPage.label.contains(world), "behind the door: \(storyPage.label), not \(world)")
+        }
+        open(0, "hófödte domb")
+        for (paint, world) in [(6, "csillagos ég"), (0, "tűzhányó")] {
+            app.buttons["story-prev"].tap()
+            waitStory(for: "2/\(paint == 6 ? 0 : 1)", "the page did not turn back")
+            app.buttons["story-paint-\(paint)"].tap()
+            touchStory(500, 400) // the leaf of the door
+            waitStory(for: "2/1", "the door was not coloured")
+            pause(0.3)
+            open(1, world)
+            shot("\(paint == 6 ? 151 : 152)-story-door-world")
+        }
+        for p in 4...6 {
+            app.buttons["story-next"].tap()
+            waitStory(for: "\(p)/1", "page \(p) did not come")
+        }
+        shot("153-story-door-end")
+        XCTAssertTrue(app.buttons["story-again"].exists, "no button to start again")
+        app.buttons["back"].tap()
+        waitCover("door", for: "1", "the cover does not have the child's colour")
+        pause(0.8)
+        shot("154-story-shelf-nine")
+    }
+
     private var storyPage: XCUIElement { app.descendants(matching: .any)["story-page"].firstMatch }
 
     private func openStory(_ id: String) {

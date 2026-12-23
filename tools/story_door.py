@@ -1,0 +1,179 @@
+"""The story "A színes ajtó" of the Mese game: the colour of the door decides which world opens behind it.
+
+draw_story.py draws it; see there for the format. Its pages 3, 5 and 6 have one version for each world ("doors"); the
+scenery and the text differ, the frame is the same. The friends come from the other books and wear the colours of the door.
+"""
+from draw_story import (WHITE, area, at, cloud, colouring, eye, flower, grass, layer, oval, picture, shape, star, stroke, whale)
+from story_tales import (CAT, CREAM, GIRL, SNOW, bloom, bunny, butterfly, dragon, flakes, ground, heart, mirror, mushroom, night, pine, shell, snowman,
+                         sun, tree)
+
+FRAME = 'M-150 250V-90C-150 -200 -80 -260 0 -260S150 -200 150 -90V250H112V-90C112 -176 62 -222 0 -222S-112 -176 -112 -90V250Z'
+PANEL = 'M-112 250V-90C-112 -176 -62 -222 0 -222S112 -176 112 -90V250Z'
+
+
+def leaf_of_door():
+    out = area('d1', PANEL, 5) + stroke('M-56 -196V250M0 -222V250M56 -196V250', line=3, alpha=.28)
+    return out + area('d3', heart(0, -92, 2.5), 5) + area('d4', oval(72, 66, 19, 19), 5)
+
+
+def step():
+    return area('d4', 'M-176 246H176Q188 246 188 258V272Q188 284 176 284H-176Q-188 284 -188 272V258Q-188 246 -176 246Z', 5)
+
+
+def door():
+    return leaf_of_door() + area('d2', FRAME, 5) + step()
+
+
+def open_door(inside):
+    """The leaf is turned to the left, on its hinges."""
+    turned = [{**it, 'd': [(c, [(-112 - (x + 112) * .56, y + (x + 112) * .1) for x, y in p]) for c, p in it['d']]} for it in leaf_of_door()]
+    return inside + turned + area('d2', FRAME, 5) + step()
+
+
+def paint(items, names):
+    """The friend wears the colours of the door."""
+    return [{**it, 'area': names[it['area']]} if 'area' in it else it for it in items]
+
+
+def ball(x, y, k):
+    out = area('l1', oval(0, 0, 100, 100), 5)
+    out += area('l2', 'M0 -100C-34 -60 -34 60 0 100C-70 100 -100 50 -100 0S-70 -100 0 -100Z', 5)
+    out += area('l3', 'M0 -100C34 -60 34 60 0 100C70 100 100 50 100 0S70 -100 0 -100Z', 5)
+    out += area('l4', oval(0, 0, 34, 34), 5)
+    return at(x, y, k, out + stroke('M-66 -40Q-52 -66 -30 -76', WHITE, 9, alpha=.8))
+
+
+def fish(x, y, k, fill, flip=False):
+    it = shape('M-44 0C-20 -34 26 -30 42 0C26 30 -20 34 -44 0Z', fill) + shape('M-38 0L-74 -26V26Z', fill) + eye(20, -6, 6)
+    return at(x, y, k, mirror(it) if flip else it)
+
+
+def weed(x, y, k=1.0, c='6FBF9A'):
+    return at(x, y, k, shape('M-14 0C-40 -60 10 -90 -14 -150C-20 -180 0 -196 6 -170C24 -110 -10 -70 14 0Z', c) + shape('M16 0C0 -40 44 -64 34 -110C44 -124 56 -110 54 -92C52 -50 30 -40 40 0Z', c))
+
+
+def bubbles(spots):
+    return [it for x, y, r in spots for it in shape(oval(x, y, r, r), 'E6F6FF', 3, alpha=.75)]
+
+
+def cloud_floor(y, c):
+    return shape(f'M-394 {y + 30}' + 'q42 -70 90 -14q40 -56 86 4' * 11 + 'V1100H-394Z', c)
+
+
+def backdrop(w):
+    """The sky colour and the scenery of a world."""
+    if w == 'sea':
+        return '8CCBEF', (shape('M120 -20L-60 768H90L230 -20ZM560 -20L520 768H700L690 -20Z', WHITE, 0, alpha=.13) + ground((610, 'Q200 560 560 610T1424 590'), 'F6E2B3')
+                          + weed(965, 640, 1.2) + weed(430, 610, .7) + weed(30, 690, .9) + fish(470, 130, .8, 'F9AE62') + fish(930, 110, .65, 'F9B9CB', True) + shell(560, 720, 'F9B9CB') + shell(880, 730, WHITE, .8)
+                          + bubbles(((420, 300, 12), (445, 250, 8), (620, 90, 11), (980, 350, 10), (60, 130, 13), (85, 90, 7))))
+    if w == 'forest':
+        return 'D6EED3', (ground((470, 'Q200 400 560 450T1424 420'), 'BFE0BE') + tree(420, 440, .95) + tree(620, 420, .8, '8CCB94') + tree(975, 460, 1.2) + tree(40, 440, 1.1, '8CCB94')
+                          + ground((610, 'Q300 560 700 610T1424 590'), 'A3D3A0') + grass(470, 740) + grass(900, 735)
+                          + at(420, 715, .22, plain_colour(mushroom(), dict(m1='EF7C78', m2=WHITE, m3=CREAM, m4='B98660'))))
+    if w == 'meadow':
+        pink = plain_colour(bloom(), dict(p1='F9B9CB', p2='F9B9CB', p3='9AD493', p4='FBD562'))
+        gold = plain_colour(bloom(), dict(p1='FBD562', p2='F9AE62', p3='9AD493', p4='FFF0D2'))
+        return 'FFF0C2', (sun(410, 115, 44) + ground((520, 'Q200 440 600 500T1424 470'), 'D5EBB4') + at(960, 500, .75, pink) + at(400, 500, .5, gold) + at(610, 510, .42, pink) + at(40, 520, .55, gold)
+                          + ground((620, 'Q300 570 700 620T1424 600'), 'BEE0A0') + flower(480, 735, 'F9B9CB') + flower(900, 740, WHITE) + flower(610, 720, 'F9AE62'))
+    if w == 'mountain':
+        return 'FBD9C4', (shape('M330 540L500 200Q560 176 620 200L800 540Z', 'D9A3A8') + shape('M470 258L500 200Q560 176 620 200L652 260Q626 284 606 256Q580 300 556 260Q530 290 508 254Q490 280 470 258Z', 'EF7C78')
+                          + shape(oval(560, 130, 44, 30), 'FFF1E4', 3.5) + shape(oval(610, 84, 30, 21), 'FFF1E4', 3.5) + shape('M-400 560L-120 330L60 500L190 380L350 560ZM700 560L900 340L1000 440L1130 330L1424 560Z', 'E8BDB4', 3.5)
+                          + ground((550, 'Q300 490 700 550T1424 520'), 'F3C99B') + ground((640, 'Q300 600 700 640T1424 620'), 'EDB884'))
+    if w == 'night':
+        return '6F78C4', (night(410, 125, .6) + cloud(930, 160, .8, 'A9AFE6') + cloud_floor(590, 'A9AFE6') + cloud_floor(660, 'C9CDF3'))
+    return 'D3E4F7', (ground((500, 'Q-160 430 60 460Q300 520 560 440T1424 430'), 'EEF6FF') + pine(420, 480, .8) + pine(970, 480, 1) + pine(610, 460, .6) + pine(30, 470, .7)
+                      + ground((620, 'Q300 570 700 620T1424 600'), WHITE))
+
+
+def plain_colour(items, colours):
+    """Things of other books in fixed colours: nothing to colour here."""
+    return [{**{k: v for k, v in it.items() if k != 'area'}, 'fill': colours[it['area']]} if 'area' in it else it for it in items]
+
+
+ALL = lambda p, s: dict(zip(p.split(), s.split()))
+
+# world: friend (in the colours of the door), its place on page 3, on page 5, in the open door on page 6; the ball on page 5; the texts
+WORLDS = {
+    'sea': (lambda s=False: paint(whale(spout=s), ALL('w1 w2 w3 w4 w5', 'd1 d2 d3 d4 d4')), (735, 370, .85), (520, 520, .85), (-14, 60, .3), (446, 262, .62),
+            'Kinyílt az ajtó, és mögötte ott a tenger! Itt lakik a bálna. Pont olyan színű, mint az ajtó!',
+            'A bálna a vízsugarával tartja a levegőben a labdát. Hopp, le ne essen!'),
+    'forest': (lambda s=False: tinted_bunny(), (765, 465, 1.25), (515, 520, 1.05), (0, 110, .62), (520, 218, .62),
+               'Kinyílt az ajtó, és mögötte ott az erdő! Itt lakik a kisnyúl. Pont olyan színű, mint az ajtó!',
+               'A kisnyúl a fülével dobálja a labdát. Hopp, le ne essen!'),
+    'meadow': (lambda s=False: paint(butterfly(), ALL('c1 c2 c3 c5 v1 v2 v3 v4', 'd1 d4 d2 d4 d3 d3 d3 d3')), (735, 330, .95), (650, 255, .8), (0, 20, .34), (640, 425, .6),
+               'Kinyílt az ajtó, és mögötte ott a virágos rét! Itt lakik a pillangó. Pont olyan színű, mint az ajtó!',
+               'A pillangó felkapja a labdát, és magasra repül vele. Hopp, kapjuk el!'),
+    'mountain': (lambda s=False: paint(dragon(), ALL('k1 k2 k3 k4', 'd1 d3 d2 d4')), (755, 435, 1.05), (520, 490, .92), (0, 100, .36), (520, 228, .62),
+                 'Kinyílt az ajtó, és mögötte ott a tűzhányó! Itt lakik a kis sárkány. Pont olyan színű, mint az ajtó!',
+                 'A kis sárkány a feje tetején egyensúlyozza a labdát. Hopp, le ne essen!'),
+    'night': (lambda s=False: [{'glow': [0, 0, 190]}] + paint(star(face='happy'), ALL('s1 s2 s3 s4 s5 s6', 'd2 d3 d2 d3 d2 d1')), (750, 340, 1.6), (610, 270, 1.35), (0, 20, .7), (560, 530, .62),
+              'Kinyílt az ajtó, és mögötte ott a csillagos ég! Itt lakik a kis csillag. Pont olyan színű, mint az ajtó!',
+              'A felhőkön pattog a labda, egyre magasabbra! A kis csillag nagyot nevet.'),
+    'snow': (lambda s=False: paint(snowman(), ALL('h1 h2 h3 h4 h5', 'd1 d2 d3 d1 d4')), (755, 450, .95), (520, 500, .9), (0, 90, .42), (520, 182, .62),
+             'Kinyílt az ajtó, és mögötte ott a hófödte domb! Itt lakik a hóember. A sapkája pont olyan színű, mint az ajtó!',
+             'A hóember a feje tetején egyensúlyozza a labdát. Hopp, le ne essen!'),
+}
+
+
+def tinted_bunny():
+    """The rabbit has fixed colours in its own book; here its fur has the colour of the door."""
+    out = []
+    for it in bunny():
+        it = dict(it)
+        name = {'E9CDAE': 'd1', 'F9C6CB': 'd3', 'FFF6EA': 'd2'}.get(it.get('fill'))
+        if name:
+            del it['fill']
+            it['area'] = name
+        out.append(it)
+    return out
+
+
+HILLS = ground((500, 'Q-200 480 0 450Q260 360 560 450T1040 400Q1130 315 1424 380'), 'CDEBC0')
+NEAR = ground((620, 'Q-200 610 -10 590Q420 520 1040 580Q1230 600 1424 590'), 'AEDDA9')
+HOME = shape(PANEL, 'CFE5FA', 0) + shape('M-112 250V70Q-20 30 112 84V250Z', 'CDEBC0', 3.5) + shape('M-112 250V150Q0 120 112 160V250Z', 'AEDDA9', 3.5)
+
+
+def world_pages(w):
+    """The pages 3, 5 and 6 of a world."""
+    friend, a, b, c, l, say3, say5 = WORLDS[w]
+    sky, back = backdrop(w)
+    snowing = lambda: [layer(flakes(SNOW), move='slow')] if w == 'snow' else []
+    up = 'bob' if w in ('sea', 'meadow', 'night') else None
+    three = {'say': say3, 'sky': sky, 'layers': [
+        layer(back), layer(at(240, 425, .86, open_door(HOME))),
+        layer(at(*a, friend()), move=up, tap=True),
+        layer(picture(GIRL, 350, 455, 215), tap=True), layer(picture(CAT, 500, 490, 195), tap=True)] + snowing()}
+    five = {'say': say5, 'sky': sky, 'layers': [
+        layer(back), layer(at(*b, friend(True)), move=up, tap=True), layer(ball(*l), move='bob', tap=True),
+        layer(picture(GIRL, 30, 400, 290), tap=True), layer(picture(CAT, 730, 430, 265, flip=True), tap=True)] + snowing()}
+    floor = {'sea': 'F6E2B3', 'forest': 'A3D3A0', 'meadow': 'BEE0A0', 'mountain': 'EDB884', 'night': 'C9CDF3', 'snow': WHITE}[w]
+    inside = shape(PANEL, sky, 0) + [{'glow': [0, 40, 150]}] + shape('M-112 250V190Q0 160 112 196V250Z', floor, 3.5) + at(*c, friend())
+    six = {'say': 'Ideje hazamenni. De az ajtó itt marad a réten. Ha legközelebb más színűre fested, máshová nyílik! Jó éjszakát!', 'sky': '7F8CCB', 'layers': [
+        layer(night(170, 140), ground((500, 'Q-200 480 0 450Q260 360 560 450T1040 400Q1130 315 1424 380'), '7FB08E'), ground((620, 'Q-200 610 -10 590Q420 520 1040 580Q1230 600 1424 590'), '8FC093'),
+              [{'glow': [580, 400, 330]}]),
+        layer(at(580, 395, 1.02, open_door(inside)), tap=True),
+        layer(picture(GIRL, 120, 440, 260), tap=True), layer(picture(CAT, 715, 440, 235, flip=True), tap=True),
+        layer(ball(800, 712, .42), tap=True)]}
+    return [three, five, six]
+
+
+# The paint of the door leaf -> the world behind it. Any other colour, and a door left white, opens to the snow.
+RULE = {'EF7C78': 'mountain', 'F9AE62': 'mountain', 'FBD562': 'meadow', 'F9B9CB': 'meadow', '9AD493': 'forest', 'B98660': 'forest',
+        '79C9C0': 'sea', '79B4EC': 'sea', 'B99AE6': 'night'}
+
+COVER = dict(d1='79B4EC', d2='F9B9CB', d3='FBD562', d4='79C9C0', l1='FBD562', l2='EF7C78', l3='79B4EC', l4='FFFFFF')
+
+
+def doorstory():
+    white_door = plain_colour(door(), dict(d1=WHITE, d2=WHITE, d3=WHITE, d4=WHITE))
+    bits = grass(130, 735) + grass(880, 725) + flower(250, 740, 'F9B9CB') + flower(800, 745, WHITE) + flower(940, 655, 'FBD562')
+    three, five, six = world_pages('snow')
+    return {'id': 'door', 'title': 'A színes ajtó', 'cover': 5, 'pages': [
+        {'say': 'A hercegnő és a cica egy fehér ajtót talált a réten. Se ház, se fal, csak egy ajtó! Vajon hová nyílik?', 'sky': 'CFE5FA', 'layers': [
+            layer(cloud(250, 150, 1), cloud(780, 130, .8), HILLS, NEAR, bits), layer(at(520, 390, .98, white_door), tap=True),
+            layer(picture(GIRL, 40, 330, 330), tap=True), layer(picture(CAT, 690, 350, 310, flip=True), tap=True)]},
+        colouring('Színezd ki az ajtót! Amilyen színű lesz, olyan világ nyílik mögötte.', ['d1', 'd2', 'd3', 'd4'], at(560, 310, 1.12, door()), picture(CAT, 90, 340, 265)),
+        three,
+        colouring('Játsszunk valamit! Színezd ki a labdát!', ['l1', 'l2', 'l3', 'l4'], ball(570, 365, 2.2), picture(GIRL, 40, 370, 285)),
+        five, six],
+        'doors': {'area': 'd1', 'rule': RULE, 'pages': {w: dict(zip('245', world_pages(w))) for w in WORLDS if w != 'snow'}}}

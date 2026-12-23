@@ -26,7 +26,9 @@ struct StoryView: View {
 
     private var pages: [Story.Page] { story.pages }
 
-    private func isDone(_ n: Int) -> Bool { (pages[n].areas ?? []).allSatisfy { at.colours[$0] != nil } }
+    private func page(_ n: Int) -> Story.Page { story.page(n, colours: at.colours) }
+
+    private func isDone(_ n: Int) -> Bool { (page(n).areas ?? []).allSatisfy { at.colours[$0] != nil } }
 
     var body: some View {
         ZStack {
@@ -56,7 +58,7 @@ struct StoryView: View {
             let shown = [at.page, coming].compactMap { $0 }
             ZStack {
                 ForEach(shown, id: \.self) { n in
-                    StoryPageView(page: pages[n], colours: at.colours, done: isDone(n)) { fill($0) }
+                    StoryPageView(page: page(n), colours: at.colours, done: isDone(n)) { fill($0) }
                         .clipShape(shape)
                         .overlay { if !lying { shape.strokeBorder(Cartoon.ink, lineWidth: 4) } }
                         .rotation3DEffect(.degrees(coming != nil && n == shown.min() ? angle : 0), axis: (x: 0, y: 1, z: 0),
@@ -68,6 +70,7 @@ struct StoryView: View {
             .allowsHitTesting(coming == nil)
             .accessibilityElement(children: .ignore)
             .accessibilityIdentifier("story-page")
+            .accessibilityLabel(page(at.page).say)
             .accessibilityValue("\(at.page + 1)/\(at.colours.count)")
             .position(x: geo.size.width / 2, y: geo.size.height * (lying ? 0.5 : 0.45))
         }
@@ -107,7 +110,7 @@ struct StoryView: View {
                     .opacity(at.page > 0 ? 1 : 0)
                     .disabled(at.page == 0)
                 // One child takes all the width between the buttons, so the paints know how much room they have.
-                Group { if pages[at.page].areas != nil { palette } else { Color.clear.frame(height: 1) } }
+                Group { if page(at.page).areas != nil { palette } else { Color.clear.frame(height: 1) } }
                     .frame(maxWidth: .infinity)
                 if at.page < pages.count - 1 {
                     Pulse(on: isDone(at.page)) {
@@ -187,7 +190,7 @@ struct StoryView: View {
             if seconds > 0 { do { try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) } catch { return } }
             guard pages.indices.contains(at.page) else { return }
             // The first page starts with the title of the book.
-            Speech.say((at.page == 0 ? story.title + ". " : "") + pages[at.page].say)
+            Speech.say((at.page == 0 ? story.title + ". " : "") + page(at.page).say)
         }
     }
 
