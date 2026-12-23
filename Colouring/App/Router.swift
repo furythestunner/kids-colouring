@@ -4,7 +4,8 @@ enum ColouringRef: Hashable {
     /// `mirror`: the mirror fold the picture starts with (1 = off; 2, 4 or 6 from the mirror drawing menu).
     /// `quiet`: the green "done" steps back at once, without the letter card and the party, and only the
     /// figure takes paint, not the background (from the aquarium).
-    case new(themeID: String, sheetID: String, mode: GameMode, mirror: Int = 1, quiet: Bool = false)
+    /// `easy`: colour by number with at most 4 colours on big areas only (from the "Könnyű képek" folder).
+    case new(themeID: String, sheetID: String, mode: GameMode, mirror: Int = 1, quiet: Bool = false, easy: Bool = false)
     case existing(UUID)
 }
 
@@ -17,6 +18,8 @@ enum Route: Hashable {
     case family(String, GameMode)
     /// One theme's sheets, by theme id.
     case theme(String, GameMode)
+    /// The easy colour by number pictures of all themes ("Könnyű képek").
+    case easyNumbers
     case colouring(ColouringRef)
     case pixelList
     case pixel(String)

@@ -35,6 +35,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   areas, more numbers; thin areas like ear rings and slivers get a small badge, up to 40 areas). A wrong number wiggles and the voice says the right one. While numbers are left, only
   open numbered areas take paint (done areas and areas without a number stay as they are). When all are coloured:
   fanfare, then the normal finish (word card or party, the picture closes; no painting on top, Balázs 2026-12-15). The picked number's open areas stay bright, done areas show their colour, and the rest (paper, open areas of other numbers) is greyed out with a clear mid grey; the other digits fade (veil in `CanvasView.updateNumberFocus`, `RegionMap.veilImage`). While the tools are hidden (numbers, dot games) their rail takes no room, so the sheet uses the full width.
+- Easy colour by number (Balázs, 2026-12-23): the first folder of Számos színező, "Könnyű képek" (with a star). At most 5 sheets per theme, chosen by `tools/easy_numbers.py`
+  (`Model/EasyNumbers.swift`; a new theme needs a new run). A picture has 2 to 4 colours, only the big areas have a number, and the small areas fill by themselves at the end. The same sheet in the other folders is the full game with up to 8 colours. A picture left half way goes on as it was started (`ArtworkMeta.easy`).
 - Tools: pencil, crayon, marker, brush (covering paint with bristle lines), roller (wide flat band),
   spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (a garland: a
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
@@ -170,7 +172,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   `tools/draw_sticker_scene.py`): three empty backgrounds (forest, sea, room; small picture buttons), each keeps its own figures. The tray holds her finished
   drawings, cut out by the app: the paper, the ground lines and far small things (sun, clouds) go, a white rim comes. She pulls a figure up or taps it, moves it
   with one finger, scales it with two (they may land just beside it). The figure touched last has three buttons: smaller, mirror, bigger. Back in the tray it is gone from the scene. Green "done":
-  the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). While she has no finished drawing, the two mascots are in the tray. At most 20 figures on a background.
+  the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). The two mascots, a tree, a house and a flower are always first in the tray, her drawings come after them. At most 20 figures on a background.
 - Aquarium "Akvárium" (home card, 2026-12-23, `Screens/Aquarium*.swift`, `Model/FigureCut.swift`, pictures: `tools/draw_aquarium.py`): the ten sea animals of the
   built-in Víz theme swim in the child's own colours, cut out by the app. A newly finished one drops into the water by itself, and all are still there the next day. A finger held in the
   water calls the swimmers; the food jar drops flakes and they eat; a tap on an animal makes it turn or jump. The fish button opens a tray (with no drawing yet: the white sheets at once): the brush offers the ten white sheets (then the
@@ -190,8 +192,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Drawn railway "Rajzvasút" (home card, 2026-12-23, `Screens/RailwayView.swift`, `Screens/RailwayBoard.swift`, `Model/Railway.swift`): the child draws a line in one of eight
   colours; it becomes a track, and a train goes along it. A shaky line is made soft and no bend is tighter than the train can take, so it never jumps. A line that ends near its start
   becomes a ring; on a track with ends the train goes back and forth. A line from the end of a track makes it longer. At most four tracks, then the oldest goes. Eight things
-  (animals, tree, flower, house) are pulled out of the tray: a train that passes near one stops, toots, the thing hops and hearts fly. A thing can be moved, or put back into the tray. A tap
-  on a train toots. Undo and bin (undo brings all back). No goal, no score, no voice; the tracks are not kept after leaving.
+  (animals, tree, flower, house) are pulled out of the tray: a train that passes near one stops, toots, the thing hops and hearts fly. Until the child has moved a thing herself, a bunny comes out of the tray by itself to the first track and shows this. A thing can be moved, or put back into the tray. A tap
+  on a train toots. Undo and bin (undo brings all back). No goal, no score, no voice. The tracks and things stay on the iPad for the next time; the bin gives an empty field. On a turned iPad a thing stays beside its track.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop

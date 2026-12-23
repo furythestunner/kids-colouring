@@ -10,9 +10,9 @@ import re
 import sys
 
 FULL = [
-    {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testJigsawCorner,testPuzzle"},
+    {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testJigsawCorner,testPuzzle,testRailway"},
     {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene,testAquarium,testScribblePet"},
-    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testJigsawCorner,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene,testAquarium,testScribblePet,testScreensDrawing,testScreensBoard,testScreensModes,testScreensParts,testScreensLearning,testScreensGames,testScreensPuzzle"},
+    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testJigsawCorner,testPuzzle,testRailway,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene,testAquarium,testScribblePet,testScreensDrawing,testScreensBoard,testScreensModes,testScreensParts,testScreensLearning,testScreensGames,testScreensPuzzle"},
     # Every screen, lying and standing, on a screen of 768 x 1024 points: the size of the child's iPad (6th generation).
     {"shard": "d", "tests": "testScreensDrawing,testScreensBoard,testScreensModes,testScreensParts,testScreensLearning,testScreensGames,testScreensPuzzle", "device": "iPad mini (5th generation)"},
 ]
@@ -44,6 +44,7 @@ RULES = [
     (r"^Colouring/Screens/ObjectPicture\.swift$", ["testCountGame", "testPairsGame", "testLearning"]),
     (r"^Colouring/Screens/(MenuOrder|HomeView)\.swift$", ["testMenuOrder", "testMenuTabs"]),
     (r"^Colouring/Screens/(MenuCards|GalleryView)\.swift$", ["testMenuTabs", "testBin"]),
+    (r"^Colouring/Model/EasyNumbers\.swift$", ["testEasyNumbers"]),
     (r"^Colouring/Screens/ParentArea\.swift$", ["testParentGateAndScratchNext", "testJigsaw"]),
     (r"^Colouring/Screens/SoundPanel\.swift$|^Colouring/App/(Sound|Speech)\.swift$", ["testSoundAndPortrait"]),
     (r"^Colouring/Model/Favourites\.swift$", ["testFavourites"]),
