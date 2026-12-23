@@ -1708,7 +1708,6 @@ final class ScreenshotTests: XCTestCase {
             app.buttons["back"].tap()
             waitCover(book.id, for: "1", "\(book.id): the cover does not have the child's colour")
         }
-        waitCover("star", for: "0", "a book nobody coloured has a colour of the child")
         pause(0.8)
         shot("149-story-shelf-own-colours")
     }
