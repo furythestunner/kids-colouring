@@ -1571,8 +1571,8 @@ final class ScreenshotTests: XCTestCase {
         shot("125-balloon-digits")
     }
 
-    /// The drawn railway: a shaky line becomes a track, the train stops at a bunny beside it, undo and bin work, and
-    /// everything stays when the iPad is turned.
+    /// The drawn railway: a shaky line becomes a track, the train stops at a bunny beside it (also on a turned iPad),
+    /// undo and bin work, and everything is still there the next time.
     func testRailway() {
         openMenu("railway")
         let board = app.descendants(matching: .any)["rail-board"].firstMatch
@@ -1604,6 +1604,9 @@ final class ScreenshotTests: XCTestCase {
         pause(1.5)
         XCTAssertEqual(Array(counts().prefix(2)), [2, 1], "something was lost when the iPad turned")
         shot("143-rail-portrait")
+        let before = counts().last ?? 0, turned = Date().addingTimeInterval(40)
+        while counts().last == before && Date() < turned { pause(0.3) }
+        XCTAssertGreaterThan(counts().last ?? 0, before, "the train does not stop at the bunny on the turned iPad")
         XCUIDevice.shared.orientation = .landscapeLeft
         pause(1.5)
         app.buttons["rail-clear"].tap()
@@ -1616,6 +1619,11 @@ final class ScreenshotTests: XCTestCase {
         pause(0.4)
         XCTAssertEqual(Array(counts().prefix(2)), [1, 1], "the second undo must take the second track away")
         shot("144-rail-undo")
+        app.buttons["back"].tap()
+        openMenu("railway")
+        XCTAssertTrue(board.waitForExistence(timeout: 5), "no railway board the second time")
+        XCTAssertEqual(Array(counts().prefix(2)), [1, 1], "the track and the bunny must still be there")
+        shot("145-rail-again")
     }
 
     /// The story: what the child colours is kept on the later pages, a page turns back, and after the end the book is white again.
