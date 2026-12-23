@@ -183,6 +183,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   From the tray it pulls (or taps) eyes, a mouth, boots or bird legs, arms and horns onto the scribble; they hold on to it, also on a thin open line, and can be moved or pulled off again. Undo and bin.
   Green "done": missing eyes, smile and boots come by themselves, the scribble opens its eyes, hops to a meadow and walks about. A tap makes it jump and giggle, with hearts. The pencil button brings a new paper.
   The last five creatures and a half-done paper stay on the iPad. The voice speaks only at the start and when one wakes. No score, no timer.
+- Drawn railway "Rajzvasút" (home card, 2026-12-23, `Screens/RailwayView.swift`, `Screens/RailwayBoard.swift`, `Model/Railway.swift`): the child draws a line in one of eight
+  colours; it becomes a track, and a train goes along it. A shaky line is made soft and no bend is tighter than the train can take, so it never jumps. A line that ends near its start
+  becomes a ring; on a track with ends the train goes back and forth. A line from the end of a track makes it longer. At most four tracks, then the oldest goes. Eight things
+  (animals, tree, flower, house) are pulled out of the tray: a train that passes near one stops, toots, the thing hops and hearts fly. A thing can be moved, or put back into the tray. A tap
+  on a train toots. Undo and bin (undo brings all back). No goal, no score, no voice; the tracks are not kept after leaving.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop

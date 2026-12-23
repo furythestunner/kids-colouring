@@ -1561,6 +1561,53 @@ final class ScreenshotTests: XCTestCase {
         shot("125-balloon-digits")
     }
 
+    /// The drawn railway: a shaky line becomes a track, the train stops at a bunny beside it, undo and bin work, and
+    /// everything stays when the iPad is turned.
+    func testRailway() {
+        openMenu("railway")
+        let board = app.descendants(matching: .any)["rail-board"].firstMatch
+        XCTAssertTrue(board.waitForExistence(timeout: 5), "no railway board")
+        func counts() -> [Int] { (board.value as? String ?? "").split(separator: "/").compactMap { Int($0) } }
+        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { board.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+        func line(_ a: XCUICoordinate, _ b: XCUICoordinate) { a.press(forDuration: 0.05, thenDragTo: b); pause(1.2) }
+        XCTAssertEqual(counts(), [0, 0, 0])
+        shot("140-rail-start")
+        app.buttons["rail-paint-5"].tap()
+        line(at(0.2, 0.3), at(0.75, 0.35))
+        XCTAssertEqual(counts().first, 1, "the line did not become a track")
+        // From the end of the track: it gets longer, it is still one track.
+        line(at(0.75, 0.35), at(0.6, 0.7))
+        XCTAssertEqual(counts().first, 1, "the line from the end must make the track longer")
+        shot("141-rail-longer")
+        let bunny = app.descendants(matching: .any)["rail-kind-0"].firstMatch
+        bunny.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: at(0.45, 0.45))
+        pause(0.5)
+        XCTAssertEqual(counts().dropFirst().first, 1, "the bunny does not stand beside the track")
+        let deadline = Date().addingTimeInterval(40)
+        while counts().last == 0 && Date() < deadline { pause(0.3) }
+        XCTAssertGreaterThan(counts().last ?? 0, 0, "the train did not stop at the bunny")
+        shot("142-rail-stop")
+        app.buttons["rail-paint-0"].tap()
+        line(at(0.2, 0.62), at(0.42, 0.72))
+        XCTAssertEqual(counts().first, 2, "a line beside the track must be a second track")
+        XCUIDevice.shared.orientation = .portrait
+        pause(1.5)
+        XCTAssertEqual(Array(counts().prefix(2)), [2, 1], "something was lost when the iPad turned")
+        shot("143-rail-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        pause(1.5)
+        app.buttons["rail-clear"].tap()
+        pause(0.4)
+        XCTAssertEqual(Array(counts().prefix(2)), [0, 0], "the bin must take everything away")
+        app.buttons["rail-undo"].tap()
+        pause(0.4)
+        XCTAssertEqual(Array(counts().prefix(2)), [2, 1], "undo must bring everything back")
+        app.buttons["rail-undo"].tap()
+        pause(0.4)
+        XCTAssertEqual(Array(counts().prefix(2)), [1, 1], "the second undo must take the second track away")
+        shot("144-rail-undo")
+    }
+
     /// The story: what the child colours is kept on the later pages, a page turns back, and after the end the book is white again.
     func testStory() {
         openMenu("story")
@@ -1901,7 +1948,7 @@ final class ScreenshotTests: XCTestCase {
     func testScreensGames() {
         app.buttons["tab-games"].tap()
         both("s40-home-games")
-        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story", "sticker-scene", "aquarium", "scribble-pet"].enumerated() {
+        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story", "sticker-scene", "aquarium", "scribble-pet", "railway"].enumerated() {
             openMenu(id)
             pause(1)
             both("s4\(i + 1)-\(id)")

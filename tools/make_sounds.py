@@ -94,6 +94,18 @@ wobble = 380 * (1 + 0.35 * np.exp(-x * 9) * np.sin(2 * np.pi * 14 * x)) * np.geo
 save("sticker", np.sin(2 * np.pi * np.cumsum(wobble) / RATE) * env(len(x), decay=9), peak=0.5)
 save("pop", mix((0, sweep(400, 1600, 0.06, decay=50)), (0, 0.4 * noise(0.04, smooth=2, decay=80))), peak=0.4)
 
+# The little train (Rajzvasut): a short and a long toot of a wooden whistle, two notes together
+def whistle(freq, seconds):
+    x = t(seconds)
+    f = freq * (1 + 0.004 * np.sin(2 * np.pi * 6 * x)) * (1 - 0.06 * np.exp(-x * 40))
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    tone = np.sin(phase) + 0.18 * np.sin(2 * phase) + 0.1 * np.sin(3 * phase)
+    return tone * np.clip(x / 0.03, 0, 1) * np.clip((seconds - x) / 0.09, 0, 1)
+
+
+save("toot", mix((0, whistle(note(2), 0.2)), (0, whistle(note(6), 0.2) * 0.8),
+                 (0.27, whistle(note(2), 0.42)), (0.27, whistle(note(6), 0.42) * 0.8)), peak=0.3)
+
 # Dot game: each dot plays the next note of a happy scale, then a fanfare
 scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36, 38, 40, 43, 45]
 for i, s in enumerate(scale):

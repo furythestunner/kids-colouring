@@ -99,6 +99,8 @@ struct RootView: View {
                         WhatNextView()
                     case .balloons:
                         BalloonGameView()
+                    case .railway:
+                        RailwayView()
                     case .stickerScene:
                         StickerSceneView()
                     case .aquarium:

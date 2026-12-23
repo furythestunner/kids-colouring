@@ -46,6 +46,7 @@ struct MenuCard: Identifiable {
         MenuCard(id: "story", title: "Mese", tint: Color(rgb: 0xE4DAFA), icon: "menu_story", route: .stories),
         MenuCard(id: "aquarium", title: "Akvárium", tint: Color(rgb: 0xC4EBF8), icon: "menu_aquarium", route: .aquarium),
         MenuCard(id: "scribble-pet", title: "Firkalény", tint: Color(rgb: 0xCBEBC6), icon: "menu_pet", route: .scribblePet),
+        MenuCard(id: "railway", title: "Rajzvasút", tint: Color(rgb: 0xCFEBC4), icon: "menu_railway", route: .railway),
     ]
 
     /// The games that open picture folders, in the order of the cards.

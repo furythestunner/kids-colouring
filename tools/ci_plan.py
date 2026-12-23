@@ -31,6 +31,7 @@ RULES = [
     (r"^Colouring/Screens/LetterHuntView\.swift$", ["testLetterHunt"]),
     (r"^Colouring/Screens/ColourMixView\.swift$", ["testColourMix"]),
     (r"^Colouring/Screens/BalloonGameView\.swift$", ["testBalloons"]),
+    (r"^Colouring/Screens/Railway(View|Board)\.swift$|^Colouring/Model/Railway\.swift$", ["testRailway"]),
     (r"^Colouring/Screens/Sticker(Scene\w*|Board)\.swift$|^Colouring/Model/FigureCut\.swift$", ["testStickerScene"]),
     (r"^Colouring/Screens/Aquarium\w*\.swift$|^Colouring/Model/FigureCut\.swift$", ["testAquarium"]),
     (r"^Colouring/Screens/ScribblePet\w*\.swift$|^Colouring/Model/ScribblePet\.swift$", ["testScribblePet"]),
