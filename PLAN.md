@@ -167,6 +167,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   drawings, cut out by the app: the paper, the ground lines and far small things (sun, clouds) go, a white rim comes. She pulls a figure up or taps it, moves it
   with one finger, scales it with two (they may land just beside it). The figure touched last has three buttons: smaller, mirror, bigger. Back in the tray it is gone from the scene. Green "done":
   the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). While she has no finished drawing, the two mascots are in the tray. At most 20 figures on a background.
+- Aquarium "Akvárium" (home card, 2026-12-23, `Screens/Aquarium*.swift`, `Model/FigureCut.swift`, pictures: `tools/draw_aquarium.py`): the ten sea animals of the
+  built-in Víz theme swim in the child's own colours, cut out by the app. A newly finished one drops into the water by itself, and all are still there the next day. A finger held in the
+  water calls the swimmers; the food jar drops flakes and they eat; a tap on an animal makes it turn or jump. The fish button opens a tray: the brush offers the ten white sheets (then the
+  normal drawing screen, and back here after the green "done"), and a tap on a drawing lets it in or out (a grey shadow: it is in the water). At most 12 in the water, then the oldest leaves;
+  its drawing stays. While no sea animal is finished, three white ones swim, and a tap on one opens its sheet. No score, no timer.
 - Picture stories "Mese" (home card, 2026-12-23, `Screens/StoryShelfView.swift` (the shelf), `Screens/StoryView.swift` (a book), `Model/Story.swift`; art and texts:
   `tools/draw_story.py` and `tools/story_tales.py` write `Stories/story-<id>.json`): eight books with the two mascots: the little star, the cold snowman, the wet little rabbit,
   the dragon's birthday, the little engine, the little caterpillar, the egg (the baby dinosaur and its mother wear its colours), the chameleon (it takes the colours

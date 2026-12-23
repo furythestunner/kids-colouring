@@ -46,6 +46,8 @@ enum Route: Hashable {
     case balloons
     /// The sticker scene (Matricás jelenet): her finished drawings on a background.
     case stickerScene
+    /// The aquarium (Akvárium): her finished sea animals swim.
+    case aquarium
     /// The shelf of picture stories (Mese), and one book of it by its id.
     case stories
     case story(String)

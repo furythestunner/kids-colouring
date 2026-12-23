@@ -1,18 +1,32 @@
 import UIKit
 
 /// Cuts the figure out of a coloured picture: the paper around it goes, and it gets a white rim like a sticker.
-/// Used by the sticker scene. The pictures are cut once and kept in the Caches folder.
+/// Used by the sticker scene and the aquarium. The pictures are cut once and kept in the Caches folder.
 enum FigureCut {
     /// What is needed to cut one finished drawing. Worked out on the main thread, used off it.
     struct Job {
         let key: String
         let meta: ArtworkMeta
-        let paint: URL
+        /// nil: the sheet as it is, still white.
+        let paint: URL?
         /// The sheet's lines and its invisible barrier; nil for blank paper.
         let line: URL?
         let barrier: URL?
         /// Mosaic sheets: the same sheet without the wavy lines, which gives the outline of the figure.
         let outline: URL?
+        /// Only the figure itself, nothing that stands beside it (the weeds next to the seahorse).
+        var alone = false
+
+        /// The name of the kept picture.
+        var file: String { key + (alone ? "-alone" : "") + "-v1.png" }
+    }
+
+    /// A sheet nobody painted yet.
+    static func blank(_ sheet: SheetInfo, of theme: Theme) -> Job {
+        let now = Date()
+        let meta = ArtworkMeta(id: UUID(), themeID: theme.id, sheetID: sheet.id, mode: .free, created: now, updated: now, stickers: [], glitter: [])
+        return Job(key: "blank-\(sheet.id)", meta: meta, paint: nil, line: theme.url(for: sheet.image),
+                   barrier: sheet.barrier.map { theme.url(for: $0) }, outline: nil, alone: true)
     }
 
     static func job(_ art: ArtworkMeta, store: ArtworkStore, library: ThemeLibrary) -> Job? {
@@ -41,7 +55,7 @@ enum FigureCut {
 
         func picture(_ job: Job) -> UIImage? {
             guard !Task.isCancelled else { return nil }
-            let file = folder.appendingPathComponent(job.key + "-v1.png")
+            let file = folder.appendingPathComponent(job.file)
             if let kept = UIImage(contentsOfFile: file.path)?.preparingForDisplay() { return kept }
             return autoreleasepool {
                 guard let image = FigureCut.cut(job) else { return nil }
@@ -55,7 +69,7 @@ enum FigureCut {
         /// The cut picture of the same drawing from before she painted on it again.
         private func removeOlder(_ job: Job) {
             let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-            for name in names where name.hasPrefix(job.meta.id.uuidString) {
+            for name in names where name.hasPrefix(job.meta.id.uuidString) && !name.hasPrefix(job.key) {
                 try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
             }
         }
@@ -69,7 +83,8 @@ enum FigureCut {
 
     private static func cut(_ job: Job) -> UIImage? {
         func load(_ url: URL?) -> CGImage? { url.flatMap { UIImage(contentsOfFile: $0.path)?.cgImage } }
-        guard let paint = load(job.paint) else { return nil }
+        let paint = load(job.paint)
+        guard paint != nil || job.paint == nil else { return nil }
         let line: CGImage
         if job.line == nil {
             line = BlankPaper.lineArt
@@ -96,7 +111,7 @@ enum FigureCut {
             let cover = coverage(paint: job.line == nil ? paint : nil, stickers: job.meta.stickers, scale: scale, w, h)
             for i in 0..<w * h where cover[i] > 50 { wall[i] = 1 }
         }
-        guard let keep = figure(wall: wall, w, h, wholeDrawing: job.line == nil) else { return nil }
+        guard let keep = figure(wall: wall, w, h, wholeDrawing: job.line == nil, alone: job.alone) else { return nil }
         return sticker(picture: picture, gray: gray, keep: keep, w, h)
     }
 
@@ -150,8 +165,8 @@ enum FigureCut {
 
     /// Which pixels belong to the figure: everything the paper at the edge cannot reach, without the ground lines and
     /// without small things far away (sun, clouds). Tried on all built-in and family sheets (2026-12-23).
-    /// `wholeDrawing`: blank paper, so every painted thing stays.
-    static func figure(wall: [UInt8], _ w: Int, _ h: Int, wholeDrawing: Bool) -> [UInt8]? {
+    /// `wholeDrawing`: blank paper, so every painted thing stays. `alone`: only the biggest piece stays.
+    static func figure(wall: [UInt8], _ w: Int, _ h: Int, wholeDrawing: Bool, alone: Bool = false) -> [UInt8]? {
         var inside = [UInt8](repeating: 1, count: w * h)
         var stack: [Int] = []
         func reach(_ i: Int) { if inside[i] == 1, wall[i] == 0 { inside[i] = 0; stack.append(i) } }
@@ -181,6 +196,7 @@ enum FigureCut {
             let limit = parts.boxes[biggest].count * 2 / 5
             for k in stays.indices { stays[k] = parts.boxes[k].count >= limit || (near[k] && stays[k]) }
         }
+        if alone { for k in stays.indices { stays[k] = k == biggest } }
         for i in 0..<w * h where inside[i] == 1 && !stays[Int(parts.label[i]) - 1] { inside[i] = 0 }
         return inside
     }
