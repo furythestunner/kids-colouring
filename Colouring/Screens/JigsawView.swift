@@ -38,7 +38,7 @@ struct JigsawPickerView: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 22) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        PuzzleTile(theme: item.theme, sheet: item.sheet) { router.go(.jigsaw(item.source, level: level)) }
+                        PuzzleTile(theme: item.theme, sheet: item.sheet, scene: true) { router.go(.jigsaw(item.source, level: level)) }
                             .overlay(alignment: .bottomTrailing) {
                                 if let done = item.done { badge(done).padding(10).allowsHitTesting(false) }
                             }
@@ -129,6 +129,8 @@ struct JigsawView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        // A drag into a corner must not open the Dock or the Control Centre.
+        .defersSystemGestures(on: .all)
         .animation(.easeOut(duration: 0.15), value: showPicture)
         .task { if await !game.start(library: library) { router.back() } }
         .onChange(of: game.finished) { _, finished in

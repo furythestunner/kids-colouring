@@ -139,9 +139,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   The pieces have knobs and lie beside a pale copy of the picture. Near its place a piece snaps in, elsewhere it glides back. 4, 6, 9 or 12 pieces (small grid
   buttons, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
 - Jigsaw for grown-ups (2026-12-22, `Screens/JigsawView.swift`, `Screens/JigsawBoard.swift`, `Model/JigsawGame.swift`): the small white button with many tiny
-  squares in the "Kirakó" list, behind the parents' sum. 48, 108 or 192 pieces (remembered); the most detailed sheets, at most 8 per theme. The plain paper around the
-  drawing becomes a colour run with stars and flowers, so those pieces differ too. The board is empty and gives no hint; the tray scrolls. A piece leaves the tray when pulled towards the board
-  (or after a short hold), floats above the finger, and lies where it is put down. Near its place an edge or corner piece snaps in alone, an inner piece only beside a neighbour that is
+  squares in the "Kirakó" list, behind the parents' sum. 48, 108 or 192 pieces (remembered); the most detailed sheets, at most 8 per theme. Sheets with a drawn background
+  of their own come first. On the others a busy scene takes the place of the plain paper (village, sea, toy shelf, winter, space, by theme; `tools/draw_jigsaw_scenes.py`),
+  so every piece differs (Balázs, 2026-12-23). The board is empty and gives no hint; the tray scrolls. A piece leaves the tray when pulled towards the board
+  (or after a short hold), floats above the finger, and lies where it is put down. Near its place an edge or corner piece snaps in alone (from further away than an inner one, and also when the finger is already over the tray), an inner piece only beside a neighbour that is
   already in its place (Balázs, 2026-12-23). The small finished picture in the corner opens large. Buttons: only edge pieces, the tray as a grid over the whole screen
   (it steps aside while a piece is dragged), zoom out (two fingers zoom up to 4x). Every move is saved: a started puzzle comes first in the list with its percent. No voice.
 - Memory cards "Memória" (home card, 2026-12-22, `Screens/MemoryView.swift`): turn two cards, find the same picture (random sheets in their real colours,

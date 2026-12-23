@@ -107,6 +107,8 @@ struct PuzzlePickerView: View {
 struct PuzzleTile: View {
     let theme: Theme
     let sheet: SheetInfo
+    /// With the busy background of the grown-up puzzle instead of plain paper.
+    var scene = false
     let action: () -> Void
     @State private var picture: UIImage?
 
@@ -127,7 +129,8 @@ struct PuzzleTile: View {
         .accessibilityValue(picture == nil ? "lines" : "coloured")
         .task(id: sheet) {
             picture = nil
-            let small = await ColouredSheet.small(theme: theme, sheet: sheet)
+            var small = await ColouredSheet.small(theme: theme, sheet: sheet)
+            if scene, let plain = small { small = await JigsawScene.filled(plain, themeID: theme.id, sheetID: sheet.id) }
             guard !Task.isCancelled else { return }
             picture = small
         }
