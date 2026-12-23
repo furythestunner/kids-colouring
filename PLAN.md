@@ -171,7 +171,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   `tools/draw_sticker_scene.py`): three empty backgrounds (forest, sea, room; small picture buttons), each keeps its own figures. The tray holds her finished
   drawings, cut out by the app: the paper, the ground lines and far small things (sun, clouds) go, a white rim comes. She pulls a figure up or taps it, moves it
   with one finger, scales it with two (they may land just beside it). The figure touched last has three buttons: smaller, mirror, bigger. Back in the tray it is gone from the scene. Green "done":
-  the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). While she has no finished drawing, the two mascots are in the tray. At most 20 figures on a background.
+  the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). The two mascots, a tree, a house and a flower are always first in the tray, her drawings come after them. At most 20 figures on a background.
 - Aquarium "Akvárium" (home card, 2026-12-23, `Screens/Aquarium*.swift`, `Model/FigureCut.swift`, pictures: `tools/draw_aquarium.py`): the ten sea animals of the
   built-in Víz theme swim in the child's own colours, cut out by the app. A newly finished one drops into the water by itself, and all are still there the next day. A finger held in the
   water calls the swimmers; the food jar drops flakes and they eat; a tap on an animal makes it turn or jump. The fish button opens a tray (with no drawing yet: the white sheets at once): the brush offers the ten white sheets (then the
