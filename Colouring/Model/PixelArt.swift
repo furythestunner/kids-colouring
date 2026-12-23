@@ -30,6 +30,14 @@ struct PixelPicture: Identifiable {
         }
     }
 
+    /// A colour so light that its mark needs dark ink.
+    static func isLight(_ hex: UInt32) -> Bool {
+        let r = Double((hex >> 16) & 0xFF) / 255.0
+        let g = Double((hex >> 8) & 0xFF) / 255.0
+        let b = Double(hex & 0xFF) / 255.0
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.80
+    }
+
     func colour(_ slot: Int) -> Color {
         guard colours.indices.contains(slot) else { return .clear }
         return Color(uiColor: UIColor(hex: colours[slot]))

@@ -543,12 +543,14 @@ final class ScreenshotTests: XCTestCase {
             for row in 0..<10 {
                 let start = grid.coordinate(withNormalizedOffset: cell(0, row))
                 let end = grid.coordinate(withNormalizedOffset: cell(9, row))
-                start.press(forDuration: 0.05, thenDragTo: end, withVelocity: 250, thenHoldForDuration: 0.05)
+                start.press(forDuration: 0.05, thenDragTo: end, withVelocity: pass == 0 ? 250 : 2500, thenHoldForDuration: 0.05)
                 if pass == 0 && row == 4 { shot("33-pixel-halfway") }
             }
             pause(0.5)
             if pass == 0 { shot("34-pixel-first-colour") }
         }
+        // The second colour went on with quick swipes: no square may stay open.
+        XCTAssertEqual(grid.value as? String, "done", "a quick swipe left squares open")
         shot("35-pixel-party")
         sleep(5)
         shot("36-pixel-done")

@@ -121,7 +121,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
   left-handed layout (tools on the right), reset of the traced numbers and letters (their stickers go too).
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).
-  Tap or swipe the matching squares; a wrong shape only wiggles. 12 original pictures, progress kept.
+  Tap or swipe the matching squares; a wrong shape only wiggles. A quick swipe leaves no holes; the squares are UIKit
+  layers (`PixelGrid.swift`), so an old iPad keeps up with the finger. 12 original pictures, progress kept.
   Shaded group: 8 animals with 5, 8 or 12 colours (12 shapes), grids up to 18 wide that follow the outline.
   Detailed group (sparkles icon, `PixelArtDetailed.swift`): 6 larger 12-colour shaped pictures (22 to 26 wide):
   3 character faces (princess, unicorn, mermaid), 2 patterned creatures (peacock, tropical fish), and a rainbow castle.
