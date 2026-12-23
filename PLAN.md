@@ -29,12 +29,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Game cards (home screen, was the in-sheet picker): each game is a card with a small example picture (`menu_*`, in the tool icon style) and its name. The grid wraps by screen width.
 - Colour by number: numbered colours replace the colour button. With a colour map (theme.json "colours"), numbers
   follow the character's real colours (up to 8), every tappable area has a number (smaller badges for small
-  areas), very tiny areas fill by themselves at the end, a big area the map does not name (not the paper) takes the colour of the nearest named point, and a number whose areas are all done leaves the column.
+  areas), white areas get no number and stay paper (`NumberPalette.isWhite`, Balázs 2026-12-23), very tiny areas fill by themselves at the end, a big area the map does not name (not the paper) takes the colour of the nearest named point, and a number whose areas are all done leaves the column.
   The eyes get no number: the white stays white and an iris fills by itself in the character's eye colour (points with "eye": true in theme.json; such an area keeps its own place even when it is very small). In finished pictures (puzzle, memory, scratch) a very small iris is a circle ("iris": its radius).
   Without a map, numbers go round by area size as before: big closed areas get a digit 1 to 3, 4 or 5 (more
   areas, more numbers; thin areas like ear rings and slivers get a small badge, up to 40 areas). A wrong number wiggles and the voice says the right one. While numbers are left, only
   open numbered areas take paint (done areas and areas without a number stay as they are). When all are coloured:
-  fanfare, then the normal finish (word card or party, the picture closes; no painting on top, Balázs 2026-12-15). The picked number's open areas stay bright, done areas show their colour, and the rest (paper, open areas of other numbers) is greyed out; the other digits fade (veil in `CanvasView.updateNumberFocus`, `RegionMap.veilImage`). While the tools are hidden (numbers, dot games) their rail takes no room, so the sheet uses the full width.
+  fanfare, then the normal finish (word card or party, the picture closes; no painting on top, Balázs 2026-12-15). The picked number's open areas stay bright, done areas show their colour, and the rest (paper, open areas of other numbers) is greyed out with a clear mid grey; the other digits fade (veil in `CanvasView.updateNumberFocus`, `RegionMap.veilImage`). While the tools are hidden (numbers, dot games) their rail takes no room, so the sheet uses the full width.
 - Tools: pencil, crayon, marker, brush (covering paint with bristle lines), roller (wide flat band),
   spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (a garland: a
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint

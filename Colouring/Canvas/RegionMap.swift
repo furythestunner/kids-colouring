@@ -414,7 +414,7 @@ final class RegionMap {
     /// A grey veil over the whole sheet with holes where `open` areas are (colour by number: only the
     /// areas of the picked number stay bright). Half size, to be quick; the layer scales it up.
     /// Memory row 0 is the top, so it can be a layer's contents. Safe to call off the main thread.
-    func veilImage(open: Set<Int32>, alpha: UInt8 = 120) -> CGImage? {
+    func veilImage(open: Set<Int32>, alpha: UInt8 = 200) -> CGImage? {
         let n = width * height
         guard n > 0, labels.count == n else { return nil }
         let w = width / 2, h = height / 2
@@ -422,9 +422,10 @@ final class RegionMap {
         let count = pixelCount.count
         var isOpen = [Bool](repeating: false, count: max(count, 1))
         for l in open where Int(l) >= 0 && Int(l) < count { isOpen[Int(l)] = true }
-        // A warm grey that fits the cream background, premultiplied: each channel is value * alpha / 255.
+        // A clear mid grey (Balázs, 2026-12-23: the old light one was hard to tell from white), premultiplied:
+        // each channel is value * alpha / 255.
         let channel = { (value: UInt32) -> UInt32 in value * UInt32(alpha) / 255 }
-        let veil = channel(152) | channel(134) << 8 | channel(140) << 16 | UInt32(alpha) << 24
+        let veil = channel(140) | channel(136) << 8 | channel(142) << 16 | UInt32(alpha) << 24
         var data = Data(count: w * h * 4)
         let width = self.width
         labels.withUnsafeBufferPointer { lb in
