@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the function button icons (fn_*) and twelve of the menu pictures (menu_*) as SVG, in the mascot-style look.
+"""Draws the function button icons (fn_*) and thirteen of the menu pictures (menu_*) as SVG, in the mascot-style look.
 
 Usage: python3 tools/draw_icons.py <out folder>. One SVG per icon; {W} and {H} are already filled in (144 x 144 for
 fn_*, 570 x 427 for menu_*: the @3x size). Render them in a browser with a transparent background and the bundled
@@ -53,6 +53,8 @@ fn={
 'sound_off':speaker()+(lambda d:l(d,16)+l(d,8,'#F58B88'))('M69 39L89 61M89 39L69 61'),
 'zoom':l('M66 66L86 86',20)+l('M67 67L86 86',10.5,'#F4A9B8')+c(43,43,33,'cream',5)+c(43,43,22,'blue',4)+l('M33 43H53',7)+hi('M22 36Q26 25 36 21',4),
 'parent':'',
+'plus':(lambda d:l(d,33)+l(d,23,'#BDE6B4')+hi('M43 24V42H25',4))('M50 22V78M22 50H78'),
+'minus':(lambda d:l(d,33)+l(d,23,'#BFE0F6')+hi('M24 45H60',4))('M22 50H78'),
 'music':p('M36 24L82 12Q87 11 87 16V32L45 43V74A13.5 11.5 0 1 1 36 63Z','cream',5)+p('M87 26V66A13.5 11.5 0 1 1 78 55V34Z','cream',5)+l('M45 43L78 34',0)+hi('M43 29L78 20',3.6),
 'heart':p(HEART,'red',5)+hi('M22 37Q22 26 32 24',5),
 'star':star(50,54,46,'yel',5)+hi('M41 35L36 43',5),
@@ -80,6 +82,7 @@ CHICK=(l('M40 84V94M34 94H45M60 84V94M55 94H66',5)+p('M46 14Q44 6 50 4Q52 8 51 1
 def wing(f1,f2,m):
     return g(p('M4 -6C10 -40 34 -52 46 -44C60 -34 48 -6 30 0C12 5 4 2 4 -6Z',f1,3.6)+p('M4 2C18 0 40 4 40 20C40 36 22 42 13 30C6 20 4 12 4 2Z',f2,3.6)+f'<circle cx="35" cy="-29" r="7" fill="#fff" opacity=".85"/><circle cx="24" cy="-14" r="4" fill="#fff" opacity=".85"/><circle cx="25" cy="21" r="5.5" fill="#fff" opacity=".85"/>',f'scale({m} 1)')
 menu={
+'stickers':r(22,12,146,118,16,'blue',4)+p('M24 94Q64 70 108 88T166 80V114Q166 128 152 128H38Q24 128 24 114Z','grn',3)+p('M44 80H56V104H44Z','wood',3)+p('M50 24C66 24 74 34 72 46C84 54 78 82 62 82H38C22 82 16 54 28 46C26 34 34 24 50 24Z','grn',3.6)+g('<g stroke="#fff" stroke-width="17" stroke-linejoin="round" stroke-linecap="round" fill="#fff"><path d="M50 8C68 8 74 26 73 38C86 46 90 66 86 74C80 92 20 92 14 74C10 66 14 46 27 38C26 26 32 8 50 8ZM38 94H64"/></g>'+re.sub(r'(stroke-width=")([\d.]+)',lambda m:f'{m[1]}{float(m[2])*.8:.2f}',CHICK),'translate(76 22) rotate(6) scale(.98)')+spark(28,18,9)+spark(172,112,10),
 'pairs':card(48,72,62,80,'white',-5,digit('3',0,18,52,'#A5D0F2'))+card(143,72,62,80,'white',5,c(0,-22,9,'red',3)+c(-13,10,9,'yel',3)+c(13,10,9,'grn',3))+l('M80 72H111',11)+l('M80 72H111',5,'#C9AEEC')+spark(95,30,10)+spark(107,46,6,'blue'),
 'paper':g(''.join(card(0,-46,58,78,f,a) for f,a in(('blue',-26),('pink',-9),('yel',9),('white',26))),'translate(88 108) rotate(0)').replace('translate(0 -46)','translate(0 0)') ,
 'scratch':card(88,72,124,94,'night',-3,l('M-44 22C-24 -34 -14 34 6 -8S30 -20 44 -26',17,'url(#rain)')+''.join(f'<circle cx="{x}" cy="{y}" r="{q}" fill="#FFF3C4"/>' for x,y,q in((-46,-30,2.6),(-22,-36,1.8),(2,-34,2.6),(44,18,2.4),(20,32,2),(-14,36,2))))+g(r(-5.5,-52,11,56,5,'wood',3.6)+r(-6.5,2,13,8,2,'grey',3.4)+p('M-5 10H5L0 24Z','cream',3.4)+hi('M-1.5 -44V-14',2.6,.6),'translate(146 50) rotate(34)')+spark(26,20,9),
@@ -95,7 +98,7 @@ menu={
 # paper fan: draw properly
 menu['paper']=''.join(g(card(0,-52,58,80,f),f'translate(92 128) rotate({a})') for f,a in(('blue',-36),('pink',-13),('yel',10),('white',33)))+pencil('red','translate(136 88) rotate(38) scale(1.02)')+spark(24,24,10)+spark(172,30,7,'blue')
 out={}
-thinf=lambda v:re.sub(r'(stroke="#4E3036" stroke-width=")([\d.]+)',lambda m:m[1]+{'29':'26.4','23':'20.5','16':'13.4','20':'17'}.get(m[2],f'{float(m[2])*.74:.2f}'),v)
+thinf=lambda v:re.sub(r'(stroke="#4E3036" stroke-width=")([\d.]+)',lambda m:m[1]+{'29':'26.4','33':'30','23':'20.5','16':'13.4','20':'17'}.get(m[2],f'{float(m[2])*.74:.2f}'),v)
 for k,v in fn.items():
     v=thinf(v);out['fn_'+k]=(100,100,v)
 thin=lambda v:re.sub(r'(stroke="#4E3036" stroke-width=")([\d.]+)',lambda m:m[1]+(f'{float(m[2])*.75:.2f}' if float(m[2])<5 else m[2]),v)

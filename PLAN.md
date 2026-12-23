@@ -161,6 +161,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   letter ("Pukkaszd ki az ef betűs lufikat!"; a tap on her bubble says it again). The first touch on an asked balloon pops it and its chick flutters down to her. 3 balloons, then the
   next letter, 3 letters in a game; the colours of the balloons say nothing about the letter (Balázs, 2026-12-22: letters instead of colours). The balloons drift up slowly and sway; one that leaves at the top comes up again from behind the hill. A wrong balloon only wobbles, without a
   sound. Second button: digits on purple balloons instead of letters (remembered). Third button: speed, snail, cat or bunny (slow, medium, fast; remembered). All 9 home: party, then new balloons. No right tap for 10 s: the asked balloons swell. No score, no timer.
+- Sticker scene "Matricás jelenet" (home card, 2026-12-23, `Screens/StickerScene*.swift`, `Screens/StickerBoard.swift`, `Model/FigureCut.swift`, pictures:
+  `tools/draw_sticker_scene.py`): three empty backgrounds (forest, sea, room; small picture buttons), each keeps its own figures. The tray holds her finished
+  drawings, cut out by the app: the paper, the ground lines and far small things (sun, clouds) go, a white rim comes. She pulls a figure up or taps it, moves it
+  with one finger, scales it with two. The figure touched last has three buttons: smaller, mirror, bigger. Back in the tray it is gone from the scene. Green "done":
+  the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). While she has no finished drawing, the two mascots are in the tray. At most 20 figures on a background.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop
