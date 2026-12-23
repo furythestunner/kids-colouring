@@ -62,14 +62,15 @@ final class ArtworkStore: ObservableObject {
         artworks = metas.sorted { $0.updated > $1.updated }
     }
 
-    /// Version 476 (2026-12-22 19:00 UTC) brought the mark. Every picture made before it stays in Kész rajzok, also when
-    /// she paints on it again (Balázs, 2026-12-22).
-    private static let markStart = Date(timeIntervalSince1970: 1_797_966_000)
+    /// The green "done" leaves a sticker since the evening of 2026-12-13. For pictures from before that (one more day for
+    /// the update to reach the iPad) nobody can tell if they were done, so they stay in Kész rajzok.
+    private static let stickerStart = Date(timeIntervalSince1970: 1_797_289_200)
 
-    /// Kész rajzok: the pictures that got the green "done", and every picture from before the mark, newest first.
+    /// Kész rajzok: only the pictures that got the green "done", newest first. The older ones without it go to the bin
+    /// too (Balázs, 2026-12-23).
     var doneArtworks: [ArtworkMeta] {
         let stickers = Set(StickerBook.items)
-        return artworks.filter { $0.finished != false || $0.created < Self.markStart || stickers.contains(ArtworkMeta.doneSticker($0.id)) }
+        return artworks.filter { $0.finished == true || $0.created < Self.stickerStart || stickers.contains(ArtworkMeta.doneSticker($0.id)) }
     }
 
     /// The "Folytasd" card: the newest picture she still works on (and whose sheet is still on the iPad).
