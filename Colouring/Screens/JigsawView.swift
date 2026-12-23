@@ -88,13 +88,15 @@ struct JigsawPickerView: View {
 }
 
 /// The puzzle for grown-ups: the empty board, and a tray that scrolls. The board zooms with two fingers. Buttons:
-/// only the edge pieces in the tray, zoom out. No voice, and nothing on the board shows where a piece goes
-/// (Balázs, 2026-12-23).
+/// only the edge pieces in the tray, the tray over the whole screen, zoom out. The small picture in the corner opens large.
+/// No voice, and nothing on the board shows where a piece goes (Balázs, 2026-12-23).
 struct JigsawView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
     @StateObject private var game: JigsawGame
     @State private var edgesOnly = false
+    @State private var trayOpen = false
+    @State private var showPicture = false
     @State private var zoomed = false
     @State private var zoomOut = 0
     @State private var party: Celebration?
@@ -109,7 +111,7 @@ struct JigsawView: View {
             VStack(spacing: 14) {
                 header
                 if let art = game.art {
-                    JigsawBoard(game: game, art: art, edgesOnly: edgesOnly, zoomOut: zoomOut, zoomed: $zoomed)
+                    JigsawBoard(game: game, art: art, edgesOnly: edgesOnly, trayOpen: trayOpen, zoomOut: zoomOut, zoomed: $zoomed)
                         .id(game.seed)
                 } else {
                     ProgressView().scaleEffect(1.6).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -119,15 +121,19 @@ struct JigsawView: View {
             .padding(.top, 17)
             .padding(.bottom, 20)
 
+            if showPicture, let art = game.art { largePicture(art.full) }
+
             if let party {
                 CelebrationOverlay(party: party) { if self.party?.id == party.id { self.party = nil } }
                     .id(party.id)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .animation(.easeOut(duration: 0.15), value: showPicture)
         .task { if await !game.start(library: library) { router.back() } }
         .onChange(of: game.finished) { _, finished in
             guard finished else { return }
+            trayOpen = false
             Sound.fanfare.play()
             party = Celebration.random()
         }
@@ -142,8 +148,10 @@ struct JigsawView: View {
                 }
                 .accessibilityIdentifier("jigsaw-again")
             } else {
+                if let art = game.art { smallPicture(art.small) }
                 toggle("square.dashed", on: edgesOnly, label: "Csak a szélek", id: "jigsaw-edges") { edgesOnly.toggle() }
-                if zoomed {
+                toggle("square.grid.3x3.fill", on: trayOpen, label: "Minden darab", id: "jigsaw-tray-open") { trayOpen.toggle() }
+                if zoomed && !trayOpen {
                     toggle("arrow.down.right.and.arrow.up.left", on: false, label: "Egész kép", id: "jigsaw-zoom-out") { zoomOut += 1 }
                 }
             }
@@ -162,6 +170,39 @@ struct JigsawView: View {
                 .accessibilityIdentifier("back")
         }
         .frame(height: 78)
+    }
+
+    private func smallPicture(_ picture: UIImage) -> some View {
+        Button { Sound.tap.play(); showPicture = true } label: {
+            Image(uiImage: picture)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 96, maxHeight: 72)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 3))
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel("Kész kép")
+        .accessibilityIdentifier("jigsaw-picture")
+    }
+
+    /// The finished picture, as large as the screen allows. A tap anywhere closes it.
+    private func largePicture(_ picture: UIImage) -> some View {
+        ZStack {
+            Cartoon.ink.opacity(0.6).ignoresSafeArea()
+            Image(uiImage: picture)
+                .resizable()
+                .scaledToFit()
+                .overlay(Rectangle().strokeBorder(Cartoon.ink, lineWidth: 3))
+                .padding(24)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { showPicture = false }
+        .accessibilityElement()
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel("Bezár")
+        .accessibilityIdentifier("jigsaw-picture-large")
+        .transition(.opacity)
     }
 
     private func toggle(_ symbol: String, on: Bool, label: String, id: String, action: @escaping () -> Void) -> some View {

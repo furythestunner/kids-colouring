@@ -41,6 +41,8 @@ struct JigsawArt {
     let cols: Int
     let rows: Int
     let full: UIImage
+    /// The small picture in the corner.
+    let small: UIImage
     /// Row by row.
     let pieces: [UIImage]
     /// Room around a piece's cell for its knobs, as a share of the picture's width.
@@ -140,7 +142,8 @@ struct JigsawArt {
                 })
             }
         }
-        return JigsawArt(cols: cols, rows: rows, full: picture, pieces: pieces, margin: room / size.width)
+        let thumb = picture.preparingThumbnail(of: CGSize(width: size.width / 8, height: size.height / 8)) ?? picture
+        return JigsawArt(cols: cols, rows: rows, full: picture, small: thumb, pieces: pieces, margin: room / size.width)
     }
 }
 
