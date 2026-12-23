@@ -161,6 +161,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   letter ("Pukkaszd ki az ef betűs lufikat!"; a tap on her bubble says it again). The first touch on an asked balloon pops it and its chick flutters down to her. 3 balloons, then the
   next letter, 3 letters in a game; the colours of the balloons say nothing about the letter (Balázs, 2026-12-22: letters instead of colours). The balloons drift up slowly and sway; one that leaves at the top comes up again from behind the hill. A wrong balloon only wobbles, without a
   sound. Second button: digits on purple balloons instead of letters (remembered). Third button: speed, snail, cat or bunny (slow, medium, fast; remembered). All 9 home: party, then new balloons. No right tap for 10 s: the asked balloons swell. No score, no timer.
+- Picture story "Mese" (home card, 2026-12-23, `Screens/StoryView.swift`, `Model/Story.swift`, art and texts: `tools/draw_story.py` writes `Stories/star.json`):
+  seven pages the child turns; the voice reads each one, no text on the screen. The mascots find a little star that fell from the sky and take it home. On three pages the
+  child colours by tapping (balloon, whale, star; ten paints) and they stay in those colours on every later page. A part may stay white, the next page is always open.
+  A tap on a figure makes it hop. The place and the colours are remembered; after the last page the story starts again, white. No score, no timer.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop
