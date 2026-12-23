@@ -1095,6 +1095,9 @@ final class ScreenshotTests: XCTestCase {
     /// Portrait iPad: the board is as wide as the screen, tools in one row at the bottom.
     func testPortraitBoard() {
         XCUIDevice.shared.orientation = .portrait
+        pause(1.5)
+        XCTAssertTrue(app.buttons["parent"].isHittable, "the parents' gear is cut off on the standing home screen")
+        shot("70-portrait-home")
         let canvas = openSheet(mode: "mode-free")
         XCTAssertTrue(app.buttons["tool-eraser"].isHittable, "tool row cut off")
         XCTAssertTrue(app.buttons["colour-button"].isHittable, "colour button cut off")
