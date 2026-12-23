@@ -375,11 +375,14 @@ final class RailwayBoardView: UIView {
                 let ready = now >= track.readyAt
                 track.train.layer.isHidden = !ready
                 if ready {
-                    let reached = dt > 0 ? train.go(dt, on: track.way, stops: track.stops) : nil
+                    let reached = dt > 0 ? train.go(dt, on: track.way, stops: track.stops) : []
                     trains[id] = train
                     model.places[id] = train.s / track.way.length
                     track.train.place(train, on: track.way)
-                    if let reached { greet(reached) }
+                    if !reached.isEmpty {
+                        Self.toot()
+                        reached.forEach(greet)
+                    }
                     track.nextSmoke -= dt
                     if track.nextSmoke < 0, train.wait <= 0, !calm {
                         track.nextSmoke = 0.38
@@ -392,11 +395,10 @@ final class RailwayBoardView: UIView {
         }
     }
 
-    /// The train stands beside a thing: it toots, the thing jumps and two hearts fly up.
+    /// The train stands beside a thing: the thing jumps and two hearts fly up.
     private func greet(_ id: UUID) {
         guard let view = thingViews[id] else { return }
         model.stops += 1
-        Self.toot()
         view.hop(times: 3)
         for (x, y) in [(CGFloat(0), CGFloat(-50)), (20, -40)] {
             let heart = CALayer()

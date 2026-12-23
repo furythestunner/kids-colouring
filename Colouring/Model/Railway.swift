@@ -162,7 +162,15 @@ struct RailWay {
             return CGPoint(x: end.x + (end.x - from.x) / d * more, y: end.y + (end.y - from.y) / d * more)
         }
         let long = [beyond(first, from: way[m], other: -1)] + way + [beyond(last, from: way[way.count - 1 - m], other: 1)]
-        return relaxed(even(long), ring: false)
+        let done = relaxed(even(long), ring: false)
+        if CGFloat(done.count - 1) * step >= shortest * 0.75 { return done }
+        // A line there and back over itself shrinks to almost nothing: a straight track where it was drawn.
+        let n = CGFloat(way.count)
+        let middle = CGPoint(x: way.map(\.x).reduce(0, +) / n, y: way.map(\.y).reduce(0, +) / n)
+        let far = way.max { $0.distance(to: middle) < $1.distance(to: middle) } ?? middle
+        let d = far.distance(to: middle), half = shortest / 2 + 6
+        let dx = d < 1 ? half : (far.x - middle.x) / d * half, dy = d < 1 ? 0 : (far.y - middle.y) / d * half
+        return even([CGPoint(x: middle.x - dx, y: middle.y - dy), CGPoint(x: middle.x + dx, y: middle.y + dy)])
     }
 
     private static func moved(_ way: [CGPoint], into area: CGRect) -> [CGPoint] {
@@ -196,8 +204,8 @@ struct RailTrain {
     var forward = true
     var wait = 0.9
     private var v: CGFloat = 0
-    /// The thing it stopped at last: it does not stop there again before it has left it.
-    private var last: UUID?
+    /// The things it has just stopped at: it does not stop there again before it has left them.
+    private var greeted: Set<UUID> = []
 
     init(on way: RailWay) { s = way.ring ? 0 : Self.room }
 
@@ -222,12 +230,12 @@ struct RailTrain {
         if way.ring { forward = true }
     }
 
-    /// Goes on for `dt` seconds. Returns the thing it has just reached.
-    mutating func go(_ dt: Double, on way: RailWay, stops: [Stop]) -> UUID? {
+    /// Goes on for `dt` seconds. Returns the things it has just reached (two can stand at the same place).
+    mutating func go(_ dt: Double, on way: RailWay, stops: [Stop]) -> [UUID] {
         if wait > 0 {
             wait -= dt
             v = 0
-            return nil
+            return []
         }
         v = min(Self.speed, v + CGFloat(dt) * 120)
         let length = way.length
@@ -243,23 +251,14 @@ struct RailTrain {
         }
         let before = s, moved = v * CGFloat(dt)
         s += forward ? moved : -moved
-        var reached: UUID?
-        for stop in stops where stop.thing != last {
+        var reached: [UUID] = []
+        for stop in stops where !greeted.contains(stop.thing) {
             let d = ahead(stop, from: before) * (forward ? 1 : -1)
-            if d >= 0, d <= moved {
-                reached = stop.thing
-                last = stop.thing
-                wait = 1.7
-                break
-            }
+            if d >= 0, d <= moved { reached.append(stop.thing) }
         }
-        if let left = last {
-            if let stop = stops.first(where: { $0.thing == left }) {
-                if abs(ahead(stop, from: s)) > 70 { last = nil }
-            } else {
-                last = nil
-            }
-        }
+        if !reached.isEmpty { wait = 1.7 }
+        let near = stops.filter { abs(ahead($0, from: before)) <= 70 }.map(\.thing)
+        greeted = greeted.intersection(near).union(reached)
         if way.ring {
             if s >= length { s -= length }
         } else if forward, s >= length - Self.end {
