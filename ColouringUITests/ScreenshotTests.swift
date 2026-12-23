@@ -1406,7 +1406,13 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(pet.waitForExistence(timeout: 10), "no creature in the meadow")
         pause(2)
         shot("172-pet-meadow")
-        for _ in 0..<4 where pet.value as? String == "0" { pet.tap(); shot("173-pet-jump"); pause(0.5) }
+        for _ in 0..<4 where pet.value as? String == "0" {
+            // On the element itself a tap is refused: the board under it takes the touch.
+            let f = pet.frame, whole = app.frame
+            app.coordinate(withNormalizedOffset: CGVector(dx: f.midX / whole.width, dy: f.midY / whole.height)).tap()
+            shot("173-pet-jump")
+            pause(0.5)
+        }
         XCTAssertNotEqual(pet.value as? String, "0", "a tap must make it jump")
         // A second one, only an open line: legs, eyes and mouth come by themselves.
         app.buttons["pet-new"].tap()
