@@ -448,7 +448,7 @@ struct ColouringBoard: View {
                 ScrollView(.vertical, showsIndicators: false) {
                     numberColumn(horizontal: false)
                         .frame(maxWidth: .infinity) // full column width, so the ring of the picked number is not cut
-                        .padding(.vertical, 12)
+                        .padding(.vertical, 22) // the picked number is larger and higher than the others
                 }
                 .padding(.top, 4)
                 .transition(.scale.combined(with: .opacity))
@@ -470,7 +470,7 @@ struct ColouringBoard: View {
     private func numberColumn(horizontal: Bool) -> some View {
         let many = controller.numbersLeft.count > 5
         let size: CGFloat = many ? 56 : 64
-        let layout = horizontal ? AnyLayout(HStackLayout(spacing: many ? 10 : 14))
+        let layout = horizontal ? AnyLayout(HStackLayout(spacing: many ? 17 : 20))
                                 : AnyLayout(VStackLayout(spacing: many ? 10 : 14))
         return layout {
             ForEach(controller.numbersLeft, id: \.self) { n in

@@ -157,7 +157,9 @@ struct ColourMixView: View {
         /// Top left corner of the 600 x 420 painting.
         var painting: CGPoint { lying ? CGPoint(x: 310, y: 50) : CGPoint(x: 105, y: 130) }
         var cat: CGPoint { lying ? CGPoint(x: 153, y: 398) : CGPoint(x: 160, y: 806) }
-        var bubble: CGPoint { lying ? CGPoint(x: 150, y: 202) : CGPoint(x: 160, y: 642) }
+        var bubble: CGPoint { lying ? CGPoint(x: 150, y: 202) : CGPoint(x: 160, y: 638) }
+        /// Standing, the room between the painting and the cat's crown is lower.
+        var bubbleScale: CGFloat { lying ? 1 : 0.85 }
         /// Middle of the paint in the bowl.
         var bowl: CGPoint { lying ? CGPoint(x: 190, y: 646) : CGPoint(x: 460, y: 770) }
         var table: CGFloat { lying ? 590 : 740 }
@@ -256,6 +258,7 @@ struct ColourMixView: View {
                     .accessibilityLabel(asked?.mix.name ?? "")
                     .accessibilityValue("\(filled.count)")
                     .opacity(asked == nil ? 0 : 1)
+                    .scaleEffect(at.bubbleScale)
                     .position(at.bubble)
                 bowl
                     .position(at.bowl)
