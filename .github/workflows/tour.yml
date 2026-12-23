@@ -104,7 +104,8 @@ jobs:
     if: needs.plan.outputs.run == 'true'
     name: screens (${{ matrix.shard }})
     runs-on: macos-15
-    timeout-minutes: 25
+    # Group c (every test the other groups skip) took 18 to 25 min on a slow Mac (2026-12-23) and was stopped at 25.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
