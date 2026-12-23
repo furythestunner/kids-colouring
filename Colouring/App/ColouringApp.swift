@@ -103,6 +103,8 @@ struct RootView: View {
                         RailwayView()
                     case .stickerScene:
                         StickerSceneView()
+                    case .aquarium:
+                        AquariumView()
                     case .stories:
                         StoryShelfView()
                     case .story(let id):

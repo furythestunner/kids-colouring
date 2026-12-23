@@ -1372,6 +1372,79 @@ final class ScreenshotTests: XCTestCase {
         shot("135-scene-gallery")
     }
 
+    /// Aquarium: white animals until she has her own; the food is eaten; a sheet from the tray is coloured and comes back
+    /// into the water; a tap in the tray takes it out and lets it in; it is still there when the game opens again.
+    func testAquarium() {
+        openMenu("aquarium")
+        let water = app.descendants(matching: .any)["aquarium-water"].firstMatch
+        XCTAssertTrue(water.waitForExistence(timeout: 10), "no water")
+        func state() -> [String] { (water.value as? String ?? "").split(separator: " ").map(String.init) }
+        func wait(_ seconds: Double, _ why: String, _ ok: ([String]) -> Bool) {
+            let deadline = Date().addingTimeInterval(seconds)
+            while !(state().count == 3 && ok(state())) && Date() < deadline { pause(0.3) }
+            XCTAssertTrue(state().count == 3 && ok(state()), "\(why): \(state())")
+        }
+        // Cutting the sheets takes a while in a debug build.
+        wait(60, "three white animals must swim") { $0[0] == "3" && $0[2] == "white" }
+        shot("140-aquarium-white")
+        app.buttons["aquarium-food"].tap()
+        wait(5, "the jar must drop food") { (Int($0[1]) ?? 0) > 0 }
+        pause(2)
+        shot("141-aquarium-food")
+
+        // Two animals: one with the bucket all over, one half done.
+        for (n, sheet) in ["viz-01-hal", "viz-02b-teknos"].enumerated() {
+            app.buttons["aquarium-mine"].tap()
+            app.buttons["aquarium-new"].tap()
+            let tile = app.buttons["aquarium-sheet-\(sheet)"]
+            for _ in 0..<4 where !(tile.exists && tile.isHittable) { app.buttons["aquarium-sheet-viz-10-gombahal"].swipeLeft() }
+            if n == 0 { shot("142-aquarium-sheets") }
+            tile.tap()
+            let canvas = app.descendants(matching: .any)["canvas"]
+            XCTAssertTrue(canvas.waitForExistence(timeout: 15), "the drawing screen did not open")
+            sleep(4) // the area map is built in the background
+            app.buttons["colour-button"].tap()
+            pause(0.4)
+            app.buttons["swatch-\(4 + n * 3)"].tap()
+            app.buttons["tool-bucket"].tap()
+            for at in [(0.5, 0.5), (0.2, 0.5), (0.8, 0.4)] as [(CGFloat, CGFloat)] { tap(canvas, at); pause(0.4) }
+            app.buttons["done"].tap()
+            let letter = app.buttons["word-letter-0"]
+            if letter.waitForExistence(timeout: 5) { sleep(3); letter.tap() }
+            XCTAssertTrue(app.buttons["aquarium-food"].waitForExistence(timeout: 30), "after the party the aquarium must come back")
+            wait(60, "the coloured animal must be in the water") { $0[0] == "\(n + 1)" && $0[2] == "own" }
+            pause(0.8)
+            shot("143-aquarium-new-\(n)")
+        }
+
+        app.buttons["aquarium-mine"].tap()
+        let first = app.buttons["aquarium-drawing-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "her drawing is not in the tray")
+        pause(2)
+        shot("144-aquarium-tray")
+        first.tap()
+        XCTAssertEqual(first.value as? String, "out", "a tap must take it out")
+        wait(5, "it must leave the water") { $0[0] == "1" }
+        first.tap()
+        wait(20, "a second tap must let it in") { $0[0] == "2" }
+        pause(4)
+        app.buttons["aquarium-mine"].tap()
+        // A finger held in the water calls them.
+        water.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).press(forDuration: 3)
+        shot("145-aquarium-called")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        app.buttons["aquarium-food"].tap()
+        pause(3)
+        shot("146-aquarium-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        app.buttons["back"].firstMatch.tap()
+        pause(1)
+        openMenu("aquarium")
+        wait(30, "they must still be there") { $0[0] == "2" && $0[2] == "own" }
+    }
+
     /// Balloon game: a wrong balloon changes nothing, the asked ones pop and free their chicks, then the hen asks for the next.
     func testBalloons() {
         let card = app.buttons["balloon-game"]
@@ -1551,6 +1624,7 @@ final class ScreenshotTests: XCTestCase {
         // A point of something to colour on page 2 of each book.
         let books: [(id: String, x: CGFloat, y: CGFloat)] = [
             ("snow", 570, 148), ("rain", 504, 249), ("dragon", 600, 451), ("train", 361, 413), ("butterfly", 560, 251),
+            ("egg", 575, 340), ("chameleon", 590, 220),
         ]
         for (n, book) in books.enumerated() {
             openStory(book.id)
@@ -1811,7 +1885,7 @@ final class ScreenshotTests: XCTestCase {
     func testScreensGames() {
         app.buttons["tab-games"].tap()
         both("s40-home-games")
-        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story", "sticker-scene", "railway"].enumerated() {
+        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story", "sticker-scene", "aquarium", "railway"].enumerated() {
             openMenu(id)
             pause(1)
             both("s4\(i + 1)-\(id)")

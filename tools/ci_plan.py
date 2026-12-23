@@ -11,8 +11,8 @@ import sys
 
 FULL = [
     {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle"},
-    {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene"},
-    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene,testScreensDrawing,testScreensBoard,testScreensModes,testScreensParts,testScreensLearning,testScreensGames,testScreensPuzzle"},
+    {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene,testAquarium"},
+    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene,testAquarium,testScreensDrawing,testScreensBoard,testScreensModes,testScreensParts,testScreensLearning,testScreensGames,testScreensPuzzle"},
     # Every screen, lying and standing, on a screen of 768 x 1024 points: the size of the child's iPad (6th generation).
     {"shard": "d", "tests": "testScreensDrawing,testScreensBoard,testScreensModes,testScreensParts,testScreensLearning,testScreensGames,testScreensPuzzle", "device": "iPad mini (5th generation)"},
 ]
@@ -33,6 +33,7 @@ RULES = [
     (r"^Colouring/Screens/BalloonGameView\.swift$", ["testBalloons"]),
     (r"^Colouring/Screens/Railway(View|Board)\.swift$|^Colouring/Model/Railway\.swift$", ["testRailway"]),
     (r"^Colouring/Screens/Sticker(Scene\w*|Board)\.swift$|^Colouring/Model/FigureCut\.swift$", ["testStickerScene"]),
+    (r"^Colouring/Screens/Aquarium\w*\.swift$|^Colouring/Model/FigureCut\.swift$", ["testAquarium"]),
     (r"^Colouring/Screens/Story(View|ShelfView)\.swift$|^Colouring/Model/Story\.swift$|^Colouring/Stories/", ["testStory", "testStoryShelf"]),
     (r"^Colouring/Model/Learning\.swift$", ["testLearning", "testNumbersAndWord", "testNumbersAllParts", "testNumbersVeilSwitch"]),
     (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),

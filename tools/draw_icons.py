@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the function button icons (fn_*) and thirteen of the menu pictures (menu_*) as SVG, in the mascot-style look.
+"""Draws the function button icons (fn_*) and fourteen of the menu pictures (menu_*) as SVG, in the mascot-style look.
 
 Usage: python3 tools/draw_icons.py <out folder>. One SVG per icon; {W} and {H} are already filled in (144 x 144 for
 fn_*, 570 x 427 for menu_*: the @3x size). Render them in a browser with a transparent background and the bundled
@@ -41,6 +41,7 @@ ARROW='M10 50L44 18Q52 12 52 24V35H80Q90 35 90 45V55Q90 65 80 65H52V76Q52 88 44 
 def speaker():return p('M10 38Q10 34 14 34H28L48 17Q55 12 55 21V79Q55 88 48 83L28 66H14Q10 66 10 62Z','cream',5)+l('M29 36V64',3.4)+hi('M46 27V44',4)
 def cs(a,b=0):return a
 fn={
+'food':p('M20 30H80V76Q80 90 66 90H34Q20 90 20 76Z','cream',4)+r(14,10,72,20,8,'red',4)+g(p('M52 0C40 -26 4 -34 -20 -16L-46 -30C-42 -14 -42 14 -46 30L-20 16C4 34 40 26 52 0Z','blue',3.6)+l('M20 -21Q10 0 20 21',3)+f'<circle cx="34" cy="-5" r="4" fill="{INK}"/>'+hi('M-8 -14Q2 -19 12 -18',4),'translate(49 60) scale(.5)')+''.join(f'<circle cx="{x}" cy="20" r="3" fill="{INK}"/>' for x in(34,50,66)),
 'back':p(ARROW,'cream',5)+hi('M24 45L42 28',4)+hi('M58 42H78',4),
 'next':g(p(ARROW,'cream',5),'translate(100 0) scale(-1 1)')+hi('M58 28L74 43',4)+hi('M22 42H42',4),
 'home':p('M22 46V80Q22 88 30 88H70Q78 88 78 80V46L50 22Z','cream',5)+p('M66 16H77V34H66Z','ora',4)+p('M50 10Q53 10 56 13L91 44Q95 49 90 53Q85 56 81 53L50 27L19 53Q15 56 10 53Q5 49 9 44L44 13Q47 10 50 10Z','red',5)+heart('pink',12,'translate(35.5 50) scale(.29 .34)')+hi('M22 40L46 19',3.6),
@@ -83,6 +84,7 @@ def wing(f1,f2,m):
     return g(p('M4 -6C10 -40 34 -52 46 -44C60 -34 48 -6 30 0C12 5 4 2 4 -6Z',f1,3.6)+p('M4 2C18 0 40 4 40 20C40 36 22 42 13 30C6 20 4 12 4 2Z',f2,3.6)+f'<circle cx="35" cy="-29" r="7" fill="#fff" opacity=".85"/><circle cx="24" cy="-14" r="4" fill="#fff" opacity=".85"/><circle cx="25" cy="21" r="5.5" fill="#fff" opacity=".85"/>',f'scale({m} 1)')
 TRACK='M22 98C22 60 50 52 74 66S118 104 146 92S172 40 140 32S76 50 48 34'
 menu={
+'aquarium':r(20,14,150,114,22,'blue',4)+p('M22 104Q60 92 96 102T168 98V108Q168 126 150 126H40Q22 126 22 108Z','yel',3)+p('M42 106C32 86 52 78 42 56C62 74 50 86 56 106Z','grn',3)+p('M150 104C142 90 156 82 148 66C164 80 156 90 160 104Z','grn',3)+g(p('M52 0C40 -26 4 -34 -20 -16L-46 -30C-42 -14 -42 14 -46 30L-20 16C4 34 40 26 52 0Z','ora',3.6)+l('M20 -21Q10 0 20 21',3)+f'<circle cx="34" cy="-5" r="4" fill="{INK}"/>'+hi('M-8 -14Q2 -19 12 -18',4),'translate(100 54) scale(.8)')+g(p('M52 0C40 -26 4 -34 -20 -16L-46 -30C-42 -14 -42 14 -46 30L-20 16C4 34 40 26 52 0Z','pink',3.6)+l('M20 -21Q10 0 20 21',3)+f'<circle cx="34" cy="-5" r="4" fill="{INK}"/>'+hi('M-8 -14Q2 -19 12 -18',4),'translate(96 90) scale(-.5 .5)')+''.join(f'<circle cx="{x}" cy="{y}" r="{q}" fill="#fff" fill-opacity=".5" stroke="#fff" stroke-width="2.4"/>' for x,y,q in((152,44,5),(146,30,3.5),(48,40,4.5)))+hi('M34 34Q34 28 40 27',4.4),
 'railway':l(TRACK,27)+l(TRACK,20,'#BFE0F6')+l(TRACK,13,'#B98660','stroke-dasharray="3.4 9" style="stroke-linecap:butt"')+l(TRACK,9)+l(TRACK,5,'#BFE0F6')
  +g(r(-37,-13,30,26,6,'yel',3.6)+c(-26,-2,4.4,'red',2)+c(-17,3,4.4,'blue',2)+l('M-7 0H0',4)+p('M4 -15H26Q41 -15 41 0Q41 15 26 15H4Q-2 15 -2 9V-9Q-2 -15 4 -15Z','red',4)+r(2,-10,13,20,4,'pink',3)+c(28,0,4.6,'night',2.4),'translate(94 78) rotate(33) scale(1.16)')
  +spark(26,20,10)+spark(172,120,8,'blue'),
