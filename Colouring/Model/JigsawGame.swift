@@ -35,17 +35,16 @@ enum Jigsaw {
                                      "jegvarazs-06", "jegvarazs-02", "jegvarazs-13", "jegvarazs-05"]
 
     /// The pictures: first the sheets with a background of their own, then the sheets with the most areas of every
-    /// theme, at most 8 per theme.
+    /// theme, at most 8 per theme. The first ones do not count in the 8, so no started puzzle drops off the list.
     static func sheets(library: ThemeLibrary) -> [(theme: Theme, sheet: SheetInfo)] {
         func areas(_ sheet: SheetInfo) -> Int { (sheet.colours ?? []).filter { $0.eye != true }.count }
         var found: [(theme: Theme, sheet: SheetInfo)] = []
         for group in [ThemeGroup.characters, .mascots, .basic] {
             for theme in library.themes where theme.group == group {
-                let detailed = theme.sheets.filter { areas($0) >= 60 }.sorted {
-                    let full = (fullSheets.contains($0.id), fullSheets.contains($1.id))
-                    return full.0 == full.1 ? areas($0) > areas($1) : full.0
-                }
-                for sheet in detailed.prefix(8) { found.append((theme: theme, sheet: sheet)) }
+                let detailed = theme.sheets.filter { areas($0) >= 60 }.sorted { areas($0) > areas($1) }
+                let full = detailed.filter { fullSheets.contains($0.id) }
+                let others = detailed.filter { !fullSheets.contains($0.id) }.prefix(8)
+                for sheet in full + others { found.append((theme: theme, sheet: sheet)) }
             }
         }
         func rank(_ item: (theme: Theme, sheet: SheetInfo)) -> Int { fullSheets.firstIndex(of: item.sheet.id) ?? fullSheets.count }
