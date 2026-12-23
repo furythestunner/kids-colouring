@@ -142,7 +142,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   squares in the "Kirakó" list, behind the parents' sum. 48, 108 or 192 pieces (remembered); the most detailed sheets, at most 8 per theme. The plain paper around the
   drawing becomes a colour run with stars and flowers, so those pieces differ too. The board is empty and gives no hint; the tray scrolls. A piece leaves the tray when pulled towards the board
   (or after a short hold), floats above the finger, and lies where it is put down. Near its place an edge or corner piece snaps in alone, an inner piece only beside a neighbour that is
-  already in its place (Balázs, 2026-12-23). Buttons: only edge pieces, zoom out (two fingers zoom up to 4x). Every move is saved: a started puzzle comes first in the list with its percent. No voice.
+  already in its place (Balázs, 2026-12-23). The small finished picture in the corner opens large. Buttons: only edge pieces, the tray as a grid over the whole screen
+  (it steps aside while a piece is dragged), zoom out (two fingers zoom up to 4x). Every move is saved: a started puzzle comes first in the list with its percent. No voice.
 - Memory cards "Memória" (home card, 2026-12-22, `Screens/MemoryView.swift`): turn two cards, find the same picture (random sheets in their real colours,
   from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 2, 3, 4 or 6 pairs (small grid
   buttons, remembered). All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.

@@ -6,6 +6,7 @@ struct JigsawBoard: UIViewRepresentable {
     let game: JigsawGame
     let art: JigsawArt
     let edgesOnly: Bool
+    let trayOpen: Bool
     /// A new value zooms out.
     let zoomOut: Int
     @Binding var zoomed: Bool
@@ -19,13 +20,15 @@ struct JigsawBoard: UIViewRepresentable {
 
     func updateUIView(_ view: JigsawBoardView, context: Context) {
         view.edgesOnly = edgesOnly
+        view.trayOpen = trayOpen
         view.zoomOutTick = zoomOut
     }
 }
 
 /// A piece leaves the tray when it is pulled towards the board, or after a short hold in any direction; along the
 /// tray the finger scrolls. Near its place an edge or corner piece snaps in and stays; an inner piece only when a
-/// neighbour is already in its place (Balázs, 2026-12-23). Else it lies where it was put down, without a sign. Dropped on the tray it goes back. Two fingers zoom the board; one finger on an empty part moves it.
+/// neighbour is already in its place (Balázs, 2026-12-23). Else it lies where it was put down, without a sign. Dropped on the tray it goes back.
+/// The open tray covers the board and shows up to 100 pieces; it steps aside while a piece is dragged, then comes back. Two fingers zoom the board; one finger on an empty part moves it.
 final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataSource, UIGestureRecognizerDelegate {
     private let game: JigsawGame
     private let art: JigsawArt
@@ -39,6 +42,8 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
     private let full = UIImageView()
     private let placedLayer = UIView()
     private let looseLayer = UIView()
+    /// The place of the narrow tray. It stays under the open tray, so a piece can always go back there.
+    private let strip = UIView()
     private let trayLayout = UICollectionViewFlowLayout()
     private lazy var tray = UICollectionView(frame: .zero, collectionViewLayout: trayLayout)
     private var pieceViews: [Int: UIImageView] = [:]
@@ -54,6 +59,8 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         let grip: CGSize
     }
     private var lift: Lift?
+    /// The open tray that is about to come back.
+    private var trayReturn: DispatchWorkItem?
     private lazy var trayPan = UIPanGestureRecognizer(target: self, action: #selector(moveFromTray))
     private lazy var trayHold = UILongPressGestureRecognizer(target: self, action: #selector(moveFromTray))
     private lazy var loosePan = UIPanGestureRecognizer(target: self, action: #selector(moveLoose))
@@ -62,6 +69,14 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
 
     var edgesOnly = false {
         didSet { if edgesOnly != oldValue { fillTray(); tray.setContentOffset(.zero, animated: false) } }
+    }
+    var trayOpen = false {
+        didSet {
+            guard trayOpen != oldValue, laidOut != .zero else { return }
+            endLift(cancelled: true)
+            layoutTray()
+            tray.setContentOffset(.zero, animated: false)
+        }
     }
     var zoomOutTick = 0 {
         didSet { if zoomOutTick != oldValue { scroll.setZoomScale(1, animated: true) } }
@@ -97,6 +112,11 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         content.addSubview(placedLayer)
         content.addSubview(looseLayer)
 
+        strip.backgroundColor = UIColor(hex: 0xFFE7B8)
+        strip.layer.cornerRadius = 22
+        strip.layer.borderWidth = 3
+        strip.layer.borderColor = ink.cgColor
+        addSubview(strip)
         tray.dataSource = self
         tray.register(TrayCell.self, forCellWithReuseIdentifier: "piece")
         tray.backgroundColor = UIColor(hex: 0xFFE7B8)
@@ -141,17 +161,12 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         scroll.setZoomScale(1, animated: false)
         if wide {
             scroll.frame = CGRect(x: 0, y: 0, width: bounds.width - thick - gap, height: bounds.height)
-            tray.frame = CGRect(x: bounds.width - thick, y: 0, width: thick, height: bounds.height)
+            strip.frame = CGRect(x: bounds.width - thick, y: 0, width: thick, height: bounds.height)
         } else {
             scroll.frame = CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height - thick - gap)
-            tray.frame = CGRect(x: 0, y: bounds.height - thick, width: bounds.width, height: thick)
+            strip.frame = CGRect(x: 0, y: bounds.height - thick, width: bounds.width, height: thick)
         }
-        trayLayout.scrollDirection = wide ? .vertical : .horizontal
-        trayLayout.itemSize = CGSize(width: 94, height: 94)
-        trayLayout.minimumLineSpacing = 4
-        trayLayout.minimumInteritemSpacing = 4
-        trayLayout.sectionInset = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
-        trayLayout.invalidateLayout()
+        layoutTray()
 
         content.frame = CGRect(origin: .zero, size: scroll.bounds.size)
         scroll.contentSize = content.frame.size
@@ -164,6 +179,31 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         looseLayer.frame = space
         for piece in game.placed { settle(piece, at: home(piece)) }
         for item in game.loose { settle(item.piece, at: point(item)) }
+    }
+
+    /// Narrow: 2 pieces side by side, or 3 smaller ones when there are many (about 27 show at once). Open: a grid over
+    /// the board, nearly all 48 pieces or about half of 192.
+    private func layoutTray() {
+        trayReturn?.cancel()
+        tray.frame = trayOpen ? bounds : strip.frame
+        tray.alpha = 1
+        trayLayout.scrollDirection = wide || trayOpen ? .vertical : .horizontal
+        let count = art.pieces.count
+        let side: CGFloat = trayOpen ? (count > 150 ? 72 : count > 60 ? 84 : 104) : (count > 60 ? 62 : 94)
+        trayLayout.itemSize = CGSize(width: side, height: side)
+        trayLayout.minimumLineSpacing = 4
+        trayLayout.minimumInteritemSpacing = 4
+        trayLayout.sectionInset = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+        trayLayout.invalidateLayout()
+    }
+
+    /// Until then the tray takes no touch (its alpha is 0), so the piece just put down can be moved again.
+    private func showTray(after delay: Double) {
+        let work = DispatchWorkItem { [weak self] in
+            UIView.animate(withDuration: 0.2, delay: 0, options: .allowUserInteraction) { self?.tray.alpha = 1 }
+        }
+        trayReturn = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
     private func home(_ piece: Int) -> CGPoint {
@@ -239,9 +279,10 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         guard lift == nil, !game.finished else { return false }
         switch recognizer {
         case trayPan:
-            // Towards the board, more than along the tray.
+            // Towards the board, more than along the tray. The open tray scrolls up and down: sideways takes a piece.
             let move = trayPan.translation(in: self)
-            let towards = wide ? -move.x : -move.y, along = abs(wide ? move.y : move.x)
+            let towards = trayOpen ? abs(move.x) : wide ? -move.x : -move.y
+            let along = abs(wide || trayOpen ? move.y : move.x)
             return towards > along && trayPiece(at: start(of: trayPan, in: tray)) != nil
         case trayHold:
             return trayPiece(at: trayHold.location(in: tray)) != nil
@@ -305,6 +346,8 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         addSubview(view)
         lift = Lift(piece: piece, fromTray: fromTray, view: view, grip: CGSize(width: grip.width, height: grip.height - raise))
         if fromTray { trayCell(piece)?.picture.alpha = 0 } else { pieceView(piece).isHidden = true }
+        trayReturn?.cancel()
+        if trayOpen { UIView.animate(withDuration: 0.15) { self.tray.alpha = 0 } }
         Sound.tap.play()
         UIView.animate(withDuration: 0.12, delay: 0, options: .beginFromCurrentState) { self.move(to: finger) }
     }
@@ -337,11 +380,15 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         self.lift = nil
         lift.view.removeFromSuperview()
         let piece = lift.piece
-        if cancelled || (lift.fromTray && tray.frame.contains(finger)) {
+        // The open tray comes back after a moment, so the piece on the board is seen first.
+        defer {
+            if trayOpen, !game.finished { showTray(after: cancelled ? 0 : 0.7) }
+        }
+        if cancelled || (lift.fromTray && strip.frame.contains(finger)) {
             if lift.fromTray { trayCell(piece)?.picture.alpha = 1 } else { pieceView(piece).isHidden = false }
             return
         }
-        if tray.frame.contains(finger) {
+        if strip.frame.contains(finger) {
             let next = trayPiece(at: tray.convert(finger, from: self))
             pieceViews.removeValue(forKey: piece)?.removeFromSuperview()
             game.putBack(piece, before: next)

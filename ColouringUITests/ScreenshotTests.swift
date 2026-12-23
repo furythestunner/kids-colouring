@@ -668,20 +668,32 @@ final class ScreenshotTests: XCTestCase {
         shot("122-jigsaw-start")
         let count = app.staticTexts["jigsaw-count"]
         XCTAssertEqual(count.label, "0 / 48")
+        app.buttons["jigsaw-picture"].tap()
+        let large = app.buttons["jigsaw-picture-large"]
+        XCTAssertTrue(large.waitForExistence(timeout: 5), "the small picture must open large")
+        pause(0.5)
+        shot("122b-jigsaw-picture")
+        large.tap()
+        pause(0.6)
+        XCTAssertFalse(large.exists, "a tap must close the large picture")
         let grid = (board.value as? String ?? "").split(separator: "x").compactMap { Int($0) }
         XCTAssertEqual(grid.count, 2, "no grid size")
         guard grid.count == 2 else { return }
 
-        let pieces = app.descendants(matching: .any).matching(NSPredicate(format: "identifier MATCHES 'jigsaw-tray-[0-9]+'"))
         let tray = app.descendants(matching: .any)["jigsaw-tray"].firstMatch
-        let cols = grid[0], rows = grid[1]
+        var cols = grid[0], rows = grid[1]
         func isEdge(_ n: Int) -> Bool { n % cols == 0 || n % cols == cols - 1 || n / cols == 0 || n / cols == rows - 1 }
         func steps(_ a: Int, _ b: Int) -> Int { abs(a % cols - b % cols) + abs(a / cols - b / cols) }
-        /// The numbers of the pieces that show whole in the tray.
+        /// The numbers of the pieces that show whole in the tray. One snapshot: asking about 100 pieces one by one takes minutes.
         func inTray() -> [Int] {
-            let window = tray.frame.insetBy(dx: -2, dy: -2)
-            return pieces.allElementsBoundByIndex.filter { window.contains($0.frame) }
-                .compactMap { Int($0.identifier.dropFirst("jigsaw-tray-".count)) }
+            guard let picture = try? tray.snapshot() else { return [] }
+            let window = picture.frame.insetBy(dx: -2, dy: -2)
+            func pieces(in part: XCUIElementSnapshot) -> [Int] {
+                let own = part.identifier.hasPrefix("jigsaw-tray-") && window.contains(part.frame)
+                    ? Int(part.identifier.dropFirst("jigsaw-tray-".count)) : nil
+                return (own.map { [$0] } ?? []) + part.children.flatMap(pieces)
+            }
+            return pieces(in: picture)
         }
         /// Drags a piece from the tray to its place. A finger drags the piece 40 points above itself.
         func bringHome(_ n: Int) {
@@ -739,6 +751,22 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(board.waitForExistence(timeout: 90), "no board with 192 pieces")
         pause(1)
         shot("127-jigsaw-192")
+        cols = 16
+        rows = 12
+        if board.value as? String == "12x16" { swap(&cols, &rows) }
+        XCTAssertGreaterThan(inTray().count, 20, "the narrow tray must show many of the small pieces")
+        app.buttons["jigsaw-tray-open"].tap()
+        pause(0.7)
+        shot("128-jigsaw-tray-open")
+        XCTAssertGreaterThan(inTray().count, 70, "the open tray must show many pieces")
+        guard let rim = inTray().first(where: isEdge) else { return XCTFail("no edge piece in the open tray") }
+        bringHome(rim)
+        XCTAssertEqual(count.label, "1 / 192", "a piece from the open tray must reach the board")
+        pause(1)
+        XCTAssertGreaterThan(inTray().count, 70, "the open tray must come back")
+        app.buttons["jigsaw-tray-open"].tap()
+        pause(0.7)
+        shot("129-jigsaw-192-one-in")
     }
 
     /// Memory cards: two different cards turn back, a pair stays up, all pairs bring a party and new cards.
