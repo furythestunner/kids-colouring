@@ -347,7 +347,7 @@ struct ColouringBoard: View {
     }
 
     private var backButton: some View {
-        FnButton(glyph: "fn_back", fill: Cartoon.back, label: "Vissza", id: "back") { router.back() }
+        FnButton(glyph: "fn_back", fill: Cartoon.back, label: "Vissza", id: "back") { router.tapBack() }
     }
 
     /// Hang: opens the sound panel (music and effects each have a switch). The icon shows "off" when both are effectively off.

@@ -12,7 +12,7 @@ struct LearnListView: View {
         VStack(spacing: 0) {
             HStack(spacing: 20) {
                 Spacer()
-                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                     .accessibilityIdentifier("back")
             }
             .padding(.horizontal, 28)
@@ -130,7 +130,7 @@ struct TraceView: View {
                         .accessibilityIdentifier("say-again")
                     RoundIconButton(symbol: "house.fill", fill: .white, label: "Főoldal") { Speech.stop(); router.home() }
                         .accessibilityIdentifier("home")
-                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
                 }
                 .frame(height: 90)

@@ -46,7 +46,7 @@ struct MemoryView: View {
                             .accessibilityIdentifier("memory-level-\(i)")
                     }
                     Spacer(minLength: 0)
-                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
                 }
                 .frame(height: 78)

@@ -29,7 +29,7 @@ struct MirrorMenuView: View {
         }
         .background(AppBackground())
         .overlay(alignment: .topTrailing) {
-            RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+            RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                 .accessibilityIdentifier("back")
                 .padding(.horizontal, 28)
                 .padding(.top, 20)

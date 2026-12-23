@@ -65,10 +65,15 @@ final class Router: ObservableObject {
         lastGo = now
         path.append(route)
     }
-    func back() {
+    /// The Back button.
+    func tapBack() {
         let now = ProcessInfo.processInfo.systemUptime
         guard now - lastBack >= Self.slide else { return }
         lastBack = now
+        back()
+    }
+    /// A screen that has nothing to show steps back with this one, at any time.
+    func back() {
         Speech.stop()
         if !path.isEmpty { path.removeLast() }
     }

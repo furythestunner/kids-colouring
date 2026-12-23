@@ -27,7 +27,7 @@ struct CountGameView: View {
             VStack(spacing: 16) {
                 HStack(spacing: 20) {
                     Spacer()
-                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.back() }
+                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
                 }
                 .frame(height: 90)
