@@ -35,6 +35,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   areas, more numbers; thin areas like ear rings and slivers get a small badge, up to 40 areas). A wrong number wiggles and the voice says the right one. While numbers are left, only
   open numbered areas take paint (done areas and areas without a number stay as they are). When all are coloured:
   fanfare, then the normal finish (word card or party, the picture closes; no painting on top, Balázs 2026-12-15). The picked number's open areas stay bright, done areas show their colour, and the rest (paper, open areas of other numbers) is greyed out with a clear mid grey; the other digits fade (veil in `CanvasView.updateNumberFocus`, `RegionMap.veilImage`). While the tools are hidden (numbers, dot games) their rail takes no room, so the sheet uses the full width.
+- Easy colour by number (Balázs, 2026-12-23): the first folder of Számos színező, "Könnyű képek" (with a star). At most 5 sheets per theme, chosen by `tools/easy_numbers.py`
+  (`Model/EasyNumbers.swift`; a new theme needs a new run). A picture has 2 to 4 colours, only the big areas have a number, and the small areas fill by themselves at the end. The same sheet in the other folders is the full game with up to 8 colours. A picture left half way goes on as it was started (`ArtworkMeta.easy`).
 - Tools: pencil, crayon, marker, brush (covering paint with bristle lines), roller (wide flat band),
   spray can (soft dots that build up where the finger stays), glitter pen, rainbow pen, stamp brush (a garland: a
   soft ribbon with the chosen sticker and its family taking turns, big and small, on alternate sides), paint
@@ -92,17 +94,20 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Menu order (2026-12-22, Balázs): hold a card on the home screen and drag it, as on the iPad home screen; the others make room and the
   order is remembered. A card moves inside its own tab (Rajzolás or Játékok); "Folytasd" stays first. There is no edit mode
   and nothing can be deleted; a card only held and let go stays. Parent area > Elrendezés > "Menü eredeti sorrendje" puts it back (`MenuOrder.swift`).
-- Learning: trace the numbers 0 to 100 (round numbers 10, 20 ... 100 have a coloured tile; Back top right, Home next to it; the board sits on a cartoon panel; the voice says the Hungarian name, 100 = száz) and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
+- Number and letter range (parents' menu, "Tanulás", 2026-12-23, `Model/LearnSettings.swift`, `Screens/LetterSetSettings.swift`): Számok goes to 10 and Párosító to 5;
+  the switch "Nagyobb számok is" makes it 100 and 10. "Betűkészlet": the parent taps letters or types a name (not saved). Betűk, Betűvadászat, Lufipukkasztó and
+  Párosító use only these (fewer than three: other letters fill up; CS, SZ, ZS ... only in Betűk and Párosító). Nothing chosen: every letter. Ticks stay.
+- Learning: trace the numbers 0 to 10 (0 to 100 with the parents' switch; round numbers 10, 20 ... 100 have a coloured tile; Back top right, Home next to it; the board sits on a cartoon panel; the voice says the Hungarian name, 100 = száz) and the 44 Hungarian letters stroke by stroke (green start dot with an arrow). Accent marks and dots are separate steps after the letter; the voice says Hungarian letter names (emm, enn, ell, eff, err, ess). Accent marks are drawn from the bottom up.
 
   Directions follow Balázs's sketch (2026-12-14): O (and Q, Ó, Ö, Ő) goes clockwise from the top; 0 starts at 2 o'clock and goes counter-clockwise (Balázs, 2026-12-15, replaces clockwise); 8 starts top right;
   5 is the down stroke and belly first, then the top bar; M, N and A start at the bottom.
   A number 1 to 10 then asks to count that many things; a number over ten shows the big number with its tens (bars) and ones (dots), a tap says it again, then a party (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one. The counted things shrink to fit, so five in a row
   stay inside a narrow portrait iPad.
-- "Mennyi van?" (Játékok tab, `CountGameView`): 1 to 10 things (random drawn pictures, `obj_*`); the child taps each, the voice counts
+- "Mennyi van?" (Játékok tab, `CountGameView`): 1 to 3 things, or up to 5 or 10 (three buttons with dots, remembered; random drawn pictures, `obj_*`); the child taps each, the voice counts
   (1, 2, 3...), then three big number buttons appear. A wrong number only wiggles; the right one starts a party, then a new round.
 - Matching game "Párosító" (Játékok tab, `Screens/ParosView.swift`, 2026-12-15): three cards left, three right. The child drags a line
-  from one card to its pair, or taps one and then the other. A number goes with that many dots (1 to 10); a letter goes with a picture
+  from one card to its pair, or taps one and then the other. A number goes with that many dots (1 to 5; to 10 with the parents' switch); a letter goes with a picture
   that starts with it (A, alma). A wrong pair only shakes; a right pair keeps a coloured line and the voice says the number or the letter and word.
   All three joined: fanfare, then a new round (the two kinds alternate). Stuck for 10 s: one card hops. No score, no timer, no penalty. Back button top right.
 - No sticker book (removed 2026-12-14: no unlock progress). Finished digits and letters keep a tick in their list.
@@ -131,7 +136,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   colour of its place, some partly behind the curtain, the door or the bush. The cat in the corner shows the asked letter in a bubble; the
   voice asks "Keresd meg az A betűt!" (the speaker button or a tap on the bubble asks again). The asked letter hides 5 times. A right tap: the letter becomes a cookie, flies to the cat
   and is eaten, and a small cookie in the bubble fills. A wrong tap only wiggles with a soft sound; taps never name the letter (Balázs, 2026-12-22). All 5 eaten: mascot party, praise,
-  next letter (random order, every single-sign letter incl. accented; no accented twin of the asked letter hides). Stuck for 10 s: one asked letter hops. No score, no timer, no penalty.
+  next letter (random order, every single-sign letter incl. accented, or the parent's letter set, which then hides more than once; no accented twin of the asked letter hides). Stuck for 10 s: one asked letter hops. No score, no timer, no penalty.
 - Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise) or
   one of the 5 best sheets of each theme (`Model/PuzzlePicks.swift`; a new theme gets its 5 most colourful sheets by itself), in three groups: easy, medium,
   hard (one, two, three stars on top; by the number of areas). They show in
@@ -166,7 +171,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   `tools/draw_sticker_scene.py`): three empty backgrounds (forest, sea, room; small picture buttons), each keeps its own figures. The tray holds her finished
   drawings, cut out by the app: the paper, the ground lines and far small things (sun, clouds) go, a white rim comes. She pulls a figure up or taps it, moves it
   with one finger, scales it with two (they may land just beside it). The figure touched last has three buttons: smaller, mirror, bigger. Back in the tray it is gone from the scene. Green "done":
-  the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). While she has no finished drawing, the two mascots are in the tray. At most 20 figures on a background.
+  the figures dance, party, and the scene is saved in Kész rajzok (the same scene only once). The two mascots, a tree, a house and a flower are always first in the tray, her drawings come after them. At most 20 figures on a background.
 - Aquarium "Akvárium" (home card, 2026-12-23, `Screens/Aquarium*.swift`, `Model/FigureCut.swift`, pictures: `tools/draw_aquarium.py`): the ten sea animals of the
   built-in Víz theme swim in the child's own colours, cut out by the app. A newly finished one drops into the water by itself, and all are still there the next day. A finger held in the
   water calls the swimmers; the food jar drops flakes and they eat; a tap on an animal makes it turn or jump. The fish button opens a tray (with no drawing yet: the white sheets at once): the brush offers the ten white sheets (then the
@@ -188,8 +193,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Drawn railway "Rajzvasút" (home card, 2026-12-23, `Screens/RailwayView.swift`, `Screens/RailwayBoard.swift`, `Model/Railway.swift`): the child draws a line in one of eight
   colours; it becomes a track, and a train goes along it. A shaky line is made soft and no bend is tighter than the train can take, so it never jumps. A line that ends near its start
   becomes a ring; on a track with ends the train goes back and forth. A line from the end of a track makes it longer. At most four tracks, then the oldest goes. Eight things
-  (animals, tree, flower, house) are pulled out of the tray: a train that passes near one stops, toots, the thing hops and hearts fly. A thing can be moved, or put back into the tray. A tap
-  on a train toots. Undo and bin (undo brings all back). No goal, no score, no voice; the tracks are not kept after leaving.
+  (animals, tree, flower, house) are pulled out of the tray: a train that passes near one stops, toots, the thing hops and hearts fly. Until the child has moved a thing herself, a bunny comes out of the tray by itself to the first track and shows this. A thing can be moved, or put back into the tray. A tap
+  on a train toots. Undo and bin (undo brings all back). No goal, no score, no voice. The tracks and things stay on the iPad for the next time; the bin gives an empty field. On a turned iPad a thing stays beside its track.
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop

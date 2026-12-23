@@ -10,6 +10,12 @@ struct LetterHuntView: View {
     /// Every single-sign letter of the alphabet, accents included (no digraphs: they would not fit a hiding place).
     static let pool: [String] = Alphabet.all.map(\.text).filter { $0.count == 1 }
 
+    /// The letters the cat asks for: the parent's choice, or all of them.
+    private static var askable: [String] {
+        let chosen = LearnSettings.letters.filter { pool.contains($0) }
+        return chosen.isEmpty ? pool : chosen
+    }
+
     /// One hiding place on the picture: its middle on a lying (1080 x 810) and on a standing iPad (810 x 1080),
     /// the letter's size, tilt and colours. `covered`: the front picture hides a part of it.
     struct Spot {
@@ -56,7 +62,7 @@ struct LetterHuntView: View {
     /// The way of an asked letter: tapped it pops up as a cookie, then it flies to the cat, then it is eaten.
     enum Found { case popped, flying, eaten }
 
-    @State private var order: [String] = LetterHuntView.pool.shuffled()
+    @State private var order: [String] = LetterHuntView.askable.shuffled()
     @State private var roundNo = 0
     @State private var round = LetterHuntView.makeRound(target: "A")
     @State private var found: [Int: Found] = [:]
@@ -78,10 +84,16 @@ struct LetterHuntView: View {
 
     static func makeRound(target: String) -> Round {
         let idx = Array(spots.indices).shuffled().prefix(filled)
-        var others = pool.filter { base($0) != base(target) }.shuffled()
+        // With a small letter set the same few letters hide more than once, so the child meets only letters it learns.
+        var others = askable.filter { base($0) != base(target) }.shuffled()
+        if others.count < 2 {
+            let known = others
+            let spare = pool.filter { base($0) != base(target) && !known.contains($0) }.shuffled()
+            others += spare.prefix(2 - known.count)
+        }
         var letters: [Int: String] = [:]
         for (n, i) in idx.enumerated() {
-            letters[i] = n < targets ? target : others.removeFirst()
+            letters[i] = n < targets ? target : others[(n - targets) % others.count]
         }
         return Round(letters: letters, target: target)
     }
@@ -359,7 +371,12 @@ struct LetterHuntView: View {
 
     private func next() {
         roundNo += 1
-        if roundNo >= order.count { order.shuffle(); roundNo = 0 }
+        if roundNo >= order.count {
+            let last = order.last
+            order.shuffle()
+            if order.first == last { order.reverse() } // not the same letter twice in a row
+            roundNo = 0
+        }
         withAnimation(.easeInOut(duration: 0.3)) { begin(target: order[roundNo]) }
     }
 }

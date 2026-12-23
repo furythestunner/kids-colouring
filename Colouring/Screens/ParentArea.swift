@@ -91,6 +91,8 @@ struct ParentSettings: View {
     @State private var askResetLearning = false
     @State private var askRemoveToken = false
     @State private var tracedCount = StickerBook.items.filter { $0.hasPrefix("trace:") }.count
+    @AppStorage(LearnSettings.bigNumbersKey) private var bigNumbers = false
+    @AppStorage(LearnSettings.lettersKey) private var letterSet = ""
     @AppStorage("hand.left") private var leftHanded = false
     @AppStorage(MenuOrder.drawingKey) private var drawingOrder = ""
     @AppStorage(MenuOrder.tasksKey) private var taskOrder = ""
@@ -169,6 +171,15 @@ struct ParentSettings: View {
                         .foregroundStyle(.secondary)
                 }
                 Section("Tanulás") {
+                    Toggle(isOn: $bigNumbers) {
+                        Text("Nagyobb számok is")
+                        Text(bigNumbers ? "Számok 0-tól 100-ig, Párosító 1-től 10-ig" : "Számok 0-tól 10-ig, Párosító 1-től 5-ig")
+                    }
+                    .accessibilityIdentifier("big-numbers")
+                    NavigationLink { LetterSetSettings() } label: {
+                        LabeledContent("Betűkészlet", value: letterSet.isEmpty ? "Minden betű" : letterSet)
+                    }
+                    .accessibilityIdentifier("letter-set")
                     Button("Számok és betűk előrehaladásának törlése (\(tracedCount))", role: .destructive) {
                         askResetLearning = true
                     }

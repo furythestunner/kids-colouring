@@ -28,8 +28,19 @@ struct ParosView: View {
     }
 
     private static let pairs = 3
-    /// Plain letters with a clear picture (no accents, no digraphs).
+    /// Plain letters with a clear picture (no accents, no digraphs): the game takes these when the parent chose no letters.
     private static let letterPool: [String] = "ABCDEFGHKLMNRSTVZ".map { String($0) }
+
+    /// The parent's letters that have a picture starting with them (not X, "TAXI"). Fewer than three: plain letters fill up.
+    private static func pickLetters() -> [String] {
+        let all = LearnSettings.letters
+        guard all.count < Alphabet.all.count else { return LearnSettings.pick(pairs, from: letterPool, spare: []) }
+        let chosen = all.filter { text in
+            guard let letter = Alphabet.letter(text), letter.emoji != nil, let word = letter.word else { return false }
+            return Alphabet.split(word).first == text
+        }
+        return LearnSettings.pick(pairs, from: chosen, spare: letterPool)
+    }
 
     @State private var kind: Kind
     @State private var round: Round
@@ -60,12 +71,12 @@ struct ParosView: View {
         let colour = Cartoon.letters.randomElement() ?? Cartoon.sound
         switch kind {
         case .numberDots:
-            let nums = Array(1...10).shuffled().prefix(pairs)
+            let nums = Array(1...LearnSettings.highestPaired).shuffled().prefix(pairs)
             let left = nums.enumerated().map { Piece(pair: $0.offset, number: $0.element, dots: nil, letter: nil, emoji: nil) }
             let right = left.map { Piece(pair: $0.pair, number: nil, dots: $0.number, letter: nil, emoji: nil) }.shuffled()
             return Round(kind: kind, left: left, right: right, dotColour: colour)
         case .letterPicture:
-            let letters = letterPool.shuffled().prefix(pairs)
+            let letters = pickLetters()
             let left = letters.enumerated().map { Piece(pair: $0.offset, number: nil, dots: nil, letter: $0.element, emoji: nil) }
             let right = left.map {
                 Piece(pair: $0.pair, number: nil, dots: nil, letter: nil, emoji: Alphabet.letter($0.letter ?? "")?.emoji)
@@ -245,6 +256,9 @@ struct ParosView: View {
         if let letter = piece.letter {
             Text(letter)
                 .font(.fredoka(card.height * 0.72, .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.4) // "DZS"
+                .padding(.horizontal, 12)
                 .foregroundStyle(Cartoon.letters[(piece.pair + roundNo) % Cartoon.letters.count])
         } else if let emoji = piece.emoji {
             ObjectPicture(emoji: emoji, size: card.height * 0.76)

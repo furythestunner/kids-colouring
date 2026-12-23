@@ -343,8 +343,68 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertFalse(bin.exists, "the old drawings are still in the bin")
     }
 
+    /// The parents' letter set (A, B, ZS): Betűk shows only these, the cat asks for A or B; then every letter is back.
+    /// Without the switch for bigger numbers, Számok ends at 10.
+    func testLetterSet() {
+        openMenu("learn-numbers")
+        XCTAssertTrue(app.buttons["learn-10"].exists, "10 must be in the list")
+        XCTAssertFalse(app.buttons["learn-11"].exists, "the list must end at 10")
+        shot("180-numbers-to-10")
+        goHome()
+
+        openParents(row: "letter-set")
+        XCTAssertTrue(app.buttons["letter-chip-A"].waitForExistence(timeout: 5), "no letters to choose")
+        if app.buttons["letters-all"].exists && app.buttons["letters-all"].isEnabled { app.buttons["letters-all"].tap() }
+        for letter in ["A", "B", "ZS"] {
+            let chip = app.buttons["letter-chip-\(letter)"]
+            scrollTo(chip, in: app)
+            chip.tap()
+        }
+        pause(0.3)
+        shot("181-letter-set")
+        closeParents()
+
+        openMenu("learn-letters")
+        XCTAssertTrue(app.buttons["learn-2"].waitForExistence(timeout: 5), "three letters must be in the list")
+        XCTAssertEqual(app.buttons["learn-2"].label, "ZS")
+        XCTAssertFalse(app.buttons["learn-3"].exists, "only the chosen letters may be in the list")
+        shot("182-letters-chosen")
+        goHome()
+        openMenu("letter-hunt")
+        let target = app.descendants(matching: .any)["hunt-target"]
+        XCTAssertTrue(target.waitForExistence(timeout: 5), "no asked letter")
+        XCTAssertTrue(["A", "B"].contains(target.label), "the cat asks for \(target.label)")
+        shot("183-hunt-chosen")
+        goHome()
+        openMenu("balloon-game")
+        pause(1)
+        shot("184-balloons-chosen")
+        goHome()
+
+        openParents(row: "letter-set")
+        let all = app.buttons["letters-all"]
+        scrollTo(all, in: app)
+        all.tap()
+        closeParents()
+        openMenu("learn-letters")
+        XCTAssertTrue(app.buttons["learn-3"].waitForExistence(timeout: 5), "every letter must be back")
+        goHome()
+    }
+
+    /// Out of a page of the parents' settings, to the home screen.
+    private func closeParents() {
+        app.navigationBars.buttons.firstMatch.tap()
+        let done = app.buttons["Kész"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5), "no way out of the parents' settings")
+        done.tap()
+        pause(0.5)
+    }
+
     /// Home, the parents' sum, then the list of menu cards.
-    private func openCardSettings() {
+    private func openCardSettings() { openParents(row: "menu-cards") }
+
+    /// Home, the parents' sum, then one page of the settings.
+    private func openParents(row: String) {
         app.buttons["parent"].tap()
         let sum = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' + '")).firstMatch
         XCTAssertTrue(sum.waitForExistence(timeout: 5), "no parent sum")
@@ -352,9 +412,9 @@ final class ScreenshotTests: XCTestCase {
         guard parts.count >= 2 else { return XCTFail("unreadable sum: \(sum.label)") }
         for digit in String(parts[0] + parts[1]) { app.buttons["key-\(digit)"].tap() }
         app.buttons["key-OK"].tap()
-        let cards = app.buttons["menu-cards"]
-        scrollTo(cards, in: app)
-        cards.tap()
+        let page = app.buttons[row]
+        scrollTo(page, in: app)
+        page.tap()
         pause(0.5)
     }
 
@@ -528,6 +588,7 @@ final class ScreenshotTests: XCTestCase {
         scrollTo(card, in: app)
         card.tap()
         XCTAssertTrue(app.buttons["count-0"].waitForExistence(timeout: 5), "no things to count")
+        app.buttons["count-level-0"].tap()
         shot("70-count-game-start")
         var total = 0
         while app.buttons["count-\(total)"].exists { total += 1 }
@@ -549,6 +610,13 @@ final class ScreenshotTests: XCTestCase {
         shot("72-count-game-party")
         sleep(6)
         XCTAssertTrue(app.buttons["count-0"].waitForExistence(timeout: 5), "no next round")
+        // The biggest level still works, and the choice goes back to the smallest.
+        app.buttons["count-level-2"].tap()
+        pause(0.5)
+        shot("73-count-game-10")
+        app.buttons["count-level-0"].tap()
+        pause(0.5)
+        XCTAssertFalse(app.buttons["count-3"].exists, "at most 3 things on the first level")
         app.buttons["back"].firstMatch.tap()
     }
 
@@ -1004,6 +1072,53 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(left.count, start.count - 2, "the number game did not go on where it stopped")
     }
 
+    /// The easy colour by number folder: at most 4 colours; a picture left half way goes on with the same few numbers,
+    /// and it ends by itself when the big areas are done.
+    func testEasyNumbers() {
+        openMenu("mode-numbers")
+        let folder = app.buttons["folder-easy"]
+        XCTAssertTrue(folder.waitForExistence(timeout: 10), "no Könnyű képek folder")
+        pause(0.8)
+        shot("easy-1-folders")
+        folder.tap()
+        let sheet = app.buttons["sheet-0"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10), "the easy folder shows no sheets")
+        pause(0.8)
+        shot("easy-2-sheets")
+        sheet.tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
+        func targets() -> [(number: String, at: CGVector)] {
+            waitForNumbers(canvas).split(separator: ";").compactMap { item in
+                let parts = item.split(separator: "@")
+                let c = parts.last?.split(separator: ",").compactMap { Double($0) } ?? []
+                return parts.count == 2 && c.count == 2 ? (String(parts[0]), CGVector(dx: c[0], dy: c[1])) : nil
+            }
+        }
+        func colour(_ t: (number: String, at: CGVector)) {
+            app.buttons["number-\(t.number)"].tap()
+            canvas.coordinate(withNormalizedOffset: t.at).tap()
+        }
+        let start = targets()
+        XCTAssertGreaterThanOrEqual(start.count, 3, "too few numbers")
+        XCTAssertLessThanOrEqual(Set(start.map(\.number)).count, 4, "too many colours for an easy picture")
+        shot("easy-3-start")
+        colour(start[0])
+        sleep(3) // autosave
+        app.buttons["home"].firstMatch.tap()
+        let go = app.buttons["continue"]
+        XCTAssertTrue(go.waitForExistence(timeout: 10), "no Folytasd card")
+        go.tap()
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "Folytasd did not open the picture")
+        let left = targets()
+        XCTAssertEqual(left.count, start.count - 1, "the easy game did not go on as the easy game")
+        for t in left { colour(t) }
+        let deadline = Date().addingTimeInterval(15)
+        while Date() < deadline, canvas.exists, !app.buttons["word-letter-0"].exists { pause(0.5) }
+        shot("easy-4-done")
+        XCTAssertTrue(!canvas.exists || app.buttons["word-letter-0"].exists, "game did not finish")
+    }
+
     /// The third folder, Kabalák: it opens the mascot sheets at once, and a sheet can be coloured by number.
     func testMascotSheets() {
         let pick = app.buttons["mode-numbers"]
@@ -1320,7 +1435,8 @@ final class ScreenshotTests: XCTestCase {
         goHome()
         openMenu("sticker-scene")
 
-        let first = app.descendants(matching: .any)["scene-tray-0"].firstMatch
+        func tray(_ i: Int) -> XCUIElement { app.descendants(matching: .any)["scene-tray-\(i)"].firstMatch }
+        let first = tray(5) // her drawing comes after the two mascots, the tree, the house and the flower
         XCTAssertTrue(first.waitForExistence(timeout: 10), "no figure in the tray")
         let figures = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'scene-figure-'"))
         let figure = figures.firstMatch
@@ -1349,6 +1465,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(figures.count, 0, "the forest must start empty")
         for _ in 0..<2 { first.tap(); pause(0.6) }
         XCTAssertEqual(figures.count, 2, "a tap in the tray must put a figure on the scene")
+        for i in [0, 3] { tray(i).tap(); pause(0.6) }
+        XCTAssertEqual(figures.count, 4, "a mascot and the house must be in the tray beside her drawing")
         shot("132-scene-forest")
         XCUIDevice.shared.orientation = .portrait
         sleep(2)
@@ -1403,14 +1521,19 @@ final class ScreenshotTests: XCTestCase {
             tile.tap()
             let canvas = app.descendants(matching: .any)["canvas"]
             XCTAssertTrue(canvas.waitForExistence(timeout: 15), "the drawing screen did not open")
-            sleep(4) // the area map is built in the background
             app.buttons["colour-button"].tap()
             pause(0.4)
             app.buttons["swatch-\(4 + n * 3)"].tap()
             app.buttons["tool-bucket"].tap()
+            // The areas are found in the background; before that a tap paints nothing. That can take many seconds in a debug
+            // build on a busy Mac (issue 160), so tap until the first paint is there.
+            let undo = app.buttons["undo"], ready = Date().addingTimeInterval(60)
+            repeat { tap(canvas, (0.5, 0.5)); pause(1) } while !undo.isEnabled && Date() < ready
+            XCTAssertTrue(undo.isEnabled, "the bucket must paint the animal")
+            for _ in 0..<5 where undo.isEnabled { undo.tap(); pause(0.4) }
             tap(canvas, (0.04, 0.05))
             pause(0.6)
-            XCTAssertFalse(app.buttons["undo"].isEnabled, "the background must take no paint")
+            XCTAssertFalse(undo.isEnabled, "the background must take no paint")
             for at in [(0.5, 0.5), (0.2, 0.5), (0.8, 0.4)] as [(CGFloat, CGFloat)] { tap(canvas, at); pause(0.4) }
             app.buttons["done"].tap()
             // No letter card and no party on the way: the water comes back at once.
@@ -1571,8 +1694,8 @@ final class ScreenshotTests: XCTestCase {
         shot("125-balloon-digits")
     }
 
-    /// The drawn railway: a shaky line becomes a track, the train stops at a bunny beside it, undo and bin work, and
-    /// everything stays when the iPad is turned.
+    /// The drawn railway: a shaky line becomes a track, the train stops at an animal beside it (also on a turned iPad),
+    /// undo and bin work, and everything is still there the next time.
     func testRailway() {
         openMenu("railway")
         let board = app.descendants(matching: .any)["rail-board"].firstMatch
@@ -1589,21 +1712,28 @@ final class ScreenshotTests: XCTestCase {
         line(at(0.75, 0.35), at(0.6, 0.7))
         XCTAssertEqual(counts().first, 1, "the line from the end must make the track longer")
         shot("141-rail-longer")
-        let bunny = app.descendants(matching: .any)["rail-kind-0"].firstMatch
-        bunny.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: at(0.45, 0.45))
+        // The bunny shows by itself what the animals are for.
+        let coming = Date().addingTimeInterval(10)
+        while counts().dropFirst().first == 0 && Date() < coming { pause(0.3) }
+        XCTAssertEqual(counts().dropFirst().first, 1, "the bunny did not come out of the tray by itself")
+        let teddy = app.descendants(matching: .any)["rail-kind-2"].firstMatch
+        teddy.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: at(0.45, 0.45))
         pause(0.5)
-        XCTAssertEqual(counts().dropFirst().first, 1, "the bunny does not stand beside the track")
+        XCTAssertEqual(counts().dropFirst().first, 2, "the teddy does not stand beside the track")
         let deadline = Date().addingTimeInterval(40)
         while counts().last == 0 && Date() < deadline { pause(0.3) }
-        XCTAssertGreaterThan(counts().last ?? 0, 0, "the train did not stop at the bunny")
+        XCTAssertGreaterThan(counts().last ?? 0, 0, "the train did not stop at an animal")
         shot("142-rail-stop")
         app.buttons["rail-paint-0"].tap()
         line(at(0.2, 0.62), at(0.42, 0.72))
         XCTAssertEqual(counts().first, 2, "a line beside the track must be a second track")
         XCUIDevice.shared.orientation = .portrait
         pause(1.5)
-        XCTAssertEqual(Array(counts().prefix(2)), [2, 1], "something was lost when the iPad turned")
+        XCTAssertEqual(Array(counts().prefix(2)), [2, 2], "something was lost when the iPad turned")
         shot("143-rail-portrait")
+        let before = counts().last ?? 0, turned = Date().addingTimeInterval(40)
+        while counts().last == before && Date() < turned { pause(0.3) }
+        XCTAssertGreaterThan(counts().last ?? 0, before, "the train does not stop at an animal on the turned iPad")
         XCUIDevice.shared.orientation = .landscapeLeft
         pause(1.5)
         app.buttons["rail-clear"].tap()
@@ -1611,11 +1741,16 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(Array(counts().prefix(2)), [0, 0], "the bin must take everything away")
         app.buttons["rail-undo"].tap()
         pause(0.4)
-        XCTAssertEqual(Array(counts().prefix(2)), [2, 1], "undo must bring everything back")
+        XCTAssertEqual(Array(counts().prefix(2)), [2, 2], "undo must bring everything back")
         app.buttons["rail-undo"].tap()
         pause(0.4)
-        XCTAssertEqual(Array(counts().prefix(2)), [1, 1], "the second undo must take the second track away")
+        XCTAssertEqual(Array(counts().prefix(2)), [1, 2], "the second undo must take the second track away")
         shot("144-rail-undo")
+        app.buttons["back"].tap()
+        openMenu("railway")
+        XCTAssertTrue(board.waitForExistence(timeout: 5), "no railway board the second time")
+        XCTAssertEqual(Array(counts().prefix(2)), [1, 2], "the track and the animals must still be there")
+        shot("145-rail-again")
     }
 
     /// The story: what the child colours is kept on the later pages, a page turns back, and after the end the book is white again.
@@ -1801,6 +1936,9 @@ final class ScreenshotTests: XCTestCase {
 
     /// Number tracing after 20: pressing the green Next arrow loads 21 right away without leaving the screen.
     func testTraceNextAfter20() {
+        app.terminate()
+        app.launchArguments = ["-test.noWelcome", "YES", "-learn.bigNumbers", "YES"] // without it the list ends at 10
+        app.launch()
         openMenu("learn-numbers")
         let twenty = app.buttons["learn-20"]
         scrollTo(twenty, in: app)

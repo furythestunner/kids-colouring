@@ -4,7 +4,7 @@ import SwiftUI
 /// the tray. `height`: in points on an iPad with a 768 point short side. So a turned iPad shows the same scene.
 struct SceneFigure: Codable, Identifiable, Hashable {
     var id = UUID()
-    /// The id of a finished drawing, or a mascot ("mascot_cat").
+    /// The id of a finished drawing, or a picture that is always in the tray ("mascot_cat", "scene_tree").
     let art: String
     var x: Double
     var y: Double
@@ -17,7 +17,8 @@ struct SceneFigure: Codable, Identifiable, Hashable {
     static let backgrounds: [(name: String, label: String)] = [("forest", "Erdő"), ("sea", "Tenger"), ("room", "Szoba")]
     /// A finished scene is saved as a drawing on blank paper with this sheet id. It is no figure for the next scene.
     static let sheetID = "scene"
-    static let mascots = ["mascot_cat", "mascot_princess"]
+    /// Always in the tray (Balázs, 2026-12-23). First, so she finds them without scrolling. With the height they start with.
+    static let always: [(art: String, height: Double)] = [("mascot_cat", 230), ("mascot_princess", 230), ("scene_tree", 330), ("scene_house", 310), ("scene_flower", 130)]
     /// What the tray and its margins take from the bottom.
     static let trayZone: CGFloat = 138
     static let most = 20
@@ -29,7 +30,7 @@ struct SceneFigure: Codable, Identifiable, Hashable {
     @Published var dancing = false
     /// The whole pictures of the figures on this background.
     @Published private(set) var images: [String: UIImage] = [:]
-    /// What the tray offers: the finished drawings, newest first; the mascots while there is none.
+    /// What the tray offers: the mascots and the objects, then the finished drawings, newest first.
     @Published private(set) var tray: [String] = []
 
     private var jobs: [String: FigureCut.Job] = [:]
@@ -45,20 +46,22 @@ struct SceneFigure: Codable, Identifiable, Hashable {
         background = min(max(UserDefaults.standard.integer(forKey: Self.backgroundKey), 0), Self.backgrounds.count - 1)
     }
 
+    private static func isAlways(_ art: String) -> Bool { always.contains { $0.art == art } }
+
     var figures: [SceneFigure] { scenes[background] }
 
     func start(store: ArtworkStore, library: ThemeLibrary) {
         let arts = store.doneArtworks.filter { $0.sheetID != Self.sheetID }
         jobs = [:]
-        tray = []
+        var offer = Self.always.map(\.art)
         for art in arts {
             guard let job = FigureCut.job(art, store: store, library: library) else { continue }
             jobs[art.id.uuidString] = job
-            tray.append(art.id.uuidString)
+            offer.append(art.id.uuidString)
         }
-        if tray.isEmpty { tray = Self.mascots }
+        tray = offer
         // A deleted drawing leaves the scenes too. One whose theme is off the iPad only does not show.
-        let known = Set(store.artworks.map(\.id.uuidString) + Self.mascots)
+        let known = Set(store.artworks.map(\.id.uuidString) + Self.always.map(\.art))
         for i in scenes.indices { scenes[i].removeAll { !known.contains($0.art) } }
         images = [:]
         loadImages()
@@ -68,7 +71,7 @@ struct SceneFigure: Codable, Identifiable, Hashable {
 
     /// The cut picture of a figure; for the tray it is made small by the cell.
     func picture(_ art: String) async -> UIImage? {
-        if Self.mascots.contains(art) { return UIImage(named: art) }
+        if Self.isAlways(art) { return UIImage(named: art) }
         guard let job = jobs[art] else { return nil }
         return await FigureCut.picture(job)
     }
@@ -144,7 +147,8 @@ struct SceneFigure: Codable, Identifiable, Hashable {
         if scenes[background].count >= Self.most { scenes[background].removeFirst() }
         if images[art] == nil { images[art] = image }
         let wide = Double(image.size.width / max(1, image.size.height))
-        let height = wide > 1 ? 230 / wide : 230
+        let start = Self.always.first { $0.art == art }?.height ?? 230
+        let height = wide > 1 ? start / wide : start
         let feet = point.y + CGFloat(height) * Self.scale(size) / 2
         let figure = SceneFigure(art: art, x: Double(point.x / size.width), y: Double(feet / (size.height - Self.trayZone)), height: height)
         scenes[background].append(figure)
@@ -216,7 +220,7 @@ struct SceneFigure: Codable, Identifiable, Hashable {
 
     /// Every figure that can show has its picture (one whose theme is off the iPad cannot).
     var ready: Bool {
-        !figures.isEmpty && figures.allSatisfy { images[$0.art] != nil || (jobs[$0.art] == nil && !Self.mascots.contains($0.art)) }
+        !figures.isEmpty && figures.allSatisfy { images[$0.art] != nil || (jobs[$0.art] == nil && !Self.isAlways($0.art)) }
     }
 
     /// Saves the scene among the finished drawings. The same scene is saved only once, unless that picture was deleted.

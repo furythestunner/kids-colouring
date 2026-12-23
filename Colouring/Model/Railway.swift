@@ -67,6 +67,27 @@ struct RailWay {
         return best
     }
 
+    /// The place that lies beside this way as `spot` lies beside `old`: at the same distance and on the same side.
+    /// `old` is the same track on the iPad before it was turned; `turn` brings a point of it over to this screen.
+    func beside(_ spot: CGPoint, of old: RailWay, turn: (CGPoint) -> CGPoint) -> CGPoint {
+        let was = old.nearest(spot).s, from = old.point(was), a = old.pose(was).angle
+        let x = spot.x - from.x, y = spot.y - from.y
+        let along = x * cos(a) + y * sin(a), aside = y * cos(a) - x * sin(a)
+        let s = nearest(turn(from)).s, to = point(s), b = pose(s).angle
+        return CGPoint(x: to.x + along * cos(b) - aside * sin(b), y: to.y + along * sin(b) + aside * cos(b))
+    }
+
+    /// A free place beside the way, near its middle, for a thing at which the train stops.
+    func freePlace(in area: CGRect) -> CGPoint? {
+        for part in [CGFloat(0.5), 0.6, 0.4, 0.7, 0.3] {
+            let at = pose(part * length)
+            let sides = [CGFloat(-88), 88].map { CGPoint(x: at.point.x - sin(at.angle) * $0, y: at.point.y + cos(at.angle) * $0) }
+            // Above the track first: there the thing covers nothing.
+            for spot in sides.sorted(by: { $0.y < $1.y }) where area.contains(spot) && nearest(spot).distance > 70 { return spot }
+        }
+        return nil
+    }
+
     // MARK: From a scribble to a way
 
     /// The same line with a point after every `step`.
@@ -209,11 +230,14 @@ struct RailTrain {
 
     init(on way: RailWay) { s = way.ring ? 0 : Self.room }
 
+    /// A thing within this distance of the track makes the train stop.
+    static let sight: CGFloat = 125
+
     /// Where trains stop on `way`: the engine stands beside the thing. Things far from the track are no stops.
     static func stops(_ things: [(id: UUID, at: CGPoint)], on way: RailWay) -> [Stop] {
         things.compactMap { thing in
             let near = way.nearest(thing.at)
-            guard near.distance < 125 else { return nil }
+            guard near.distance < sight else { return nil }
             var s = near.s + cars[0]
             if way.ring {
                 if s >= way.length { s -= way.length }

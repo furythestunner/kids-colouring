@@ -32,9 +32,9 @@ struct BalloonGameView: View {
         Paint(light: 0xFFEC9E, dark: 0xF7CB45), purple,
     ]
 
-    /// Every single-sign letter of the alphabet, like in the letter hunt.
-    static let letters: [Kind] = LetterHuntView.pool.map {
-        Kind(sign: $0, word: "\(Alphabet.letter($0)?.name ?? $0.lowercased()) betűs")
+    /// A letter as the hen asks for it.
+    private static func letterKind(_ sign: String) -> Kind {
+        Kind(sign: sign, word: "\(Alphabet.letter(sign)?.name ?? sign.lowercased()) betűs")
     }
 
     static let digits: [Kind] = ["egyes", "kettes", "hármas", "négyes", "ötös", "hatos", "hetes", "nyolcas", "kilences"]
@@ -359,7 +359,7 @@ struct BalloonGameView: View {
     private func begin() {
         stopTasks()
         Speech.stop()
-        asked = Self.pick(from: level == 1 ? Self.digits : Self.letters)
+        asked = Self.pick(digits: level == 1)
         balloons = (0..<Self.count).map { $0 / Self.perKind }.shuffled()
         // The balloons of one letter all have different colours.
         var left = asked.map { _ in Self.paints.shuffled() }
@@ -376,14 +376,16 @@ struct BalloonGameView: View {
         ask(after: 0.4)
     }
 
-    /// Three kinds that a small child can tell apart: not "O" with "Ö" or "Q", not 6 with 9.
-    private static func pick(from pool: [Kind]) -> [Kind] {
-        func look(_ sign: String) -> String {
-            let plain = sign.folding(options: .diacriticInsensitive, locale: nil)
-            return ["Q": "O", "9": "6"][plain] ?? plain
+    /// Three kinds that a small child can tell apart: not "O" with "Ö" or "Q", not 6 with 9. The letters are the
+    /// parent's choice; every single-sign letter (like in the letter hunt) fills up a choice of fewer than three.
+    private static func pick(digits wantDigits: Bool) -> [Kind] {
+        let kinds = count / perKind
+        if wantDigits {
+            let signs = LearnSettings.pick(kinds, from: digits.map(\.sign), spare: [])
+            return signs.compactMap { sign in digits.first { $0.sign == sign } }
         }
-        var seen: Set<String> = []
-        return Array(pool.shuffled().filter { seen.insert(look($0.sign)).inserted }.prefix(count / perKind))
+        let pool = LetterHuntView.pool
+        return LearnSettings.pick(kinds, from: LearnSettings.letters.filter { pool.contains($0) }, spare: pool).map(letterKind)
     }
 
     /// Slow, medium, fast, slow ... The balloons go on from where they are.
