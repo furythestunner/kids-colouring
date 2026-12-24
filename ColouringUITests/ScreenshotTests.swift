@@ -1715,6 +1715,21 @@ final class ScreenshotTests: XCTestCase {
         openMenu("scribble-pet")
         XCTAssertTrue(app.descendants(matching: .any)["pet-figure-1"].firstMatch.waitForExistence(timeout: 10), "the creatures must stay in the meadow")
         shot("176-pet-again")
+        // A creature dragged onto the bin goes; the other one stays.
+        let bin = app.descendants(matching: .any)["pet-bin"].firstMatch
+        XCTAssertTrue(bin.waitForExistence(timeout: 5), "no bin in the meadow")
+        pause(2)
+        let figures = { self.app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'pet-figure-'")).count }
+        let before = figures()
+        for _ in 0..<4 where figures() == before {
+            let f = app.descendants(matching: .any)["pet-figure-0"].firstMatch.frame, whole = app.frame, b = bin.frame
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: f.midX / whole.width, dy: f.midY / whole.height))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: b.midX / whole.width, dy: b.midY / whole.height))
+            from.press(forDuration: 0.1, thenDragTo: to)
+            pause(1)
+        }
+        XCTAssertEqual(figures(), before - 1, "the bin must take one creature")
+        shot("177-pet-binned")
     }
 
     /// Balloon game: a wrong balloon changes nothing, the asked ones pop and free their chicks, then the hen asks for the next.
