@@ -109,7 +109,7 @@ struct AudioBook: Codable, Identifiable {
 
     /// For the UI test (-test.audioBook YES): three plain pages and a song of the app.
     private static func writeSample() {
-        let pages = (0..<3).map { Page(picture: "p\($0).png", start: Double($0) * 4) }
+        let pages = [0.0, 4, 24].enumerated().map { Page(picture: "p\($0).png", start: $1) } // the middle page is long: the test is slow
         let book = AudioBook(id: "sample", title: "Próba", version: 1, sound: "sound.m4a", pages: pages,
                              files: ["sound.m4a": "", "p0.png": "", "p1.png": "", "p2.png": ""])
         guard !book.isComplete, let song = Bundle.main.url(forResource: "music1", withExtension: "m4a") else { return }
