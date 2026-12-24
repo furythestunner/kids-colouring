@@ -1480,6 +1480,20 @@ final class ScreenshotTests: XCTestCase {
         shot("134-scene-party")
         sleep(9)
 
+        // The bin asks first, then only the forest is empty.
+        app.buttons["scene-clear"].tap()
+        pause(0.6)
+        shot("134b-scene-clear")
+        app.buttons["scene-clear-no"].tap()
+        pause(0.6)
+        XCTAssertEqual(figures.count, 4, "no must keep the figures")
+        app.buttons["scene-clear"].tap()
+        pause(0.6)
+        app.buttons["scene-clear-yes"].tap()
+        pause(0.6)
+        XCTAssertEqual(figures.count, 0, "the bin must empty the forest")
+        XCTAssertFalse(app.buttons["scene-clear"].exists, "an empty scene needs no bin")
+
         app.buttons["scene-background-1"].tap()
         XCTAssertEqual(figures.count, 1, "the sea must keep its figure")
         let f = figure.frame, whole = app.frame

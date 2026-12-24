@@ -3,7 +3,7 @@ import SwiftUI
 /// "Matricás jelenet": an empty background (forest, sea or room) and the child's own finished drawings, cut out like
 /// stickers. She pulls a figure up from the tray (or taps it), moves it with one finger and scales it with two. The
 /// figure touched last has three buttons: smaller, mirror, bigger. Pulled back to the tray it is gone from the scene.
-/// Each background keeps its figures. The green "done" starts a party, and the scene goes to Kész rajzok.
+/// Each background keeps its figures; the bin empties the one on the screen, after a question. The green "done" starts a party, and the scene goes to Kész rajzok.
 struct StickerSceneView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var store: ArtworkStore
@@ -11,6 +11,7 @@ struct StickerSceneView: View {
     @StateObject private var model = StickerSceneModel()
     @State private var party: Celebration?
     @State private var dragging = false
+    @State private var askClear = false
 
     var body: some View {
         GeometryReader { geo in
@@ -27,6 +28,10 @@ struct StickerSceneView: View {
                     HStack(spacing: 14) {
                         ForEach(StickerSceneModel.backgrounds.indices, id: \.self, content: backgroundButton)
                         Spacer()
+                        if !model.figures.isEmpty {
+                            RoundIconButton(symbol: "trash.fill", fill: Cartoon.delete, label: "Mind törlése") { askClear = true }
+                                .accessibilityIdentifier("scene-clear")
+                        }
                         RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                             .accessibilityIdentifier("back")
                     }
@@ -41,6 +46,7 @@ struct StickerSceneView: View {
                         tools(figure.id, geo.size).position(toolPlace(box, in: geo.size))
                     }
                 }
+                if askClear { clearCheck.frame(width: geo.size.width, height: geo.size.height) }
                 if let party {
                     CelebrationOverlay(party: party) {
                         guard self.party?.id == party.id else { return }
@@ -52,6 +58,7 @@ struct StickerSceneView: View {
             }
         }
         .ignoresSafeArea()
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: askClear)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { model.start(store: store, library: library) }
         .onDisappear {
@@ -73,6 +80,39 @@ struct StickerSceneView: View {
         .accessibilityLabel(StickerSceneModel.backgrounds[i].label)
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityIdentifier("scene-background-\(i)")
+    }
+
+    // MARK: Start again
+
+    /// The same question as before "clear all" on a drawing.
+    private var clearCheck: some View {
+        ZStack {
+            Cartoon.ink.opacity(0.42)
+                .onTapGesture { askClear = false }
+            HStack(spacing: 40) {
+                clearButton("fn_cancel", .white, "Mégse", "scene-clear-no") {
+                    Sound.tap.play()
+                    askClear = false
+                }
+                clearButton("fn_trash", Cartoon.delete, "Törlés", "scene-clear-yes") {
+                    Sound.clear.play()
+                    askClear = false
+                    model.clear()
+                }
+            }
+            .padding(36)
+            .cartoonPanel(radius: 28)
+            .transition(.scale(scale: 0.7).combined(with: .opacity))
+        }
+    }
+
+    private func clearButton(_ glyph: String, _ fill: Color, _ label: String, _ id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(glyph).resizable().frame(width: 64, height: 64).frame(width: 96, height: 96)
+        }
+        .buttonStyle(CartoonButtonStyle(fill: fill, radius: 26, edge: 8))
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
     }
 
     // MARK: The buttons of the selected figure
