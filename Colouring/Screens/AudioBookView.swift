@@ -10,6 +10,8 @@ struct AudioBookView: View {
     @State private var player: AVAudioPlayer?
     @State private var playing = false
     @State private var page = 0
+    /// After an arrow the player needs a moment: until then its time and state are the old ones.
+    @State private var settled = Date.distantPast
     @State private var pictures: [UIImage] = []
 
     var body: some View {
@@ -101,7 +103,7 @@ struct AudioBookView: View {
         guard !Task.isCancelled else { return }
         play()
         while !Task.isCancelled {
-            if let player, playing {
+            if let player, playing, Date() > settled {
                 if player.isPlaying {
                     let now = book.page(at: player.currentTime)
                     if now != page { page = now }
@@ -133,7 +135,12 @@ struct AudioBookView: View {
     private func go(to n: Int) {
         guard book.pages.indices.contains(n) else { return }
         Sound.tap.play()
-        player?.currentTime = book.pages[n].start
         page = n
+        guard let player else { return }
+        settled = Date().addingTimeInterval(0.4)
+        // Jumping while it plays can leave the player silent, so it stops, jumps and starts again.
+        player.pause()
+        player.currentTime = book.pages[n].start
+        if playing { player.play() }
     }
 }
