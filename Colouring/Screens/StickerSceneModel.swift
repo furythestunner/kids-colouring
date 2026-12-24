@@ -204,6 +204,13 @@ struct SceneFigure: Codable, Identifiable, Hashable {
         save()
     }
 
+    /// Empties this background; the other two keep their figures.
+    func clear() {
+        scenes[background] = []
+        selected = nil
+        save()
+    }
+
     /// After a drag: the figure must stay in reach of a finger.
     func settle(_ id: UUID, in size: CGSize) {
         guard let figure = figures.first(where: { $0.id == id }) else { return }

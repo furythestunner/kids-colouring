@@ -9,12 +9,14 @@ struct Story: Decodable, Identifiable {
     let cover: Int
     let colours: [String: Hex]
     let pages: [Page]
+    /// Pages that differ by the colour the child gave to one part.
+    let doors: Doors?
 
     /// A page is drawn on 1024 x 768. The scenery goes on past both sides, for wider iPads.
     static let size = CGSize(width: 1024, height: 768)
 
     /// The books in the order of the shelf.
-    private static let ids = ["star", "snow", "rain", "dragon", "train", "butterfly", "egg", "chameleon"]
+    private static let ids = ["star", "snow", "rain", "dragon", "train", "butterfly", "egg", "chameleon", "door"]
 
     static let all: [Story] = ids.compactMap { id in
         guard let url = Bundle.main.url(forResource: "story-\(id)", withExtension: "json"),
@@ -24,6 +26,22 @@ struct Story: Decodable, Identifiable {
             return nil
         }
         return story
+    }
+
+    /// Page `n` for these colours: behind a coloured door there may be another world.
+    func page(_ n: Int, colours: [String: UInt32]) -> Page {
+        guard let doors, let colour = colours[doors.area], let world = doors.rule[String(format: "%06X", colour)],
+              let other = doors.pages[world]?[String(n)] else { return pages[n] }
+        return other
+    }
+
+    struct Doors: Decodable {
+        /// The part whose colour decides.
+        let area: String
+        /// A colour ("79B4EC") and the name of its world.
+        let rule: [String: String]
+        /// The pages of each world, by the number of the page (0 is the first) as text.
+        let pages: [String: [String: Page]]
     }
 
     struct Page: Decodable {
@@ -141,16 +159,31 @@ struct StoryProgress: Codable {
     var colours: [String: UInt32] = [:]
 
     private static func key(_ story: Story) -> String { "story.\(story.id)" }
+    private static func coverKey(_ story: Story) -> String { "story-cover.\(story.id)" }
+
+    private static func read<T: Decodable>(_ type: T.Type, _ key: String) -> T? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
+    }
 
     /// The saved place; a story that was read to the end starts again.
     static func load(_ story: Story) -> StoryProgress {
-        guard let data = UserDefaults.standard.data(forKey: key(story)),
-              let saved = try? JSONDecoder().decode(StoryProgress.self, from: data),
+        guard let saved = read(StoryProgress.self, key(story)),
               saved.page >= 0, saved.page < story.pages.count - 1 else { return StoryProgress() }
         return saved
     }
 
+    /// The child's latest colour of every part, for the cover on the shelf. It stays when the book starts again, white.
+    static func latest(_ story: Story) -> [String: UInt32] {
+        // A book coloured before the shelf showed this has only its saved place, also when it was read to the end.
+        let place = read(StoryProgress.self, key(story))?.colours ?? [:]
+        return place.merging(read([String: UInt32].self, coverKey(story)) ?? [:]) { $1 }
+    }
+
     func save(_ story: Story) {
+        // Before the place is written: starting again empties its colours.
+        if let data = try? JSONEncoder().encode(Self.latest(story).merging(colours) { $1 }) {
+            UserDefaults.standard.set(data, forKey: Self.coverKey(story))
+        }
         if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data, forKey: Self.key(story)) }
     }
 }

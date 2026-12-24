@@ -10,9 +10,9 @@ import re
 import sys
 
 FULL = [
-    {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testRailway"},
+    {"shard": "a", "tests": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testJigsawCorner,testPuzzle,testRailway"},
     {"shard": "b", "tests": "testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene,testAquarium,testScribblePet"},
-    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testPuzzle,testRailway,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene,testAquarium,testScribblePet,testScreensDrawing,testScreensBoard,testScreensModes,testScreensParts,testScreensLearning,testScreensGames,testScreensPuzzle"},
+    {"shard": "c", "tests": "", "skip": "testTour,testModes,testBarrier,testFavourites,testJigsaw,testJigsawCorner,testPuzzle,testRailway,testPixel,testPaperAndScratch,testMirrorMenu,testMenuTabs,testBin,testStickerScene,testAquarium,testScribblePet,testScreensDrawing,testScreensBoard,testScreensModes,testScreensParts,testScreensLearning,testScreensGames,testScreensPuzzle"},
     # Every screen, lying and standing, on a screen of 768 x 1024 points: the size of the child's iPad (6th generation).
     {"shard": "d", "tests": "testScreensDrawing,testScreensBoard,testScreensModes,testScreensParts,testScreensLearning,testScreensGames,testScreensPuzzle", "device": "iPad mini (5th generation)"},
 ]
@@ -27,7 +27,7 @@ RULES = [
     (r"^Colouring/Screens/WhatNextView\.swift$", ["testWhatNext"]),
     (r"^Colouring/Screens/GridLevelButton\.swift$|^Colouring/Model/ColouredSheet\.swift$", ["testPuzzle", "testMemory", "testMaze"]),
     (r"^Colouring/Screens/PuzzleView\.swift$|^Colouring/Model/(PuzzleArt|PuzzlePicks)\.swift$", ["testPuzzle", "testJigsaw"]),
-    (r"^Colouring/Screens/Jigsaw(View|Board)\.swift$|^Colouring/Model/JigsawGame\.swift$", ["testJigsaw"]),
+    (r"^Colouring/Screens/Jigsaw(View|Board)\.swift$|^Colouring/Model/JigsawGame\.swift$", ["testJigsaw", "testJigsawCorner"]),
     (r"^Colouring/Screens/LetterHuntView\.swift$", ["testLetterHunt"]),
     (r"^Colouring/Screens/ColourMixView\.swift$", ["testColourMix"]),
     (r"^Colouring/Screens/BalloonGameView\.swift$", ["testBalloons"]),
@@ -35,7 +35,7 @@ RULES = [
     (r"^Colouring/Screens/Sticker(Scene\w*|Board)\.swift$|^Colouring/Model/FigureCut\.swift$", ["testStickerScene"]),
     (r"^Colouring/Screens/Aquarium\w*\.swift$|^Colouring/Model/FigureCut\.swift$", ["testAquarium"]),
     (r"^Colouring/Screens/ScribblePet\w*\.swift$|^Colouring/Model/ScribblePet\.swift$", ["testScribblePet"]),
-    (r"^Colouring/Screens/Story(View|ShelfView)\.swift$|^Colouring/Model/Story\.swift$|^Colouring/Stories/", ["testStory", "testStoryShelf"]),
+    (r"^Colouring/Screens/Story(View|ShelfView)\.swift$|^Colouring/Model/Story\.swift$|^Colouring/Stories/", ["testStory", "testStoryShelf", "testStoryBooks", "testStoryDoor"]),
     (r"^Colouring/Model/Learning\.swift$", ["testLearning", "testNumbersAndWord", "testNumbersAllParts", "testNumbersVeilSwitch"]),
     (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),
     (r"^Colouring/Model/LearnSettings\.swift$|^Colouring/Screens/LetterSetSettings\.swift$",

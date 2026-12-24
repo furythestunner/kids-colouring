@@ -709,9 +709,8 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["puzzle-level-0"].tap()
     }
 
-    /// The puzzle for grown-ups: behind the sum; an edge piece snaps in alone, an inner piece only beside a placed
-    /// neighbour, and all is still there after leaving the puzzle.
-    func testJigsaw() {
+    /// From the menu to the pictures of the grown-up puzzle, through the parents' sum.
+    private func openJigsaws() {
         let card = app.buttons["puzzle-game"]
         scrollTo(card, in: app)
         card.tap()
@@ -724,7 +723,62 @@ final class ScreenshotTests: XCTestCase {
         let numbers = sum.label.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
         for digit in String(numbers[0] + numbers[1]) { app.buttons["key-\(digit)"].tap() }
         app.buttons["key-OK"].tap()
+    }
 
+    /// Balázs, 2026-12-23: pieces did not go into the corners. Here the piece is held at its right side and pushed a
+    /// little too far, so the finger ends over the tray. The piece must still snap into the corner.
+    func testJigsawCorner() {
+        openJigsaws()
+        let first = app.buttons["jigsaw-sheet-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "no pictures for the grown-up puzzle")
+        app.buttons["jigsaw-level-0"].tap()
+        pause(3)
+        let sheet = first.label
+        first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let board = app.descendants(matching: .any)["jigsaw-board"].firstMatch
+        XCTAssertTrue(board.waitForExistence(timeout: 90), "no jigsaw board")
+        XCTAssertEqual(board.label, sheet, "a tap must open the picture that was tapped")
+        pause(1)
+        let grid = (board.value as? String ?? "").split(separator: "x").compactMap { Int($0) }
+        guard grid.count == 2 else { return XCTFail("no grid size") }
+        let cols = grid[0], rows = grid[1]
+        let count = app.staticTexts["jigsaw-count"]
+        // testJigsaw may have started this puzzle before: its placed pieces are kept.
+        guard let placed = Int(count.label.prefix { $0.isNumber }) else { return XCTFail("no piece count") }
+        let tray = app.descendants(matching: .any)["jigsaw-tray"].firstMatch
+        app.buttons["jigsaw-edges"].tap()
+        pause(0.5)
+        let corners = [cols - 1, cols * rows - 1].map { app.descendants(matching: .any)["jigsaw-tray-\($0)"].firstMatch }
+        func seen() -> XCUIElement? { corners.first { $0.exists && tray.frame.insetBy(dx: -2, dy: -2).contains($0.frame) } }
+        var tries = 0
+        while seen() == nil, tries < 8 {
+            tray.swipeUp(velocity: .slow)
+            pause(0.4)
+            tries += 1
+        }
+        guard let piece = seen() else { return XCTFail("no right corner piece in the tray") }
+        let top = piece.identifier == "jigsaw-tray-\(cols - 1)"
+        let width = board.frame.width / CGFloat(cols), height = board.frame.height / CGFloat(rows)
+        let middle = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        // A finger drags the piece 40 points above itself.
+        piece.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.5, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 40)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        pause(0.6)
+        XCTAssertEqual(count.label, "\(placed) / 48", "in the middle of the board a corner piece only lies")
+        let grip = width * 0.4
+        let corner = board.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: top ? 0 : 1))
+            .withOffset(CGVector(dx: -width / 2 + grip + 30, dy: (top ? height / 2 : -height / 2) + 40))
+        middle.withOffset(CGVector(dx: grip, dy: 0))
+            .press(forDuration: 0.1, thenDragTo: corner, withVelocity: .slow, thenHoldForDuration: 0.3)
+        pause(0.6)
+        shot("129b-jigsaw-corner")
+        XCTAssertEqual(count.label, "\(placed + 1) / 48", "a corner piece pushed a little too far must still snap")
+    }
+
+    /// The puzzle for grown-ups: behind the sum; an edge piece snaps in alone, an inner piece only beside a placed
+    /// neighbour, and all is still there after leaving the puzzle.
+    func testJigsaw() {
+        openJigsaws()
         let first = app.buttons["jigsaw-sheet-0"]
         XCTAssertTrue(first.waitForExistence(timeout: 10), "no pictures for the grown-up puzzle")
         app.buttons["jigsaw-level-0"].tap()
@@ -734,6 +788,7 @@ final class ScreenshotTests: XCTestCase {
         first.tap()
         let board = app.descendants(matching: .any)["jigsaw-board"].firstMatch
         XCTAssertTrue(board.waitForExistence(timeout: 90), "no jigsaw board") // slow in a debug build
+        XCTAssertEqual(board.label, sheet, "a tap must open the picture that was tapped")
         pause(1)
         shot("122-jigsaw-start")
         let count = app.staticTexts["jigsaw-count"]
@@ -1480,6 +1535,20 @@ final class ScreenshotTests: XCTestCase {
         shot("134-scene-party")
         sleep(9)
 
+        // The bin asks first, then only the forest is empty.
+        app.buttons["scene-clear"].tap()
+        pause(0.6)
+        shot("134b-scene-clear")
+        app.buttons["scene-clear-no"].tap()
+        pause(0.6)
+        XCTAssertEqual(figures.count, 4, "no must keep the figures")
+        app.buttons["scene-clear"].tap()
+        pause(0.6)
+        app.buttons["scene-clear-yes"].tap()
+        pause(0.6)
+        XCTAssertEqual(figures.count, 0, "the bin must empty the forest")
+        XCTAssertFalse(app.buttons["scene-clear"].exists, "an empty scene needs no bin")
+
         app.buttons["scene-background-1"].tap()
         XCTAssertEqual(figures.count, 1, "the sea must keep its figure")
         let f = figure.frame, whole = app.frame
@@ -1825,9 +1894,11 @@ final class ScreenshotTests: XCTestCase {
         shot("137-story-end")
         turn("story-again")
         wait(for: "1/0", "the story did not start again")
+        app.buttons["back"].tap()
+        waitCover("star", for: "10", "the cover lost the child's colours when the story started again")
     }
 
-    /// The shelf: every other book opens, takes a colour on its second page, and turns to its last page.
+    /// The shelf, lying and standing, and three of its books.
     func testStoryShelf() {
         openMenu("story")
         XCTAssertTrue(app.buttons["story-book-star"].waitForExistence(timeout: 5), "no books on the shelf")
@@ -1838,11 +1909,19 @@ final class ScreenshotTests: XCTestCase {
         shot("141-story-shelf-portrait")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
-        // A point of something to colour on page 2 of each book.
-        let books: [(id: String, x: CGFloat, y: CGFloat)] = [
-            ("snow", 570, 148), ("rain", 504, 249), ("dragon", 600, 451), ("train", 361, 413), ("butterfly", 560, 251),
-            ("egg", 575, 340), ("chameleon", 590, 220),
-        ]
+        readBooks([("snow", 570, 148), ("rain", 504, 249), ("dragon", 600, 451)], firstShot: 142)
+    }
+
+    /// The other books. A test of its own: all seven in one ran out of its time on a busy cloud Mac.
+    func testStoryBooks() {
+        openMenu("story")
+        readBooks([("train", 361, 413), ("butterfly", 560, 251), ("egg", 575, 340), ("chameleon", 590, 220)], firstShot: 145)
+        pause(0.8)
+        shot("149-story-shelf-own-colours")
+    }
+
+    /// Each book opens from the shelf, takes a colour at a point of its second page, turns to its last page, and has the colour on its cover.
+    private func readBooks(_ books: [(id: String, x: CGFloat, y: CGFloat)], firstShot: Int) {
         for (n, book) in books.enumerated() {
             openStory(book.id)
             waitStory(for: "1/0", "\(book.id) does not start on page 1")
@@ -1854,12 +1933,48 @@ final class ScreenshotTests: XCTestCase {
             for p in 3...7 {
                 app.buttons["story-next"].tap()
                 waitStory(for: "\(p)/1", "\(book.id): page \(p) did not come")
-                if p == 5 { shot("\(142 + n)-story-\(book.id)") }
+                if p == 5 { shot("\(firstShot + n)-story-\(book.id)") }
             }
             XCTAssertTrue(app.buttons["story-again"].exists, "\(book.id): no button to start again")
             app.buttons["back"].tap()
+            waitCover(book.id, for: "1", "\(book.id): the cover does not have the child's colour")
         }
-        XCTAssertTrue(app.buttons["story-book-star"].waitForExistence(timeout: 5), "Back does not lead to the shelf")
+    }
+
+    /// The colour of the door decides which world opens; another colour opens another one, a white door the snow.
+    func testStoryDoor() {
+        openMenu("story")
+        openStory("door")
+        waitStory(for: "1/0", "the story does not start on page 1")
+        app.buttons["story-next"].tap()
+        waitStory(for: "2/0", "page 2 did not come")
+        shot("150-story-door")
+        func open(_ parts: Int, _ world: String) {
+            app.buttons["story-next"].tap()
+            waitStory(for: "3/\(parts)", "page 3 did not come")
+            XCTAssertTrue(storyPage.label.contains(world), "behind the door: \(storyPage.label), not \(world)")
+        }
+        open(0, "hófödte domb")
+        for (paint, world) in [(6, "csillagos ég"), (0, "tűzhányó")] {
+            app.buttons["story-prev"].tap()
+            waitStory(for: "2/\(paint == 6 ? 0 : 1)", "the page did not turn back")
+            app.buttons["story-paint-\(paint)"].tap()
+            touchStory(500, 400) // the leaf of the door
+            waitStory(for: "2/1", "the door was not coloured")
+            pause(0.3)
+            open(1, world)
+            shot("\(paint == 6 ? 151 : 152)-story-door-world")
+        }
+        for p in 4...6 {
+            app.buttons["story-next"].tap()
+            waitStory(for: "\(p)/1", "page \(p) did not come")
+        }
+        shot("153-story-door-end")
+        XCTAssertTrue(app.buttons["story-again"].exists, "no button to start again")
+        app.buttons["back"].tap()
+        waitCover("door", for: "1", "the cover does not have the child's colour")
+        pause(0.8)
+        shot("154-story-shelf-nine")
     }
 
     private var storyPage: XCUIElement { app.descendants(matching: .any)["story-page"].firstMatch }
@@ -1869,6 +1984,15 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(book.waitForExistence(timeout: 5), "no book \(id) on the shelf")
         book.tap()
         XCTAssertTrue(storyPage.waitForExistence(timeout: 5), "no story page")
+    }
+
+    /// Waits for the shelf and the number of parts on a book that have the child's own colour.
+    private func waitCover(_ id: String, for value: String, _ why: String) {
+        let book = app.buttons["story-book-\(id)"]
+        XCTAssertTrue(book.waitForExistence(timeout: 5), "Back does not lead to the shelf")
+        let deadline = Date().addingTimeInterval(5)
+        while (book.value as? String) != value && Date() < deadline { pause(0.2) }
+        XCTAssertEqual(book.value as? String, value, why)
     }
 
     /// Waits for "page number/number of coloured parts".
