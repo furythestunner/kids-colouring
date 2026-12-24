@@ -53,7 +53,7 @@
   "turkey": ["bird"],
   "chick": ["chicken", "bird"],
   "owl": ["bird"],
-  "dog": ["puppy"],
+  "dog": ["puppy", "puppies"],
   "cat": ["kitten", "kitty"],
   "rabbit": ["bunny"],
   "pig": ["piglet"],

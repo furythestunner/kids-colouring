@@ -82,23 +82,11 @@
   "white": []
  },
  "vad-02b-oroszlan": {
-  "hash": "f7553120393c2acbe6b90a81fe281a150bc25f198eb2483bd51bb9884c90d0ea",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
-  "script": [
-   [
-    "flood",
-    "WARN",
-    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
-   ]
-  ],
-  "state": "baseline"
- },
- "vad-03-zsiraf": {
   "answers": [
    {
     "background": false,
     "bg_kind": "",
-    "card": "kf159",
+    "card": "k84ad",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -110,8 +98,103 @@
      {
       "arms": [],
       "ears": [
-       "B2",
-       "D2"
+       "B3",
+       "E3"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7",
+       "B7",
+       "E7"
+      ],
+      "tails": [
+       "F6"
+      ],
+      "who": "lion",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "mane top C1-D1",
+     "right-side ear E2-E3",
+     "mane right side F3-F5",
+     "tail with tuft E7-F6",
+     "right hind leg and paw E6-E7",
+     "right front paw D7",
+     "left front paw C7",
+     "left hind leg and paw B6-B7",
+     "mane left side A3-B5",
+     "left-side ear B2-B3"
+    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "A cute lion cub sitting, facing forward, with a big mane and a tufted tail",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "small black notches on the outline of the right hind leg at E6-E7, beside the tail",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b37ef8a",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "1f0c67e4d2085cd90f5aa598b27097d28dbe13c4ef06407c8a3217f3fd7f9a41",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
+   ]
+  ],
+  "state": "looked",
+  "subject": "lion:animal",
+  "warn": [
+   "repair"
+  ],
+  "white": []
+ },
+ "vad-03-zsiraf": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k1846",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B1",
+       "E2"
       ],
       "eyes": [
        "B2",
@@ -127,7 +210,7 @@
        "E8"
       ],
       "tails": [
-       "E7"
+       "F7"
       ],
       "who": "giraffe",
       "wings": []
@@ -139,48 +222,55 @@
     "objects": 1,
     "off_model": [],
     "outline": [
+     "left horn C1",
      "right horn D1",
-     "right ear D2",
-     "mane D4",
-     "back D5",
-     "tail E7",
+     "right ear E2",
+     "mane D3-D4",
+     "back D5-E5",
+     "tail with tuft E5-F7",
      "hind leg E8",
-     "other hind leg D8",
+     "far hind leg D8",
      "front leg C8",
-     "other front leg B8",
+     "far front leg B8",
      "muzzle A3",
-     "left ear B2",
-     "left horn C1"
+     "left ear B1"
     ],
-    "questions": {},
-    "seen": "a standing giraffe",
-    "strange": [
-     "the mouth is missing on the muzzle A3/B3"
-    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "A standing young giraffe with spots, facing left",
+    "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the muzzle has two nostrils but no mouth",
-    "worst_is_mistake": true,
+    "worst": "Tiny cramped spot slivers where the far front leg joins the chest at C6",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b72c8c2",
+  "batch": "b62496a",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "85bc20213995bde671ce66722c5c2399b1b88ae7fc3fa415fddbb314c4de2451",
+  "hash": "500525da3c1d6a38a9ba92456f485c26ccb8d0dde29a4f827338920e587d4473",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "flood",
     "WARN",
     "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "giraffe:animal",
-  "warn": [],
+  "warn": [
+   "repair"
+  ],
   "white": []
  },
  "vad-04-majom": {
@@ -533,99 +623,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k97aa",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": false,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [],
-      "ears": [
-       "B2",
-       "C2"
-      ],
-      "eyes": [
-       "C4",
-       "B4"
-      ],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [
-       "C7",
-       "D8",
-       "E7",
-       "D7"
-      ],
-      "tails": [
-       "F5"
-      ],
-      "who": "rhino",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "back D1-E1",
-     "rump F3",
-     "tail F5",
-     "hind leg E7",
-     "far hind leg D7",
-     "front leg D8",
-     "far front leg C7",
-     "chin and mouth B6",
-     "nose horn A4",
-     "far eye bulge B4",
-     "left ear B1",
-     "right ear C2"
-    ],
-    "questions": {},
-    "seen": "a baby rhinoceros standing, facing left",
-    "strange": [
-     "far eye at B4 is a solid black blob on the head outline against the horn, unlike the near eye"
-    ],
-    "unsure": [
-     "far eye at B4"
-    ],
-    "white_painted": [],
-    "worst": "the far eye at B4 looks like a black blot stuck on the horn base",
-    "worst_is_mistake": true,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "bbc8963",
-  "canary": "found",
-  "date": "2026-12-24",
-  "gate": 1,
-  "hash": "45a1473f65acc1ae88e3e7b25942e8549752b79fb13b0a3fb995c6f90f7de817",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [
-   [
-    "flood",
-    "WARN",
-    "the fill leaks through a gap (0.2% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
-   ]
-  ],
-  "state": "looked",
-  "subject": "rhino:animal",
-  "warn": [],
-  "white": []
- },
- "vad-09-tigris": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k61cd",
+    "card": "k206b",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -638,6 +636,105 @@
       "arms": [],
       "ears": [
        "B2",
+       "C2"
+      ],
+      "eyes": [
+       "B4",
+       "C4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D8",
+       "E7",
+       "F7"
+      ],
+      "tails": [
+       "F5"
+      ],
+      "who": "rhinoceros",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "shoulder hump C1-D1",
+     "back and rump E1-F3",
+     "tail with tuft F5-F6",
+     "near hind leg E6-F7",
+     "far hind leg E7",
+     "near front leg D6-D8",
+     "far front leg C7-C8",
+     "chin and snout A5-B6",
+     "horn A3-B5",
+     "far eye B4",
+     "left-side ear B1-B2",
+     "right-side ear C2-C3"
+    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "A young rhinoceros standing, turned to the left, with a big horn",
+    "strange": [],
+    "unsure": [
+     "the thin crescent highlight in the near eye takes the body colour when painted"
+    ],
+    "white_painted": [],
+    "worst": "the far eye is squeezed against the horn at the edge of the face",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b37ef8a",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "147f0e3413b7d9d49bd50f5fcc972237155327bf87aec14885483f89cc90dea4",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.2% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
+   ]
+  ],
+  "state": "looked",
+  "subject": "rhino:animal",
+  "warn": [
+   "repair"
+  ],
+  "white": []
+ },
+ "vad-09-tigris": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k70dd",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "A2",
        "D1"
       ],
       "eyes": [
@@ -648,9 +745,10 @@
       "hands": [],
       "hidden": {},
       "legs": [
+       "B8",
        "C8",
-       "D7",
-       "D8"
+       "D8",
+       "D7"
       ],
       "tails": [
        "F7"
@@ -665,48 +763,54 @@
     "objects": 1,
     "off_model": [],
     "outline": [
+     "head top C1",
      "right ear D1",
-     "right cheek and whiskers D3",
+     "whiskers D3",
      "back E5",
-     "tail F7",
-     "near hind paw D8",
-     "far hind paw D7",
-     "belly C7",
-     "front paw C8",
-     "chest B5",
-     "left whiskers A4",
-     "left cheek B3",
-     "left ear B1"
+     "tail E7-F7",
+     "near hind leg D8",
+     "far hind leg D7",
+     "middle front leg C8",
+     "front leg B8",
+     "whiskers A4",
+     "left ear A2"
     ],
-    "questions": {},
-    "seen": "a tiger cub sitting, facing front and left",
-    "strange": [
-     "only one front leg and paw is drawn; the second front leg is missing (B-C, 5-8)"
-    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "A sitting-standing tiger cub with stripes, facing front left",
+    "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the second front leg is missing",
-    "worst_is_mistake": true,
+    "worst": "Thin broken whisker lines with small blobs beside the nose",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bbc8963",
+  "batch": "b62496a",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "93382901ca687d080dab80386501d3ddb53422672c60bc19c1e7f4137fa3d1d5",
+  "hash": "89ed407777f72fa3ed5cc395a853b3712e63b4b9ac67d4716af66b27b918588b",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "flood",
     "WARN",
     "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "tiger:animal",
-  "warn": [],
+  "warn": [
+   "repair"
+  ],
   "white": []
  },
  "vad-10b-farkas": {
@@ -860,9 +964,74 @@
     "worst": "the far eye is squeezed against the edge of the head",
     "worst_is_mistake": false,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k62ae",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E1"
+      ],
+      "eyes": [
+       "C3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D8",
+       "E8"
+      ],
+      "tails": [
+       "B4"
+      ],
+      "who": "fawn",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left antler C1",
+     "right antler D1",
+     "right ear E1",
+     "face E3",
+     "chest E5",
+     "front leg E8",
+     "near front leg D8",
+     "far hind leg C8",
+     "near hind leg B8",
+     "tail B4",
+     "left ear B2"
+    ],
+    "questions": {},
+    "seen": "A young deer with small antlers and a spotted back, standing",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "Far eye is squeezed onto the edge of the face inside a narrow loop line",
+    "worst_is_mistake": false,
+    "wrong_colours": []
    }
   ],
-  "batch": "b1cdbe7",
+  "batch": "b62496a",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -886,11 +1055,11 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kd2e8",
+    "card": "k79f7",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
-     "match": false,
+     "match": true,
      "round": true
     },
     "features": [],
@@ -898,7 +1067,7 @@
      {
       "arms": [
        "D5",
-       "D4"
+       "E4"
       ],
       "ears": [
        "B2",
@@ -913,8 +1082,13 @@
        "E5",
        "E4"
       ],
-      "hidden": {},
-      "legs": [],
+      "hidden": {
+       "legs": "one is hidden behind the body and stump",
+       "tails": "a koala has almost no tail"
+      },
+      "legs": [
+       "C6"
+      ],
       "tails": [],
       "who": "koala",
       "wings": []
@@ -926,41 +1100,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head tuft C1",
-     "right ear E2",
-     "upper paw E4",
-     "right leaf F4",
-     "lower paw E5",
-     "twig D6",
-     "tree stump C7",
-     "koala body bottom C6",
-     "left leaf A4",
-     "left ear B2"
+     "head tuft C1-D1",
+     "right-side ear E1-F3",
+     "raised paw E3-E4",
+     "arm and paw across body E4-E5",
+     "leaf F4-E6",
+     "tree stump B6-E8",
+     "foot sole B6-C6",
+     "body and haunch B4-B6",
+     "leaf A4-B5",
+     "left-side ear A1-B3"
     ],
     "questions": {
      "repair": "no"
     },
-    "seen": "a koala on a tree stump with leaves",
+    "seen": "A baby koala sitting in the fork of a tree stump with leaves, holding a branch",
     "strange": [
-     "the koala has no legs or feet: the round body ends with nothing to sit or hold with (C6)",
-     "the upper paw E4 is not clearly joined to an arm, only a thin grey sliver D4 leads to it"
+     "the foot at B6-C6 is a plain closed oval with two short dashes, with no toes or leg shape"
     ],
     "unsure": [
-     "one eye has a white highlight and the other has none"
+     "the thin grey wedge between chin and arm at D4"
     ],
     "white_painted": [],
-    "worst": "no legs or feet are drawn on the koala",
+    "worst": "the foot at B6-C6 looks like a round disc or button, not a koala's foot",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b1cdbe7",
+  "batch": "b37ef8a",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "726a912865c5d7be2598bb109d432ca654d9688ed97a67e1dc4c94192d48a175",
+  "hash": "438287bb041a39a6235fe6965cbae0ea7399c2690af446c9f8b71e109fa768a4",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "flood",
@@ -1226,9 +1399,78 @@
     "worst": "the far eye is crammed on the edge of the head and fused with the far ear",
     "worst_is_mistake": false,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k496b",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "E3",
+       "F2"
+      ],
+      "eyes": [
+       "E3",
+       "E2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "C7",
+       "D7",
+       "E7"
+      ],
+      "tails": [
+       "B6"
+      ],
+      "who": "camel",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "hair tuft E2",
+     "right ear F2",
+     "muzzle F3",
+     "neck E5",
+     "far front leg E7",
+     "near front leg D8",
+     "belly D6",
+     "far hind leg C7",
+     "near hind leg B7",
+     "tail with tuft B6",
+     "rump C5",
+     "hump D3",
+     "left ear E3"
+    ],
+    "questions": {
+     "line_width": "no"
+    },
+    "seen": "a walking camel next to a palm tree",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the tail, palm trunk and rump crowd together into a black wedge at B5",
+    "worst_is_mistake": false,
+    "wrong_colours": []
    }
   ],
-  "batch": "b1cdbe7",
+  "batch": "b185e46",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -1347,7 +1589,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k25fd",
+    "card": "k8a36",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -1367,10 +1609,10 @@
       "hands": [],
       "hidden": {},
       "legs": [
-       "C6",
-       "D6",
        "B5",
-       "E5"
+       "E5",
+       "C7",
+       "D7"
       ],
       "tails": [],
       "who": "frog",
@@ -1378,56 +1620,59 @@
      }
     ],
     "loose_lines": [],
-    "marks": [
-     "black blot on left knee B5",
-     "black blot on right knee E5"
-    ],
+    "marks": [],
     "merged_areas": [],
     "objects": 1,
     "off_model": [],
     "outline": [
-     "left eye bulge C1",
-     "head top D1",
-     "right eye bulge E1",
+     "left eye bulb C1",
+     "top of head D1",
+     "right eye bulb E1",
      "right cheek E3",
-     "right side of body E4",
+     "right arm/body side E4",
      "right hind leg knee E5",
-     "right hind foot E7",
+     "right hind foot toes E7",
+     "lily pad F7",
      "right front foot D7",
      "left front foot C7",
-     "left hind foot B7",
+     "left hind foot toes B7",
      "left hind leg knee B5",
-     "left side of body C4",
-     "left cheek C3",
-     "lily pad A7-F7"
+     "left body side C4",
+     "left cheek C3"
     ],
-    "questions": {},
+    "questions": {
+     "repair": "no"
+    },
     "seen": "a smiling frog sitting on a lily pad",
-    "strange": [
-     "solid black heart-like blot on the left knee B5",
-     "solid black heart-like blot on the right knee E5"
-    ],
+    "strange": [],
     "unsure": [
-     "the small oval pebble or drop on the lily pad B7",
-     "the crowded, jagged toe lines where the right front and hind feet meet D7-E7"
+     "right front and hind foot toes at E7"
     ],
     "white_painted": [],
-    "worst": "unexplained solid black heart-shaped blots on both hind knees B5 and E5",
+    "worst": "the toes of the right front foot run into the right hind foot at E7 and make a ragged, jagged tangle",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "bffa7bd",
+  "batch": "b185e46",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "318b39979be64ed68524e08cdc926e51c7d31a1270b48232c57443bd2b789af3",
+  "hash": "da35bce876854bbb18d895e0a920839d52a8ae733daca0be3ec333387cad6830",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
+  "round": 1,
+  "script": [
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
+   ]
+  ],
   "state": "looked",
   "subject": "frog:tailless animal",
-  "warn": [],
+  "warn": [
+   "repair"
+  ],
   "white": []
  }
 }

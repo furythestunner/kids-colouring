@@ -66,9 +66,13 @@
    {
     "background": true,
     "bg_kind": "hill with grass",
-    "card": "kae85",
+    "card": "k9a58",
     "cut_off": [],
-    "eyes_ok": null,
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
     "features": [],
     "figures": [
      {
@@ -90,38 +94,38 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "leaf crown top C1-D1",
-     "crown right side E3-E4",
-     "crown lower right D5-E5",
-     "branches under crown C5-D5",
-     "trunk C5-D7",
-     "root flare left C7",
-     "root flare right D7",
-     "crown lower left B4-C5",
+     "leafy crown top D1",
+     "crown right side E3",
+     "lower right leaf clump E4",
+     "right branch D5",
+     "trunk D6",
+     "right root D7",
+     "ground line right E7",
+     "left root C7",
+     "ground line left B8",
+     "left branch C5",
+     "lower left leaf clump B4",
      "crown left side B3"
     ],
     "questions": {
      "line_width": "no"
     },
-    "seen": "an apple tree on a small hill with grass tufts",
+    "seen": "An apple tree with six apples on a small hill with grass tufts",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the branch and bark lines where the trunk meets the crown C5-D5 are busy, with narrow slivers",
+    "worst": "the narrow branch pieces under the crown at C5 to D5 are crowded and a little hard to read",
     "worst_is_mistake": false,
-    "wrong_colours": [
-     "brown grass tuft B7",
-     "brown grass tuft D7"
-    ]
+    "wrong_colours": []
    }
   ],
-  "batch": "b1ab08e",
+  "batch": "bca52c7",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "7310bf1c72b14770d33e0f4b38258f586d95abaa78a66fbe2638d3cfa90c4430",
+  "hash": "420878a037d275371925b2510a5f814e1cf054095ba74d205e12c281c3fe6b88",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "flood",
@@ -146,11 +150,11 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k3c05",
+    "card": "kf3ed",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
-     "match": false,
+     "match": true,
      "round": true
     },
     "features": [],
@@ -178,60 +182,58 @@
       "wings": []
      }
     ],
-    "loose_lines": [
-     "small hook line inside the top left of the head C2"
-    ],
+    "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 2,
+    "objects": 1,
     "off_model": [],
     "outline": [
-     "left antenna C1",
-     "right antenna C1-C2",
-     "head top C2",
-     "shell top D3-E3",
-     "shell right side F4-F5",
+     "right antenna C1",
+     "shell D3-E4",
      "leaf tip F5",
-     "leaf bottom D8",
-     "leaf stem end A7",
-     "front leg C6",
-     "second leg C7",
-     "third leg D7",
-     "rear leg E6",
-     "far eye on head edge B3"
+     "leaf underside D8",
+     "leaf stalk end A7",
+     "front legs C5-C6",
+     "head B3",
+     "left antenna C1"
     ],
     "questions": {
-     "eye_colour": "no"
+     "eye_colour": "no",
+     "repair": "no"
     },
     "seen": "a ladybird sitting on a leaf",
-    "strange": [
-     "far eye is a solid black patch on the head outline B3"
-    ],
+    "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the far eye looks like a black blot on the edge of the face B3",
-    "worst_is_mistake": true,
+    "worst": "the far eye is a flat black half shape on the edge of the head, unlike the near eye",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b1ab08e",
+  "batch": "b19c28e",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "7d6cce9c15d985242a851877b4c44bcf670d1f33c7f0dda1f87ce649ac1af765",
+  "hash": "a3e52b2a064a0fe61fb84724442a2f316c336cd047e2a35b20759c7c9aaa0923",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "eye_colour",
     "WARN",
     "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "ladybird:cartoon insect",
   "warn": [
-   "eye_colour"
+   "eye_colour",
+   "repair"
   ],
   "white": []
  },
@@ -240,12 +242,12 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "ka3e7",
+    "card": "kb48a",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
-     "match": false,
-     "round": false
+     "match": true,
+     "round": true
     },
     "features": [],
     "figures": [
@@ -254,12 +256,12 @@
       "ears": [],
       "eyes": [
        "A4",
-       "B4"
+       "B5"
       ],
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {
-       "wings": "the second wing is behind the body"
+       "wings": "the other wing is behind the body"
       },
       "legs": [],
       "tails": [
@@ -272,57 +274,63 @@
      }
     ],
     "loose_lines": [
-     "short tick hanging from the top of the head outline B3"
+     "small spur and doubled line on the left edge of the head A4"
     ],
     "marks": [],
     "merged_areas": [],
     "objects": 1,
     "off_model": [],
     "outline": [
-     "left antenna A1-B2",
-     "right antenna C1-B2",
-     "body top C3",
-     "wing D1-E4",
-     "rear body E4",
+     "right antenna C1",
+     "wing D2-E1",
+     "back E4",
      "stinger F5",
-     "body bottom D8",
-     "head bottom B6",
-     "head left side A4-A5",
-     "eye blob on head edge A4"
+     "belly D8",
+     "head B6",
+     "head left side A4",
+     "left antenna A1"
     ],
     "questions": {
-     "line_width": "no"
+     "line_width": "no",
+     "repair": "no"
     },
     "seen": "a smiling bee flying, side view",
     "strange": [
-     "one eye is a half blob fused into the head outline A4",
-     "no legs"
+     "the bee has no legs"
     ],
-    "unsure": [],
+    "unsure": [
+     "no legs at all"
+    ],
     "white_painted": [],
-    "worst": "the left eye is stuck on the head outline and looks like a blot A4",
+    "worst": "the left outline of the head is jagged, with a spur and a step in the line",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b1ab08e",
+  "batch": "b19c28e",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "b8deba338c332b3c0e854176a473f8166398bd95de9847df2ef07e4d86b688ad",
+  "hash": "b5c4a171df186a964138cb6ce7ff166896cc4f6b04fca6dcd0886e8fdc40a8f3",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "line_width",
     "WARN",
-    "lines are 34.3 px, the theme has 15.8 px."
+    "lines are 34.0 px, the theme has 15.8 px."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "bee:cartoon insect",
   "warn": [
-   "line_width"
+   "line_width",
+   "repair"
   ],
   "white": []
  },
@@ -491,10 +499,8 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k68c9",
-    "cut_off": [
-     "stem bottom at C8-D8 ends open"
-    ],
+    "card": "ka9ed",
+    "cut_off": [],
     "eyes_ok": null,
     "features": [],
     "figures": [
@@ -512,57 +518,64 @@
      }
     ],
     "loose_lines": [
-     "short line ends of the leaf stalks poking into or past the stem at C7 and D8"
+     "short line end sticking past the leaf stalk into the stem C7",
+     "short line end sticking out left of the stem where the right leaf stalk joins D7"
     ],
     "marks": [],
     "merged_areas": [],
     "objects": 1,
     "off_model": [],
     "outline": [
-     "top petal C1",
-     "upper right petals D2",
-     "right petals E3",
-     "lower right petals D5",
-     "right leaf E6",
-     "right leaf stalk D7",
-     "stem bottom C8",
+     "top petals C1-D1",
+     "upper right petals D1-D2",
+     "right petals D3-E3",
+     "lower right petals D4-D5",
+     "bottom petal C5",
+     "right leaf D6-E6",
+     "stem C8",
      "left leaf B6",
-     "lower left petals B5",
-     "left petals B3",
-     "upper left petals B2"
+     "lower left petals B5-C5",
+     "left petals B3-B4",
+     "upper left petals B2-C1",
+     "flower centre C3"
     ],
     "questions": {
-     "line_width": "no"
+     "line_width": "no",
+     "repair": "no"
     },
-    "seen": "a sunflower with two leaves",
-    "strange": [
-     "stem is open at the bottom and just stops"
-    ],
+    "seen": "a sunflower with two leaves on a stem",
+    "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the stem ends open at the bottom",
-    "worst_is_mistake": true,
+    "worst": "the leaf stalks overshoot into the stem with small stubs",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bfbde32",
+  "batch": "b19c28e",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "85716fa145b7cbaff3cb61734765fbc427826cedffe97acd300f0872501c1980",
+  "hash": "9d08dab09603d76b2b2459ee19b1daf5daae4a9a5d411ff18c9197124d23051f",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "line_width",
     "WARN",
     "lines are 9.4 px, the theme has 15.8 px."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "sunflower:plant",
   "warn": [
-   "line_width"
+   "line_width",
+   "repair"
   ],
   "white": []
  },
@@ -628,9 +641,64 @@
     "worst": "the butterfly's single tiny hook-like leg at E3",
     "worst_is_mistake": false,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k0581",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "not drawn, head is very small",
+       "wings": "the far pair is behind the near pair"
+      },
+      "legs": [
+       "E3"
+      ],
+      "tails": [],
+      "who": "butterfly",
+      "wings": [
+       "E2",
+       "E4"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "middle tulip C1",
+     "right tulip petal D2",
+     "butterfly antennae E2",
+     "butterfly wings E2-E4",
+     "right leaf F5",
+     "pot C7-D8",
+     "left leaf A5",
+     "left tulip B2"
+    ],
+    "questions": {},
+    "seen": "three tulips in a pot with a butterfly",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the leaves and stems cross in a crowded tangle of thin slivers above the pot",
+    "worst_is_mistake": false,
+    "wrong_colours": [
+     "the outer petals of the right tulip are painted green E3-E4"
+    ]
    }
   ],
-  "batch": "bfbde32",
+  "batch": "b19c28e",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -648,7 +716,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k6bf5",
+    "card": "kcf43",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -666,11 +734,9 @@
       ],
       "fingers_per_hand": [],
       "hands": [],
-      "hidden": {
-       "legs": "the far side ones are behind the body"
-      },
+      "hidden": {},
       "legs": [
-       "B8",
+       "A8",
        "B8",
        "B8",
        "C8",
@@ -679,7 +745,7 @@
        "D8",
        "D8",
        "E8",
-       "E7"
+       "E8"
       ],
       "tails": [],
       "who": "caterpillar",
@@ -692,40 +758,55 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "right antenna F2",
+     "left antenna E2",
+     "right antenna F1",
      "head F4",
-     "front foot E8",
-     "foot D8",
-     "foot C8",
-     "foot C8",
-     "foot B8",
+     "front body segment E6",
+     "segment D6",
+     "segment C6",
+     "segment C5",
+     "segment B6",
      "tail segment A6",
-     "body segments C5",
-     "left antenna E2"
+     "legs B8",
+     "legs C8",
+     "legs C8 (second pair)",
+     "legs D8",
+     "front leg E8",
+     "odd stalk with a blob E7-E8"
     ],
-    "questions": {},
-    "seen": "a smiling caterpillar",
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "a smiling caterpillar with two antennae",
     "strange": [
-     "front foot at E7-F8 is a ragged squiggle unlike the other feet"
+     "the front-most leg at E7-E8 is a thin hooked line ending in a flat blob, unlike the other feet, and the body outline has a flat broken step beside it"
     ],
     "unsure": [],
     "white_painted": [],
-    "worst": "the front foot at F7 is a shapeless squiggle",
+    "worst": "the front leg under the first segment is malformed, with a flat notch in the outline and a stalk ending in a black disc",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "bfbde32",
+  "batch": "b3015d5",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "c9fcc4257d1d6f4d0f189bbe3dcb5839fd8ed645b8d6dcd3602b81799e6e847c",
+  "hash": "c23c9b362e17989e5cb6bee61a639d4f352fcf5a0c1b8b7bf2addaf5bf31c64c",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
+  "round": 1,
+  "script": [
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
+   ]
+  ],
   "state": "looked",
   "subject": "caterpillar:caterpillar",
-  "warn": [],
+  "warn": [
+   "repair"
+  ],
   "white": []
  },
  "kert-10-szitakoto": {
@@ -810,7 +891,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k3075",
+    "card": "k56ea",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -829,14 +910,14 @@
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {
-       "legs": "one is behind the body"
+       "legs": "the sixth is probably behind the body"
       },
       "legs": [
-       "B6",
-       "B7",
-       "D7",
+       "E6",
        "E7",
-       "F6"
+       "D7",
+       "B7",
+       "B6"
       ],
       "tails": [],
       "who": "ant",
@@ -845,44 +926,48 @@
     ],
     "loose_lines": [],
     "marks": [],
-    "merged_areas": [
-     "the legs are painted the same green as the leaf (B6, D6, E5)"
-    ],
+    "merged_areas": [],
     "objects": 1,
     "off_model": [],
     "outline": [
-     "left antenna D2",
-     "right antenna E1",
-     "head E3",
-     "front leg E5-F6",
-     "second front leg E6",
-     "middle leg D7",
-     "rear leg B7",
-     "rear leg B6",
-     "abdomen C4",
-     "neck and thorax D4"
+     "right antenna with ball tip E1",
+     "left antenna with ball tip C2",
+     "head D3",
+     "neck and thorax D4",
+     "front leg going right E5-F6",
+     "front-middle leg D5-E7",
+     "middle leg D5-D7",
+     "leg over abdomen C5-B7",
+     "rear leg B5-B6",
+     "abdomen B4-C5",
+     "leaf A6-F8"
     ],
     "questions": {
-     "eye_colour": "no"
+     "eye_colour": "no",
+     "repair": "no"
     },
-    "seen": "an ant standing on a leaf",
+    "seen": "a smiling ant standing on a leaf",
     "strange": [
-     "rear legs grow from the abdomen (B5-C6) instead of the thorax"
+     "two of the legs grow from the abdomen (B5, C5), but an ant's legs all grow from the thorax",
+     "only five legs can be seen, and no clear reason hides the sixth",
+     "an unexplained oval loop sits on the upper left of the abdomen (B4)"
     ],
-    "unsure": [],
+    "unsure": [
+     "the small loop on the thorax at D4"
+    ],
     "white_painted": [],
-    "worst": "a rear leg starts in the middle of the abdomen at C5",
+    "worst": "the legs are joined to the abdomen and cross over it instead of coming from the thorax",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b2f8151",
+  "batch": "bfa8635",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "a3c158982183777b101833f54c673e9b6591102c1689a63cfb69cbc3a7d27e8c",
+  "hash": "30c5f0ba19bda7ab282baa41dc4d74bab17a82a1b32701990ec20052cb981e77",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "flood",
@@ -898,12 +983,18 @@
     "eye_colour",
     "WARN",
     "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "ant:insect",
   "warn": [
-   "eye_colour"
+   "eye_colour",
+   "repair"
   ],
   "white": []
  },
@@ -912,12 +1003,55 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k303d",
+    "card": "kb926",
     "cut_off": [],
-    "eyes_ok": null,
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
     "features": [],
-    "figures": [],
-    "loose_lines": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "watering can",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "left flower",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "right flower",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "tiny tick on the seam line of the can at D3"
+    ],
     "marks": [],
     "merged_areas": [],
     "objects": 3,
@@ -925,37 +1059,47 @@
     "outline": [
      "can handle E1",
      "can body E3",
-     "can spout C3",
+     "can bottom rim F3",
+     "can spout C4",
      "water drop C4",
-     "big flower B5",
-     "small flower D6",
+     "right flower D5",
      "right leaf D8",
-     "stems C8",
-     "left leaf B8"
+     "right stem C8",
+     "left stem B8",
+     "left leaf B8",
+     "left flower B5"
     ],
-    "questions": {},
-    "seen": "a watering can dripping over two flowers",
-    "strange": [
-     "two small extra circles under the centre of the big flower at B6 and C6"
-    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "A watering can pouring a drop over two flowers with leaves",
+    "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "two small unexplained circles below the big flower's centre (B6, C6)",
-    "worst_is_mistake": true,
+    "worst": "a solid black wedge between the middle leaf and the right stem at C8",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b2f8151",
+  "batch": "bca52c7",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "901556ac06d396ec86ae202dc91364d748f05fd12f89fb35ac7b3f23afa8c575",
+  "hash": "e984576b1f5c172195bec4424fab8710a32b93f4a9d47a1408823baf28f71fbe",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
+  "round": 1,
+  "script": [
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
+   ]
+  ],
   "state": "looked",
   "subject": "watering can:object",
-  "warn": [],
+  "warn": [
+   "repair"
+  ],
   "white": []
  },
  "kert-13b-feszek": {
@@ -1054,9 +1198,108 @@
     "worst": "the far eye of the middle chick at C3 is a squashed, odd white sliver beside the beak",
     "worst_is_mistake": true,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k5b39",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": false,
+     "round": false
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B3",
+       "C3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "inside the nest",
+       "wings": "not drawn or behind the neighbour"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "left chick",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "inside the nest",
+       "wings": "not drawn"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "middle chick",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "inside the nest"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "right chick",
+      "wings": [
+       "E5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "leaves E1-F2",
+     "nest rim C2",
+     "left chick B3-C5",
+     "middle chick C3-D5",
+     "right chick D3-E5",
+     "twigs A4",
+     "twigs F4",
+     "nest bowl C7",
+     "lower leaf E6-E7"
+    ],
+    "questions": {
+     "eye_colour": "no"
+    },
+    "seen": "three chicks in a nest with leaves",
+    "strange": [
+     "left chick's far eye at B3 is an odd black shape with a white sliver, squeezed against the beak"
+    ],
+    "unsure": [
+     "the dark oval gaps between the chicks, for example at D5, could read as eggs or holes"
+    ],
+    "white_painted": [],
+    "worst": "the far eye of the left chick is a misshapen black and white blob that runs into the beak and head outline",
+    "worst_is_mistake": true,
+    "wrong_colours": []
    }
   ],
-  "batch": "b2f8151",
+  "batch": "b3015d5",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -1087,7 +1330,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k24cd",
+    "card": "keb6c",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -1105,14 +1348,14 @@
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {
-       "wings": "the far one is behind the body"
+       "wings": "the other wing is behind the body"
       },
       "legs": [
        "C6",
        "D6"
       ],
       "tails": [
-       "E7"
+       "D7"
       ],
       "who": "bird",
       "wings": [
@@ -1127,41 +1370,48 @@
     "off_model": [],
     "outline": [
      "head C1",
+     "beak B2",
      "back D3",
-     "wing tip E5",
-     "branch leaves E4-F4",
-     "bud F5",
-     "leaf F5",
-     "tail D8-E8",
-     "foot D6",
-     "foot C6",
-     "branch end A6",
-     "belly C4",
-     "beak B2"
+     "folded wing D5",
+     "tail D7-E8",
+     "belly C5",
+     "under-tail D6",
+     "left foot C6",
+     "right foot D6",
+     "branch A6-F4",
+     "leaves E4-F5"
     ],
-    "questions": {},
-    "seen": "a small bird sitting on a branch",
-    "strange": [
-     "curled ear-like shape on the cheek at C2-D3; a bird has no visible ear"
-    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "a small bird sitting on a branch with leaves",
+    "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "a large curl on the cheek looks like a human ear",
-    "worst_is_mistake": true,
+    "worst": "the feet are thick black rings with thin slits and do not read clearly as toes",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b2f8151",
+  "batch": "b3015d5",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "c59893eba1f2bb77b326c5ec8c2403480c934cb19a086eabc09553b5fed80126",
+  "hash": "5a13bcfd3c8915a65b1e20dc3e1b097393cf4c0d1d249e3e35d0f5ec919f0705",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
+  "round": 1,
+  "script": [
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
+   ]
+  ],
   "state": "looked",
   "subject": "bird:bird",
-  "warn": [],
+  "warn": [
+   "repair"
+  ],
   "white": []
  },
  "kert-15b-szivarvany": {
@@ -1192,9 +1442,54 @@
     "worst": "double arch lines leave very thin slivers between the colour bands (C3, D4-E4)",
     "worst_is_mistake": true,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kb4c8",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "rainbow",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "rainbow arch top C2-D2",
+     "right side of the arch E3-E5",
+     "right cloud E5-F7",
+     "inner arch C4-D4",
+     "left cloud A5-B7",
+     "left side of the arch A4-B3"
+    ],
+    "questions": {},
+    "seen": "a rainbow with a cloud at each end",
+    "strange": [],
+    "unsure": [
+     "thin sliver bands between the stripes and along the inner edge"
+    ],
+    "white_painted": [],
+    "worst": "uneven bands: hair-thin white slivers between some stripes and an innermost stripe that narrows to almost nothing (B5, E5)",
+    "worst_is_mistake": true,
+    "wrong_colours": []
    }
   ],
-  "batch": "b2f8151",
+  "batch": "bc34bb3",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -1352,11 +1647,11 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k771c",
+    "card": "k520e",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
-     "match": false,
+     "match": true,
      "round": true
     },
     "features": [],
@@ -1365,7 +1660,7 @@
       "arms": [],
       "ears": [],
       "eyes": [
-       "C5",
+       "D5",
        "D5"
       ],
       "fingers_per_hand": [],
@@ -1376,10 +1671,10 @@
        "B6",
        "B7",
        "C8",
-       "E5",
-       "E6",
-       "E7",
-       "E8"
+       "F5",
+       "F6",
+       "F7",
+       "F8"
       ],
       "tails": [],
       "who": "spider",
@@ -1389,39 +1684,40 @@
     "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 1,
+    "objects": 2,
     "off_model": [],
     "outline": [
-     "thread D1-D4",
-     "branch A2-E3",
-     "leaves B2, B3, E2, E3, E4, F2, F3",
-     "round body C5-E8",
-     "right legs E5, E6, E7, E8",
-     "left legs C8, B7, B6, B5",
-     "eyes D5"
+     "hanging thread D3-D4",
+     "right eye on the body D5",
+     "right leg 1 E5-F5",
+     "right leg 2 E6-F6",
+     "right leg 3 E7-F7",
+     "right leg 4 E7-F8",
+     "round body bottom D8",
+     "left leg 4 C7-C8",
+     "left leg 3 B7-C7",
+     "left leg 2 B6-C6",
+     "left leg 1 B5-C5"
     ],
-    "questions": {},
-    "seen": "a smiling spider hanging on a thread under a leafy branch",
-    "strange": [
-     "the thread goes on above the branch to the top edge (D1-D2), as if it passes through the branch and hangs from nothing there",
-     "one pupil has a white highlight (D5 left) and the other has none (D5 right)"
-    ],
-    "unsure": [
-     "the thread continuing above the branch"
-    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "a smiling spider hanging from a leafy branch",
+    "strange": [],
+    "unsure": [],
     "white_painted": [],
-    "worst": "the two eyes do not match: only the left pupil has a white highlight",
-    "worst_is_mistake": true,
+    "worst": "the leg tips are split into very small narrow pieces that are hard to colour",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b89242e",
+  "batch": "bc34bb3",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "60bbd730a764a636626c34b349eb6777e7c0fe3f4d7e3f666265dde8e704d43e",
+  "hash": "1bd710a9d0e5005c06946d59d877c63b91891b40a54994c0444d48b902148d41",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "flood",
@@ -1432,11 +1728,18 @@
     "areas",
     "WARN",
     "7 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "spider:spider",
-  "warn": [],
+  "warn": [
+   "repair"
+  ],
   "white": []
  },
  "kert-19-saska": {
@@ -1506,9 +1809,73 @@
     "worst": "the hind thigh and the leg at C are joined to each other in a confusing way, so one thigh seems to carry two legs",
     "worst_is_mistake": true,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ka425",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "two are behind the body and the other legs"
+      },
+      "legs": [
+       "A6",
+       "B7",
+       "E7",
+       "F6"
+      ],
+      "tails": [],
+      "who": "grasshopper",
+      "wings": [
+       "C4"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "right antenna F1-F2",
+     "head with eye E3-F4",
+     "front leg E5-F7",
+     "second front leg E5-E8",
+     "belly C6-D6",
+     "middle leg B6-C8",
+     "hind leg A6-B5",
+     "rear tip of the wing A4-B5",
+     "wing and back C4-D3",
+     "left antenna E1-F3"
+    ],
+    "questions": {},
+    "seen": "a grasshopper standing, facing right",
+    "strange": [],
+    "unsure": [
+     "tangled lines at the hind knee B5 and front leg joint E5"
+    ],
+    "white_painted": [],
+    "worst": "the leg joints are broken into small overlapping slivers and loops, mostly at the hind knee (B5)",
+    "worst_is_mistake": true,
+    "wrong_colours": []
    }
   ],
-  "batch": "b89242e",
+  "batch": "bc34bb3",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -1524,9 +1891,9 @@
  "kert-21-torpe": {
   "answers": [
    {
-    "background": false,
-    "bg_kind": "",
-    "card": "ka90c",
+    "background": true,
+    "bg_kind": "grass tufts",
+    "card": "k7bbd",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -1541,8 +1908,8 @@
        "E5"
       ],
       "ears": [
-       "B4",
-       "E4"
+       "B3",
+       "E3"
       ],
       "eyes": [
        "C3",
@@ -1568,55 +1935,64 @@
     ],
     "loose_lines": [],
     "marks": [],
-    "merged_areas": [],
+    "merged_areas": [
+     "face skin and white beard form one white area C3 to C5"
+    ],
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hat tip C1-D1",
-     "hat flap B3",
-     "right ear E4",
+     "hat top C1",
+     "hat fold tip B3",
+     "right ear E3",
      "right arm E5",
      "right hand E6",
-     "right leg and trouser D6-E7",
-     "right boot D8-E8",
-     "grass E7-F8",
-     "left boot B8-C8",
-     "grass A7-B8",
-     "left leg B6-C7",
-     "left hand B6-C6",
+     "right leg D7",
+     "right boot D8",
+     "grass right F7",
+     "grass between legs C7",
+     "left boot B8",
+     "left leg B7",
+     "grass left A7",
+     "left hand B6",
      "left arm B5",
-     "left ear B4",
-     "beard B4-E5"
+     "left ear B3"
     ],
-    "questions": {},
-    "seen": "a garden gnome with a pointed hat and beard standing in grass",
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "A garden gnome with a tall hat and long beard standing in grass, thumbs at the belt",
     "strange": [],
-    "unsure": [
-     "the small shape inside the belt buckle (C6)"
-    ],
+    "unsure": [],
     "white_painted": [],
-    "worst": "the belt buckle is muddled: the beard point runs into it and a small odd notched shape sits inside it",
+    "worst": "the face has no outline of its own against the beard, so the cheeks cannot be painted as skin",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b89242e",
+  "batch": "bca52c7",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "77ef9d657835a427a29eba7087464b41a306c054f2aa050244f910bec0b5fe05",
+  "hash": "0671c74b3232834708f260c7ac5f10e1fb12648cad1da4e677280c2a9cbb5bd0",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "flood",
     "WARN",
     "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "gnome:person",
-  "warn": [],
+  "warn": [
+   "repair"
+  ],
   "white": []
  }
 }

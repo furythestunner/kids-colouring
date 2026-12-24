@@ -469,7 +469,7 @@ def check_colours(item: Item, art: Image.Image, barrier, add):
         own = {}
         for c in cm.area_points(colours):
             x, y = point_px(c, w, h)
-            if not c.get("eye") and labels[y, x] != bg:
+            if not c.get("eye"):
                 own.setdefault(int(rp["labels"][y, x]), set()).add(c["hex"].upper())
         shared = [v for k, v in own.items() if k and k != rp["background"] and len(v) > 1]
     if paper or on_line:

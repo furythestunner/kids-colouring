@@ -123,7 +123,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k9126",
+    "card": "ka7d8",
     "cut_off": [],
     "eyes_ok": null,
     "features": [],
@@ -142,50 +142,54 @@
      }
     ],
     "loose_lines": [],
-    "marks": [
-     "solid black wedge between the leaf stalks at F2"
-    ],
+    "marks": [],
     "merged_areas": [],
     "objects": 1,
     "off_model": [],
     "outline": [
-     "upper leaf stalk F2",
-     "middle leaf stalk F2",
-     "lower leaf stalk F3",
-     "carrot underside D6",
-     "carrot tip A7",
-     "carrot upper side C4"
+     "upper leaf E2",
+     "long leaf F2",
+     "lower leaf F3",
+     "carrot body D4",
+     "tip A7"
     ],
     "questions": {
-     "line_width": "no"
+     "line_width": "no",
+     "repair": "no"
     },
-    "seen": "a carrot with a short leafy top",
+    "seen": "a carrot with short leaf stalks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "a solid black wedge fills the gap between the leaf stalks at F2",
-    "worst_is_mistake": true,
+    "worst": "the leaf stalks are very short and crowded, with a small odd sliver between them at F2",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b20e44c",
+  "batch": "bb56903",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "c55d6917f55d3a0a0ce03527246a9624b5c6d530d2fe6c76a542c5f2056aeb0f",
+  "hash": "86ec985cf8a7b3f5f26f5ef747f1b8572bf4e1650e2e1d3f1d352020e8d76ce0",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "line_width",
     "WARN",
-    "lines are 30.7 px, the theme has 17.2 px."
+    "lines are 30.0 px, the theme has 17.2 px."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "carrot:plant",
   "warn": [
-   "line_width"
+   "line_width",
+   "repair"
   ],
   "white": []
  },
@@ -257,7 +261,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k669c",
+    "card": "k112a",
     "cut_off": [],
     "eyes_ok": null,
     "features": [],
@@ -271,48 +275,63 @@
       "hidden": {},
       "legs": [],
       "tails": [],
-      "who": "grapes",
+      "who": "grape bunch",
       "wings": []
      }
     ],
     "loose_lines": [],
-    "marks": [
-     "solid black blot at C2"
-    ],
+    "marks": [],
     "merged_areas": [],
     "objects": 1,
     "off_model": [],
     "outline": [
-     "stalk D1-E1",
-     "right leaf D2-E2",
-     "right grapes F4",
+     "stem D1",
+     "right leaf E2",
+     "grapes E3",
+     "grapes F4",
+     "grapes E6",
      "bottom grape C8",
-     "left grapes A4",
+     "grapes B6",
+     "grapes A4",
      "left leaf B2",
-     "pointed leaf B2",
+     "small upright leaf B2",
      "middle leaf C2"
     ],
-    "questions": {},
-    "seen": "a bunch of grapes with a stalk and small leaves",
-    "strange": [],
-    "unsure": [],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "a bunch of grapes with a stem and leaves",
+    "strange": [
+     "the leaves at the left B2 are broken into jagged scraps with no clear leaf shape"
+    ],
+    "unsure": [
+     "small sliver between two grapes at E3, painted purple"
+    ],
     "white_painted": [],
-    "worst": "a solid black blot between the left leaves and the top grapes at C2",
+    "worst": "the left leaf B2 is a jumble of jagged scraps and small slivers",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b20e44c",
+  "batch": "bb56903",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "5a3356c248f41ae1c4e3178dd16e1206aced62256e73c0b454d051178fc1770c",
+  "hash": "1ba8c786b12b8143c827d2e03f1573306166ce4cf3846a631354c2be3b50e16b",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
+  "round": 1,
+  "script": [
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
+   ]
+  ],
   "state": "looked",
   "subject": "grapes:plant",
-  "warn": [],
+  "warn": [
+   "repair"
+  ],
   "white": []
  },
  "gyumi-06b-cseresznye": {
@@ -376,18 +395,72 @@
   "white": []
  },
  "gyumi-07b-ananasz": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k6dd0",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "pineapple",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top leaf D1",
+     "right leaves D2",
+     "right leaf D3",
+     "right low leaf D4",
+     "fruit body D6",
+     "fruit base C8",
+     "fruit body C6",
+     "left low leaf C4",
+     "left leaves C3",
+     "left top leaf C2"
+    ],
+    "questions": {
+     "line_width": "yes",
+     "marks": "no"
+    },
+    "seen": "a pineapple with a leaf crown",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [
+     "one small low leaf at C4 stays white"
+    ],
+    "worst": "very fine veins and tiny marks in the diamonds and leaves, too small for a child to colour around",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb56903",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "d57489d8f4d3f1e2230fc8a73f34341953a5347d5a86fcd2f3f20c302a2b7d5d",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "line_width",
     "WARN",
     "lines are 7.3 px, the theme has 17.2 px."
-   ],
-   [
-    "shared_area",
-    "BLOCK",
-    "1 area(s) carry two colours (E6A117, F4C44E): two parts run together. Close the gap with a line or a barrier."
    ],
    [
     "areas",
@@ -405,7 +478,13 @@
     "5 letter-like marks inside the figure; 5 letter-like marks inside the figure"
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "pineapple:plant",
+  "warn": [
+   "line_width",
+   "marks"
+  ],
+  "white": []
  },
  "gyumi-08b-dinnye": {
   "answers": [
@@ -472,7 +551,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k5153",
+    "card": "kb684",
     "cut_off": [],
     "eyes_ok": null,
     "features": [],
@@ -492,39 +571,41 @@
     ],
     "loose_lines": [],
     "marks": [],
-    "merged_areas": [
-     "a large green leaf colour fills an area that looks like part of the back tomato (B3-C3)"
-    ],
+    "merged_areas": [],
     "objects": 1,
     "off_model": [],
     "outline": [
-     "tomato stems and leaves C2",
+     "tomato stems C2",
      "back tomato E2",
-     "cucumber tip F3",
-     "basket rim right F5",
-     "basket bottom C7",
-     "basket rim left A5",
-     "left tomato B4"
+     "cucumber F3",
+     "basket rim F5",
+     "basket side E6",
+     "basket base C7",
+     "basket side B6",
+     "basket rim A5",
+     "front tomato B4"
     ],
     "questions": {},
     "seen": "a basket with tomatoes and a cucumber",
     "strange": [
-     "the stems and leaves on top of the tomatoes are a tangle of overlapping shapes that cannot be told apart, and it is unclear which tomato they belong to (B2-D3)"
+     "the tomato stem leaves C2-C3 are tangled into one another, so it is unclear which leaf belongs to which tomato"
     ],
-    "unsure": [],
+    "unsure": [
+     "small dark gaps between the basket rim and the cucumber at E5"
+    ],
     "white_painted": [],
-    "worst": "the jumbled tomato stems and leaves (C2-C3)",
+    "worst": "tangled tomato stem leaves with many tiny slivers at C2-C3",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b7db051",
+  "batch": "bb56903",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "ff307c350a0e339a720dd2f013fec243b102e8213d157fea3124b7bfa6c8df51",
+  "hash": "4166da8c9b960072343c381a5e7b09662a5c7048b88f78268ccfabc6a45c43e4",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "areas",
@@ -607,7 +688,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k7c68",
+    "card": "k0991",
     "cut_off": [],
     "eyes_ok": null,
     "features": [],
@@ -631,36 +712,36 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "top kernels D3",
+     "kernels D3",
+     "kernels E3",
      "stem stub F3",
-     "tip kernels F4",
-     "lower kernels D6",
-     "bottom kernels B6",
-     "blunt end A5"
+     "kernels F4",
+     "kernels E5",
+     "kernels D6",
+     "kernels B6",
+     "rounded end A5",
+     "kernels A4",
+     "kernels B4"
     ],
     "questions": {
      "repair": "no"
     },
-    "seen": "a corn cob lying at a slant",
-    "strange": [
-     "no husk or leaves, only a small stub at the tip F3"
-    ],
+    "seen": "a corn cob lying slanted",
+    "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "tiny cramped kernels and slivers at both ends, A5 and F4",
+    "worst": "small sharp ticks stick out where the stem stub meets the cob at F3",
     "worst_is_mistake": false,
-    "wrong_colours": [
-     "some kernels near the tip are painted green F3-F4"
-    ]
+    "wrong_colours": []
    }
   ],
-  "batch": "b5e9e32",
+  "batch": "bb56903",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "9fea2309fd28e4eb0a1464e34674a733fb42162ad2b0e4d1f6b4f3beeb5b7f01",
+  "hash": "8d81fd04707e41eaa0a409c06a8ed8f780404130bfa5c5c595e3df3ab1543851",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "repair",
@@ -796,9 +877,71 @@
     "worst": "broken lines in the door leave a strip that paints as a different part C6",
     "worst_is_mistake": false,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kf39e",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B6",
+       "B6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "a snail has none"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "snail",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "spotted cap top C2-D2",
+     "cap right rim F4",
+     "gills under cap right E5",
+     "stem right side E6",
+     "grass tuft right E7-F7",
+     "small stone F8",
+     "door base D7",
+     "snail with shell B7",
+     "snail head and two stalks B6-C6",
+     "stem left side B6",
+     "gills under cap left B5",
+     "cap left rim A4"
+    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "A mushroom house with a round window and a door, a snail and grass tufts in front.",
+    "strange": [],
+    "unsure": [
+     "narrow strip on the left of the door, C6, may be a slip"
+    ],
+    "white_painted": [],
+    "worst": "The door has uneven inner lines that cut off a narrow strip on its left side, which gets a different colour from the rest of the door.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
    }
   ],
-  "batch": "b5e9e32",
+  "batch": "b29d28b",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -824,77 +967,64 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kf2d4",
+    "card": "k213c",
     "cut_off": [],
     "eyes_ok": null,
     "features": [],
-    "figures": [
-     {
-      "arms": [],
-      "ears": [],
-      "eyes": [],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [],
-      "tails": [],
-      "who": "crate of vegetables",
-      "wings": []
-     }
-    ],
-    "loose_lines": [
-     "small half ring under the middle plank D7"
-    ],
+    "figures": [],
+    "loose_lines": [],
     "marks": [],
     "merged_areas": [],
     "objects": 1,
     "off_model": [],
     "outline": [
-     "pepper stalk D1",
-     "middle pepper D2",
-     "long zucchini E2",
-     "crate right rim E4",
-     "crate right side F5",
+     "long pepper stem D1",
+     "cucumber or zucchini top E2",
+     "crate back corner right E4",
+     "crate right side F6",
      "crate bottom C8",
-     "crate left side A5",
-     "lying zucchini A4",
-     "left pepper B3",
-     "left pepper stalk B2"
+     "crate left side B6",
+     "lying cucumber B4",
+     "left pepper stem B2",
+     "middle pepper top C2-D2"
     ],
     "questions": {
-     "line_width": "no"
+     "line_width": "no",
+     "repair": "no"
     },
-    "seen": "a wooden crate full of peppers and zucchini",
-    "strange": [
-     "small half ring hanging under the middle plank at D7 that belongs to nothing clear"
-    ],
-    "unsure": [
-     "the round knot at E4 is cut by the top plank edge"
-    ],
+    "seen": "A wooden crate filled with peppers and a cucumber or zucchini.",
+    "strange": [],
+    "unsure": [],
     "white_painted": [],
-    "worst": "the small half ring under the middle plank at D7",
-    "worst_is_mistake": true,
+    "worst": "A round knot on the top plank at E4-E5 runs over the plank's upper edge, so it looks like a loose ring.",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b5e9e32",
+  "batch": "b29d28b",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "85f691f6e78d12ebbef56f44a8e0f9bba1d6a390e2ceeb24d431cb64d4739347",
+  "hash": "3076b243f37dacbd04043c06cebaf0d9fac128751bfea46566a86a0820ed7fe8",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "line_width",
     "WARN",
     "lines are 9.1 px, the theme has 17.2 px."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "vegetables:plant",
   "warn": [
-   "line_width"
+   "line_width",
+   "repair"
   ],
   "white": []
  },
@@ -1005,9 +1135,47 @@
     "worst": "the long yellow fruit at C2-D3 is an odd shape, between a pear and a banana",
     "worst_is_mistake": false,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k5a90",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "basket handle C1-D1",
+     "handle right side E2",
+     "tip of right fruit E2",
+     "grapes E3-E4",
+     "leaf at right rim E5",
+     "basket rim right F5",
+     "basket bottom C8-D8",
+     "basket rim left B5",
+     "left banana stem B4",
+     "orange B3",
+     "handle left side B2",
+     "long yellow fruit with stem C2"
+    ],
+    "questions": {},
+    "seen": "A woven basket with a handle, full of fruit: bananas, oranges, an apple and grapes.",
+    "strange": [],
+    "unsure": [
+     "shape of the yellow fruit behind the apple, E3"
+    ],
+    "white_painted": [],
+    "worst": "The yellow fruit behind the apple on the right has a vague shape that is hard to read as a banana.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
    }
   ],
-  "batch": "bc69b12",
+  "batch": "b29d28b",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,

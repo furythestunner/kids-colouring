@@ -130,9 +130,69 @@
     "worst": "the far eye is a narrow black shape stuck on the edge of the head and does not read as an eye",
     "worst_is_mistake": true,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8823",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": false,
+     "round": false
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E3",
+       "F2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "the far rear flipper is behind the body"
+      },
+      "legs": [
+       "C7",
+       "E6",
+       "B6"
+      ],
+      "tails": [
+       "A5"
+      ],
+      "who": "turtle",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head E2",
+     "chin and neck E5",
+     "far front flipper E6",
+     "belly D6",
+     "near front flipper C7",
+     "rear flipper B6",
+     "tail A5",
+     "shell C2"
+    ],
+    "questions": {},
+    "seen": "a smiling baby sea turtle swimming",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the far eye at F2 is a long black blob stuck on the head outline and does not look like an eye",
+    "worst_is_mistake": true,
+    "wrong_colours": []
    }
   ],
-  "batch": "bdb841b",
+  "batch": "b3a5e5f",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -308,7 +368,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k3f0a",
+    "card": "kf634",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -319,14 +379,14 @@
     "figures": [
      {
       "arms": [
-       "B4",
-       "A5",
-       "B7",
-       "C8",
-       "D7",
-       "E7",
+       "E3",
        "F5",
-       "E3"
+       "E7",
+       "D7",
+       "C8",
+       "B7",
+       "A5",
+       "B3"
       ],
       "ears": [],
       "eyes": [
@@ -348,56 +408,63 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C1-D1",
-     "bump patch on head D1-E2",
-     "upper left curled arm B3-B5",
-     "far left arm A5-B6",
-     "lower left curled arm B7",
-     "round coiled ring C7-C8",
-     "middle bottom arm D6-E7",
-     "lower right curled arm E6-E7",
-     "right arm with curl E5-F6",
-     "upper right curled arm E3-E4"
+     "head D1",
+     "upper right arm E3",
+     "right arm F5",
+     "lower right arm E7",
+     "lower middle arm D7",
+     "round coil C7-C8",
+     "lower left arm B7",
+     "left arm A5",
+     "upper left arm B3"
     ],
-    "questions": {},
-    "seen": "a smiling purple octopus",
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "a smiling octopus with curled arms",
     "strange": [
-     "irregular patch joined to the head outline D1-E2",
-     "ring coil C7-C8 looks like a separate disc more than an arm",
-     "bottom arms D6-E7 are tangled and hard to follow"
+     "the round coil C7-C8 is a separate ring that does not flow out of the body as an arm"
     ],
     "unsure": [
-     "ring coil C7-C8: its joint to the body is unclear"
+     "jagged notches in the head outline at D1 and E2"
     ],
     "white_painted": [],
-    "worst": "the odd blob-shaped patch on the top right of the head that merges with the outline",
+    "worst": "the bottom coil C7-C8 looks like a loose ring, not an arm joined to the body",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "bdb841b",
+  "batch": "b3a5e5f",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "1fb8b89ecea55b9c0378d76b3d2c1c4b2530d49c76f3e8c5a187242d7af7304a",
+  "hash": "e7e7bc35424b7433d95fce27e0ffb3001956d4173b29dafcd2eac0ee2864a1cf",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
+  "round": 1,
+  "script": [
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
+   ]
+  ],
   "state": "looked",
   "subject": "octopus:octopus",
-  "warn": [],
+  "warn": [
+   "repair"
+  ],
   "white": []
  },
  "viz-06b-csikohal": {
   "answers": [
    {
-    "background": true,
-    "bg_kind": "seaweed",
-    "card": "k2c3b",
+    "background": false,
+    "bg_kind": "",
+    "card": "kbbde",
     "cut_off": [],
     "eyes_ok": {
-     "complete": false,
-     "match": true,
+     "complete": true,
+     "match": false,
      "round": true
     },
     "features": [],
@@ -422,58 +489,62 @@
     ],
     "loose_lines": [],
     "marks": [],
-    "merged_areas": [
-     "near eye white runs into the yellow face at D3"
-    ],
+    "merged_areas": [],
     "objects": 3,
     "off_model": [],
     "outline": [
-     "head crest D1",
-     "hanging flap on forehead D1-D2",
-     "face E2",
+     "large flap on the forehead D1",
+     "head E2",
      "far eye with lashes E3",
      "snout E4",
-     "chest and belly D5",
+     "belly D5",
      "curled tail D7",
-     "back bumps C6-C7",
+     "tail bumps C6-C7",
      "back fin B5",
-     "mane frill B2-C4"
+     "neck crest B2-B3",
+     "top crest C1",
+     "seaweed left A6",
+     "seaweed right F5"
     ],
     "questions": {
-     "line_width": "no"
+     "line_width": "no",
+     "repair": "no"
     },
     "seen": "a seahorse between seaweed",
     "strange": [
-     "large leaf-shaped flap D1-D2 hangs from the crest over the forehead",
-     "near eye has no outline on its lower left side D3"
+     "a big ear-like flap D1-D2 hangs over the forehead, which a seahorse does not have"
     ],
-    "unsure": [
-     "the flap over the forehead D1-D2"
-    ],
+    "unsure": [],
     "white_painted": [],
-    "worst": "the near eye's outline is open at the lower left, so the white meets the face",
+    "worst": "the far eye E3 is a half eye squeezed onto the face outline above the snout",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "be7750c",
+  "batch": "b3a5e5f",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "b34be9692a623e1c57d201cf45c2a30a9b998b48f29e92334427735393de26dd",
+  "hash": "03a28b76e9483d872927780be83df6621016dab6dd863772031cd565beaeb60d",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "line_width",
     "WARN",
     "lines are 9.4 px, the theme has 17.6 px."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "seahorse:fish",
   "warn": [
-   "line_width"
+   "line_width",
+   "repair"
   ],
   "white": []
  },
@@ -534,9 +605,65 @@
     "worst": "tentacles branch from and merge into each other, so it is unclear which is which",
     "worst_is_mistake": true,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k3e2a",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "jellyfish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "bell top C1",
+     "bell right edge E3",
+     "tentacle D4 to F5",
+     "branch tentacle E6 to F7",
+     "tentacle D6 to E8",
+     "tentacle C6 to D8",
+     "tentacle B7 to C8",
+     "looped tentacle A5-A6",
+     "bell left edge A3"
+    ],
+    "questions": {},
+    "seen": "a smiling jellyfish with long tentacles",
+    "strange": [
+     "the left tentacle A4-B6 is a closed loop with both ends on the bell",
+     "the tentacle ending at F7 forks off another tentacle at E5 instead of starting at the bell"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the right tentacles split and join each other so one does not start at the bell",
+    "worst_is_mistake": true,
+    "wrong_colours": []
    }
   ],
-  "batch": "be7750c",
+  "batch": "b3a5e5f",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -601,9 +728,56 @@
     "worst": "the bottom left has odd slivers and an extra little lobe, so the base does not look like a shell hinge",
     "worst_is_mistake": true,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k25e0",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [],
+    "loose_lines": [
+     "thin spike line inside the lower left edge B6-B7"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top rib D1",
+     "rib C1",
+     "rib B2",
+     "rib B3",
+     "rib A4-A5",
+     "lower left lobe B7",
+     "small bottom lobe C7-C8",
+     "bottom point D8",
+     "right edge E6",
+     "rib E3-F4",
+     "rib E2",
+     "rib E1"
+    ],
+    "questions": {
+     "line_width": "no"
+    },
+    "seen": "a scallop shell with ribs",
+    "strange": [
+     "small extra lobes at the bottom left (B7, C7-C8) that a scallop does not have",
+     "no hinge with small ears at the bottom point D8"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the lower left bottom is a jumble of extra lobes and a thin sharp sliver at B7-C8",
+    "worst_is_mistake": true,
+    "wrong_colours": []
    }
   ],
-  "batch": "be7750c",
+  "batch": "b3a5e5f",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -746,9 +920,65 @@
     "worst": "the second eye is a black blob with a small white slit on the snout, not like an eye",
     "worst_is_mistake": true,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kde81",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": false,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B4",
+       "A4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "F5"
+      ],
+      "who": "fish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "dorsal fin B2-E3",
+     "back E3",
+     "tail fin F4-F6",
+     "belly C8",
+     "chin and lower lip A6",
+     "mouth A5",
+     "upper lip A4",
+     "black bump on the forehead A4"
+    ],
+    "questions": {},
+    "seen": "A round fish with a big eye, facing left",
+    "strange": [
+     "black bump with a white sliver on the forehead A4, apparently a far eye, but it looks like a blot or a growth"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the far eye is a mostly black lump on the forehead that does not read as an eye",
+    "worst_is_mistake": true,
+    "wrong_colours": []
    }
   ],
-  "batch": "be7750c",
+  "batch": "b8664bd",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -906,9 +1136,75 @@
     "worst": "the legs and feet are tangled into one shape with thin slivers C7-C8",
     "worst_is_mistake": true,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k19f0",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side",
+       "wings": "the other wing is on the far side"
+      },
+      "legs": [
+       "C7",
+       "C8"
+      ],
+      "tails": [
+       "F5"
+      ],
+      "who": "seagull",
+      "wings": [
+       "D5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C1",
+     "nape C3",
+     "back D4",
+     "wing tips F5",
+     "tail F5",
+     "belly C6",
+     "legs C7",
+     "feet B8-C8",
+     "breast B5",
+     "throat B3",
+     "beak A2"
+    ],
+    "questions": {},
+    "seen": "A seagull standing, facing left",
+    "strange": [
+     "the two legs and feet B7-C8 run into each other with overlapping and broken lines, so it is unclear which foot belongs to which leg"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "tangled legs and feet at the bottom",
+    "worst_is_mistake": true,
+    "wrong_colours": []
    }
   ],
-  "batch": "be414a4",
+  "batch": "b8664bd",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
@@ -995,12 +1291,12 @@
    {
     "background": true,
     "bg_kind": "water",
-    "card": "kd2f1",
+    "card": "k180b",
     "cut_off": [],
     "eyes_ok": {
-     "complete": false,
+     "complete": true,
      "match": true,
-     "round": false
+     "round": true
     },
     "features": [],
     "figures": [
@@ -1013,6 +1309,7 @@
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {
+       "eyes": "the other eye is on the far side",
        "legs": "under the water"
       },
       "legs": [],
@@ -1021,7 +1318,7 @@
       ],
       "who": "swan",
       "wings": [
-       "B4",
+       "B5",
        "C4"
       ]
      },
@@ -1034,6 +1331,7 @@
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {
+       "eyes": "the other eye is on the far side",
        "legs": "under the water"
       },
       "legs": [],
@@ -1047,58 +1345,67 @@
      }
     ],
     "loose_lines": [
-     "tiny dash in the water C7"
+     "tiny separate dash by the water line under the cygnet's tail C7"
     ],
     "marks": [],
     "merged_areas": [],
-    "objects": 2,
+    "objects": 1,
     "off_model": [],
     "outline": [
-     "head E1",
-     "beak E3-F3",
-     "front of neck E5",
-     "water ring F7",
-     "water ring bottom D8",
-     "tail A5",
-     "near wing B4-C5",
-     "far wing C4-D4",
-     "neck back D2-D4",
-     "cygnet D6-C7"
+     "swan head E1",
+     "swan beak E3",
+     "swan neck E4-E5",
+     "swan breast E6",
+     "cygnet head D6",
+     "cygnet beak D6",
+     "cygnet body D7",
+     "cygnet tail tuft C7",
+     "water ripples A7-F7",
+     "swan tail point A5",
+     "lower wing feathers B5",
+     "feather points B4",
+     "far wing top C4",
+     "upper back D4"
     ],
     "questions": {
-     "line_width": "no"
+     "line_width": "no",
+     "repair": "no"
     },
-    "seen": "a swan and its cygnet on water",
-    "strange": [
-     "the swan's eye is only a ragged spiky blot at the tip of the black face patch E2"
-    ],
+    "seen": "A swan swimming on water with a cygnet in front of it",
+    "strange": [],
     "unsure": [
-     "the black patch beside the cygnet's beak D6, which looks like a second eye"
+     "black patch beside the cygnet's eye D6"
     ],
     "white_painted": [],
-    "worst": "the swan's eye is a ragged blot that does not read as an eye E2",
-    "worst_is_mistake": true,
+    "worst": "the cygnet's face: a black patch bigger than its tiny eye sits beside the eye and reads like a blot or second eye",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "be414a4",
+  "batch": "b8664bd",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
-  "hash": "a638ea3b4f2d5a28489795d0f9a87ce35dbe681630bca112c22b3fe0595b915b",
+  "hash": "5d8bd30922244fe5434f187df021b32405f16634a59bc6f2435a456e9ab7bc07",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [
    [
     "line_width",
     "WARN",
     "lines are 10.4 px, the theme has 17.6 px."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
   "state": "looked",
   "subject": "swan:bird",
   "warn": [
-   "line_width"
+   "line_width",
+   "repair"
   ],
   "white": []
  },
@@ -1191,9 +1498,101 @@
     "worst": "the bottoms of the big eyes have small knobs and a flat line B5 and C5",
     "worst_is_mistake": false,
     "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2004",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B5",
+       "C5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "F4"
+      ],
+      "who": "shark",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "A6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side"
+      },
+      "legs": [],
+      "tails": [
+       "A6"
+      ],
+      "who": "upper small fish",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "A7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side"
+      },
+      "legs": [],
+      "tails": [
+       "B7"
+      ],
+      "who": "lower small fish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "dorsal fin D2",
+     "back E4",
+     "tail fin upper lobe F3",
+     "tail fin lower lobe F5",
+     "belly C8",
+     "pectoral fin E6",
+     "small fish by the chin B7",
+     "snout and cheek B6"
+    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "A smiling shark with two small fish and bubbles",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two small fish are tiny and crowded with lines, hard to read and colour",
+    "worst_is_mistake": false,
+    "wrong_colours": []
    }
   ],
-  "batch": "be414a4",
+  "batch": "b8664bd",
   "canary": "found",
   "date": "2026-12-24",
   "gate": 1,
