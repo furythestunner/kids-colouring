@@ -11,11 +11,15 @@ A page is 1024 x 768. It has the text the voice reads, a background colour, the 
 page) and layers. A layer stands still, or floats ("bob", "slow"); a layer with "tap" hops when touched. Its items:
   d      a path, only M L C Z with absolute numbers, already in page coordinates
   fill   a colour, or none; area: the id of a part that shows the child's colour (white until then)
+  kin    true: the thing only wears the colour of its area (the chameleon on the flower); when that is white, another zone of its kind gives it
+  within a second path: only what is inside it shows (a stripe on a balloon) and takes a tap
   line   the width of the outline; ink: its colour; dash, alpha: optional
   when   "sad" or "happy": the face of the star before and after all of its page's areas are coloured
   image  a picture of the asset catalogue in rect [x, y, w, h], optionally flipped and clipped
   glow   a soft light: [x, y, radius]
-An area has the same id on every page, so its colour comes back on the later pages.
+An area has the same id on every page, so its colour comes back on the later pages. One tap colours one zone: on a page to
+colour every zone the eye sees between the lines has an id of its own (picture_gate.py checks it). An id is a letter and a number,
+and a further letter for the 2nd, 3rd ... zone of the same kind: h2, h2b, h2c. The colours of a cover name only the kinds.
 A story may have "doors": the colour of one area decides which version of some pages comes.
   area   the id of that part; rule: a colour -> the name of a world; pages: world -> number of the page (0 is the first) -> page
   With another colour, or white, the page in "pages" comes.
@@ -91,6 +95,43 @@ def area(name, d, line=4.0):
     return [item(d, None, line, area=name)]
 
 
+def nth(name, i):
+    """The id of zone i of a kind: h2, h2b, h2c ..."""
+    return name + (chr(ord('a') + i) if i else '')
+
+
+def kind(name):
+    return re.match(r'[a-z]\d+', name)[0]
+
+
+def within(d, items):
+    """Only what is inside d shows of the items."""
+    return [{**it, 'within': flat(d)} for it in items]
+
+
+def zones(name, d, cuts, line=5.0):
+    """The shape d cut into zones: each cut is a path (it may be bigger than d) that takes its part of d; the rest is the first zone."""
+    out = area(name, d, line)
+    for i, cut in enumerate(cuts, 1):
+        out += within(d, area(nth(name, i), cut, line))
+    return out + stroke(d, line=line)
+
+
+def repaint(items, to):
+    """The areas get other ids: to maps an id, or its kind."""
+    return [{**it, 'area': to.get(it['area']) or to[kind(it['area'])]} if 'area' in it else it for it in items]
+
+
+def wears(items):
+    """A friend in the colours of another thing. A zone of that thing may stay white: then another zone of its kind gives the colour."""
+    return [{**it, 'kin': True} if 'area' in it else it for it in items]
+
+
+def moved(it, f):
+    """An item with every point of its paths put through f."""
+    return {**it, **{key: [(cmd, [f(x, y) for x, y in pts]) for cmd, pts in it[key]] for key in ('d', 'within') if key in it}}
+
+
 def shape(d, fill, line=4.0, **more):
     return [item(d, fill, line, **more)]
 
@@ -121,7 +162,7 @@ def at(x, y, k, items, turn=0):
     for it in items:
         it = dict(it)
         if 'd' in it:
-            it['d'] = [(cmd, [(x + c * px - s * py, y + s * px + c * py) for px, py in pts]) for cmd, pts in it['d']]
+            it = moved(it, lambda px, py: (x + c * px - s * py, y + s * px + c * py))
             it['line'] = it['line'] * k
         else:
             assert not turn
@@ -172,7 +213,13 @@ def star(plain=False, face=None):
     for i in range(5):
         a, tip, c, over = ray(ROUND, 2 * i - 1), ray(118, 2 * i), ray(ROUND, 2 * i + 1), ray(131, 2 * i)
         near = lambda q: (q[0] + (tip[0] - q[0]) * .72, q[1] + (tip[1] - q[1]) * .72)
-        out += part(f's{i + 1}', f'M{p(a)}L{p(near(a))}Q{p(over)} {p(near(c))}L{p(c)}Z')
+        d = f'M{p(a)}L{p(near(a))}Q{p(over)} {p(near(c))}L{p(c)}Z'
+        if plain:
+            out += part('', d)
+        else:
+            u, v = ray(1, 2 * i)
+            corner = lambda r, side: p((u * r - v * side, v * r + u * side))
+            out += zones(f's{i + 1}', d, [f'M{corner(88, -90)}L{corner(88, 90)}L{corner(170, 90)}L{corner(170, -90)}Z'], 6)
     out += part('s6', 'M' + 'L'.join(p(ray(ROUND, i)) for i in (1, 3, 5, 7, 9)) + 'Z')
     out += eye(-21, -8, 11) + eye(21, -8, 11) + cheek(-36, 13, 9) + cheek(36, 13, 9)
     if face != 'happy':
@@ -187,35 +234,43 @@ def balloon(crew=False, passenger=False):
     if crew:
         clip = [-150, 170, 300, 190]
         out += picture('mascot_princess', -146, 212, 200, clip=clip) + picture('mascot_cat', -34, 214, 188, clip=clip)
-    out += area('b1', 'M-60 190C-90 130 -200 70 -200 -50C-200 -160 -110 -220 0 -220C-50 -220 -84 -140 -84 -50C-84 40 -48 110 -28 190Z')
-    out += area('b3', 'M60 190C90 130 200 70 200 -50C200 -160 110 -220 0 -220C50 -220 84 -140 84 -50C84 40 48 110 28 190Z')
-    out += area('b2', 'M-28 190C-48 110 -84 40 -84 -50C-84 -140 -50 -220 0 -220S84 -140 84 -50C84 40 48 110 28 190Z')
+    low, top = 'M-260 66Q0 130 260 66V260H-260Z', 'M-260 -128Q0 -182 260 -128V-260H-260Z'
+    out += zones('b1', 'M-60 190C-90 130 -200 70 -200 -50C-200 -160 -110 -220 0 -220C-50 -220 -84 -140 -84 -50C-84 40 -48 110 -28 190Z', [low, top], 4)
+    out += zones('b3', 'M60 190C90 130 200 70 200 -50C200 -160 110 -220 0 -220C50 -220 84 -140 84 -50C84 40 48 110 28 190Z', [low, top], 4)
+    out += zones('b2', 'M-28 190C-48 110 -84 40 -84 -50C-84 -140 -50 -220 0 -220S84 -140 84 -50C84 40 48 110 28 190Z', [low, top], 4)
     out += area('b4', 'M0 12C-86 -44 -60 -106 -30 -104Q-8 -102 0 -78Q8 -102 30 -104C60 -106 86 -44 0 12Z')
     out += shape('M60 190C90 130 200 70 200 -50C200 -100 183 -140 155 -168C185 -60 150 60 20 190Z', INK, 0, alpha=.09)
     out += stroke('M-168 -70C-164 -120 -140 -156 -108 -178', WHITE, 12, alpha=.75)
-    out += shape('M-64 186H64Q72 186 70 196L66 206Q64 212 56 212H-56Q-64 212 -66 206L-70 196Q-72 186 -64 186Z', 'FFF0D2')
-    out += area('b5', 'M-122 350H122L106 432Q103 446 88 446H-88Q-103 446 -106 432Z')
-    out += stroke('M-116 382H116M-110 414H110M-60 366V382M0 366V382M60 366V382M-88 382V414M-30 382V414M30 382V414M88 382V414'
-                  'M-60 414V445M0 414V445M60 414V445', line=2.5, alpha=.55)
-    out += shape('M-122 340H122Q132 340 132 350T122 362H-122Q-132 362 -132 350T-122 340Z', 'E3B083')
+    out += area('b6', 'M-68 180H68Q78 180 76 192L70 210Q68 218 58 218H-58Q-68 218 -70 210L-76 192Q-78 180 -68 180Z')
+    out += zones('b5', 'M-122 350H122L106 432Q103 446 88 446H-88Q-103 446 -106 432Z', ['M-44 300H44V480H-44Z', 'M44 300H160V480H44Z'], 4)
+    out += stroke('M-96 386h24M-84 416h24M-12 392h24M-24 420h20M8 420h20M70 386h24M60 416h24', line=3, alpha=.5)
+    out += area('b7', 'M-124 332H124Q136 332 136 347T124 362H-124Q-136 362 -136 347T-124 332Z')
     return out + (at(8, 322, .36, star(plain=True, face='sad')) if passenger else [])
 
 
 FLUKE = 'M238 -85C205 -92 180 -122 174 -160C208 -164 240 -148 256 -120C276 -146 308 -156 338 -146C332 -106 306 -78 276 -68Z'
 
 
+TAIL = 'M176 -200Q104 40 176 200H400V-200Z'  # where the body becomes the tail
+
+
+def fluke():
+    return zones('w3', FLUKE, ['M256 -200H400V0H257Z'], 4)
+
+
 def whale(spout=False, asleep=False):
     out = []
     if spout:
-        out += area('w5', 'M-70 -132C-66 -180 -78 -205 -100 -200C-118 -196 -116 -176 -130 -172C-156 -170 -160 -225 -115 -238C-90 -245 '
-                          '-68 -235 -58 -218C-48 -235 -26 -245 0 -238C45 -225 40 -170 14 -172C2 -176 2 -196 -16 -200C-38 -205 -50 -180 -46 -132Z')
-    out += area('w3', FLUKE)
-    out += area('w1', 'M-230 30C-235 -80 -140 -140 -30 -135C80 -130 140 -60 190 -50C215 -45 232 -62 238 -85L276 -68C270 10 200 120 40 130'
-                      'C-120 140 -225 130 -230 30Z')
-    out += area('w2', 'M-227 52C-150 52 -40 66 92 121C76 127 58 129 40 130C-110 139 -212 132 -227 52Z')
-    out += stroke('M-150 98Q-60 100 0 118M-190 80Q-110 74 -40 92', line=2.5, alpha=.45)
+        out += zones('w5', 'M-70 -132C-66 -180 -78 -205 -100 -200C-118 -196 -116 -176 -130 -172C-156 -170 -160 -225 -115 -238C-90 -245 '
+                          '-68 -235 -58 -218C-48 -235 -26 -245 0 -238C45 -225 40 -170 14 -172C2 -176 2 -196 -16 -200C-38 -205 -50 -180 -46 -132Z', ['M-57 -300H100V-100H-57Z'], 4)
+    out += fluke()
+    out += zones('w1', 'M-230 30C-235 -80 -140 -140 -30 -135C80 -130 140 -60 190 -50C215 -45 232 -62 238 -85L276 -68C270 10 200 120 40 130'
+                      'C-120 140 -225 130 -230 30Z', [TAIL], 4)
+    out += zones('w2', 'M-227 52C-150 52 -40 66 92 121C76 127 58 129 40 130C-110 139 -212 132 -227 52Z', ['M-150 0H-58Q-78 90 -62 200H-150Q-170 90 -150 0Z', 'M-58 0H200V200H-62Q-78 90 -58 0Z'], 4)
+    for i, (x, y, a, b) in enumerate(((-52, -92, 26, 21), (22, -74, 30, 24), (92, -44, 24, 20))):
+        out += area(nth('w6', i), oval(x, y, a, b))
     out += stroke('M-196 -30C-180 -76 -140 -102 -96 -110', WHITE, 11, alpha=.7)
-    out += area('w4', 'M-6 62C-8 112 22 158 72 164C88 124 78 82 48 56Z')
+    out += zones('w4', 'M-6 62C-8 112 22 158 72 164C88 124 78 82 48 56Z', ['M-40 128Q40 96 120 104V200H-40Z'], 4)
     out += stroke('M-168 -8Q-150 8 -132 -8', line=6) if asleep else eye(-150, -10, 21)
     return out + cheek(-112, 24, 19) + stroke('M-200 34Q-172 52 -146 34', line=5)
 
@@ -255,8 +310,8 @@ FLOOR = shape(oval(530, 585, 330, 30), 'F2DDB6', 0)
 NIGHT = ((120, 190), (230, 100), (350, 170), (455, 60), (935, 190), (960, 400), (560, 330), (70, 390), (330, 330))
 
 
-def colouring(say, areas, art, *mates):
-    return {'say': say, 'sky': 'FFF4DC', 'areas': areas,
+def colouring(say, art, *mates):
+    return {'say': say, 'sky': 'FFF4DC', 'areas': [it['area'] for it in art if 'area' in it],
             'layers': [layer(FLOOR)] + [layer(m, tap=True) for m in mates] + [layer(art)]}
 
 
@@ -267,32 +322,33 @@ def starstory():
                   shape('M-400 520Q-200 540 -10 470Q260 330 560 450T1040 400Q1130 315 1424 380V1100H-400Z', 'CDEBC0', 3.5),
                   shape('M-400 640Q-200 640 -10 590Q420 470 1040 570Q1230 600 1424 590V1100H-400Z', 'AEDDA9', 3.5),
                   stroke('M640 -200L640 -10C600 130 590 260 540 420', WHITE, 8, dash=[2, 24]),
+                  twinkle(642, 30, .16), twinkle(628, 130, .19), twinkle(606, 235, .22), twinkle(572, 340, .25),
                   grass(120, 700), grass(360, 735), grass(820, 725), grass(690, 620),
                   flower(250, 715, 'F9B9CB'), flower(770, 690, WHITE), flower(935, 650, 'F9B9CB'),
                   shape(oval(522, 668, 105, 16), '8CC48F', 0)),
             layer(picture('mascot_princess', 105, 268, 390), tap=True),
             layer(picture('mascot_cat', 610, 300, 370, flip=True), tap=True),
             layer(at(522, 582, .86, star(plain=True, face='sad'), -9), tap=True)]},
-        colouring('Színezd ki a hőlégballont!', ['b1', 'b2', 'b3', 'b4', 'b5'], at(545, 240, .9, balloon()),
+        colouring('Színezd ki a hőlégballont!', at(545, 240, .9, balloon()),
                   picture('mascot_cat', 92, 330, 265)),
         {'say': 'Repül a hőlégballon! De jaj, elállt a szél. Ki segít? Nézd csak, egy farok a vízben!', 'sky': 'BFE0FA', 'layers': [
             layer(cloud(200, 215, 1), cloud(850, 250, 1.15), cloud(745, 120, .6)),
-            layer(at(560, 706, .95, area('w3', FLUKE) + area('w1', 'M238 -85C232 -40 226 0 190 60L300 60C290 10 284 -30 276 -68Z')),
+            layer(at(560, 684, .95, fluke() + area('w1b', 'M238 -85C232 -40 226 0 190 60L300 60C290 10 284 -30 276 -68Z')),
                   move='slow', tap=True),
             layer(waves(640, '8CC3EE', 'C9E4FA')),
             layer(at(445, 218, .86, balloon(crew=True, passenger=True)), move='bob', tap=True)]},
-        colouring('Színezd ki a bálnát!', ['w1', 'w2', 'w3', 'w4', 'w5'], at(575, 410, 1.15, whale(spout=True)),
+        colouring('Színezd ki a bálnát!', at(575, 410, 1.15, whale(spout=True)),
                   picture('mascot_princess', 62, 385, 270)),
         {'say': 'A bálna nagyot fúj, és a ballon felszáll, egészen az égig!', 'sky': 'FBD9B8', 'layers': [
             layer(shape(oval(830, 520, 78, 78), 'FBD562'), cloud(770, 190, 1.1, 'FFF1E4'), cloud(130, 330, .85, 'FFF1E4'),
                   waves(560, '8FB9E6', 'C4DBF5'),
                   area('w5', 'M372 545C378 490 380 460 366 432H456C442 460 444 490 450 545Z'),
-                  area('w5', 'M330 440C290 440 290 396 326 398C330 368 372 366 384 386C400 362 436 366 444 388C464 370 500 380 496 402'
+                  area('w5b', 'M330 440C290 440 290 396 326 398C330 368 372 366 384 386C400 362 436 366 444 388C464 370 500 380 496 402'
                              'C530 402 530 440 494 440C480 462 446 458 436 444C420 462 392 460 382 446C368 460 340 458 330 440Z')),
             layer(at(461, 634, .86, whale()), move='slow', tap=True),
             layer(waves(716, '7FADDF')),
             layer(at(411, 144, .58, balloon(crew=True, passenger=True)), move='bob', tap=True)]},
-        colouring('A kis csillag elvesztette a színét. Színezd ki, hogy újra ragyogjon!', ['s1', 's2', 's3', 's4', 's5', 's6'],
+        colouring('A kis csillag elvesztette a színét. Színezd ki, hogy újra ragyogjon!',
                   at(520, 345, 2.05, star()), picture('mascot_princess', 62, 385, 270), picture('mascot_cat', 690, 395, 235, flip=True)),
         {'say': 'A csillag hazaért, és neked ragyog. Jó éjszakát, kis csillag!', 'sky': '7F8CCB', 'layers': [
             layer(*[twinkle(x, y, .09 if i % 2 else .13) for i, (x, y) in enumerate(NIGHT)], [{'glow': [730, 215, 250]}]),
@@ -320,7 +376,7 @@ def finish(book):
         for lay in page['layers']:
             for it in lay['items']:
                 if 'd' in it:
-                    it['d'] = text(it['d'])
+                    it.update({key: text(it[key]) for key in ('d', 'within') if key in it})
                     it['line'] = round(it['line'], 2)
                 for key in ('rect', 'clip', 'glow'):
                     if key in it:
@@ -329,8 +385,8 @@ def finish(book):
 
 
 # The colours of its book cover, and of the preview.
-STAR = dict(b1='F9B9CB', b2='FBD562', b3='79C9C0', b4='EF7C78', b5='F9AE62', w1='B99AE6', w2='F9B9CB', w3='79B4EC', w4='79B4EC',
-              w5='79C9C0', s1='EF7C78', s2='F9AE62', s3='9AD493', s4='79B4EC', s5='B99AE6', s6='FBD562')
+STAR = dict(b1='F9B9CB', b2='FBD562', b3='79C9C0', b4='EF7C78', b5='F9AE62', b6='FFFFFF', b7='B98660', w1='B99AE6', w2='F9B9CB', w3='79B4EC',
+            w4='79B4EC', w5='79C9C0', w6='F9B9CB', s1='EF7C78', s2='F9AE62', s3='9AD493', s4='79B4EC', s5='B99AE6', s6='FBD562')
 
 
 def preview(page, colours, folder):
@@ -343,8 +399,11 @@ def preview(page, colours, folder):
                 continue
             fill = colours.get(it['area'], WHITE) if 'area' in it else it.get('fill')
             dash = f'stroke-dasharray="{it["dash"][0]} {it["dash"][1]}"' if 'dash' in it else ''
+            if 'within' in it:
+                clips += 1
+                out += f'<clipPath id="c{clips}"><path d="{it["within"]}"/></clipPath><g clip-path="url(#c{clips})">'
             out += (f'<path d="{it["d"]}" fill="{"#" + fill if fill else "none"}" stroke="#{it.get("ink", INK)}" stroke-width="{it["line"]}" '
-                    f'stroke-linecap="round" stroke-linejoin="round" opacity="{it.get("alpha", 1)}" {dash}/>')
+                    f'stroke-linecap="round" stroke-linejoin="round" opacity="{it.get("alpha", 1)}" {dash}/>' + ('</g>' if 'within' in it else ''))
         elif 'image' in it:
             x, y, w, h = it['rect']
             d = os.path.join(HERE, '../Colouring/Assets.xcassets', it['image'] + '.imageset')
@@ -377,7 +436,10 @@ if __name__ == '__main__':
         colours = STAR if book['id'] == 'star' else COVERS[book['id']]
         used = {it['area'] for _, page in every_page(book) for lay in page['layers'] for it in lay['items'] if 'area' in it}
         asked = [a for page in book['pages'] for a in page.get('areas', [])]
-        assert used == set(asked) == set(colours), (book['id'], used ^ set(asked), used ^ set(colours))
+        assert used == set(asked) and {kind(a) for a in used} == {kind(a) for a in colours}, (book['id'], used ^ set(asked), colours)
+        for page in book['pages']:
+            assert len(page.get('areas', [])) == len(set(page.get('areas', []))), (book['id'], 'one tap would colour two zones', page['areas'])
+        colours = {a: colours.get(a) or colours[kind(a)] for a in sorted(used)}
         book['colours'] = colours
         path = os.path.join(OUT, f"story-{book['id']}.json")
         with open(path, 'w', encoding='utf-8') as fh:

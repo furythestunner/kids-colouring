@@ -35,6 +35,9 @@ struct Story: Decodable, Identifiable {
         return other
     }
 
+    /// "b1" for the zones "b1", "b1b" and "b1c" of a balloon.
+    static func kind(_ area: String) -> String { area.last?.isLetter == true ? String(area.dropLast()) : area }
+
     struct Doors: Decodable {
         /// The part whose colour decides.
         let area: String
@@ -66,8 +69,12 @@ struct Story: Decodable, Identifiable {
         enum Face: String, Decodable { case sad, happy }
 
         let d: Outline?
+        /// Only what is inside this second path shows and takes a tap: a stripe on a balloon.
+        let within: Outline?
         let fill: Hex?
         let area: String?
+        /// Only wears the colour of the area (the chameleon on the flower): when that is white, another zone of the same kind gives it.
+        let kin: Bool?
         let line: CGFloat?
         let ink: Hex?
         let alpha: Double?
@@ -80,7 +87,22 @@ struct Story: Decodable, Identifiable {
         /// x, y, radius
         let glow: [CGFloat]?
 
-        var bounds: CGRect { d?.path.boundingRect ?? rect.flatMap(CGRect.init(numbers:)) ?? .null }
+        var bounds: CGRect {
+            guard let d else { return rect.flatMap(CGRect.init(numbers:)) ?? .null }
+            return within.map { $0.path.boundingRect.intersection(d.path.boundingRect) } ?? d.path.boundingRect
+        }
+
+        /// The child's colour of this part, white until there is one.
+        func paint(_ colours: [String: UInt32]) -> UInt32 {
+            guard let area else { return 0xFFFFFF }
+            if let own = colours[area] { return own }
+            guard kin == true else { return 0xFFFFFF }
+            let kind = Story.kind(area)
+            return colours.keys.filter { Story.kind($0) == kind }.min().flatMap { colours[$0] } ?? 0xFFFFFF
+        }
+
+        /// The point is on the shape itself.
+        func covers(_ p: CGPoint) -> Bool { (d?.path.contains(p) ?? false) && (within?.path.contains(p) ?? true) }
     }
 
     /// "4A2F3A"
@@ -158,8 +180,21 @@ struct StoryProgress: Codable {
     var page = 0
     var colours: [String: UInt32] = [:]
 
-    private static func key(_ story: Story) -> String { "story.\(story.id)" }
-    private static func coverKey(_ story: Story) -> String { "story-cover.\(story.id)" }
+    private static func key(_ story: Story) -> String { "story2.\(story.id)" }
+    private static func coverKey(_ story: Story) -> String { "story2-cover.\(story.id)" }
+    /// Saved before 2026-12-24, when one tap coloured all zones of a kind.
+    private static func oldKey(_ story: Story) -> String { "story.\(story.id)" }
+    private static func oldCoverKey(_ story: Story) -> String { "story-cover.\(story.id)" }
+
+    /// The old colours on all zones of their kind.
+    private static func spread(_ old: [String: UInt32], over story: Story) -> [String: UInt32] {
+        Dictionary(uniqueKeysWithValues: story.colours.keys.compactMap { zone in old[Story.kind(zone)].map { (zone, $0) } })
+    }
+
+    private static func place(_ story: Story) -> StoryProgress? {
+        if let saved = read(StoryProgress.self, key(story)) { return saved }
+        return read(StoryProgress.self, oldKey(story)).map { StoryProgress(page: $0.page, colours: spread($0.colours, over: story)) }
+    }
 
     private static func read<T: Decodable>(_ type: T.Type, _ key: String) -> T? {
         UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
@@ -167,7 +202,7 @@ struct StoryProgress: Codable {
 
     /// The saved place; a story that was read to the end starts again.
     static func load(_ story: Story) -> StoryProgress {
-        guard let saved = read(StoryProgress.self, key(story)),
+        guard let saved = place(story),
               saved.page >= 0, saved.page < story.pages.count - 1 else { return StoryProgress() }
         return saved
     }
@@ -175,8 +210,9 @@ struct StoryProgress: Codable {
     /// The child's latest colour of every part, for the cover on the shelf. It stays when the book starts again, white.
     static func latest(_ story: Story) -> [String: UInt32] {
         // A book coloured before the shelf showed this has only its saved place, also when it was read to the end.
-        let place = read(StoryProgress.self, key(story))?.colours ?? [:]
-        return place.merging(read([String: UInt32].self, coverKey(story)) ?? [:]) { $1 }
+        let cover = read([String: UInt32].self, coverKey(story))
+            ?? read([String: UInt32].self, oldCoverKey(story)).map { spread($0, over: story) } ?? [:]
+        return (place(story)?.colours ?? [:]).merging(cover) { $1 }
     }
 
     func save(_ story: Story) {

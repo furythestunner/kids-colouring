@@ -458,6 +458,14 @@ final class PetBody {
         save()
     }
 
+    /// A creature dragged onto the bin of the meadow goes for good.
+    func remove(_ id: UUID) {
+        pets.removeAll { $0.id == id }
+        bodies[id] = nil
+        if newborn == id { newborn = nil }
+        save()
+    }
+
     func newPaper() {
         newborn = nil
         mode = .draw

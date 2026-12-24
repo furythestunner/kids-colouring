@@ -262,8 +262,9 @@ struct StoryPageView: View {
         var context = base
         if let path = item.d?.path {
             context.opacity = item.alpha ?? 1
-            if let area = item.area {
-                context.fill(path, with: .color(Color(rgb: colours[area] ?? 0xFFFFFF)))
+            if let within = item.within { context.clip(to: within.path) }
+            if item.area != nil {
+                context.fill(path, with: .color(Color(rgb: item.paint(colours))))
             } else if let fill = item.fill {
                 context.fill(path, with: .color(fill.color))
             }
@@ -287,11 +288,11 @@ struct StoryPageView: View {
         }
     }
 
-    /// Colours the part under the finger, or makes the figure under it hop.
+    /// Colours the one part under the finger, or makes the figure under it hop.
     private func tap(_ p: CGPoint) {
         if let areas = page.areas {
             let parts = page.layers.flatMap(\.items).filter { $0.area.map(areas.contains) ?? false }
-            if let area = parts.last(where: { $0.d?.path.contains(p) ?? false })?.area {
+            if let area = parts.last(where: { $0.covers(p) })?.area {
                 onArea(area)
                 return
             }

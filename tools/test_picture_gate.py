@@ -250,6 +250,16 @@ def test_judge():
     expect("judge: a question without an answer blocks", rules(answer(), questions=["jagged"]) == {"jagged"})
 
 
+def test_canary():
+    card = {"folder": "x/saska", "fault": ["count:legs"]}
+    found = lambda *pairs, **more: g.canary_found(list(pairs), {**card, **more})
+    expect("canary: found by its rule", found(("count:legs", "8 legs")))
+    expect("canary: found by the right place in words", found(("strange", "a lump under the Belly D5")))
+    expect("canary: another place is not enough", not found(("strange", "a lump on the head")))
+    expect("canary: the right place under another rule is not enough", not found(("unsure", "the belly")))
+    expect("canary: words count only where the list has them", not found(("strange", "belly"), folder="x/szitakoto"))
+
+
 # ---------- card, record, verify ----------
 
 def test_flow(tmp: Path):
@@ -364,6 +374,21 @@ def test_jpg_asset(tmp: Path):
     expect("jpg asset: sizes that show different pictures: scales", got == {"scales"}, got)
 
 
+def test_story(tmp: Path):
+    """One tap may colour one zone only, and the zone has room for a finger."""
+    from draw_story import area, at, colouring, finish, layer, oval, shape, zones
+    ball = zones("a1", oval(0, 0, 100, 100), ["M-120 0H120V120H-120Z"])
+    bad = {"good": (ball, set()), "twice": (area("a1", oval(-90, 0, 60, 60)) + area("a1", oval(90, 0, 60, 60)), {"one_tap"}),
+           "split": (area("a1", oval(0, 0, 100, 100)) + shape("M-120 -8H120V8H-120Z", "D9A877"), {"one_tap"}),
+           "tiny": (area("a1", oval(0, 0, 100, 100)) + area("a2", oval(0, 0, 8, 8)), {"small_zone"}),
+           "hidden": (area("a1", oval(0, 0, 40, 40)) + area("a2", oval(0, 0, 100, 100)), {"small_zone"})}
+    for name, (art, want) in bad.items():
+        book = finish({"id": name, "pages": [{"say": "", "sky": "FFFFFF", "layers": [layer(ball)]}, colouring("", at(500, 380, 1, art))], "colours": {}})
+        (tmp / f"story-{name}.json").write_text(json.dumps(book))
+        got = {rule for rule, level, _ in g.check_story(g.Item("story", f"story-{name}", tmp, [f"story-{name}.json"], None, "stories")) if level == "BLOCK"}
+        expect(f"story {name}", got == want, got)
+
+
 def test_stamp(tmp: Path):
     folder = tmp / "stamp" / "test"
     make_theme(folder, {SID: (drawing(), colours())})
@@ -379,8 +404,9 @@ def run_one(job) -> tuple[str, int]:
     g.JOBS = 1
     fails = 0
     tmp = Path(work)
-    tests = {"judge": test_judge, "accepted": lambda: test_accepted(tmp), "jpg": lambda: test_jpg_asset(tmp),
-             "verify": lambda: test_verify(tmp), "flow": lambda: test_flow(tmp), "stamp": lambda: test_stamp(tmp)}
+    tests = {"judge": test_judge, "canary": test_canary, "accepted": lambda: test_accepted(tmp), "jpg": lambda: test_jpg_asset(tmp),
+             "verify": lambda: test_verify(tmp), "flow": lambda: test_flow(tmp), "stamp": lambda: test_stamp(tmp),
+             "story": lambda: test_story(tmp)}
     tests.update(planted_cases(tmp))
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
@@ -390,7 +416,7 @@ def run_one(job) -> tuple[str, int]:
 
 if __name__ == "__main__":
     work = Path(tempfile.mkdtemp())
-    names = ["judge", "accepted", "jpg", "verify", "flow", "stamp", *planted_cases(work)]
+    names = ["judge", "canary", "accepted", "jpg", "verify", "flow", "stamp", "story", *planted_cases(work)]
     try:
         with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
             done = []
