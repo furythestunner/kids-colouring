@@ -11,6 +11,12 @@
   "script": [],
   "state": "baseline"
  },
+ "story-door": {
+  "hash": "6be37b26b888b2f99d90dee74f06513e6eefc8f983ad815fe8e8caf2533d67f7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
  "story-dragon": {
   "hash": "ce12a41d31e3d33277f8c872f5124bcff8d810da18205a05a315f18ed87d4093",
   "note": "looked at 2026-12-23, no record kept; not passed by this gate",

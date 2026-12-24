@@ -185,6 +185,96 @@
   "script": [],
   "state": "baseline"
  },
+ "jigsaw_alps": {
+  "hash": "6db650be47af04de6d6b7d784f5e542ec72101ba9caefb931e89621dd0d3cb2f",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_balloons": {
+  "hash": "94d704ae7520ccd98571529e45898da9982d500a707e4e59258fd75755e3287a",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_bookshop": {
+  "hash": "4c4bab8e1e516df5b453ab566694a50c658e028d21000eaf1515bd1710e2615e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_canal": {
+  "hash": "9218729348cf10ce59603a5ca8448e6c992f9ae207153e322bab9d19260372c2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_castle": {
+  "hash": "e232055dc92dc7034f39b91a89e0333b979ae78921a62a00a039dfb8cf96c781",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_christmas": {
+  "hash": "8e610ae2ebb9da50aab19b65dba34d6ad291516a52c5eec8cd39f33efda3071c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_flowers": {
+  "hash": "3987a3bfd65ac258944b5bd8059dfff31d2b0d705bcbe8500ebaff77a0d0286c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_garden": {
+  "hash": "c1aab244c7cbf499322f3d9b60fb2528f5eaa11a884e1aeb23f00e8245fcffb3",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_harbour": {
+  "hash": "c04a4b845a567924a348f5d9d6d361662cb73920eaa75d2299db0c4d7c8284a4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_jungle": {
+  "hash": "241304c745e13e40c44be12a29a85ea806cdc3889f6fc75ab25db905dc7cc8d1",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_lanterns": {
+  "hash": "2e2f12691d14ad90cffa7f51c77810fa9bf13e9b2192c43c43a42abc4fb89651",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_reef": {
+  "hash": "4c74e3eb2bea13a26bcf03a8ae13261c09f350dbc5368d6e46aba5b2100b0ff6",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_spices": {
+  "hash": "577a12f366d382f0b62d5c320e93486e85637e1dce625e68d150fc8dcafad7e1",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_tulips": {
+  "hash": "64ffda89f149ebc5235a8cc62dee0f5a527e3010b21027603d16f3e72a12e55a",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_winter": {
+  "hash": "559c4425bc39aaa349a5c2fb1fb9a4fb3df0597c34547a795301bf5f9d9986d7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
  "mascot_cat": {
   "hash": "1f9fcde9d1886aa089bf5c9903cda1b04206d0aaa27275fa07c4b93bf07bcbdf",
   "note": "looked at 2026-12-23, no record kept; not passed by this gate",
