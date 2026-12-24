@@ -2038,8 +2038,14 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(page.waitForExistence(timeout: 5), "the audio book did not open")
         func wait(for value: String, _ why: String) {
             let deadline = Date().addingTimeInterval(20)
-            while (page.value as? String) != value && Date() < deadline { pause(0.2) }
-            XCTAssertEqual(page.value as? String, value, why)
+            var seen: [String] = []
+            while Date() < deadline {
+                let now = page.value as? String ?? "nothing"
+                if now != seen.last { seen.append(now) }
+                if now == value { return }
+                pause(0.2)
+            }
+            XCTFail("\(why): \(seen.joined(separator: ", ")) instead of \(value), events: \(page.label)")
         }
         wait(for: "2/3/play", "the page did not turn by itself")
         app.buttons["audio-play"].tap()
@@ -2051,6 +2057,11 @@ final class ScreenshotTests: XCTestCase {
         wait(for: "3/3/play", "a tap on the page did not start the voice")
         app.buttons["audio-prev"].tap()
         wait(for: "2/3/play", "the voice did not go back with the page")
+        pause(2)
+        wait(for: "2/3/play", "the voice did not go on after the jump")
+        app.buttons["audio-next"].tap()
+        pause(1)
+        wait(for: "3/3/play", "the voice did not go on with the next page")
         app.buttons["back"].tap()
         XCTAssertTrue(book.waitForExistence(timeout: 5), "Back does not lead to the stories tab")
     }
