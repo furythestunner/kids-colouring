@@ -232,6 +232,9 @@ struct ThemeDownloader {
                     firstError = firstError ?? error
                 }
             }
+            let (books, bookError) = try await AudioBook.sync(with: self)
+            changed += books
+            firstError = firstError ?? bookError
             return (changed, firstError)
         } catch {
             return (changed, error)
@@ -239,7 +242,7 @@ struct ThemeDownloader {
     }
 
     /// A missing or broken file belongs to one theme. A refused key, a lost network or a cancel stops the whole check.
-    private static func affectsOneThemeOnly(_ error: Error) -> Bool {
+    static func affectsOneThemeOnly(_ error: Error) -> Bool {
         switch error {
         case SyncError.http(401), SyncError.http(403), SyncError.http(429): return false
         case is SyncError, is DecodingError: return true
@@ -276,7 +279,7 @@ struct ThemeDownloader {
         }
     }
 
-    private func fetch(_ path: String) async throws -> Data {
+    func fetch(_ path: String) async throws -> Data {
         let encoded = path.split(separator: "/")
             .map { String($0).addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String($0) }
             .joined(separator: "/")

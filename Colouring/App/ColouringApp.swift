@@ -111,6 +111,8 @@ struct RootView: View {
                         StoryShelfView()
                     case .story(let id):
                         if let story = Story.all.first(where: { $0.id == id }) { StoryView(story: story) }
+                    case .audioBook(let id):
+                        if let book = AudioBook.all().first(where: { $0.id == id }) { AudioBookView(book: book) }
                     case .scribblePet:
                         ScribblePetView()
                     case .scratch:

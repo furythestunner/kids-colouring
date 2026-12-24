@@ -58,6 +58,8 @@ enum Route: Hashable {
     /// The shelf of picture stories (Mese), and one book of it by its id.
     case stories
     case story(String)
+    /// A book on that shelf that reads itself aloud, by its id.
+    case audioBook(String)
     /// Her scribble comes alive (Firkalény).
     case scribblePet
     /// The mirror drawing menu: X2, X4 and X6 cards that open white paper with that mirror on.

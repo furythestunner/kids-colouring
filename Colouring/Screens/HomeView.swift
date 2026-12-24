@@ -1,15 +1,16 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The three tabs of the home screen.
+/// The tabs of the home screen. The stories tab shows only when there is a book in it.
 enum HomeTab: String, CaseIterable {
-    case drawing, games, gallery
+    case drawing, games, stories, gallery
 
     /// For the parent; the child goes by the picture.
     var title: String {
         switch self {
         case .drawing: return "Rajzolás"
         case .games: return "Játékok"
+        case .stories: return "Mesék"
         case .gallery: return "Kész rajzok"
         }
     }
@@ -18,6 +19,7 @@ enum HomeTab: String, CaseIterable {
         switch self {
         case .drawing: return "menu_free"
         case .games: return "menu_puzzle"
+        case .stories: return "menu_story"
         case .gallery: return "menu_gallery"
         }
     }
@@ -27,6 +29,7 @@ enum HomeTab: String, CaseIterable {
         switch self {
         case .drawing: return Color(rgb: 0xFFDD75)
         case .games: return Color(rgb: 0xA9D3F7)
+        case .stories: return Color(rgb: 0xBCE3A6)
         case .gallery: return Color(rgb: 0xF9B9CB)
         }
     }
@@ -35,6 +38,7 @@ enum HomeTab: String, CaseIterable {
         switch self {
         case .drawing: return Color(rgb: 0xFFF0BF)
         case .games: return Color(rgb: 0xDDEEFC)
+        case .stories: return Color(rgb: 0xE6F5DC)
         case .gallery: return Color(rgb: 0xFDE3EA)
         }
     }
@@ -61,7 +65,7 @@ private struct TabButtonStyle: ButtonStyle {
     }
 }
 
-/// Start screen: a folder with three tabs (drawing, games, finished drawings) and one card per game, four in a row, so nothing
+/// Start screen: a folder with tabs (drawing, games, stories read aloud, finished drawings) and one card per game, four in a row, so nothing
 /// needs scrolling on a lying iPad. A card opens the picture folders or the game itself. The drawing tab starts with
 /// "Folytasd", the last picture she has not finished. Hold a card and drag it to move it inside its own tab.
 struct HomeView: View {
@@ -74,6 +78,7 @@ struct HomeView: View {
     @State private var showParent = false
     @State private var pickPaper = false
     @State private var picks = GalleryPicks()
+    @State private var books: [AudioBook] = []
     @AppStorage(MenuOrder.drawingKey) private var drawingOrder = ""
     @AppStorage(MenuOrder.tasksKey) private var gameOrder = ""
     @AppStorage(HiddenCards.key) private var hidden = ""
@@ -106,6 +111,11 @@ struct HomeView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { store.emptyBin(library: library) }
+        // At the start, and when the sync brought something: it reloads the library then.
+        .onReceive(library.$themes) { _ in
+            books = AudioBook.all()
+            if books.isEmpty, tab == .stories { show(.drawing) }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, router.path.isEmpty { store.emptyBin(library: library) }
         }
@@ -116,7 +126,7 @@ struct HomeView: View {
     /// The tabs run from edge to edge of the page, so the outline has no step at the corners (Balázs, 2026-12-22).
     private var header: some View {
         HStack(alignment: .bottom, spacing: 10) {
-            ForEach(HomeTab.allCases, id: \.self, content: tabButton)
+            ForEach(HomeTab.allCases.filter { $0 != .stories || !books.isEmpty }, id: \.self, content: tabButton)
         }
         .padding(.horizontal, 14)
         .padding(.top, 16)
@@ -188,6 +198,7 @@ struct HomeView: View {
         switch tab {
         case .drawing: cardPage(MenuCard.drawing, saved: $drawingOrder, columns: columns, unfinished: unfinished)
         case .games: cardPage(MenuCard.games, saved: $gameOrder, columns: columns, unfinished: nil)
+        case .stories: bookPage
         case .gallery:
             GalleryView(picks: $picks) { id in
                 // Out of the bin: she goes on with it, and it is on the "Folytasd" card afterwards.
@@ -196,6 +207,33 @@ struct HomeView: View {
                 router.go(.colouring(.existing(id)))
             }
         }
+    }
+
+    /// The books that read themselves aloud, one card each: the first picture, with a speaker in the corner.
+    private var bookPage: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 24)], spacing: 28) {
+                ForEach(books) { book in
+                    FolderCard(title: book.title, tint: HomeTab.stories.colour, id: "audio-book-\(book.id)",
+                               action: { router.go(.audioBook(book.id)) }) {
+                        Color.clear
+                            .overlay { Image(uiImage: book.picture(0) ?? UIImage()).resizable().scaledToFill() }
+                            .clipped()
+                            .overlay(alignment: .topTrailing) {
+                                IconGlyph(symbol: "speaker.wave.2.fill", size: 36)
+                                    .frame(width: 52, height: 52)
+                                    .background(Circle().fill(.white))
+                                    .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
+                                    .padding(10)
+                            }
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
+            .padding(.bottom, 10 + Self.stripHeight)
+        }
+        .softEdges(tab.page, top: 20)
     }
 
     private func show(_ item: HomeTab) {

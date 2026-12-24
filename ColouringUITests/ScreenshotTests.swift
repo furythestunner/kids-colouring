@@ -2016,6 +2016,45 @@ final class ScreenshotTests: XCTestCase {
         shot("154-story-shelf-nine")
     }
 
+    /// A book that reads itself aloud: the pages turn with the sound, it stops and starts, and the arrows turn a page.
+    func testAudioBook() {
+        app.terminate()
+        app.launchArguments = ["-test.noWelcome", "YES", "-test.audioBook", "YES"]
+        app.launch()
+        let tab = app.buttons["tab-stories"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "no stories tab although there is a book")
+        tab.tap()
+        let book = app.buttons["audio-book-sample"]
+        XCTAssertTrue(book.waitForExistence(timeout: 5), "the audio book is not on its tab")
+        pause(0.8)
+        shot("150-tab-stories")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        shot("151-tab-stories-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        book.tap()
+        let page = app.descendants(matching: .any)["audio-page"].firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "the audio book did not open")
+        func wait(for value: String, _ why: String) {
+            let deadline = Date().addingTimeInterval(20)
+            while (page.value as? String) != value && Date() < deadline { pause(0.2) }
+            XCTAssertEqual(page.value as? String, value, why)
+        }
+        wait(for: "2/3/play", "the page did not turn by itself")
+        app.buttons["audio-play"].tap()
+        wait(for: "2/3/pause", "the button did not stop the voice")
+        shot("152-audio-book")
+        app.buttons["audio-next"].tap()
+        wait(for: "3/3/pause", "the arrow did not turn the page")
+        page.tap()
+        wait(for: "3/3/play", "a tap on the page did not start the voice")
+        app.buttons["audio-prev"].tap()
+        wait(for: "2/3/play", "the voice did not go back with the page")
+        app.buttons["back"].tap()
+        XCTAssertTrue(book.waitForExistence(timeout: 5), "Back does not lead to the stories tab")
+    }
+
     private var storyPage: XCUIElement { app.descendants(matching: .any)["story-page"].firstMatch }
 
     private func openStory(_ id: String) {
