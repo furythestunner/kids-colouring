@@ -68,6 +68,7 @@ AREAS_BLOCK, AREAS_WARN = 80, 60
 THIN_RADIUS, THIN_BLOCK, THIN_WARN = 12, 10, 5
 UNNAMED = 0.005
 INK_MIN = 0.005
+ZONE_SPECK, ZONE_RADIUS = 40, 10                    # story pages (1024 x 768): px a zone has at least, and room for a finger
 SAME_BLOCK, SAME_WARN = 0.90, 0.75
 THINNER, THICKER = 0.75, 1.30                      # a repair may not change the line width more than this
 
@@ -666,13 +667,151 @@ def check_asset(item: Item) -> list[tuple[str, str, str]]:
     return out
 
 
+def outline(d: str, k: int) -> list[list[tuple[float, float]]]:
+    """The corners of a story path (M, L, C, Z), one list for each closed or open line, k pixels for one unit, 80 units on the left."""
+    lines = []
+    for step, points in draw_story.flat(d):
+        points = [((x + 80) * k, y * k) for x, y in points]
+        if step == "M":
+            lines.append(points)
+        elif step == "L":
+            lines[-1] += points
+        elif step == "C":
+            (ax, ay), (bx, by), (cx, cy), (ex, ey) = lines[-1][-1], *points
+            for t in (i / 16 for i in range(1, 17)):
+                u = 1 - t
+                lines[-1].append((u ** 3 * ax + 3 * u * u * t * bx + 3 * u * t * t * cx + t ** 3 * ex, u ** 3 * ay + 3 * u * u * t * by + 3 * u * t * t * cy + t ** 3 * ey))
+        else:
+            lines[-1].append(lines[-1][0])
+    return lines
+
+
+def dashes(lines: list, pattern: list) -> list:
+    """The lines cut into dashes: pattern is the length of a dash and of a gap."""
+    out, on, left = [], True, pattern[0]
+    for line in lines:
+        out.append([line[0]])
+        for (ax, ay), (bx, by) in itertools.pairwise(line):
+            long, at = float(np.hypot(bx - ax, by - ay)), 0.0
+            while long - at > left:
+                at += left
+                here = (ax + (bx - ax) * at / long, ay + (by - ay) * at / long)
+                if on:
+                    out[-1].append(here)
+                else:
+                    out.append([here])
+                on = not on
+                left = pattern[0 if on else 1]
+            left -= long - at
+            if on:
+                out[-1].append((bx, by))
+    return out
+
+
+def story_picture(page: dict, colours: dict, k: int) -> Image.Image:
+    """A story page as the app draws it, k pixels for one unit, hard edges. MuPDF cannot cut one path with another, so it is drawn here.
+    Without the soft glow."""
+    size = (1184 * k, 768 * k)
+    img = Image.new("RGB", size, "#" + page["sky"])
+    for it in (it for lay in page["layers"] for it in lay["items"]):
+        if it.get("when") == "sad" or "glow" in it:
+            continue
+        if "d" in it:
+            lines, r = outline(it["d"], k), it["line"] * k / 2
+            cut = outline(it["within"], k) if "within" in it else None
+            xs, ys = zip(*(p for line in cut or lines for p in line))
+            left, up = max(0, int(min(xs) - r) - 1), max(0, int(min(ys) - r) - 1)
+            box = (min(size[0], int(max(xs) + r) + 2) - left, min(size[1], int(max(ys) + r) + 2) - up)
+            if min(box) <= 0:
+                continue
+            here = lambda line: [(x - left, y - up) for x, y in line]
+            top = Image.new("RGBA", box)
+            pen = ImageDraw.Draw(top)
+            fill = colours.get(it["area"], draw_story.WHITE) if "area" in it and "fill" not in it else it.get("fill")
+            for line in lines:
+                if fill and len(line) > 2:
+                    pen.polygon(here(line), fill="#" + fill)
+            if "dash" in it:
+                lines = dashes(lines, [v * k for v in it["dash"]])
+            for line in lines if r else ():
+                ink = "#" + it.get("ink", draw_story.INK)
+                pen.line(here(line), fill=ink, width=max(1, round(2 * r)))
+                for x, y in here(line):
+                    pen.ellipse((x - r, y - r, x + r, y + r), fill=ink)
+            alpha = np.asarray(top.getchannel("A")).astype(float) * it.get("alpha", 1)
+            if cut:
+                keep = Image.new("L", box)
+                for line in cut:
+                    ImageDraw.Draw(keep).polygon(here(line), fill=1)
+                alpha *= np.asarray(keep)
+            top.putalpha(Image.fromarray(alpha.astype(np.uint8)))
+            img.paste(top, (left, up), top)
+        else:
+            top = Image.new("RGBA", size)
+            x, y, w, h = it["rect"]
+            folder = REPO / "Colouring" / "Assets.xcassets" / f"{it['image']}.imageset"
+            art = Image.open(max(folder.glob("*.png"))).convert("RGBA").resize((round(w * k), round(h * k)))
+            if it.get("flip"):
+                art = art.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            top.paste(art, (round((x + 80) * k), round(y * k)))
+            if "clip" in it:
+                a, b, c, e = it["clip"]
+                keep = Image.new("RGBA", size)
+                box = tuple(round(v) for v in ((a + 80) * k, b * k, (a + c + 80) * k, (b + e) * k))
+                keep.paste(top.crop(box), box[:2])
+                top = keep
+            img.paste(top, (0, 0), top)
+    return img
+
+
+def story_zones(page: dict) -> dict[str, list[tuple[int, int, int]]]:
+    """The zones the eye sees between the lines on a page to colour: {area: [(size, x, y), ...]}, one point inside each.
+    One picture unit is one pixel. Things with an outline lie on top of an area; a shine, a cheek or a shadow has no line and splits nothing."""
+    areas = {a: f"{40 + 5 * i:02X}{250 - 3 * i:02X}{100 + i:02X}" for i, a in enumerate(page["areas"])}
+    items = []
+    for it in (it for lay in page["layers"] for it in lay["items"]):
+        if "d" not in it or not it["line"] or it.get("ink") == draw_story.WHITE:
+            continue
+        fill = areas.get(it.get("area"), "000000" if "fill" in it else None)
+        items.append({k: v for k, v in it.items() if k in ("d", "within", "line")} | ({"fill": fill} if fill else {}) | {"ink": "000000"})
+    rgb = np.asarray(story_picture({"sky": "000000", "layers": [{"items": items}]}, {}, 1)).astype(int)
+    out = {}
+    for name, colour in areas.items():
+        want = [int(colour[k:k + 2], 16) for k in (0, 2, 4)]
+        labels, n = ndimage.label((rgb == want).all(axis=2))
+        found = []
+        for i in range(1, n + 1):
+            mine = labels == i
+            if mine.sum() < ZONE_SPECK:
+                continue
+            deep = ndimage.distance_transform_edt(np.pad(mine, 1))[1:-1, 1:-1]
+            y, x = np.unravel_index(deep.argmax(), deep.shape)
+            if deep[y, x] >= 2:
+                found.append((int(deep[y, x]), int(x) - 80, int(y)))
+        out[name] = sorted(found, reverse=True)
+    return out
+
+
 def check_story(item: Item) -> list[tuple[str, str, str]]:
     try:
         book = read_json(item.folder / item.files[0])
         assert book["pages"] and "colours" in book and all("layers" in p for p in book["pages"])
     except (ValueError, KeyError, AssertionError):
         return [("files", "BLOCK", f"{item.files[0]} is not a story file. Make it again with tools/draw_story.py.")]
-    return []
+    out = []
+    for n, page in enumerate(book["pages"], 1):
+        if "areas" not in page:
+            continue
+        for area in sorted({a for a in page["areas"] if page["areas"].count(a) > 1}):
+            out.append(("one_tap", "BLOCK", f"page {n}: {area} is on more than one shape, so one tap colours several zones. Give each its own id."))
+        for area, zones in story_zones(page | {"areas": list(dict.fromkeys(page["areas"]))}).items():
+            if len(zones) > 1:
+                spots = ", ".join(f"({x}, {y})" for _, x, y in zones)
+                out.append(("one_tap", "BLOCK", f"page {n}: lines split {area} into {len(zones)} zones at {spots}. Give each its own id."))
+            elif not zones or zones[0][0] < ZONE_RADIUS:
+                size = f"{2 * zones[0][0]} wide at ({zones[0][1]}, {zones[0][2]})" if zones else "not to be seen"
+                out.append(("small_zone", "BLOCK", f"page {n}: {area} is {size}; a small finger needs {2 * ZONE_RADIUS}. Make it bigger or drop it."))
+    return out
 
 
 def _check_job(job):
@@ -1179,16 +1318,8 @@ def asset_card(item: Item) -> tuple[Image.Image, Image.Image]:
 def story_card(item: Item, tmp: Path) -> tuple[Image.Image, Image.Image]:
     book = read_json(item.folder / item.files[0])
     pages = []
-    for n, page in enumerate(book["pages"]):
-        svg = tmp / f"{item.id}-{n}.svg"
-        # MuPDF draws the soft glow (a gradient) as a black disc: leave it out of the card
-        layers = [lay | {"items": [it for it in lay["items"] if "glow" not in it]} for lay in page["layers"]]
-        draw_story.preview(page | {"layers": layers}, book["colours"], str(svg))
-        with fitz.open(svg) as doc:
-            zoom = 500 / doc[0].rect.width
-            pix = doc[0].get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
-            pages.append(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
-        svg.unlink()
+    for page in book["pages"]:
+        pages.append(story_picture(page, book["colours"], 2).resize((500, 324), Image.Resampling.LANCZOS))
     w, h = pages[0].size
     card = Image.new("RGB", (3 * w + 40, -(-len(pages) // 3) * (h + 30)), "white")
     d = ImageDraw.Draw(card)
