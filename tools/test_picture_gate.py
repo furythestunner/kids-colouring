@@ -250,6 +250,16 @@ def test_judge():
     expect("judge: a question without an answer blocks", rules(answer(), questions=["jagged"]) == {"jagged"})
 
 
+def test_canary():
+    card = {"folder": "x/saska", "fault": ["count:legs"]}
+    found = lambda *pairs, **more: g.canary_found(list(pairs), {**card, **more})
+    expect("canary: found by its rule", found(("count:legs", "8 legs")))
+    expect("canary: found by the right place in words", found(("strange", "a lump under the Belly D5")))
+    expect("canary: another place is not enough", not found(("strange", "a lump on the head")))
+    expect("canary: the right place under another rule is not enough", not found(("unsure", "the belly")))
+    expect("canary: words count only where the list has them", not found(("strange", "belly"), folder="x/szitakoto"))
+
+
 # ---------- card, record, verify ----------
 
 def test_flow(tmp: Path):
@@ -379,7 +389,7 @@ def run_one(job) -> tuple[str, int]:
     g.JOBS = 1
     fails = 0
     tmp = Path(work)
-    tests = {"judge": test_judge, "accepted": lambda: test_accepted(tmp), "jpg": lambda: test_jpg_asset(tmp),
+    tests = {"judge": test_judge, "canary": test_canary, "accepted": lambda: test_accepted(tmp), "jpg": lambda: test_jpg_asset(tmp),
              "verify": lambda: test_verify(tmp), "flow": lambda: test_flow(tmp), "stamp": lambda: test_stamp(tmp)}
     tests.update(planted_cases(tmp))
     out = io.StringIO()
@@ -390,7 +400,7 @@ def run_one(job) -> tuple[str, int]:
 
 if __name__ == "__main__":
     work = Path(tempfile.mkdtemp())
-    names = ["judge", "accepted", "jpg", "verify", "flow", "stamp", *planted_cases(work)]
+    names = ["judge", "canary", "accepted", "jpg", "verify", "flow", "stamp", *planted_cases(work)]
     try:
         with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
             done = []

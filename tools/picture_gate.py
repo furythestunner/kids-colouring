@@ -445,7 +445,7 @@ def check_colours(item: Item, art: Image.Image, barrier, add):
     if barrier is not None:
         wall = wall | (np.asarray(barrier) < 160)
 
-    named, paper, on_line = {}, 0, 0
+    named, on_paper, on_line = {}, [], 0
     eye_labels = set()
     for c in colours:
         x, y = point_px(c, w, h)
@@ -454,14 +454,26 @@ def check_colours(item: Item, art: Image.Image, barrier, add):
             eye_labels.add(lab)
         if c.get("iris"):
             continue
-        paper += lab == bg
+        if lab == bg:
+            on_paper.append((x, y))
         on_line += bool(wall[y, x])
         named.setdefault(lab, set())
         if not c.get("eye"):
             named[lab].add(c["hex"].upper())
+    # A very small part joins its neighbour (or the paper) on the canvas, but keeps its own colour in the finished pictures.
+    shared = [v for k, v in named.items() if k and k != bg and len(v) > 1]
+    paper = 0
+    if shared or on_paper:
+        rp = cm.compute(art, barrier, colours, for_picture=True)
+        paper = sum(int(rp["labels"][y, x]) in (0, rp["background"]) for x, y in on_paper)
+        own = {}
+        for c in cm.area_points(colours):
+            x, y = point_px(c, w, h)
+            if not c.get("eye"):
+                own.setdefault(int(rp["labels"][y, x]), set()).add(c["hex"].upper())
+        shared = [v for k, v in own.items() if k and k != rp["background"] and len(v) > 1]
     if paper or on_line:
         add("bad_point", "BLOCK", f"{paper} colour point(s) on the paper and {on_line} on a line. Move them into their part.")
-    shared = [v for k, v in named.items() if k and k != bg and len(v) > 1]
     if shared:
         add("shared_area", "BLOCK", f"{len(shared)} area(s) carry two colours ({', '.join(sorted(shared[0]))}): "
             "two parts run together. Close the gap with a line or a barrier.")
@@ -799,7 +811,7 @@ def judge(answers: dict, subject: str, plan: dict | None = None, questions=(), w
     out = []
     if not first.get("any_name"):
         seen = str(answers.get("seen", "")).lower()
-        words = [w for name, _ in wanted for w in [name, *data["words"].get(name.lower(), [])]]
+        words = [w for name, p in wanted for w in [name, *data["words"].get(name.lower(), []), *data["plans"][p].get("seen", [])]]
         if not any(re.search(rf"\b{re.escape(w.lower())}(e?s)?\b", seen) for w in words):
             out.append(("seen", f"the looker saw '{answers.get('seen')}', not {' or '.join(n for n, _ in wanted)}"))
     figures = answers.get("figures", [])
@@ -845,6 +857,14 @@ def judge_record(rec: dict, item_id: str, digest: str, accepted: list) -> list[s
         if not is_accepted(accepted, item_id, rule, digest):
             out.append(f"{rule}: {text}")
     return out
+
+
+def canary_found(found: list, card: dict) -> bool:
+    """True when the looker saw the known fault of the hidden bad card: by its rule, or as a fault in words that name
+    the right place (`says` in canaries.json: a lump under the belly may be told as "strange" instead of as a leg)."""
+    says = read_json(DATA / "canaries/canaries.json", {}).get(Path(card["folder"]).name, {}).get("says", [])
+    return any(rule in card["fault"] or rule in ("strange", "worst") and any(w in text.lower() for w in says)
+               for rule, text in found)
 
 
 # ---------- verify, check, baseline ----------
@@ -1372,8 +1392,7 @@ def cmd_record(a) -> int:
             problems.append("two cards have the same 'worst'")
         for n, c in cards.items():
             if c["canary"] and not problems:
-                rules = {r for r, _ in judge(answers[n], c["subject"], questions=c["warn"], white=c["white"])}
-                if not rules & set(c["fault"]):
+                if not canary_found(judge(answers[n], c["subject"], questions=c["warn"], white=c["white"]), c):
                     problems.append("the looker missed the hidden bad card")
         if problems:
             void = True

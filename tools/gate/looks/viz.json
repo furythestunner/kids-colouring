@@ -1,55 +1,789 @@
 {
  "viz-01-hal": {
-  "hash": "322c28645bbe6a77af9e68fd3f33eefd4a1ca8b4d92f02d55ebee9b1c49d01d7",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8b1e",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "F5"
+      ],
+      "who": "fish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top fin C2-D3",
+     "tail fin E3-F6",
+     "bottom fin D6-E8",
+     "mouth A5",
+     "head A3-B6"
+    ],
+    "questions": {},
+    "seen": "a fish facing left",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the short strokes in the side fin float apart and look a little busy",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bdb841b",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "1cd81dbec169cbe407a43eb95248896bcce7f473513b7fcfc6e382808c5ef045",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "fish:fish",
+  "warn": [],
+  "white": []
  },
  "viz-02b-teknos": {
-  "hash": "d19594962acf05dee8a7e8334b6415d41335c5c2f7e5bb72df7df565e06c396b",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k78a5",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": false,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E3",
+       "F2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "the far rear flipper is behind the shell"
+      },
+      "legs": [
+       "C7",
+       "E6",
+       "B6"
+      ],
+      "tails": [
+       "A5"
+      ],
+      "who": "turtle",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head E1-F4",
+     "far eye bulge F2",
+     "neck E4-E5",
+     "far front flipper E5-E6",
+     "belly D5-D7",
+     "near front flipper C5-D8",
+     "lower shell rim B6-C6",
+     "rear flipper A6-B6",
+     "tail or rear flipper A5",
+     "shell A4-D1"
+    ],
+    "questions": {},
+    "seen": "a smiling baby sea turtle swimming",
+    "strange": [
+     "far eye is a black blob fused with the head outline F2"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the far eye is a narrow black shape stuck on the edge of the head and does not read as an eye",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8823",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": false,
+     "round": false
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E3",
+       "F2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "the far rear flipper is behind the body"
+      },
+      "legs": [
+       "C7",
+       "E6",
+       "B6"
+      ],
+      "tails": [
+       "A5"
+      ],
+      "who": "turtle",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head E2",
+     "chin and neck E5",
+     "far front flipper E6",
+     "belly D6",
+     "near front flipper C7",
+     "rear flipper B6",
+     "tail A5",
+     "shell C2"
+    ],
+    "questions": {},
+    "seen": "a smiling baby sea turtle swimming",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the far eye at F2 is a long black blob stuck on the head outline and does not look like an eye",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b3a5e5f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "e6221f7149bf875f65d4cc1d12f05fe9a3c58266729ca1ed9f044eaaf0ba350d",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "turtle:reptile",
+  "warn": [],
+  "white": []
  },
  "viz-03-rak": {
-  "hash": "e7c2a28c8e63d1e221d1a45835ce2c0f58e0cc8531603fff2115c8d704933e15",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kb7c5",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B2",
+       "E2"
+      ],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "A5",
+       "A6",
+       "A7",
+       "B7",
+       "F5",
+       "F6",
+       "F7",
+       "E7"
+      ],
+      "tails": [],
+      "who": "crab",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left eye stalk C3",
+     "right eye stalk D3",
+     "right claw E2-F3",
+     "right leg 1 F4-F5",
+     "right leg 2 F5-F6",
+     "right leg 3 F6-F7",
+     "right leg 4 E6-E8",
+     "body C4-E7",
+     "left leg 4 B6-B8",
+     "left leg 3 A6-A7",
+     "left leg 2 A5-B6",
+     "left leg 1 A4-B5",
+     "left claw A1-B3"
+    ],
+    "questions": {},
+    "seen": "a red crab with two claws",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the crab has no mouth, so the big body looks empty",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bdb841b",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "2a44a31f0b9654730ead2ab720450887174bd9fcc9f0b3d297c91e5a6168d119",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "crab:crab",
+  "warn": [],
+  "white": []
  },
  "viz-04b-tengericsillag": {
-  "hash": "2e67966de5211437ca29bd6ab78770bc7a235421f665a4b03b5278c14457446d",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k7761",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "C1",
+       "E4",
+       "A4",
+       "B7",
+       "D7"
+      ],
+      "ears": [],
+      "eyes": [
+       "C4",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "starfish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "top arm C1",
+     "right arm E3-E4",
+     "seaweed E6-F7",
+     "rock E7-E8",
+     "lower right arm D7-E8",
+     "lower left arm B7-B8",
+     "left arm A4"
+    ],
+    "questions": {},
+    "seen": "a smiling orange starfish with a rock and seaweed",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the rock covers the tip of the lower right arm and crowds the seaweed",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bdb841b",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "58736728a032ba0ceb36c4fd0a584e769ac0916832e126e92e9471b590e0f9c8",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "starfish:starfish",
+  "warn": [],
+  "white": []
  },
  "viz-05b-polip": {
-  "hash": "eacde63fe6b04dfa31ad4a1f1edb1bced3ebf4b0a7ccaf7db1ee7f9c6c2ab657",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
-  "script": [],
-  "state": "baseline"
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kf634",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "E3",
+       "F5",
+       "E7",
+       "D7",
+       "C8",
+       "B7",
+       "A5",
+       "B3"
+      ],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "octopus",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head D1",
+     "upper right arm E3",
+     "right arm F5",
+     "lower right arm E7",
+     "lower middle arm D7",
+     "round coil C7-C8",
+     "lower left arm B7",
+     "left arm A5",
+     "upper left arm B3"
+    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "a smiling octopus with curled arms",
+    "strange": [
+     "the round coil C7-C8 is a separate ring that does not flow out of the body as an arm"
+    ],
+    "unsure": [
+     "jagged notches in the head outline at D1 and E2"
+    ],
+    "white_painted": [],
+    "worst": "the bottom coil C7-C8 looks like a loose ring, not an arm joined to the body",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b3a5e5f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "e7e7bc35424b7433d95fce27e0ffb3001956d4173b29dafcd2eac0ee2864a1cf",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
+   ]
+  ],
+  "state": "looked",
+  "subject": "octopus:octopus",
+  "warn": [
+   "repair"
+  ],
+  "white": []
  },
  "viz-06b-csikohal": {
-  "hash": "5c848f7543aa3b98f25f147c3cbc0461da55e9d5798a64ef578bde7285aa01f4",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kbbde",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": false,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "D7"
+      ],
+      "who": "seahorse",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "large flap on the forehead D1",
+     "head E2",
+     "far eye with lashes E3",
+     "snout E4",
+     "belly D5",
+     "curled tail D7",
+     "tail bumps C6-C7",
+     "back fin B5",
+     "neck crest B2-B3",
+     "top crest C1",
+     "seaweed left A6",
+     "seaweed right F5"
+    ],
+    "questions": {
+     "line_width": "no",
+     "repair": "no"
+    },
+    "seen": "a seahorse between seaweed",
+    "strange": [
+     "a big ear-like flap D1-D2 hangs over the forehead, which a seahorse does not have"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the far eye E3 is a half eye squeezed onto the face outline above the snout",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b3a5e5f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "03a28b76e9483d872927780be83df6621016dab6dd863772031cd565beaeb60d",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
   "script": [
    [
     "line_width",
     "WARN",
     "lines are 9.4 px, the theme has 17.6 px."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "seahorse:fish",
+  "warn": [
+   "line_width",
+   "repair"
+  ],
+  "white": []
  },
  "viz-07-medusza": {
-  "hash": "8cb05070d097463abf13c183a84546aaa8b900aebf71dc2662ae7a9b337f5ee9",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k3720",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "jellyfish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "bell top C1",
+     "bell right edge E3",
+     "right upper tentacle F5",
+     "right lower tentacle F7",
+     "tentacle E8",
+     "tentacle D8",
+     "tentacle B8",
+     "looped left tentacle A6",
+     "bell left edge A3"
+    ],
+    "questions": {},
+    "seen": "a jellyfish with a face",
+    "strange": [
+     "right lower tentacle E6-F7 branches off another tentacle at E5 instead of starting at the bell",
+     "tentacles fork and join each other C4-D5"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "tentacles branch from and merge into each other, so it is unclear which is which",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k3e2a",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "jellyfish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "bell top C1",
+     "bell right edge E3",
+     "tentacle D4 to F5",
+     "branch tentacle E6 to F7",
+     "tentacle D6 to E8",
+     "tentacle C6 to D8",
+     "tentacle B7 to C8",
+     "looped tentacle A5-A6",
+     "bell left edge A3"
+    ],
+    "questions": {},
+    "seen": "a smiling jellyfish with long tentacles",
+    "strange": [
+     "the left tentacle A4-B6 is a closed loop with both ends on the bell",
+     "the tentacle ending at F7 forks off another tentacle at E5 instead of starting at the bell"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the right tentacles split and join each other so one does not start at the bell",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b3a5e5f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "baa803728fc032ff8d70b5ee64af29db2028d7959e38d73f4f26a4c2cdaa54d3",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "jellyfish:jellyfish",
+  "warn": [],
+  "white": []
  },
  "viz-08-kagylo": {
-  "hash": "be93960dc8cbb6187c90fe426093692e30f7b8d5beecb45dce99975834a3ec60",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2f77",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "shell",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top scallop edge D1",
+     "right top lobe E2",
+     "right side lobe F3-F4",
+     "lower right edge E6",
+     "bottom point D8",
+     "small bottom-left lobe C8",
+     "lower left lobe B7",
+     "left lobe A5",
+     "upper left lobe B3"
+    ],
+    "questions": {
+     "line_width": "yes"
+    },
+    "seen": "a scallop shell",
+    "strange": [
+     "no proper hinge with small ears at the bottom point D8",
+     "uneven small extra lobe at bottom left C8 with none on the right"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the bottom left has odd slivers and an extra little lobe, so the base does not look like a shell hinge",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k25e0",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [],
+    "loose_lines": [
+     "thin spike line inside the lower left edge B6-B7"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top rib D1",
+     "rib C1",
+     "rib B2",
+     "rib B3",
+     "rib A4-A5",
+     "lower left lobe B7",
+     "small bottom lobe C7-C8",
+     "bottom point D8",
+     "right edge E6",
+     "rib E3-F4",
+     "rib E2",
+     "rib E1"
+    ],
+    "questions": {
+     "line_width": "no"
+    },
+    "seen": "a scallop shell with ribs",
+    "strange": [
+     "small extra lobes at the bottom left (B7, C7-C8) that a scallop does not have",
+     "no hinge with small ears at the bottom point D8"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the lower left bottom is a jumble of extra lobes and a thin sharp sliver at B7-C8",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b3a5e5f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "cbf1f5bfe05d5fe7ad8bac73ba09bdff2b95caed35d625579cb82b5bc1411153",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "line_width",
@@ -57,17 +791,200 @@
     "lines are 36.0 px, the theme has 17.6 px."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "shell:object",
+  "warn": [
+   "line_width"
+  ],
+  "white": []
  },
  "viz-09-vilagitoto": {
-  "hash": "ba5e3157b965d15fc447facabdd0262127faa87d0d29f828365c14ee571ae8bd",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kbb4a",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "lighthouse",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "spike and ball D1",
+     "dome D2",
+     "lamp room D2",
+     "gallery rail C3-D3",
+     "right tower wall D5",
+     "rocks on the right E7-F8",
+     "water lines C8",
+     "rocks on the left A8-C7",
+     "left tower wall C5"
+    ],
+    "questions": {},
+    "seen": "a lighthouse on rocks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the gallery rail openings and small rock lines are tiny for a child to paint",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "be7750c",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "3523bfdd402a3dd7ec9b21f68d2b1fbd8d63b4f1bafd5533b100af2f62713b23",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "lighthouse:object",
+  "warn": [],
+  "white": []
  },
  "viz-10-gombahal": {
-  "hash": "e6896a21ce654a8929ddc91d4d39747a93731f993217ec72ece1db95cf20b5a2",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ke814",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": false,
+     "round": false
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B4",
+       "A4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "F5"
+      ],
+      "who": "fish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "back fin B2-E3",
+     "back D3",
+     "tail stalk E4",
+     "tail fin F4-F7",
+     "belly C8",
+     "chin and lower lip A5-A6",
+     "upper lip A4",
+     "far eye bump A4",
+     "forehead B3"
+    ],
+    "questions": {},
+    "seen": "a fish facing left",
+    "strange": [
+     "far eye bump A4: a mostly black lump on the snout above the mouth, hard to read as a second eye"
+    ],
+    "unsure": [
+     "small notch sticking out of the right side of the big pupil B4"
+    ],
+    "white_painted": [],
+    "worst": "the second eye is a black blob with a small white slit on the snout, not like an eye",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kde81",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": false,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B4",
+       "A4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "F5"
+      ],
+      "who": "fish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "dorsal fin B2-E3",
+     "back E3",
+     "tail fin F4-F6",
+     "belly C8",
+     "chin and lower lip A6",
+     "mouth A5",
+     "upper lip A4",
+     "black bump on the forehead A4"
+    ],
+    "questions": {},
+    "seen": "A round fish with a big eye, facing left",
+    "strange": [
+     "black bump with a white sliver on the forehead A4, apparently a far eye, but it looks like a blot or a growth"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the far eye is a mostly black lump on the forehead that does not read as an eye",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8664bd",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "9ab677cc9b223377c691da563c5200aa15c8ffeca2e49450767f46f14c1a7bc0",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -75,23 +992,288 @@
     "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "fish:fish",
+  "warn": [],
+  "white": []
  },
  "viz-11-bohochal": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k4aae",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "A5"
+      ],
+      "who": "clownfish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "spiny back fin C2-D3",
+     "head and back E3-E4",
+     "mouth E5-F6",
+     "chin E6",
+     "front belly fin D7",
+     "belly D6",
+     "rear belly fin C7",
+     "lower tail base B6",
+     "tail fin A4-A6",
+     "upper tail base B4",
+     "small back fin B3-C3",
+     "side fin D5-D6 (on the body)"
+    ],
+    "questions": {},
+    "seen": "a clownfish facing right",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the middle stripe is only one line (C3-C6), so there is no middle band like the one at the tail",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "be414a4",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "71a8525e5ad965a047d8146234aa387f84c8323d5127003ef5aee8a5e58e7849",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "clownfish:fish",
+  "warn": [],
+  "white": []
  },
  "viz-12-siraly": {
-  "hash": "168ef7efab30ff41b597904db50764349ec722745525e709b3b6d72152dd7ba7",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k86ff",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "wings": "the other wing is on the far side"
+      },
+      "legs": [
+       "C7",
+       "C8"
+      ],
+      "tails": [
+       "E5"
+      ],
+      "who": "seagull",
+      "wings": [
+       "D5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C1",
+     "back of neck C3",
+     "shoulder stub C4",
+     "back D4",
+     "wing tips and tail F5",
+     "under tail E6",
+     "belly C6",
+     "two legs and feet C7-C8",
+     "breast B5",
+     "throat B3",
+     "beak A2-B2"
+    ],
+    "questions": {},
+    "seen": "a seagull standing, facing left",
+    "strange": [
+     "the two legs and feet cross and run into each other C7-C8, hard to tell the toes apart"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the legs and feet are tangled into one shape with thin slivers C7-C8",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k19f0",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side",
+       "wings": "the other wing is on the far side"
+      },
+      "legs": [
+       "C7",
+       "C8"
+      ],
+      "tails": [
+       "F5"
+      ],
+      "who": "seagull",
+      "wings": [
+       "D5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C1",
+     "nape C3",
+     "back D4",
+     "wing tips F5",
+     "tail F5",
+     "belly C6",
+     "legs C7",
+     "feet B8-C8",
+     "breast B5",
+     "throat B3",
+     "beak A2"
+    ],
+    "questions": {},
+    "seen": "A seagull standing, facing left",
+    "strange": [
+     "the two legs and feet B7-C8 run into each other with overlapping and broken lines, so it is unclear which foot belongs to which leg"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "tangled legs and feet at the bottom",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8664bd",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "dcbeb6b8bd460984a7571703da2e6f2afb86d974e9f3c7a496c3afa11abc9a68",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "seagull:bird",
+  "warn": [],
+  "white": []
  },
  "viz-13b-kalozhajo": {
-  "hash": "64c523f3a5cd6e8524d236c2dfb34b1d4cdccc544e1eb4263e9647c4f2be6e3e",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kddd7",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "ship",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "flag C1-D1",
+     "mast top C1",
+     "yard C2-D2",
+     "sail C3-D4",
+     "raised stern rim E5-F4",
+     "extra long strip along the stern F5-E7",
+     "waves A7-F7",
+     "bow B5-B6"
+    ],
+    "questions": {},
+    "seen": "a sailing ship on waves",
+    "strange": [
+     "a second narrow curved strip runs outside the right end of the hull from F5 down to the water E7, like a doubled edge"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the doubled strip outside the right end of the hull F5-E7",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "be414a4",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "3c4eb01ec97c9564a5da0a9cb5bdf8b78b7cfff6f09d43007f0b4078c74a4262",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -99,24 +1281,336 @@
     "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "ship:vehicle",
+  "warn": [],
+  "white": []
  },
  "viz-14b-hattyu": {
-  "hash": "ed87f97808a49152204b42709c14d0c1eb3e01ed53cc57601df56422adb776c9",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "water",
+    "card": "k180b",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side",
+       "legs": "under the water"
+      },
+      "legs": [],
+      "tails": [
+       "A5"
+      ],
+      "who": "swan",
+      "wings": [
+       "B5",
+       "C4"
+      ]
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side",
+       "legs": "under the water"
+      },
+      "legs": [],
+      "tails": [
+       "C7"
+      ],
+      "who": "cygnet",
+      "wings": [
+       "D7"
+      ]
+     }
+    ],
+    "loose_lines": [
+     "tiny separate dash by the water line under the cygnet's tail C7"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "swan head E1",
+     "swan beak E3",
+     "swan neck E4-E5",
+     "swan breast E6",
+     "cygnet head D6",
+     "cygnet beak D6",
+     "cygnet body D7",
+     "cygnet tail tuft C7",
+     "water ripples A7-F7",
+     "swan tail point A5",
+     "lower wing feathers B5",
+     "feather points B4",
+     "far wing top C4",
+     "upper back D4"
+    ],
+    "questions": {
+     "line_width": "no",
+     "repair": "no"
+    },
+    "seen": "A swan swimming on water with a cygnet in front of it",
+    "strange": [],
+    "unsure": [
+     "black patch beside the cygnet's eye D6"
+    ],
+    "white_painted": [],
+    "worst": "the cygnet's face: a black patch bigger than its tiny eye sits beside the eye and reads like a blot or second eye",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8664bd",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "5d8bd30922244fe5434f187df021b32405f16634a59bc6f2435a456e9ab7bc07",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
   "script": [
    [
     "line_width",
     "WARN",
     "lines are 10.4 px, the theme has 17.6 px."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "swan:bird",
+  "warn": [
+   "line_width",
+   "repair"
+  ],
+  "white": []
  },
  "viz-15b-capa": {
-  "hash": "f88a0861af9122cf7a34d5b81c729d4c656d10f286121a0d82778d77ed1f4550",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
-  "script": [],
-  "state": "baseline"
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kbf59",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": false
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B5",
+       "C5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "F4"
+      ],
+      "who": "shark",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "A6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "A6"
+      ],
+      "who": "small fish upper",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "A7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "B7"
+      ],
+      "who": "small fish lower",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "top fin C2-D2",
+     "back D3",
+     "tail fin F3-F6",
+     "lower tail base E5",
+     "side fin D5-E7",
+     "belly C8",
+     "snout and cheek B5-B6",
+     "small fish A7-B7"
+    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "a smiling shark with two small fish and bubbles",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the bottoms of the big eyes have small knobs and a flat line B5 and C5",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2004",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B5",
+       "C5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "F4"
+      ],
+      "who": "shark",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "A6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side"
+      },
+      "legs": [],
+      "tails": [
+       "A6"
+      ],
+      "who": "upper small fish",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "A7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side"
+      },
+      "legs": [],
+      "tails": [
+       "B7"
+      ],
+      "who": "lower small fish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "dorsal fin D2",
+     "back E4",
+     "tail fin upper lobe F3",
+     "tail fin lower lobe F5",
+     "belly C8",
+     "pectoral fin E6",
+     "small fish by the chin B7",
+     "snout and cheek B6"
+    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "A smiling shark with two small fish and bubbles",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two small fish are tiny and crowded with lines, hard to read and colour",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8664bd",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "feb64999502a0b5ecb46187a54040b2dbe349b5c8a9207d582e7fb0da2fbac32",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
+   ]
+  ],
+  "state": "looked",
+  "subject": "shark:fish",
+  "warn": [
+   "repair"
+  ],
+  "white": []
  }
 }

@@ -19,13 +19,13 @@ enum EasyNumbers {
         "karacsony": ["karacsony-10", "karacsony-06", "karacsony-05"],
         "mancsorjarat": ["mancsorjarat-14", "mancsorjarat-09", "mancsorjarat-11", "mancsorjarat-12"],
         "mesehosok": ["mesehosok-02", "mesehosok-12"],
-        "gyumi": ["gyumi-06b-cseresznye", "gyumi-04-eper", "gyumi-13b-gomba", "gyumi-19-brokkoli"],
+        "gyumi": ["gyumi-06b-cseresznye", "gyumi-04-eper", "gyumi-12-paprika", "gyumi-19-brokkoli"],
         "hazi": ["hazi-11-kakas", "hazi-01-kutya", "hazi-17-csibe", "hazi-03-nyuszi", "hazi-04-malac"],
-        "jarmu": ["jarmu-15-tengeralattjaro", "jarmu-10b-raketa", "jarmu-14b-ballon", "jarmu-17-villamos"],
+        "jarmu": ["jarmu-15-tengeralattjaro", "jarmu-14b-ballon", "jarmu-17-villamos"],
         "kert": ["kert-01-virag", "kert-11b-hangya", "kert-02b-fa", "kert-04-meh", "kert-05-csiga"],
-        "otthon": ["otthon-15-ajandek", "otthon-04b-lufi", "otthon-01-haz", "otthon-21-kacsa", "otthon-02b-maci"],
+        "otthon": ["otthon-03b-baba", "otthon-04b-lufi", "otthon-01-haz", "otthon-21-kacsa", "otthon-02b-maci"],
         "vad": ["vad-12b-koala", "vad-05-medve", "vad-02b-oroszlan", "vad-07-vizilo", "vad-14-bagoly"],
-        "viz": ["viz-05b-polip"],
+        "viz": ["viz-01-hal", "viz-10-gombahal", "viz-08-kagylo", "viz-07-medusza", "viz-14b-hattyu"],
     ]
 
     /// The characters first, then the simple pictures, theme by theme. A theme or sheet that is not on the iPad is left out.
