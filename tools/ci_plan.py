@@ -53,7 +53,7 @@ RULES = [
 ]
 
 # No test needed: art, sounds, fonts, strings, theme data.
-NO_TEST = r"^(Resources/|Colouring/Sounds/|Colouring/Fonts/|Colouring/hu\.lproj/|Colouring/Assets\.xcassets/)"
+NO_TEST = r"^(Resources/|Colouring/Sounds/|Colouring/Voice/|Colouring/Fonts/|Colouring/hu\.lproj/|Colouring/Assets\.xcassets/)"
 
 
 def plan(files):

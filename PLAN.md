@@ -53,8 +53,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   a card opens white paper with that mirror already on.
 - Praise (2026-12-21, Balázs's daughter): when a picture, game or task is finished the voice praises. About one time in three it is
   English ("Good job!", "You've done well!", "Beautiful!", "Well done!", "Wonderful!", "Great job!"), else Hungarian ("Ügyes vagy!", "Szuper!" ...); never the
-  same line twice in a row. "Nagyon szép!", "Gyönyörű!", "Beautiful!" and "Wonderful!" come only after a picture (drawing, pixel, scratch), not after a game (Balázs, 2026-12-22). iPad's English voice. Parent switch "Angol dicséret is" under the voice switch. Code: `Speech.praise`.
-- Voice (iPad's Hungarian voice, parent switch): pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
+  same line twice in a row. "Nagyon szép!", "Gyönyörű!", "Beautiful!" and "Wonderful!" come only after a picture (drawing, pixel, scratch), not after a game (Balázs, 2026-12-22). The storyteller's recordings, also in English. Parent switch "Angol dicséret is" under the voice switch. Code: `Speech.praise`.
+- Storyteller voice (Balázs, 2026-12-24): the stories (Mese) and the praise are recordings of a natural voice in the app (`Colouring/Voice/`, `voice.json` names the
+  file of each text), made with Gemini TTS, voice Vindemiatrix, by `tools/make_voice.py`; no network needed. A text without a recording is said by the iPad's voice, so
+  run the script again after changing a story or a praise line. Family use only: check Google's terms before an App Store release.
+- Voice (iPad's Hungarian voice for all the rest, parent switch): pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; the Hang button under "back" opens a small panel with
   two switches: music, and effects with the drawing voice (each remembered; the Hang icon shows "off" only when both are off). Stuck for 12 s: the next dot or number hops once, silently.
 - Background music: 18 soft tracks of 40 to 90 s (felt piano, harp, nylon guitar, kalimba, flute), made with Stable

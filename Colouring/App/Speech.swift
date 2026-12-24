@@ -1,10 +1,11 @@
 import AVFoundation
 
-/// The Hungarian voice: numbers, letters, colour and shape names, words.
-/// Uses the iPad's built-in Hungarian voice (the best quality one installed).
+/// The voice of the app. The stories and the praise are recordings of a storyteller (Colouring/Voice, made by
+/// tools/make_voice.py; Balázs, 2026-12-24). Numbers, letters, colour and shape names and words, and every text without
+/// a recording, use the iPad's built-in Hungarian voice (the best quality one installed).
 /// The parent can turn it off in the parent area ("voice.on"). The silent switch mutes it too,
 /// because the app's audio session is ambient.
-final class Speech: NSObject, AVSpeechSynthesizerDelegate {
+final class Speech: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = Speech()
 
     static var isOn: Bool { UserDefaults.standard.object(forKey: "voice.on") as? Bool ?? true }
@@ -17,8 +18,21 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
     private var voice: AVSpeechSynthesisVoice?
     private var englishVoice: AVSpeechSynthesisVoice?
     private var lastPraise = ""
-    private var done: [ObjectIdentifier: () -> Void] = [:]
-    private var active: Set<ObjectIdentifier> = [] // texts queued or being said
+    private struct Line {
+        let text: String
+        let english: Bool
+        let then: (() -> Void)?
+    }
+    private var current: Line?       // being said now, by `player` or as `utterance`
+    private var waiting: [Line] = []
+    private var player: AVAudioPlayer?
+    private var utterance: AVSpeechUtterance?
+    /// The texts that have a recording, and the name of its file.
+    private let recordings: [String: String] = {
+        guard let url = Bundle.main.url(forResource: "voice", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+    }()
     private var lastCue = ""         // the last drawing cue and when it was said
     private var lastCueAt = Date.distantPast
     private var isDucked = false
@@ -33,6 +47,12 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
         voice = Self.findHungarianVoice()
         synth.usesApplicationAudioSession = true
         synth.delegate = self
+        // A recording cut off by a phone call never reports its end: forget it, so that nothing waits for it.
+        NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            guard self?.player != nil,
+                  note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue else { return }
+            Speech.stop()
+        }
     }
 
     private static func findHungarianVoice() -> AVSpeechSynthesisVoice? {
@@ -85,10 +105,8 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
 
     static func stop() {
         let s = shared
-        s.done.removeAll()
-        s.active.removeAll()
+        s.silence()
         s.isDucked = false
-        if s.synth.isSpeaking { s.synth.stopSpeaking(at: .immediate) }
         Music.duck(false)
     }
 
@@ -100,7 +118,7 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
         guard drawingOn else { return }
         let s = shared
         if text == s.lastCue, Date().timeIntervalSince(s.lastCueAt) < 2 { return }
-        guard s.active.count < 2 else { return }
+        guard s.current == nil || s.waiting.isEmpty else { return }
         s.lastCue = text
         s.lastCueAt = Date()
         s.speak(text, interrupt: false, then: nil)
@@ -113,42 +131,78 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate {
             then?()
             return
         }
-        if voice == nil { voice = Self.findHungarianVoice() }
-        if english && englishVoice == nil { englishVoice = Self.findEnglishVoice() }
-        if interrupt, synth.isSpeaking {
-            done.removeAll()
-            active.removeAll()
-            synth.stopSpeaking(at: .immediate)
+        if interrupt { silence() }
+        waiting.append(Line(text: text, english: english, then: then))
+        if current == nil { sayNext() }
+    }
+
+    /// Stops the voice and forgets what was waiting; no `then` runs.
+    private func silence() {
+        waiting.removeAll()
+        current = nil
+        utterance = nil
+        player?.delegate = nil
+        player?.stop()
+        player = nil
+        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
+    }
+
+    private func sayNext() {
+        guard !waiting.isEmpty else {
+            isDucked = false
+            Music.duck(false)
+            return
         }
-        let u = AVSpeechUtterance(string: text)
-        let key = ObjectIdentifier(u)
-        active.insert(key)
-        u.voice = english ? englishVoice : voice
-        u.rate = AVSpeechUtteranceDefaultSpeechRate * (english ? 0.9 : 0.94) // natural Hungarian cadence for a small child
+        let line = waiting.removeFirst()
+        current = line
+        isDucked = true
+        Music.duck(true)
+        if playRecording(of: line.text) { return }
+        if voice == nil { voice = Self.findHungarianVoice() }
+        if line.english && englishVoice == nil { englishVoice = Self.findEnglishVoice() }
+        let u = AVSpeechUtterance(string: line.text)
+        u.voice = line.english ? englishVoice : voice
+        u.rate = AVSpeechUtteranceDefaultSpeechRate * (line.english ? 0.9 : 0.94) // natural Hungarian cadence for a small child
         u.pitchMultiplier = 1.0 // a raised pitch made the voice sound more robotic
         u.volume = 1
         u.postUtteranceDelay = 0.08
-        if let then { done[key] = then }
-        isDucked = true
-        Music.duck(true)
+        utterance = u
         synth.speak(u)
+    }
+
+    private func playRecording(of text: String) -> Bool {
+        guard let name = recordings[text], let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
+              let p = try? AVAudioPlayer(contentsOf: url) else { return false }
+        p.delegate = self
+        guard p.play() else { return false }
+        player = p
+        return true
+    }
+
+    func audioPlayerDidFinishPlaying(_ p: AVAudioPlayer, successfully flag: Bool) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, p === self.player else { return }
+            self.player = nil
+            self.finished(cancelled: false)
+        }
     }
 
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { finished(u, cancelled: false) }
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { finished(u, cancelled: true) }
 
     private func finished(_ u: AVSpeechUtterance, cancelled: Bool) {
-        let key = ObjectIdentifier(u)
         DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            let then = self.done.removeValue(forKey: key)
-            self.active.remove(key)
-            if self.active.isEmpty && !self.synth.isSpeaking {
-                self.isDucked = false
-                Music.duck(false)
-            }
-            if !cancelled { then?() }
+            guard let self, u === self.utterance else { return }
+            self.utterance = nil
+            self.finished(cancelled: cancelled)
         }
+    }
+
+    private func finished(cancelled: Bool) {
+        let then = current?.then
+        current = nil
+        sayNext()
+        if !cancelled { then?() }
     }
 
     /// Hungarian number words, for counting aloud ("kettő", not "két").
