@@ -255,6 +255,11 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertLessThanOrEqual(app.buttons["balloon-game"].frame.maxY, app.buttons["parent"].frame.minY, "the third row of cards is cut off")
         XCTAssertLessThan(app.buttons["story"].frame.minY + 20, app.buttons["parent"].frame.minY, "nothing shows of the fourth row")
         shot("02a-tab-games")
+        app.swipeUp()
+        app.swipeUp()
+        pause(1.5)
+        XCTAssertLessThanOrEqual(app.buttons["railway"].frame.maxY, app.buttons["parent"].frame.minY, "the last card stays behind the parents' strip")
+        shot("02a2-tab-games-scrolled")
 
         let canvas = openSheet(mode: "mode-free")
         draw(canvas, tool: "tool-crayon", from: (0.35, 0.45), to: (0.65, 0.55))

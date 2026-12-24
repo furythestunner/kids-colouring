@@ -147,8 +147,11 @@ struct HomeView: View {
         .accessibilityIdentifier("tab-\(item.rawValue)")
     }
 
-    /// The parents' button: a plain gear in its own strip under the cards, not a tab (Balázs, 2026-12-22). The strip is
-    /// never scrolled over, so the gear covers no card and no picture. The area behind it opens with a sum anyway.
+    /// The height of the parents' strip at the bottom of the page. The lists end above it, and fade out behind it.
+    static let stripHeight: CGFloat = 52
+
+    /// The parents' button: a plain gear in its own strip under the cards, not a tab (Balázs, 2026-12-22). Cards that
+    /// scroll behind it have faded out there. The area behind it opens with a sum anyway.
     private var parentStrip: some View {
         Button { Sound.tap.play(); showParent = true } label: {
             Image("fn_parent")
@@ -168,10 +171,9 @@ struct HomeView: View {
     /// The page of the folder, in the colour of the open tab.
     private func page(columns: Int) -> some View {
         let shape = UnevenRoundedRectangle(bottomLeadingRadius: 30, bottomTrailingRadius: 30, style: .continuous)
-        return VStack(spacing: 0) {
+        return ZStack(alignment: .bottom) {
             tabContent(columns: columns)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .clipped()
             parentStrip
         }
         .clipShape(shape)
@@ -208,19 +210,28 @@ struct HomeView: View {
             // Three rows fit a lying iPad of any size, whole, above the parents' strip. With a fourth row the cards are a
             // little lower, so that its top shows and the child sees that there is more below.
             let top: CGFloat = 20, bottom: CGFloat = 10, gap: CGFloat = 28
+            let height = geo.size.height - Self.stripHeight
             let places = HiddenCards.visible(cards, hidden: hidden).count + (unfinished == nil ? 0 : 2)
-            let fit = max(120, places > 12 ? (geo.size.height - top - 3 * gap) / 3.35
-                                           : (geo.size.height - top - bottom - 2 * gap) / 3)
+            let fit = max(120, places > 12 ? (height - top - 3 * gap) / 3.35
+                                           : (height - top - bottom - 2 * gap) / 3)
+            let grid = MenuGrid(columns: columns, spacing: 18, rowSpacing: gap, maxCell: columns == 4 ? fit : .infinity)
+            let row = grid.cellHeight(grid.cellWidth(geo.size.width - 40)) + gap
+            let rows = CGFloat((places + columns - 1) / columns)
+            // The list stops with a whole row on top, also at its end: the last stop gets the space it needs below.
+            let end = top + rows * row - gap + bottom - height
+            let rest = end > 0.5 ? max(0, ((end - 0.5) / row).rounded(.up) * row - end) : 0 // 0.5: rounding is no extra row
             ScrollView {
-                MenuGrid(columns: columns, spacing: 18, rowSpacing: gap, maxCell: columns == 4 ? fit : .infinity) {
+                grid {
                     if let unfinished { continueCard(unfinished) }
                     movableCards(cards, saved: saved)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, top)
-                .padding(.bottom, bottom)
+                .padding(.bottom, bottom + rest + Self.stripHeight)
                 .onDrop(of: [UTType.data], delegate: GapDrop(drag: $drag))
             }
+            .scrollTargetBehavior(RowStops(row: row))
+            .softEdges(tab.page, top: top)
         }
         .id(tab) // each tab starts at its top
     }
@@ -353,6 +364,36 @@ enum FolderCardSize {
 
     /// The frame around the window of a home card.
     static let smallFrame = EdgeInsets(top: 10, leading: 10, bottom: 26, trailing: 10)
+}
+
+/// A scroll of the home cards comes to rest with a whole row on top, never with a card cut in half.
+private struct RowStops: ScrollTargetBehavior {
+    let row: CGFloat
+
+    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        let end = max(0, context.contentSize.height - context.containerSize.height)
+        guard row > 0 else { return }
+        target.rect.origin.y = min(end, max(0, (target.rect.minY / row).rounded() * row))
+    }
+}
+
+extension View {
+    /// Cards that scroll out of the page fade into its colour instead of a hard cut (Balázs, 2026-12-23). `top` is the
+    /// empty space above the first row, so nothing is faded before she scrolls. Below, the fade lies on the parents' strip.
+    func softEdges(_ page: Color, top: CGFloat) -> some View {
+        overlay(alignment: .top) {
+            LinearGradient(stops: [.init(color: page, location: 0.2), .init(color: page.opacity(0), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: top)
+                .allowsHitTesting(false)
+        }
+        .overlay(alignment: .bottom) {
+            LinearGradient(stops: [.init(color: page.opacity(0), location: 0), .init(color: page, location: 0.65)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: HomeView.stripHeight)
+                .allowsHitTesting(false)
+        }
+    }
 }
 
 extension Color {
