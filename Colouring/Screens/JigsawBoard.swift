@@ -26,8 +26,8 @@ struct JigsawBoard: UIViewRepresentable {
 }
 
 /// A piece leaves the tray when it is pulled towards the board, or after a short hold in any direction; along the
-/// tray the finger scrolls. Near its place an edge or corner piece snaps in and stays; an inner piece only when a
-/// neighbour is already in its place (Balázs, 2026-12-23). Else it lies where it was put down, without a sign. Dropped on the tray it goes back.
+/// tray the finger scrolls. Near its place (checked first, also when the finger is already over the tray) an edge or corner piece snaps in and stays; an inner piece only when a
+/// neighbour is already in its place (Balázs, 2026-12-23). Else it lies where it was put down, without a sign. A piece whose middle is over the tray goes back there.
 /// The open tray covers the board and shows up to 100 pieces; it steps aside while a piece is dragged, then comes back. Two fingers zoom the board; one finger on an empty part moves it.
 final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataSource, UIGestureRecognizerDelegate {
     private let game: JigsawGame
@@ -73,7 +73,7 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
     var trayOpen = false {
         didSet {
             guard trayOpen != oldValue, laidOut != .zero else { return }
-            endLift(cancelled: true)
+            endLift(giveUp: true)
             layoutTray()
             tray.setContentOffset(.zero, animated: false)
         }
@@ -103,6 +103,7 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         board.layer.borderWidth = 3
         board.isAccessibilityElement = true
         board.accessibilityIdentifier = "jigsaw-board"
+        board.accessibilityLabel = game.source.sheetID
         board.accessibilityValue = "\(art.cols)x\(art.rows)"
         content.addSubview(board)
         full.image = art.full
@@ -156,7 +157,7 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         super.layoutSubviews()
         guard bounds.size != laidOut, bounds.width > 260, bounds.height > 260 else { return }
         laidOut = bounds.size
-        endLift(cancelled: true)
+        endLift(giveUp: true)
         let thick: CGFloat = 210, gap: CGFloat = 16
         scroll.setZoomScale(1, animated: false)
         if wide {
@@ -367,29 +368,39 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
             move(to: recognizer.location(in: self))
         case .ended:
             move(to: recognizer.location(in: self))
-            endLift(cancelled: false, finger: recognizer.location(in: self))
+            endLift(giveUp: false)
         case .cancelled, .failed:
-            endLift(cancelled: true)
+            // iPadOS took the touch away (a palm, the edge of the screen): the piece stays where it was seen last.
+            endLift(giveUp: false)
         default:
             break
         }
     }
 
-    private func endLift(cancelled: Bool, finger: CGPoint = .zero) {
+    /// giveUp: the screen changes under the finger, so the piece goes back to where it came from.
+    private func endLift(giveUp: Bool) {
         guard let lift else { return }
         self.lift = nil
         lift.view.removeFromSuperview()
         let piece = lift.piece
         // The open tray comes back after a moment, so the piece on the board is seen first.
         defer {
-            if trayOpen, !game.finished { showTray(after: cancelled ? 0 : 0.7) }
+            if trayOpen, !game.finished { showTray(after: giveUp ? 0 : 0.7) }
         }
-        if cancelled || (lift.fromTray && strip.frame.contains(finger)) {
+        // The piece counts, not the finger: at the right or the bottom edge the finger is often over the tray already.
+        let middle = lift.view.center
+        let dropped = content.convert(middle, from: self), p = inside(dropped)
+        let onStrip = strip.frame.contains(middle)
+        // Over the tray only a piece whose place shows right beside it snaps (not one hidden under the tray when zoomed).
+        let near = onStrip ? isNear(dropped, piece) && scroll.frame.contains(content.convert(home(piece), to: self)) : isNear(p, piece)
+        let fits = near && game.canSnap(piece)
+        let overTray = onStrip && !fits
+        if giveUp || (lift.fromTray && overTray) {
             if lift.fromTray { trayCell(piece)?.picture.alpha = 1 } else { pieceView(piece).isHidden = false }
             return
         }
-        if strip.frame.contains(finger) {
-            let next = trayPiece(at: tray.convert(finger, from: self))
+        if overTray {
+            let next = trayPiece(at: tray.convert(middle, from: self))
             pieceViews.removeValue(forKey: piece)?.removeFromSuperview()
             game.putBack(piece, before: next)
             fillTray()
@@ -397,9 +408,8 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         }
         let view = pieceView(piece)
         view.isHidden = false
-        let p = inside(content.convert(lift.view.center, from: self))
         settle(piece, at: p)
-        if isNearHome(piece), game.canSnap(piece) {
+        if fits {
             snap(piece)
             if game.finished { finish() }
         } else {
@@ -412,10 +422,13 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         }
     }
 
-    /// Near enough: a third of a piece, or 16 points on the screen when the pieces are tiny.
-    private func isNearHome(_ piece: Int) -> Bool {
-        let p = pieceView(piece).center, target = home(piece), small = min(cell.width, cell.height)
-        return hypot(p.x - target.x, p.y - target.y) <= max(small * 0.33, min(small * 0.5, 16 / scroll.zoomScale))
+    /// Near enough: a third of a piece, or 16 points on the screen when the pieces are tiny. The place of a corner or
+    /// an edge piece is no secret, so those may be further off: 0.7 and half of a piece.
+    private func isNear(_ p: CGPoint, _ piece: Int) -> Bool {
+        let target = home(piece), small = min(cell.width, cell.height)
+        let reach = art.isCorner(piece) ? small * 0.7 : art.isEdge(piece) ? small * 0.5
+            : max(small * 0.33, min(small * 0.5, 16 / scroll.zoomScale))
+        return hypot(p.x - target.x, p.y - target.y) <= reach
     }
 
     /// Locks the piece in its place. A loose neighbour that already lies right beside it snaps to it, and so on.
@@ -428,7 +441,7 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
             UIView.animate(withDuration: 0.15) { view.center = target }
             game.place(piece)
             let loose = Set(game.loose.map(\.piece))
-            waiting += art.neighbours(piece).filter { loose.contains($0) && isNearHome($0) }
+            waiting += art.neighbours(piece).filter { loose.contains($0) && isNear(pieceView($0).center, $0) }
         }
         Sound.pop.play()
     }

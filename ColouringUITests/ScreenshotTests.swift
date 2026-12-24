@@ -709,9 +709,8 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["puzzle-level-0"].tap()
     }
 
-    /// The puzzle for grown-ups: behind the sum; an edge piece snaps in alone, an inner piece only beside a placed
-    /// neighbour, and all is still there after leaving the puzzle.
-    func testJigsaw() {
+    /// From the menu to the pictures of the grown-up puzzle, through the parents' sum.
+    private func openJigsaws() {
         let card = app.buttons["puzzle-game"]
         scrollTo(card, in: app)
         card.tap()
@@ -724,7 +723,62 @@ final class ScreenshotTests: XCTestCase {
         let numbers = sum.label.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
         for digit in String(numbers[0] + numbers[1]) { app.buttons["key-\(digit)"].tap() }
         app.buttons["key-OK"].tap()
+    }
 
+    /// Balázs, 2026-12-23: pieces did not go into the corners. Here the piece is held at its right side and pushed a
+    /// little too far, so the finger ends over the tray. The piece must still snap into the corner.
+    func testJigsawCorner() {
+        openJigsaws()
+        let first = app.buttons["jigsaw-sheet-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "no pictures for the grown-up puzzle")
+        app.buttons["jigsaw-level-0"].tap()
+        pause(3)
+        let sheet = first.label
+        first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let board = app.descendants(matching: .any)["jigsaw-board"].firstMatch
+        XCTAssertTrue(board.waitForExistence(timeout: 90), "no jigsaw board")
+        XCTAssertEqual(board.label, sheet, "a tap must open the picture that was tapped")
+        pause(1)
+        let grid = (board.value as? String ?? "").split(separator: "x").compactMap { Int($0) }
+        guard grid.count == 2 else { return XCTFail("no grid size") }
+        let cols = grid[0], rows = grid[1]
+        let count = app.staticTexts["jigsaw-count"]
+        // testJigsaw may have started this puzzle before: its placed pieces are kept.
+        guard let placed = Int(count.label.prefix { $0.isNumber }) else { return XCTFail("no piece count") }
+        let tray = app.descendants(matching: .any)["jigsaw-tray"].firstMatch
+        app.buttons["jigsaw-edges"].tap()
+        pause(0.5)
+        let corners = [cols - 1, cols * rows - 1].map { app.descendants(matching: .any)["jigsaw-tray-\($0)"].firstMatch }
+        func seen() -> XCUIElement? { corners.first { $0.exists && tray.frame.insetBy(dx: -2, dy: -2).contains($0.frame) } }
+        var tries = 0
+        while seen() == nil, tries < 8 {
+            tray.swipeUp(velocity: .slow)
+            pause(0.4)
+            tries += 1
+        }
+        guard let piece = seen() else { return XCTFail("no right corner piece in the tray") }
+        let top = piece.identifier == "jigsaw-tray-\(cols - 1)"
+        let width = board.frame.width / CGFloat(cols), height = board.frame.height / CGFloat(rows)
+        let middle = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        // A finger drags the piece 40 points above itself.
+        piece.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.5, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 40)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        pause(0.6)
+        XCTAssertEqual(count.label, "\(placed) / 48", "in the middle of the board a corner piece only lies")
+        let grip = width * 0.4
+        let corner = board.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: top ? 0 : 1))
+            .withOffset(CGVector(dx: -width / 2 + grip + 30, dy: (top ? height / 2 : -height / 2) + 40))
+        middle.withOffset(CGVector(dx: grip, dy: 0))
+            .press(forDuration: 0.1, thenDragTo: corner, withVelocity: .slow, thenHoldForDuration: 0.3)
+        pause(0.6)
+        shot("129b-jigsaw-corner")
+        XCTAssertEqual(count.label, "\(placed + 1) / 48", "a corner piece pushed a little too far must still snap")
+    }
+
+    /// The puzzle for grown-ups: behind the sum; an edge piece snaps in alone, an inner piece only beside a placed
+    /// neighbour, and all is still there after leaving the puzzle.
+    func testJigsaw() {
+        openJigsaws()
         let first = app.buttons["jigsaw-sheet-0"]
         XCTAssertTrue(first.waitForExistence(timeout: 10), "no pictures for the grown-up puzzle")
         app.buttons["jigsaw-level-0"].tap()
@@ -734,6 +788,7 @@ final class ScreenshotTests: XCTestCase {
         first.tap()
         let board = app.descendants(matching: .any)["jigsaw-board"].firstMatch
         XCTAssertTrue(board.waitForExistence(timeout: 90), "no jigsaw board") // slow in a debug build
+        XCTAssertEqual(board.label, sheet, "a tap must open the picture that was tapped")
         pause(1)
         shot("122-jigsaw-start")
         let count = app.staticTexts["jigsaw-count"]

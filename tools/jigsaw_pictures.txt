@@ -1,0 +1,23 @@
+Pictures of the grown-up puzzle (Colouring/Assets.xcassets/jigsaw_*), made 2026-12-23.
+Model: Cloudflare Workers AI @cf/black-forest-labs/flux-2-klein-4b, 1344 x 1008 (free plan; 44 pictures in one evening worked).
+Never write 'jigsaw puzzle' in the prompt: the model then draws cut lines. harbour is cropped at the bottom (an invented signature), reef at the top right (an odd shape).
+Look at every picture in full size. What goes wrong often: animals, people close up, clocks, bicycles, tools, cut fruit.
+
+Added to each prompt below: Every part of the frame is filled with rich, varied detail and many different colours, no large empty areas, no text, no letters, no watermark.
+alps: Professional landscape photograph of a colourful alpine village beside a lake in autumn, wooden houses with flower balconies, church tower, orange and red forest, rowing boats at a jetty, snowy mountains with clouds behind, sharp from front to back.
+harbour: Detailed oil painting of a Mediterranean fishing harbour at golden hour, stacked pastel houses on a steep hill, many colourful boats, nets and crates, market umbrellas, bougainvillea, visible brush strokes.
+flowers: Overhead angled photograph of a busy flower market street, buckets of tulips, roses, sunflowers, peonies and lavender in every colour, striped awnings, a bicycle with a basket, cobblestones.
+
+Added to each prompt below: The picture fills the whole frame from edge to edge, with rich, varied detail and many different colours in every part, no large empty areas, no text, no signature, no watermark, no border.
+balloons: Photograph of dozens of colourful hot air balloons over a valley of rock towers, vineyards and cave houses at sunrise, balloons of many patterns near and far.
+garden: Photograph of a lush cottage garden in full bloom, foxgloves, roses, delphiniums, poppies, a stone path to a thatched cottage, a wooden gate, butterflies.
+spices: Photograph of an oriental bazaar alley with mounds of coloured spices, hanging mosaic lamps, carpets, ceramic bowls, fabrics, brass pots.
+bookshop: Highly detailed cosy illustration of a corner of an old bookshop, shelves full of books in red, blue, yellow, green and pink, an empty green armchair, a patterned rug, a globe on a table, coloured glass lamps, potted ferns, a window with a street view.
+reef: Bright colourful photograph of a dense coral reef wall in shallow sunlit water, corals of every colour and shape, a school of small orange and blue tropical fish seen from the side, crisp detail everywhere.
+tulips: Aerial view photograph of tulip fields in stripes of every colour, canals, two windmills, farm houses with red roofs, trees, big clouds.
+christmas: Classic nostalgic painting of a snowy old town square at dusk seen from above, half-timbered houses in many colours with lit windows and snowy roofs, a big decorated Christmas tree, small market stalls with striped roofs, tiny people far away, falling snow.
+lanterns: Photograph of an old Asian town street at dusk with hundreds of colourful silk lanterns hanging above, yellow house walls, flowers, wooden shutters, wet cobblestones with reflections, no people.
+jungle: Highly detailed painting of a tropical rainforest with a waterfall and a turquoise pool, orchids, bromeliads, heliconias and hibiscus in many colours, blue butterflies, ferns, huge leaves, sun rays, no birds, no animals.
+canal: Detailed oil painting of a canal in an old town in spring, tall narrow coloured houses, a stone arch bridge, moored wooden boats, tulips in window boxes and pots, blossoming trees, reflections in the water.
+winter: Professional photograph of a snow covered mountain village at blue hour, dozens of lit chalets on a slope, a church, fir trees full of snow, a winding road, pink and orange evening clouds, snowy peaks.
+castle: Detailed painting of a fairy tale castle on a rock above a river valley in autumn, many towers with blue roofs, a stone bridge, a village with red roofs, vineyards, coloured forest, dramatic clouds.
