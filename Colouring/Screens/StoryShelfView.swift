@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// The shelf of "Mese": eight picture books, only their covers (the child cannot read). A tap opens the book.
+/// The shelf of "Mese": nine picture books, only their covers (the child cannot read). A tap opens the book.
 struct StoryShelfView: View {
     @EnvironmentObject private var router: Router
+    /// What the child coloured in each book, by its id. Read again every time the shelf comes back.
+    @State private var own: [String: [String: UInt32]] = [:]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -14,8 +16,8 @@ struct StoryShelfView: View {
             .padding(.horizontal, 28)
             .padding(.top, 20)
             GeometryReader { geo in
-                // Four books in a row on a lying iPad, two on a standing one, as big as fits: no scrolling.
-                let columns = geo.size.width >= geo.size.height ? 4 : 2
+                // Three rows of three books, as big as fits: no scrolling.
+                let columns = 3
                 let rows = (Story.all.count + columns - 1) / columns
                 let gap: CGFloat = 34
                 let widest = (geo.size.width - 56 - gap * CGFloat(columns - 1)) / CGFloat(columns)
@@ -26,10 +28,11 @@ struct StoryShelfView: View {
                         HStack(spacing: gap) {
                             ForEach(Story.all.dropFirst(row * columns).prefix(columns)) { story in
                                 Button { Sound.tap.play(); router.go(.story(story.id)) } label: {
-                                    BookCover(story: story).frame(width: width, height: width / BookCover.ratio)
+                                    BookCover(story: story, own: own[story.id] ?? [:]).frame(width: width, height: width / BookCover.ratio)
                                 }
                                 .buttonStyle(PressableStyle())
                                 .accessibilityLabel(story.title)
+                                .accessibilityValue("\(own[story.id]?.count ?? 0)")
                                 .accessibilityIdentifier("story-book-\(story.id)")
                             }
                         }
@@ -39,17 +42,20 @@ struct StoryShelfView: View {
             }
         }
         .background(AppBackground())
+        .onAppear { own = Dictionary(uniqueKeysWithValues: Story.all.map { ($0.id, StoryProgress.latest($0)) }) }
         .toolbar(.hidden, for: .navigationBar)
     }
 }
 
 /// A closed book: a coloured cover with a spine on the left and one page of the story on it.
+/// The page has the child's own colours; a part not coloured yet has the colour of the book.
 private struct BookCover: View {
     let story: Story
+    let own: [String: UInt32]
 
     /// Width to height of the whole book.
     static let ratio: CGFloat = 1.32
-    private static let covers: [UInt32] = [0xB99AE6, 0x79B4EC, 0x9AD493, 0xF9AE62, 0xEF7C78, 0x79C9C0, 0xF9B9CB, 0xFBD562]
+    private static let covers: [UInt32] = [0xB99AE6, 0x79B4EC, 0x9AD493, 0xF9AE62, 0xEF7C78, 0x79C9C0, 0xF9B9CB, 0xFBD562, 0xB98660]
 
     private var colour: Color {
         let n = Story.all.firstIndex { $0.id == story.id } ?? 0
@@ -69,7 +75,8 @@ private struct BookCover: View {
                 Spacer(minLength: 0)
             }
             .clipShape(book)
-            StoryPageView(page: story.pages[story.cover], colours: story.colours.mapValues(\.value), done: true, cover: true)
+            let colours = story.colours.mapValues(\.value).merging(own) { $1 }
+            StoryPageView(page: story.page(story.cover, colours: colours), colours: colours, done: true, cover: true)
                 .clipShape(window)
                 .overlay(window.strokeBorder(Cartoon.ink, lineWidth: 3))
                 .padding(EdgeInsets(top: 13, leading: 32, bottom: 13, trailing: 13))

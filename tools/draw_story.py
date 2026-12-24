@@ -3,7 +3,7 @@
 
 Usage: python3 tools/draw_story.py [preview folder]
 With a folder it also writes one SVG per page, in the colours of the book cover, to look at in a browser. The first story
-(A kis csillag) is here, the others are in story_tales.py. A new story also goes into `Story.ids` in Model/Story.swift.
+(A kis csillag) is here, the others are in story_tales.py and story_door.py. A new story also goes into `Story.ids` in Model/Story.swift.
 
 A story has an id, a title (only read aloud), the page that is its cover on the shelf (0 is the first one), the colours of
 that cover, and its pages.
@@ -16,6 +16,9 @@ page) and layers. A layer stands still, or floats ("bob", "slow"); a layer with 
   image  a picture of the asset catalogue in rect [x, y, w, h], optionally flipped and clipped
   glow   a soft light: [x, y, radius]
 An area has the same id on every page, so its colour comes back on the later pages.
+A story may have "doors": the colour of one area decides which version of some pages comes.
+  area   the id of that part; rule: a colour -> the name of a world; pages: world -> number of the page (0 is the first) -> page
+  With another colour, or white, the page in "pages" comes.
 """
 import json
 import math
@@ -306,8 +309,14 @@ def text(steps):
     return ''.join(c + ' '.join(f'{num(x)} {num(y)}' for x, y in pts) for c, pts in steps)
 
 
+def every_page(book):
+    """(name, page) of all pages, also of those behind the doors."""
+    return ([(str(n), p) for n, p in enumerate(book['pages'], 1)]
+            + [(f'{int(n) + 1}-{w}', p) for w, ps in book.get('doors', {}).get('pages', {}).items() for n, p in ps.items()])
+
+
 def finish(book):
-    for page in book['pages']:
+    for _, page in every_page(book):
         for lay in page['layers']:
             for it in lay['items']:
                 if 'd' in it:
@@ -359,12 +368,14 @@ def preview(page, colours, folder):
 if __name__ == '__main__':
     # Under its real name, so that story_tales.py uses this same module.
     sys.modules['draw_story'] = sys.modules['__main__']
+    from story_door import COVER, doorstory
     from story_tales import COVERS, TALES
+    COVERS['door'] = COVER
     os.makedirs(OUT, exist_ok=True)
-    for tale in (starstory, *TALES):
+    for tale in (starstory, *TALES, doorstory):
         book = finish(tale())
         colours = STAR if book['id'] == 'star' else COVERS[book['id']]
-        used = {it['area'] for page in book['pages'] for lay in page['layers'] for it in lay['items'] if 'area' in it}
+        used = {it['area'] for _, page in every_page(book) for lay in page['layers'] for it in lay['items'] if 'area' in it}
         asked = [a for page in book['pages'] for a in page.get('areas', [])]
         assert used == set(asked) == set(colours), (book['id'], used ^ set(asked), used ^ set(colours))
         book['colours'] = colours
@@ -375,5 +386,5 @@ if __name__ == '__main__':
         print(os.path.basename(path), os.path.getsize(path), 'bytes')
         if len(sys.argv) > 1:
             os.makedirs(sys.argv[1], exist_ok=True)
-            for n, page in enumerate(book['pages'], 1):
+            for n, page in every_page(book):
                 preview(page, colours, os.path.join(sys.argv[1], f"{book['id']}{n}.svg"))

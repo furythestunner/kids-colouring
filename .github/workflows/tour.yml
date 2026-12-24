@@ -104,7 +104,8 @@ jobs:
     if: needs.plan.outputs.run == 'true'
     name: screens (${{ matrix.shard }})
     runs-on: macos-15
-    timeout-minutes: 25
+    # Group c (every test the other groups skip) took 18 to 25 min on a slow Mac (2026-12-23) and was stopped at 25.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -163,7 +164,7 @@ jobs:
           xcodebuild test -project Colouring.xcodeproj -scheme Colouring \
             -destination "id=$UDID" "${ONLY[@]}" \
             -test-timeouts-enabled YES -maximum-test-execution-time-allowance 200 \
-            CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || { grep -E "error|failed|Fail|exceeded|Crash|crashed" test.log | head -n 60; tail -n 60 test.log; exit 1; }
+            CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || { grep -E "error|failed|Fail|exceeded|Crash|crashed" test.log | head -n 60; grep -B 40 "exceeded execution time" test.log | head -n 120; tail -n 60 test.log; exit 1; }
           grep -E "Test Case|passed|failed" test.log | tail -n 20
 
       - uses: actions/upload-artifact@v4

@@ -179,10 +179,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   drawing screen in "Vonalon belül", only the animal takes paint, not the background; and the green "done" goes back to the water at once, without the letter card and the party), and a tap on a drawing lets it in or out (a grey shadow: it is in the water). At most 12 in the water, then the oldest leaves;
   its drawing stays. While none of her own is in the water, three white ones swim (the tank is never empty), and a tap on one opens its sheet. No score, no timer.
 - Picture stories "Mese" (home card, 2026-12-23, `Screens/StoryShelfView.swift` (the shelf), `Screens/StoryView.swift` (a book), `Model/Story.swift`; art and texts:
-  `tools/draw_story.py` and `tools/story_tales.py` write `Stories/story-<id>.json`): eight books with the two mascots: the little star, the cold snowman, the wet little rabbit,
+  `tools/draw_story.py`, `tools/story_tales.py` and `tools/story_door.py` write `Stories/story-<id>.json`): nine books with the two mascots: the little star, the cold snowman, the wet little rabbit,
   the dragon's birthday, the little engine, the little caterpillar, the egg (the baby dinosaur and its mother wear its colours), the chameleon (it takes the colours
-  of the leaf, the flower and the rock). The shelf shows only covers. A book has seven pages the child turns; the voice reads each one, no text on the
-  screen. On three pages the child colours by tapping (ten paints), and those things stay in the child's colours on every later page (the butterfly gets the caterpillar's). A part may
+  of the leaf, the flower and the rock). The shelf shows only covers; a cover has the child's own latest colours, also after the book starts again (a part
+  not coloured yet has the colour of the book). In the ninth, the coloured door,
+  the colour of the door leaf decides which of six worlds opens behind it (pages 3, 5 and 6; `doors` in the file, `Story.page`). A book has six or seven pages the child turns; the voice reads each one, no text on the
+  screen. On two or three pages the child colours by tapping (ten paints), and those things stay in the child's colours on every later page (the butterfly gets the caterpillar's). A part may
   stay white, the next page is always open. A tap on a figure makes it hop. The place and the colours are remembered for each book; after the last page it starts again, white.
   No score, no timer.
 - Living scribble "Firkalény" (home card, 2026-12-23, `Screens/ScribblePet*.swift`, `Model/ScribblePet.swift`): the child scribbles on a white paper with 8 colours; closed holes get a light tint.
