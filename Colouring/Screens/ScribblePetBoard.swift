@@ -156,6 +156,8 @@ final class ScribblePetBoardView: UIView {
         /// 0 to 1 while it hops down from the paper.
         var born: CGFloat = 1
         var taps = 0
+        /// Where its feet are while a finger carries it.
+        var held: CGPoint?
 
         init(view: PetView, lane: Int, x: CGFloat) {
             self.view = view
@@ -166,6 +168,19 @@ final class ScribblePetBoardView: UIView {
         }
     }
     private var walkers: [UUID: Walker] = [:]
+
+    /// A creature of the meadow under a finger: a tap makes it jump, a drag carries it, and the bin takes it.
+    private struct Grab {
+        let touch: UITouch
+        let id: UUID
+        let start: CGPoint
+        /// From the finger to the feet.
+        let offset: CGVector
+        var moved = false
+    }
+    private var grab: Grab?
+    /// The bin of the meadow. A creature dropped on it goes.
+    private let bin = LetThroughView()
 
     private var link: CADisplayLink?
     private var last: CFTimeInterval = 0
@@ -200,6 +215,23 @@ final class ScribblePetBoardView: UIView {
         hint.lineDashPattern = [0.1, 26]
         sheet.layer.addSublayer(hint)
         addSubview(paper)
+
+        bin.backgroundColor = UIColor(hex: 0xFBA09C)
+        bin.layer.cornerRadius = 24
+        bin.layer.cornerCurve = .continuous
+        bin.layer.borderWidth = 4
+        bin.layer.borderColor = PetArt.ink.cgColor
+        bin.bounds.size = CGSize(width: 72, height: 72)
+        let can = UIImageView(image: UIImage(named: "fn_trash"))
+        can.contentMode = .scaleAspectFit
+        can.frame = CGRect(x: 11, y: 11, width: 50, height: 50)
+        bin.addSubview(can)
+        bin.isAccessibilityElement = true
+        bin.accessibilityIdentifier = "pet-bin"
+        bin.accessibilityLabel = "Törlés"
+        bin.isHidden = true
+        // Under the meadow's creatures, so a carried one shows over it.
+        addSubview(bin)
         addSubview(field)
 
         tray.backgroundColor = UIColor(hex: 0xFFFDF8)
@@ -235,6 +267,7 @@ final class ScribblePetBoardView: UIView {
         sheet.transform = CGAffineTransform(scaleX: l.scale, y: l.scale)
         sheet.center = CGPoint(x: l.paper.width / 2, y: l.paper.height / 2)
         tray.frame = l.tray
+        bin.center = l.bin
         for (icon, slot) in zip(icons, l.slots) {
             icon.bounds.size = CGSize(width: PetArt.iconSize.width * 0.88, height: PetArt.iconSize.height * 0.88)
             icon.center = CGPoint(x: slot.x - l.tray.minX, y: slot.y - l.tray.minY)
@@ -258,6 +291,7 @@ final class ScribblePetBoardView: UIView {
         }
         showDrawing()
         showPets()
+        bin.isHidden = mode != .meadow || model.pets.isEmpty
     }
 
     private func changeMode() {
@@ -419,16 +453,21 @@ final class ScribblePetBoardView: UIView {
         let l = layout, box = w.view.creature.box, own = CGFloat(w.lane) * 1.7
         let end = w.small * unit, size = l.scale + (end - l.scale) * e
         let start = CGPoint(x: l.paper.minX + box.midX * l.scale, y: l.paper.minY + (box.maxY + 66) * l.scale)
-        let x = start.x + (w.x - start.x) * e, y = start.y + (ground(w) - start.y) * e
-        let hop = sin(e * .pi) * 90 + abs(sin(w.jump * 2 * .pi)) * 70 * w.jump
+        var x = start.x + (w.x - start.x) * e, y = start.y + (ground(w) - start.y) * e
+        var hop = sin(e * .pi) * 90 + abs(sin(w.jump * 2 * .pi)) * 70 * w.jump
+        if let feet = w.held {
+            x = feet.x
+            y = feet.y
+            hop = 0
+        }
         let squash = 1 + sin(time * 2.6 + own) * 0.012
-        let lean = sin(w.phase) * 0.045 * w.walk + (w.laugh > 0 ? sin(time * 22) * 0.05 : 0)
+        let lean = sin(w.phase) * 0.045 * w.walk + (w.laugh > 0 || w.held != nil ? sin(time * 22) * 0.05 : 0)
         w.view.center = CGPoint(x: x, y: y - hop * unit)
         w.view.transform = CGAffineTransform(rotationAngle: lean).scaledBy(x: size * squash, y: size / squash)
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        w.shadow.position = CGPoint(x: x, y: y + 6 * unit)
+        w.shadow.position = CGPoint(x: x, y: (w.held == nil ? y : ground(w)) + 6 * unit)
         w.shadow.setAffineTransform(CGAffineTransform(scaleX: max(1, box.width * size * 0.84), y: 22 * unit))
         CATransaction.commit()
 
@@ -459,7 +498,13 @@ final class ScribblePetBoardView: UIView {
         for touch in touches {
             let p = touch.location(in: self)
             guard mode == .draw else {
-                tapPet(at: p)
+                guard let found = petAt(p) else { continue }
+                let (id, w) = found
+                if grab == nil {
+                    grab = Grab(touch: touch, id: id, start: p, offset: CGVector(dx: w.x - p.x, dy: ground(w) - p.y))
+                } else {
+                    cheer(w)
+                }
                 continue
             }
             let l = layout
@@ -488,6 +533,8 @@ final class ScribblePetBoardView: UIView {
                     if let end = lines[touch]?.points.last, hypot(end.x - q.x, end.y - q.y) > 5 { lines[touch]?.points.append(q) }
                 }
                 drawLine(touch)
+            } else if let now = grab, now.touch === touch {
+                carryPet(now, touch.location(in: self))
             } else if let now = drag, now.touch === touch {
                 let p = touch.location(in: self)
                 if hypot(p.x - now.start.x, p.y - now.start.y) > 10 { drag?.moved = true }
@@ -501,6 +548,10 @@ final class ScribblePetBoardView: UIView {
 
     private func lifted(_ touches: Set<UITouch>, cancelled: Bool) {
         for touch in touches {
+            if let now = grab, now.touch === touch {
+                dropPet(now, touch.location(in: self), cancelled: cancelled)
+                continue
+            }
             if let line = lines.removeValue(forKey: touch) {
                 // A touch that the iPad took away (the palm, a swipe from the edge) leaves no dot.
                 if !cancelled || line.points.count > 10 { model.add(PetStroke(colour: line.colour, points: line.points)) }
@@ -534,6 +585,12 @@ final class ScribblePetBoardView: UIView {
         for line in lines.values { line.layers.forEach { $0.removeFromSuperlayer() } }
         lines = [:]
         if drag != nil { endDrag() }
+        if let now = grab {
+            walkers[now.id]?.held = nil
+            walkers[now.id]?.view.layer.zPosition = CGFloat(walkers[now.id]?.lane ?? 0) + 1
+            grab = nil
+            binOver(false)
+        }
     }
 
     private func endDrag() {
@@ -579,14 +636,71 @@ final class ScribblePetBoardView: UIView {
 
     private func placeCarried(_ p: CGPoint) { carried.center = CGPoint(x: p.x, y: p.y - 20 * layout.scale) }
 
-    /// A creature that is touched jumps, giggles and sends hearts.
-    private func tapPet(at p: CGPoint) {
-        let front = walkers.values.filter { w in
+    /// The creature under a finger, the front one if they stand behind each other.
+    private func petAt(_ p: CGPoint) -> (UUID, Walker)? {
+        walkers.filter { _, w in
             let box = w.view.creature.box, size = w.small * unit, feet = ground(w)
-            return w.born >= 1 && abs(p.x - w.x) < max(60, box.width * size / 2 + 20)
+            return w.born >= 1 && w.held == nil && abs(p.x - w.x) < max(60, box.width * size / 2 + 20)
                 && p.y < feet + 30 && p.y > feet - (box.height + 70) * size - 20
-        }.max { $0.lane < $1.lane }
-        guard let front else { return }
+        }.max { $0.value.lane < $1.value.lane }.map { ($0.key, $0.value) }
+    }
+
+    private func binOver(_ on: Bool) {
+        let grow: CGFloat = on ? 1.25 : 1
+        guard bin.transform.a != grow else { return }
+        UIView.animate(withDuration: 0.15) { self.bin.transform = CGAffineTransform(scaleX: grow, y: grow) }
+    }
+
+    private func overBin(_ p: CGPoint) -> Bool { hypot(p.x - layout.bin.x, p.y - layout.bin.y) < 80 }
+
+    private func carryPet(_ now: Grab, _ p: CGPoint) {
+        guard let w = walkers[now.id] else { return }
+        if !now.moved {
+            guard hypot(p.x - now.start.x, p.y - now.start.y) > 12 else { return }
+            grab?.moved = true
+            Sound.tap.play()
+            w.view.layer.zPosition = 10
+            w.shadow.zPosition = 9.5
+        }
+        w.held = CGPoint(x: p.x + now.offset.dx, y: p.y + now.offset.dy)
+        w.walk = 0
+        binOver(overBin(p))
+    }
+
+    private func dropPet(_ now: Grab, _ p: CGPoint, cancelled: Bool) {
+        grab = nil
+        binOver(false)
+        guard let w = walkers[now.id] else { return }
+        guard now.moved else {
+            if !cancelled { cheer(w) }
+            return
+        }
+        if !cancelled, overBin(p) {
+            // It shrinks into the bin, then it is gone, also from the iPad.
+            walkers[now.id] = nil
+            Sound.clear.play()
+            UIView.animate(withDuration: 0.35, animations: {
+                w.view.transform = w.view.transform.scaledBy(x: 0.05, y: 0.05)
+                w.view.center = self.layout.bin
+                w.view.alpha = 0
+            }, completion: { _ in w.view.removeFromSuperview() })
+            w.shadow.removeFromSuperlayer()
+            model.remove(now.id)
+            return
+        }
+        // It lands where it was let go and walks on from there.
+        w.held = nil
+        w.x = min(max(p.x + now.offset.dx, range.lowerBound), range.upperBound)
+        w.goal = CGFloat.random(in: range)
+        w.wait = 1
+        w.jump = 0.6
+        w.view.layer.zPosition = CGFloat(w.lane) + 1
+        w.shadow.zPosition = CGFloat(w.lane) + 0.5
+        Sound.pop.play()
+    }
+
+    /// A creature that is touched jumps, giggles and sends hearts.
+    private func cheer(_ front: Walker) {
         front.jump = 1
         front.laugh = 1.4
         front.wait = 1.5
