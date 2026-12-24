@@ -188,6 +188,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   screen. On two or three pages the child colours by tapping (ten paints): 11 to 22 zones on a page, and one tap colours one zone (Balázs, 2026-12-24; `check_story` in the picture gate blocks a page where one tap would colour two zones or a zone is too small for a finger). Those things stay in the child's colours on every later page (the butterfly gets the caterpillar's). A part may
   stay white, the next page is always open. A tap on a figure makes it hop. The place and the colours are remembered for each book; after the last page it starts again, white.
   No score, no timer.
+- Books that read themselves aloud (2026-12-24, `Screens/AudioBookView.swift`, `Model/AudioBook.swift`): the family's own private stories, on their own home tab "Mesék" (Balázs, 2026-12-24), a card
+  each with a small speaker. A storyteller's recording plays and the pages turn with it; a tap on the page or the button stops and starts it, two arrows turn a page. The iPad stays awake while it plays and the music
+  is off. The app downloads them from the private themes repo with the themes (`books.json`, `books/<id>/`); `tools/publish_book.py` writes them there. Without a downloaded book the tab is not there.
 - Living scribble "Firkalény" (home card, 2026-12-23, `Screens/ScribblePet*.swift`, `Model/ScribblePet.swift`): the child scribbles on a white paper with 8 colours; closed holes get a light tint.
   From the tray it pulls (or taps) eyes, a mouth, boots or bird legs, arms and horns onto the scribble; they hold on to it, also on a thin open line, and can be moved or pulled off again. Undo and bin.
   Green "done": missing eyes, smile and boots come by themselves, the scribble opens its eyes, hops to a meadow and walks about. A tap makes it jump and giggle, with hearts. A creature can be dragged to another place, or onto the bin of the meadow, which takes it away. The pencil button brings a new paper.
