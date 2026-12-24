@@ -1,25 +1,336 @@
 {
  "hazi-01-kutya": {
-  "hash": "57356e6b7c927928e8cf2eb240ed12b9910109fadcdde93c423fed3bb8f65a2f",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kd800",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C2",
+       "D2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D8",
+       "E8"
+      ],
+      "tails": [
+       "A7"
+      ],
+      "who": "dog",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair tuft D1",
+     "right ear E2",
+     "right cheek E3",
+     "neck E4",
+     "right haunch E6",
+     "right hind paw E8",
+     "front paw D8",
+     "other front paw C8",
+     "left hind paw B8",
+     "tail A7",
+     "left haunch B6",
+     "left cheek B3",
+     "left ear B2"
+    ],
+    "questions": {},
+    "seen": "a puppy sitting, facing front",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "a separate thin arc floats just above the nose",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc0304f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "3370f9a9c393aea560918b3b237de8e0e3f3b1599cf1f1545a7de9ecb594f4f0",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "dog:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-02-cica": {
-  "hash": "8ecb7c48712dca66fee324c0bca9be2b07254ecfa1cb6b4684461d9dbcb04808",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k9b33",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B1",
+       "D1"
+      ],
+      "eyes": [
+       "B2",
+       "D2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D8",
+       "E8"
+      ],
+      "tails": [
+       "F7"
+      ],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "small stub ending in the air line at E6 above the right haunch"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left ear B1",
+     "head top C1",
+     "right ear D1",
+     "right whiskers E3",
+     "right side line with small stub E5",
+     "right haunch E6",
+     "tail F7",
+     "right hind paw D8",
+     "front paw D8",
+     "other front paw C8",
+     "left hind paw B8",
+     "left haunch A7",
+     "left whiskers A3"
+    ],
+    "questions": {},
+    "seen": "a cat sitting, facing front",
+    "strange": [
+     "extra second outline with a narrow sliver and a small stub sticking out on the right side of the body, E5-E6"
+    ],
+    "unsure": [
+     "the half-closed slanted eyes look a bit sly"
+    ],
+    "white_painted": [],
+    "worst": "the doubled side line with a stub between body and right haunch at E5-E6",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc0304f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "30c8303e642431a017749878370769b2a655ef5d5206857cb2cd87b4263ea1fd",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "cat:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-03-nyuszi": {
-  "hash": "2871736c9bf2cd10ef2c7c23c80aa66690d73ee5b725eb4c62b5ae6c184b642d",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k88a8",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B1",
+       "E2"
+      ],
+      "eyes": [
+       "B4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D8",
+       "D7"
+      ],
+      "tails": [
+       "F7"
+      ],
+      "who": "rabbit",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left ear B1",
+     "hair tuft C3",
+     "right ear E2",
+     "right whiskers E5",
+     "right side E6",
+     "fluffy tail F7",
+     "right haunch E8",
+     "right hind paw D8",
+     "front paw D8",
+     "other front paw C8",
+     "left hind paw B8",
+     "left haunch B7",
+     "left whiskers A4"
+    ],
+    "questions": {},
+    "seen": "a rabbit sitting, facing front",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the lower right whiskers are crowded and run together with the cheek and body outline",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc0304f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "8fdcc945d42c361b4152c8969eab80511886e93e6378817ffdd5136edf12d5e0",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "rabbit:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-04-malac": {
-  "hash": "c60b0364b6ca8f196dba7987b06b7b9c66ecc857a868c9b3605dc43ab0c07ba1",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ke790",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B1",
+       "D2"
+      ],
+      "eyes": [
+       "B3",
+       "C3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D8",
+       "D7"
+      ],
+      "tails": [
+       "F3"
+      ],
+      "who": "pig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left ear B1",
+     "head top C2",
+     "right ear D2",
+     "back E2",
+     "curly tail F3",
+     "rump E5",
+     "hind leg E7",
+     "other hind leg D7",
+     "belly D7",
+     "front leg C8",
+     "other front leg B7",
+     "chin B5",
+     "snout A4"
+    ],
+    "questions": {},
+    "seen": "a smiling pig standing, side view with head turned",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the curly tail is drawn with a doubled, slightly tangled loop",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc0304f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "025b660d36550663920ba3f2797225b95af87f83387567dc8b630611a0355168",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -27,17 +338,174 @@
     "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "pig:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-05-tehen": {
-  "hash": "eeb57c9eadb3351274298d35bb69a3f867359f23ab29e59d2847ba1b1d7e24b7",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kd1db",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "D3",
+       "F2"
+      ],
+      "eyes": [
+       "E3",
+       "E2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C7",
+       "D8",
+       "E7"
+      ],
+      "tails": [
+       "A6"
+      ],
+      "who": "cow",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left horn D2",
+     "hair tuft D1",
+     "right horn E1",
+     "right ear F2",
+     "muzzle F4",
+     "chest E5",
+     "front leg E7",
+     "other front leg D8",
+     "udder C7",
+     "hind leg C7",
+     "other hind leg B8",
+     "tail A6",
+     "rump B3",
+     "back C2",
+     "left ear D3"
+    ],
+    "questions": {},
+    "seen": "a spotted cow standing, side view with head turned to the front",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the free curved fold lines on the body at B3 and D5 look like stray strokes",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc0304f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "2b4c4b9267627ea7822f76b016e30253f449cb002e10146a1379c0aadc5e054b",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "cow:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-06-lo": {
-  "hash": "ec7c6f9f39662cbda11d32f41fb60bc3c9986fa78ce7b8dc65cbfb363bbfe3f6",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ke610",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "A1",
+       "C2"
+      ],
+      "eyes": [
+       "A3",
+       "B3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D7",
+       "D8"
+      ],
+      "tails": [
+       "F5"
+      ],
+      "who": "pony",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "right ear C2",
+     "mane C2-C4",
+     "back D4",
+     "tail E4-F5",
+     "rump E5",
+     "hind leg D8",
+     "hind leg D7",
+     "front leg C8",
+     "front leg B8",
+     "chest B5",
+     "muzzle A4",
+     "face A3",
+     "forelock A2-B2",
+     "left ear A1"
+    ],
+    "questions": {},
+    "seen": "a pony standing, head turned to the front",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "only one eye has an eyebrow, and the other eye is stuck to the face edge",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb92eba",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "3cfc5ca0a08318185540668551dcee0b590a67e52c619c08658293a04c82d5ba",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -45,11 +513,87 @@
     "the fill leaks through a gap (0.7% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "horse:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-07b-birka": {
-  "hash": "2497a55c6edfa9105c528aa4fc0e9454b675c622111946acee5f9ced21b43584",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "grass",
+    "card": "k02e6",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": false,
+     "round": false
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B3",
+       "E2"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "tails": "behind the body"
+      },
+      "legs": [
+       "C8",
+       "D8",
+       "E7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "sheep",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "wool tuft C2-D1",
+     "right ear E2",
+     "wool body right F4",
+     "hind leg E7",
+     "front leg D8",
+     "front leg C8",
+     "wool body left A5",
+     "left ear B3"
+    ],
+    "questions": {
+     "marks": "no"
+    },
+    "seen": "a sheep standing on grass, facing front",
+    "strange": [],
+    "unsure": [
+     "fourth leg shows only as a thin sliver at D7"
+    ],
+    "white_painted": [],
+    "worst": "the white shine in the left eye has an odd forked nub, unlike the smooth curve in the other eye",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb92eba",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "c7518e1aed2528dead9c54ab65336355fb67085a0c3df3a4fe43987c0f2a06fc",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "marks",
@@ -57,35 +601,439 @@
     "5 letter-like marks inside the figure; 6 letter-like marks inside the figure; title lettering (4 letters): run fix with --titles to remove"
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "sheep:animal",
+  "warn": [
+   "marks"
+  ],
+  "white": []
  },
  "hazi-08-kecske": {
-  "hash": "e01f56c7b1a49d76aab3f1db3faef5b74cd17938613af3ae2654fa0d86915cc6",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k6e62",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D8",
+       "E8"
+      ],
+      "tails": [
+       "A5"
+      ],
+      "who": "goat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair tuft C2-D1",
+     "right horn E1",
+     "right ear E2",
+     "head right side E3",
+     "neck and chest E4",
+     "side E5",
+     "hind leg E8",
+     "front leg D8",
+     "front leg C8",
+     "hind leg B8",
+     "side B6",
+     "tail A4-B5",
+     "back B4-C4",
+     "beard D4",
+     "left ear B2",
+     "left horn C1"
+    ],
+    "questions": {},
+    "seen": "a young goat standing, facing front",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the back line ends in a small hooked stroke under the chin at C4",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb92eba",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "9c116873c96d7d9f81ba8a37998cfffa9197a5630ab82b660d6608406010020f",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "goat:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-09-kacsa": {
-  "hash": "2d90870acfa3f29cee600d2e968d69596df0f0c5aea8e4202380dbbc5c28cad9",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k748d",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side",
+       "wings": "the other wing is on the far side"
+      },
+      "legs": [
+       "B7",
+       "C8"
+      ],
+      "tails": [
+       "F5"
+      ],
+      "who": "duckling",
+      "wings": [
+       "D6"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head tuft B1-C2",
+     "head C2",
+     "neck C4",
+     "back D4",
+     "tail tip F4-F5",
+     "rump E6",
+     "right foot C8",
+     "left foot B7",
+     "breast B5",
+     "chin B3",
+     "bill A3"
+    ],
+    "questions": {},
+    "seen": "a duckling standing, side view",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the feet sit right under the belly with no legs and crowd each other",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb92eba",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "10ab75e98936186df21bb778a8a43e8b363e4df3b695a2f8a7d207016e8fad4d",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "duck:bird",
+  "warn": [],
+  "white": []
  },
  "hazi-10-tyuk": {
-  "hash": "80059ea21306ba45bff05642d2701f8d4140ec83f1f79203952dca01bc4d4ec5",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
-  "script": [],
-  "state": "baseline"
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k7776",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side",
+       "wings": "the other wing is on the far side"
+      },
+      "legs": [
+       "B8",
+       "C8"
+      ],
+      "tails": [
+       "E4"
+      ],
+      "who": "hen",
+      "wings": [
+       "C5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "comb B1",
+     "head B2",
+     "beak A2",
+     "wattles A3-B3",
+     "neck B3",
+     "back C4-D4",
+     "tail feathers E3-F5",
+     "rump E6",
+     "belly C7",
+     "feet B8-C8",
+     "breast A5"
+    ],
+    "questions": {
+     "eye_colour": "no"
+    },
+    "seen": "a hen standing, side view",
+    "strange": [],
+    "unsure": [
+     "overlapping feet B8-C8"
+    ],
+    "white_painted": [],
+    "worst": "the two feet and their toes overlap in a tangle, with a small leftover sliver beside the thigh at B7",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb92eba",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "eb1b0634de6c6437874ac792e44f561c06990e37347a37a8bb685c1aa70d00fe",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ]
+  ],
+  "state": "looked",
+  "subject": "hen:bird",
+  "warn": [
+   "eye_colour"
+  ],
+  "white": []
  },
  "hazi-11-kakas": {
-  "hash": "8275b0aa7a561248c27b7e31cbe83daeb3103f9477e8befd9a2595c9cdc9c4e7",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
-  "script": [],
-  "state": "baseline"
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k73a3",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [
+       "E4"
+      ],
+      "who": "rooster",
+      "wings": [
+       "D5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "red comb B1-C2",
+     "back of neck C2-C3",
+     "back D4",
+     "tail feathers E3-F5",
+     "rear belly E6",
+     "right foot D8",
+     "left foot B7-C8",
+     "breast B5",
+     "wattle B3",
+     "beak A2-B3",
+     "folded wing C4-E6"
+    ],
+    "questions": {
+     "eye_colour": "yes"
+    },
+    "seen": "A standing rooster seen from the side, facing left",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The toe tips are heavy solid black wedges that look blob-like next to the thin legs",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b4392ac",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "ce370e6903ec8e13f01ce54d3727f6023c1a63655f76de79ecc9c948f68c4ee6",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ]
+  ],
+  "state": "looked",
+  "subject": "rooster:bird",
+  "warn": [
+   "eye_colour"
+  ],
+  "white": []
  },
  "hazi-12-cica": {
-  "hash": "0abd4020013cf7ee4a77f1553ce1e2a84d2a49e9f9ec4018a6a40d0564e26659",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k04cb",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C4",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B5",
+       "D5",
+       "B7",
+       "E7"
+      ],
+      "tails": [
+       "A7"
+      ],
+      "who": "kitten",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "separate piece of yarn D7-F7, not joined to the ball"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C2-D3",
+     "right ear E2",
+     "right whiskers E4",
+     "right front paw D5",
+     "right hind leg and foot E6-E7",
+     "loose yarn strand D7-F7",
+     "yarn ball C5-D6",
+     "left hind foot B7",
+     "striped tail A7",
+     "left side of body B6",
+     "left front paw B5",
+     "left whiskers B4",
+     "left ear B2"
+    ],
+    "questions": {},
+    "seen": "A sitting kitten holding a ball of yarn, with a piece of yarn lying beside it",
+    "strange": [
+     "The yarn strand on the ground (D7-F7) starts with a closed end under the ball and is not joined to the ball"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The yarn strand on the ground is not connected to the ball",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b4392ac",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "1df1a666297951a627caf73b2e8419a6d36170f0c280d3ca5a9dbe046319c639",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -98,23 +1046,181 @@
     "7 areas are too thin for a finger (limit 10). Join them or draw them bigger."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "cat:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-13b-szamar": {
-  "hash": "e66f02ced364704c1151a85d38dbfa3da04afda9e16e964a94096501fa3683e3",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k058c",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B1",
+       "D1"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7",
+       "D6",
+       "E7"
+      ],
+      "tails": [
+       "F6"
+      ],
+      "who": "donkey",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "right ear D1",
+     "mane D2-D4",
+     "back E4",
+     "tail with tuft E5-F7",
+     "right hind leg and hoof E7",
+     "far hind leg D7",
+     "right front leg and hoof D7",
+     "left front leg and hoof C7",
+     "chest C5",
+     "muzzle B4-C4",
+     "forelock C3",
+     "left ear B1-C2"
+    ],
+    "questions": {
+     "edge": "no",
+     "eye_colour": "no"
+    },
+    "seen": "A young standing donkey with big ears",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The far hind hoof is a tiny squeezed sliver between the other legs",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b4392ac",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "fc03d741ca245c7da67f8f2a5b5d367568ce81cecae2dbb0ad174ee9fd139777",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "edge",
     "WARN",
     "the drawing is near the edge, small or off centre."
+   ],
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "donkey:animal",
+  "warn": [
+   "edge",
+   "eye_colour"
+  ],
+  "white": []
  },
  "hazi-14-pulyka": {
-  "hash": "bd1f3aec946519716f8033b9bc7ebda0824b35c9d4d37fb868f93ccdec2c4afb",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k027b",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C2",
+       "D2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [
+       "C3"
+      ],
+      "who": "turkey",
+      "wings": [
+       "B4",
+       "E4"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C2-D2",
+     "beak C3",
+     "right fan tail feathers D2-F6",
+     "right foot D7",
+     "left foot C7",
+     "left fan tail feathers A3-C6",
+     "round body B5-E6",
+     "neck C3-D4",
+     "curved side wings C4 and D4"
+    ],
+    "questions": {},
+    "seen": "A front-facing turkey with a fanned tail",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The wings are only two thin curved bands beside the neck and are hard to read as wings",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b4392ac",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "ca6bd1395c55102464f40992efb7d7f0c487d99035076892a480632dd5261177",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -122,17 +1228,177 @@
     "the fill leaks through a gap (0.3% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "turkey:bird",
+  "warn": [],
+  "white": []
  },
  "hazi-15b-horcsog": {
-  "hash": "467c3fa594152d9438ea92355cf6068700ffdceff8b6997d321ddbaad2d4cad5",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k179e",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "C5",
+       "E5"
+      ],
+      "hidden": {
+       "tails": "behind the body"
+      },
+      "legs": [
+       "B7",
+       "E7"
+      ],
+      "tails": [],
+      "who": "hamster",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "dashed whisker sticking out right of the cheek E4-F4",
+     "separate whisker dashes on both cheeks B3-E4"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "tuft of fur on head C2-D2",
+     "right ear E2",
+     "right cheek and whisker E3-F4",
+     "leaves E4-F6",
+     "right paw E5",
+     "right side of body E6",
+     "right foot E7",
+     "left foot B7",
+     "left side of body A5-B7",
+     "left cheek and whisker B3",
+     "left ear B2"
+    ],
+    "questions": {},
+    "seen": "A sitting hamster holding a big fruit with leaves",
+    "strange": [
+     "The whiskers are broken into separate dashes, and the right one runs out past the cheek into empty space"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "Whiskers drawn as broken dashes that stick out from the cheek",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b4392ac",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "8c6adc5969b4baea2177d5b7578decfd3feeb0e190d7115af312016a636628f9",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "hamster:tailless animal",
+  "warn": [],
+  "white": []
  },
  "hazi-16b-tengerimalac": {
-  "hash": "f82d2a8b74fec7458cbec7d73e8106fa75daf80cc7d75e7d51f63d72eb96bc40",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k493f",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C3",
+       "E4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "one hind foot is behind the lettuce and body"
+      },
+      "legs": [
+       "B5",
+       "D6",
+       "E7"
+      ],
+      "tails": [],
+      "who": "guinea pig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "small stray dash on the cheek at B4"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair tuft C1-D1",
+     "right-side ear E2-F2",
+     "head and cheek E3-E4",
+     "back and rump F5-F6",
+     "foot E7",
+     "belly D7",
+     "lettuce A6-D8",
+     "paw holding lettuce B5",
+     "paw holding lettuce D6",
+     "cheek B4",
+     "ear B1-B2"
+    ],
+    "questions": {},
+    "seen": "a guinea pig holding a lettuce leaf",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "a tiny lone dash floats on the cheek at B4",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "be80bbf",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "e60d7f995ec4e18e342c6b2563b3d27cbcda7726d8053e430973d1ceb00b7dcd",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -140,17 +1406,157 @@
     "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "guinea pig:tailless animal",
+  "warn": [],
+  "white": []
  },
  "hazi-17-csibe": {
-  "hash": "621014d4fd122b849cd4d8c452addc8a5d1ae0b22b099d56ca661016f89141a0",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kcb08",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "wings": "the other wing is on the far side"
+      },
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "chick",
+      "wings": [
+       "B5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head D1",
+     "beak E2-F2",
+     "chest E4",
+     "front foot D8-E8",
+     "rear foot B8-D8",
+     "rump A5",
+     "back B4"
+    ],
+    "questions": {},
+    "seen": "a chick standing, facing right",
+    "strange": [
+     "the feet and lower legs have square notches and tangled, broken lines at C7-D8"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two feet are jagged and muddled, with square steps in the lines",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "be80bbf",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "de5a3fbee75a08c20a390b7488a2fbe64c45d1e6e8b4d88d95966dbbd41ca52d",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "chick:bird",
+  "warn": [],
+  "white": []
  },
  "hazi-18-barany": {
-  "hash": "002c3a049e5b351d9d1efd886f06cc84e3f8f55153e1ca9d89e079806c20ed83",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k0c4c",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "A2",
+       "F2"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "the two hind legs are behind the front legs",
+       "tails": "behind the body"
+      },
+      "legs": [
+       "B7",
+       "E7"
+      ],
+      "tails": [],
+      "who": "lamb",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "wool tuft C1-D1",
+     "right-side ear E2-F2",
+     "woolly body right E3-F5",
+     "right-side leg E6-E8",
+     "belly C6-D6",
+     "left-side leg B6-B8",
+     "woolly body left A4-B5",
+     "left-side ear A2-B2"
+    ],
+    "questions": {},
+    "seen": "a lamb standing, seen from the front",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the small eyebrows are squeezed against the wool tuft",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "be80bbf",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "cbf9deac434e9378fbdc8d43f134e03096c534d59b08d2e2bc2d901e08c53c6a",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -158,17 +1564,165 @@
     "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "lamb:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-19-poni": {
-  "hash": "9c4b14331345abb6511b7ebedd9931bd1ae8fb0b985a2c467e13f5e858cefd26",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k9169",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": false,
+     "match": false,
+     "round": false
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "D1",
+       "E1"
+      ],
+      "eyes": [
+       "E3",
+       "E2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C8",
+       "C7",
+       "D8",
+       "E7"
+      ],
+      "tails": [
+       "A5"
+      ],
+      "who": "pony",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "forelock D1-E1",
+     "right-side ear E1",
+     "black blob on the face edge E2",
+     "muzzle E3-F4",
+     "chest E5",
+     "far front leg E6-E8",
+     "near front leg D5-D8",
+     "belly C6",
+     "far hind leg C6-C7",
+     "near hind leg B6-C8",
+     "tail A4-B6",
+     "back C4",
+     "mane D2-D3",
+     "left-side ear D1"
+    ],
+    "questions": {},
+    "seen": "a pony walking to the right",
+    "strange": [
+     "the far eye is a black blob stuck on the outline of the face at E2"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the second eye is a lumpy black blot merged into the head outline at E2",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "be80bbf",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "c020d08b59935a3fc517477b4476a5f5f89b4fe896e50b0360377b2b0e3e6a45",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "pony:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-20-aranyhal": {
-  "hash": "e4e0166fec154ce024519cb9c47bd209872327a7844bf19706fa26d939facd54",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k3ca8",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "B4"
+      ],
+      "who": "goldfish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "bowl rim B1-E1",
+     "bowl side E3-E5",
+     "bowl foot C8-D8",
+     "bowl side A4-B6",
+     "fish top fin C2-D2",
+     "fish mouth E4",
+     "fish side fin D5",
+     "fish belly fin C5-C6",
+     "fish tail fin B3-B5"
+    ],
+    "questions": {},
+    "seen": "a goldfish in a round fish bowl",
+    "strange": [
+     "two forked arrow-like strokes on the middle of the fish body at C4-D4"
+    ],
+    "unsure": [
+     "the forked strokes at C4-D4 may be meant as scales"
+    ],
+    "white_painted": [],
+    "worst": "two odd forked strokes on the fish body that look like arrows, not scales",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "be80bbf",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "d850768aae9059ba93a311b9ba25a9554ed1352cff4837d3620a3582e7d37c45",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -176,6 +1730,9 @@
     "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "goldfish:fish",
+  "warn": [],
+  "white": []
  }
 }

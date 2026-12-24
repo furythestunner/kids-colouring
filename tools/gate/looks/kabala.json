@@ -1,7 +1,88 @@
 {
  "kabala-01": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k812d",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B6",
+       "D5"
+      ],
+      "ears": [
+       "B2",
+       "C2"
+      ],
+      "eyes": [
+       "B4",
+       "C3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "B6",
+       "D5"
+      ],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8"
+      ],
+      "tails": [
+       "B7"
+      ],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown B1-C1",
+     "right ear C2",
+     "right whiskers D4",
+     "right arm with brush D5",
+     "cape behind right side C6-D7",
+     "right leg C8",
+     "left leg B8",
+     "cape left A7",
+     "left whiskers B4",
+     "left ear B2"
+    ],
+    "questions": {
+     "marks": "no"
+    },
+    "seen": "A crowned cat with a cape and palette paints a smiling sun on an easel; a paint bucket stands below.",
+    "strange": [
+     "small grey triangular piece beside the brush ferrule D4"
+    ],
+    "unsure": [
+     "grey triangle beside the brush D4"
+    ],
+    "white_painted": [],
+    "worst": "a small unexplained triangle sticks out beside the brush (D4)",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b483d5e",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "abd062249f14b2e2a59c0e47e3d086d7f38334931b288cc0b1d7d31dae509ace",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -19,11 +100,92 @@
     "title lettering (4 letters): run fix with --titles to remove"
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "cat:upright animal",
+  "warn": [
+   "marks"
+  ],
+  "white": []
  },
  "kabala-02": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "snowy ground, fir trees and snowflakes",
+    "card": "ke22f",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "C2",
+       "E2"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "B6",
+       "E6"
+      ],
+      "hidden": {
+       "tails": "behind the body or cape"
+      },
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown C1-D1",
+     "right ear E2",
+     "right whiskers E4",
+     "cape E6",
+     "right paw E6",
+     "sled seat E7",
+     "sled runner D8",
+     "sled curled front and rope B6-B7",
+     "left paw B6",
+     "left whiskers B3",
+     "left ear C1"
+    ],
+    "questions": {},
+    "seen": "A crowned cat sits on a sled in the snow, holding the rope, with two fir trees.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the sled's front loops, rope and slats are busy and hard to tell apart (B6-C7)",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b483d5e",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "02ac2d2b32bae8f836ce0f267a0bb90362e516ea35503435c35026ad0f5dcd82",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "areas",
@@ -31,11 +193,113 @@
     "7 areas are too thin for a finger (limit 10). Join them or draw them bigger."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "cat:upright animal",
+  "warn": [],
+  "white": []
  },
  "kabala-03": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k5603",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "C6",
+       "D5"
+      ],
+      "ears": [
+       "B2",
+       "D2"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "C6",
+       "D5"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [
+       "B5"
+      ],
+      "who": "cat",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "F5"
+      ],
+      "who": "fish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown C1",
+     "right ear D2",
+     "right whiskers D3",
+     "fishing rod D4-E3",
+     "fishing line E3-E5",
+     "right paw on rod D5",
+     "right leg D7",
+     "left leg C7",
+     "dock B7",
+     "cape B6",
+     "tail B5",
+     "left whiskers B4",
+     "left ear B2"
+    ],
+    "questions": {},
+    "seen": "A crowned cat with a cape sits on a wooden dock, fishing; a fish is next to the hook.",
+    "strange": [
+     "fishing line between the rod guides bows out into leaf-like shapes D3-E3",
+     "the hook ring sits above the fish's mouth, not in it E5"
+    ],
+    "unsure": [
+     "hook not in the fish's mouth E5"
+    ],
+    "white_painted": [],
+    "worst": "the line along the rod makes leaf-like loops that do not read as a fishing line (D3-E3)",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b483d5e",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "2efdeeb6504011ed7ba6ac6df750292346e9b1fe6f01870e9155052b2b059319",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -43,11 +307,89 @@
     "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "cat:upright animal+fish:fish",
+  "warn": [],
+  "white": []
  },
  "kabala-04": {
-  "hash": "59f3e761f8f65e6393318cc4f3f8fd894dfa441b3bbfd61313d4389debdcf2ac",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8930",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "D6"
+      ],
+      "ears": [
+       "C2",
+       "E2"
+      ],
+      "eyes": [
+       "C3",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "B4",
+       "D7"
+      ],
+      "hidden": {
+       "legs": "behind the table"
+      },
+      "legs": [],
+      "tails": [
+       "F5"
+      ],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown D1",
+     "right ear E2",
+     "right whiskers E4",
+     "tail F5",
+     "right paw on table D7",
+     "cake B6",
+     "raised left paw B4",
+     "left whiskers B3",
+     "left ear C2"
+    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "A crowned cat at a table waves next to a birthday cake with three candles and a bowl.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the cake's many thin layers make narrow strips that are hard to colour (B7)",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b483d5e",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "7f64d0e701007fe24f1431b24b06d6f459263be836eaf928d7874647904feb8b",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -58,13 +400,127 @@
     "areas",
     "WARN",
     "6 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "cat:upright animal",
+  "warn": [
+   "repair"
+  ],
+  "white": []
  },
  "kabala-05": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k0914",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "C4",
+       "C5"
+      ],
+      "ears": [
+       "B4"
+      ],
+      "eyes": [
+       "B4",
+       "C4"
+      ],
+      "fingers_per_hand": [
+       4,
+       5
+      ],
+      "hands": [
+       "C4",
+       "C5"
+      ],
+      "hidden": {
+       "ears": "one is under the hat and hair"
+      },
+      "legs": [
+       "B8",
+       "C8"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     },
+     {
+      "arms": [
+       "F6"
+      ],
+      "ears": [],
+      "eyes": [
+       "D3",
+       "E3"
+      ],
+      "fingers_per_hand": [
+       4
+      ],
+      "hands": [
+       "F6"
+      ],
+      "hidden": {
+       "arms": "the other arm is not drawn"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "snowman",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "snowman hat E1",
+     "snowman head E3",
+     "snowman scarf E5",
+     "snowman arm F6",
+     "snowman base E8",
+     "girl's boots B8",
+     "girl's cape A7",
+     "girl's braid B5",
+     "girl's hat and pompom B1",
+     "girl's hands C4, C5"
+    ],
+    "questions": {},
+    "seen": "A girl in a winter hat and cape reaches out next to a snowman with a top hat and scarf.",
+    "strange": [
+     "snowman has only one arm; none on the left side D5"
+    ],
+    "unsure": [
+     "missing second snowman arm D5"
+    ],
+    "white_painted": [],
+    "worst": "the snowman has only one arm",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b483d5e",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "4111901aeed64fd2e0caca21f1ab50d2135a570ce35426c0e2ccbc0ecbab6323",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -77,11 +533,95 @@
     "64 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "girl:person+snowman:toy",
+  "warn": [],
+  "white": []
  },
  "kabala-06": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "snowy ground lines and two fir trees",
+    "card": "k53bf",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "E4",
+       "D5"
+      ],
+      "ears": [
+       "C3"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       5
+      ],
+      "hands": [
+       "E4",
+       "D5"
+      ],
+      "hidden": {
+       "ears": "one is behind the hair"
+      },
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "a short separate dash left of the braid end B5"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "hat pompom C1",
+     "hat C2-D2",
+     "face D3",
+     "raised hand E4",
+     "lower hand D5",
+     "skirt D6",
+     "right skate D8",
+     "left skate C8",
+     "cape B6",
+     "braid B5"
+    ],
+    "questions": {
+     "eye_colour": "no"
+    },
+    "seen": "a winking girl ice skating between two fir trees",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "a stray short dash floating beside the braid at B5",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bd43577",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "a739bdf66ba8e6b4e7e75f7b0a7fedc105f3e02126e1924e8d4691c2cc024d2b",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -94,7 +634,12 @@
     "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "eye_colour"
+  ],
+  "white": []
  },
  "kabala-07": {
   "hash": "d86d6c8a554dfe169fa79af8e07f451ffbeb251d40f9a72971ce6e1ab25734db",
@@ -119,8 +664,126 @@
   "state": "baseline"
  },
  "kabala-08": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k9aeb",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "C6",
+       "D5"
+      ],
+      "ears": [
+       "B4"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "C6",
+       "D5"
+      ],
+      "hidden": {
+       "ears": "one is behind the hair"
+      },
+      "legs": [
+       "D7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     },
+     {
+      "arms": [
+       "E6"
+      ],
+      "ears": [
+       "E4",
+       "F4"
+      ],
+      "eyes": [
+       "E5",
+       "E5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "arms": "one is behind the body or book"
+      },
+      "legs": [
+       "E6",
+       "F7"
+      ],
+      "tails": [],
+      "who": "teddy bear",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "two short strokes left of the skirt B7",
+     "curved stroke on the rug under the bear E7",
+     "short strokes beside the bear's right foot F7"
+    ],
+    "marks": [],
+    "merged_areas": [
+     "the paw-like part between book and bear is painted skin colour, not bear brown E5-E6"
+    ],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "hat pompom B1",
+     "hat C1-D2",
+     "right braid D4",
+     "book D5-E4",
+     "bear ear E4",
+     "bear ear F4",
+     "bear head F5",
+     "bear right foot F7",
+     "bear left foot E6",
+     "girl boots D7",
+     "skirt C7",
+     "cape B5",
+     "left braid B5"
+    ],
+    "questions": {
+     "eye_colour": "no"
+    },
+    "seen": "a girl sitting on a round rug reading a book beside a teddy bear",
+    "strange": [
+     "bear's arm is unclear: a heart-like shape on the chest E6 and a separate paw-like shape between book and bear E5-E6 that does not join clearly",
+     "short strokes sticking out left of the skirt onto the rug B7"
+    ],
+    "unsure": [
+     "whether the shape at E5-E6 is the bear's paw or part of the girl"
+    ],
+    "white_painted": [],
+    "worst": "the confusing bear arm and paw shapes between the book and the bear E5-E6",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bd43577",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "46f0524297507208803913f57fe06d34de024027abe6cb94edca0cb120491c28",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -133,21 +796,136 @@
     "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "girl:person+teddy bear:tailless animal",
+  "warn": [
+   "eye_colour"
+  ],
+  "white": []
  },
  "kabala-09": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "ground line and a cloud",
+    "card": "kbe83",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "C4",
+       "C5"
+      ],
+      "ears": [
+       "B4"
+      ],
+      "eyes": [
+       "B4",
+       "C3"
+      ],
+      "fingers_per_hand": [
+       4,
+       5
+      ],
+      "hands": [
+       "C4",
+       "C5"
+      ],
+      "hidden": {
+       "ears": "one is behind the hair"
+      },
+      "legs": [
+       "B7",
+       "C7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [
+       "D4",
+       "E3"
+      ],
+      "eyes": [
+       "D5",
+       "E4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "D6",
+       "F5",
+       "E7",
+       "F7"
+      ],
+      "tails": [
+       "F6"
+      ],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 4,
+    "off_model": [],
+    "outline": [
+     "hat pompom B1",
+     "hat B2",
+     "raised hand C4",
+     "lower hand C5",
+     "skirt C6",
+     "right boot C8",
+     "left boot B8",
+     "cape A6",
+     "long braid A5",
+     "cat crown D3-E3",
+     "cat right ear E3",
+     "cat right raised paw F5",
+     "cat cape F6",
+     "cat tail F6",
+     "cat right foot F7",
+     "cat left foot E7",
+     "cat left paw D6",
+     "cat left ear D4"
+    ],
+    "questions": {
+     "edge": "no",
+     "eye_colour": "no"
+    },
+    "seen": "a girl in winter clothes and a cat with a crown and cape playing with a beach ball",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the small paw pads and fingers are crowded and lumpy, especially the cat's raised paws",
+    "worst_is_mistake": false,
+    "wrong_colours": [
+     "cat's ear, head patch and tail painted lilac E4, F6"
+    ]
+   }
+  ],
+  "batch": "bd43577",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "5939f1608269c136419d7a0b7eb76e0c61ab1baf9950c33f40dc9a75bbd9c544",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "edge",
     "WARN",
     "the drawing is near the edge, small or off centre."
-   ],
-   [
-    "shared_area",
-    "BLOCK",
-    "2 area(s) carry two colours (FBD9BC, FFFFFF): two parts run together. Close the gap with a line or a barrier."
    ],
    [
     "areas",
@@ -165,7 +943,13 @@
     "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "girl:person+cat:animal",
+  "warn": [
+   "edge",
+   "eye_colour"
+  ],
+  "white": []
  },
  "kabala-10": {
   "hash": "de584563213627fd3d422a3c54c2a131938a1c6afac4390115c47c3fbb42ba1e",
@@ -190,8 +974,128 @@
   "state": "baseline"
  },
  "kabala-11": {
-  "hash": "7629780645a0867794913db32a56c33c45dc39932fdd0ba105466f93902bb4e8",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky with cloud and sun, ground line",
+    "card": "ke8eb",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5"
+      ],
+      "ears": [
+       "B4"
+      ],
+      "eyes": [
+       "B4",
+       "C4"
+      ],
+      "fingers_per_hand": [
+       4
+      ],
+      "hands": [
+       "C5"
+      ],
+      "hidden": {
+       "arms": "one is behind the body",
+       "ears": "one is behind the hair and hat",
+       "hands": "one is behind the body"
+      },
+      "legs": [
+       "B7",
+       "C7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [
+       "E2",
+       "F2"
+      ],
+      "eyes": [
+       "E3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "D4",
+       "E4",
+       "E5",
+       "E5"
+      ],
+      "tails": [
+       "F4"
+      ],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hat pompom B2",
+     "hat B3",
+     "left ear B4",
+     "left braid B5",
+     "coat or cape back A6",
+     "hand C5",
+     "second braid end C5",
+     "skirt C6",
+     "boots B7",
+     "boot C7",
+     "cat left ear E1",
+     "crown E1",
+     "cat right ear F2",
+     "whiskers E3",
+     "whiskers F3",
+     "cat paw D4",
+     "cat tail F4",
+     "striped band on cat's side E4",
+     "cat feet E5"
+    ],
+    "questions": {
+     "edge": "no",
+     "eye_colour": "no"
+    },
+    "seen": "A girl in a winter hat and a crowned cat sit on a seesaw, with a sun and a cloud.",
+    "strange": [
+     "a blue striped band runs down the cat's right side from the scarf to the hip at E4-E5, hard to explain"
+    ],
+    "unsure": [
+     "band on the cat's side E4-E5"
+    ],
+    "white_painted": [],
+    "worst": "the blue band down the cat's side looks like a strap or scarf end that does not belong",
+    "worst_is_mistake": false,
+    "wrong_colours": [
+     "purple patch on the cat's ear and head F2",
+     "purple cat tail F4"
+    ]
+   }
+  ],
+  "batch": "bf17f8e",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "35d269adda65b3b3fb2f1e09e09c481d3bf733fe4a2e32d4dcf7ca0e544f3dfe",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -204,16 +1108,6 @@
     "the drawing is near the edge, small or off centre."
    ],
    [
-    "bad_point",
-    "BLOCK",
-    "0 colour point(s) on the paper and 1 on a line. Move them into their part."
-   ],
-   [
-    "unnamed",
-    "BLOCK",
-    "1 area(s) have no colour point (at [0.9233, 0.3848]). Add one; use FFFFFF for a part that stays white."
-   ],
-   [
     "areas",
     "WARN",
     "62 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
@@ -224,11 +1118,122 @@
     "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "girl:person+cat:upright animal",
+  "warn": [
+   "edge",
+   "eye_colour"
+  ],
+  "white": []
  },
  "kabala-12": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky with clouds, ground line",
+    "card": "ka5aa",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "D5",
+       "C6"
+      ],
+      "ears": [
+       "B5"
+      ],
+      "eyes": [
+       "C5",
+       "C5"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "D5",
+       "C6"
+      ],
+      "hidden": {
+       "ears": "one is behind the hair",
+       "legs": "inside the basket"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [
+       "D5",
+       "E5"
+      ],
+      "eyes": [
+       "D6",
+       "E6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "back legs are inside the basket",
+       "tails": "inside the basket"
+      },
+      "legs": [
+       "D7",
+       "E7"
+      ],
+      "tails": [],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "balloon D1",
+     "balloon ring D4",
+     "right rope D5",
+     "crown D5",
+     "cat right ear E5",
+     "cat whiskers E6",
+     "cat paws E7",
+     "basket D8",
+     "girl braid B6",
+     "hat B4",
+     "hat pompom B4",
+     "raised hand D5"
+    ],
+    "questions": {
+     "edge": "no"
+    },
+    "seen": "A girl and a crowned cat in a hot air balloon basket, with two clouds.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the girl's hands, scarf and dress are small and crowded at C6",
+    "worst_is_mistake": false,
+    "wrong_colours": [
+     "purple patch on the cat's ear and head E5"
+    ]
+   }
+  ],
+  "batch": "bf17f8e",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "75c35210fb0958b49bf3005947f839c2c5e592917ea29c164f4a6f270ebff25a",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "edge",
@@ -246,6 +1251,11 @@
     "9 areas are too thin for a finger (limit 10). Join them or draw them bigger."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "girl:person+cat:upright animal",
+  "warn": [
+   "edge"
+  ],
+  "white": []
  }
 }

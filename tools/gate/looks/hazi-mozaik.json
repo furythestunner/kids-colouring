@@ -54,20 +54,249 @@
   "state": "baseline"
  },
  "hazi-mozaik-hazi-06-lo": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "mosaic of wavy lines",
+    "card": "k97d9",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "A2",
+       "C2"
+      ],
+      "eyes": [
+       "A3",
+       "B3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "C8",
+       "C7",
+       "D8"
+      ],
+      "tails": [
+       "E4"
+      ],
+      "who": "pony",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "forelock and head B2",
+     "right ear C2",
+     "mane C2-D4",
+     "back D4",
+     "tail E4-F5",
+     "rump D5",
+     "hind leg D6-8",
+     "hind leg D6-7",
+     "front leg C6-8",
+     "front leg B6-8",
+     "chest B5",
+     "muzzle A4-B4",
+     "left ear A2-B2"
+    ],
+    "questions": {},
+    "seen": "a foal or pony standing, hidden in a mosaic of wavy lines",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the four legs are crowded and overlap each other, so with the mosaic lines it is hard to see which lines belong to which leg",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b706b9f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "f883eb7be1b7637ed2ead22bebb1db7fe3df65504332e19ccae3025c7976c59b",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "horse:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-mozaik-hazi-07-birka": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "mosaic of wavy lines",
+    "card": "k2f60",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "C2",
+       "F2"
+      ],
+      "eyes": [
+       "D3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "tails": "no separate tail, lost in the wool"
+      },
+      "legs": [
+       "B7",
+       "C7",
+       "D7",
+       "E7"
+      ],
+      "tails": [],
+      "who": "sheep",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "small curl by the left feet at B7-C8"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "wool tuft D2-E2",
+     "right ear F2",
+     "head E3",
+     "neck wool E4",
+     "rump side of body E5",
+     "hind/right legs D6-E8",
+     "belly C6",
+     "left legs B6-C8",
+     "body left side A4-A5",
+     "back B3-D3",
+     "left ear C2-D2"
+    ],
+    "questions": {},
+    "seen": "a sheep standing, in a mosaic of wavy lines",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "a small curled scrap between the two left-hand feet, which does not read as grass",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b706b9f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "2344077bb249a80df350d0c0a803d029c177448d1bd7111525b2640cf04333bb",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "sheep:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-mozaik-hazi-08-kecske": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "mosaic of wavy lines",
+    "card": "k37c9",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D8",
+       "E8"
+      ],
+      "tails": [
+       "A4"
+      ],
+      "who": "goat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair tuft C1-D2",
+     "right horn E1",
+     "right ear E2-F2",
+     "head D3",
+     "right side of body E5",
+     "leg E7-8",
+     "leg D7-8",
+     "leg C7-8",
+     "leg B7-8",
+     "left side of body B5",
+     "tail A4-B5",
+     "beard under mouth D4",
+     "left ear B2",
+     "left horn B1-C1"
+    ],
+    "questions": {},
+    "seen": "a goat facing the front, in a mosaic of wavy lines",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two right-hand hooves overlap, their outlines crossing through each other at D8-E8",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b706b9f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "436d09da09076cc1c6e67b881dc2c9fd186617c9a10067a68ba416468536bbac",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -75,29 +304,329 @@
     "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "goat:animal",
+  "warn": [],
+  "white": []
  },
  "hazi-mozaik-hazi-09-kacsa": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "mosaic of wavy lines",
+    "card": "kd27f",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D8"
+      ],
+      "tails": [
+       "F5"
+      ],
+      "who": "duckling",
+      "wings": [
+       "D6"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head tuft C2",
+     "back of head C3",
+     "back D5",
+     "tail tips F5",
+     "belly C7-D7",
+     "foot D8",
+     "foot B7-C7",
+     "breast B5",
+     "beak A3-B3"
+    ],
+    "questions": {},
+    "seen": "a duckling side-on, in a mosaic of wavy lines",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the feet are flat and squeezed under the belly, with very short legs and thin toe strokes",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b706b9f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "6129c8f12f45bef7847d8bbc8b86dc3d44d9e2ca006c89ab14a2ab9c02c68678",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "duck:bird",
+  "warn": [],
+  "white": []
  },
  "hazi-mozaik-hazi-10-tyuk": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "mosaic of wavy lines",
+    "card": "k3d9d",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8"
+      ],
+      "tails": [
+       "E4"
+      ],
+      "who": "hen",
+      "wings": [
+       "C5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "comb B1",
+     "head B2",
+     "neck back C3",
+     "back D4",
+     "tail feathers E3-F5",
+     "rear E6",
+     "belly D7",
+     "feet B8-C8",
+     "breast A5",
+     "wattle B3",
+     "beak A2"
+    ],
+    "questions": {},
+    "seen": "a hen standing side-on, in a mosaic of wavy lines",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two feet are piled on each other, with toes crossing so that they read as one tangled foot",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b706b9f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "2ab2e8feb31615d32556c252976086b2039de95acb8e978c58ed4cda22fb454a",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "hen:bird",
+  "warn": [],
+  "white": []
  },
  "hazi-mozaik-hazi-11-kakas": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "mosaic of wavy lines",
+    "card": "ka2b4",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side of the head",
+       "wings": "the other wing is behind the body"
+      },
+      "legs": [
+       "C7",
+       "D8"
+      ],
+      "tails": [
+       "E4"
+      ],
+      "who": "rooster",
+      "wings": [
+       "D5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "comb B1-C2",
+     "head C2",
+     "neck back C3",
+     "wing D4-E6",
+     "tail feathers E3-F5",
+     "rear belly E6",
+     "right leg and foot D7-D8",
+     "left leg and foot C7-B8",
+     "breast B5",
+     "neck front B4",
+     "wattle B3",
+     "beak A3"
+    ],
+    "questions": {},
+    "seen": "a rooster standing, facing left, with wavy mosaic lines over the whole picture",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the extra curved rings around the eye make it look busy",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b69a3dc",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "862e61708f27f2270c30dc8d53983c8565d77fea1aa952d32bd27211931c8c9c",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "rooster:bird",
+  "warn": [],
+  "white": []
  },
  "hazi-mozaik-hazi-12-cica": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "mosaic of wavy lines",
+    "card": "k3ea5",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C4",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B5",
+       "E5",
+       "B7",
+       "E7"
+      ],
+      "tails": [
+       "A7"
+      ],
+      "who": "kitten",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "yarn strand C7-F7 floats below the ball, not joined to it"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left ear B2",
+     "top of head with stripes C2-D2",
+     "right ear E2",
+     "right cheek tufts E3-E4",
+     "right arm and paw D5-E5",
+     "right side of body E6",
+     "right hind paw E7",
+     "yarn ball C5-D7",
+     "left hind paw B7-C7",
+     "tail with stripes A7",
+     "left side of body B6",
+     "left arm and paw B5-C5",
+     "left cheek tufts B4",
+     "yarn strand from ball to mouth C5-D4",
+     "separate yarn strand below the ball C7-F7"
+    ],
+    "questions": {
+     "marks": "yes"
+    },
+    "seen": "a kitten holding a ball of yarn, with wavy mosaic lines over the whole picture",
+    "strange": [
+     "yarn strand C7-F7 has a closed end at C7 and is not joined to the ball"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the loose end of yarn at the bottom is not joined to the ball",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b69a3dc",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "f0ada49a7860f60ba1a9f32cca08ef27e3a902e70047b5f15e93573724a0d956",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "marks",
@@ -105,6 +634,11 @@
     "2 faint watermark piece(s) found"
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "kitten:animal",
+  "warn": [
+   "marks"
+  ],
+  "white": []
  }
 }

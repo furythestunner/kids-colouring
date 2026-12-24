@@ -48,26 +48,247 @@
   "state": "baseline"
  },
  "otthon-06b-torony": {
-  "hash": "cc1b5fb0661ff52474efb8cab07955dde877b3883bfe5d768525ae8b3ac0dc8b",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ke54b",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "block tower",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "studs C1",
+     "top block D2",
+     "second block D3",
+     "third block D5",
+     "bottom block D7",
+     "ball E7",
+     "bottom block left side A7",
+     "third block left side B5"
+    ],
+    "questions": {},
+    "seen": "A tower of four toy blocks with shapes, and a ball",
+    "strange": [
+     "the circle on the bottom block C7 is a clock face with hour dots but no hands"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the clock face on the bottom block has no hands",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba80364",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "d66807160f12408cda711b709c563c8d4cb42aaae576c234c7e8fa82be1bb0e1",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "tower:object",
+  "warn": [],
+  "white": []
  },
  "otthon-08b-agy": {
-  "hash": "ab90daef18313d7ea8ed1ae62c03240df5ccc7487e75f6f8e595c884432ccc4a",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "window with curtain and night stars",
+    "card": "k1a14",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "D5",
+       "D6"
+      ],
+      "ears": [
+       "D3",
+       "E4"
+      ],
+      "eyes": [
+       "D4",
+       "E5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "D5",
+       "D6"
+      ],
+      "hidden": {
+       "legs": "under the blanket"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "teddy bear",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [
+     "small solid black blot among the stars C2",
+     "small solid black blot among the stars C3"
+    ],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "ear D3",
+     "head E3",
+     "ear E4",
+     "pillow E4",
+     "headboard post F4",
+     "bed leg F8",
+     "blanket C7",
+     "footboard post A6",
+     "paw D5",
+     "paw D6"
+    ],
+    "questions": {},
+    "seen": "A teddy bear asleep in a bed under a blanket, with a window and stars",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "two small solid black blobs C2 and C3 next to the outlined stars",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba80364",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "236cd5e71ee88eb607c0669a6b6ebd9448667e4e4c111d235296d349c3f17ce4",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
     "WARN",
     "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "bear:tailless animal",
+  "warn": [
+   "eye_colour"
+  ],
+  "white": []
  },
  "otthon-12b-esernyo": {
-  "hash": "64713ba27431708a0d479abf01f35d039e84f78921c6c4e38fbc05d2e3efe6a3",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "raindrops and puddle",
+    "card": "kc580",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "C4",
+       "E4"
+      ],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "D4",
+       "C5"
+      ],
+      "hidden": {
+       "ears": "covered by the hood and hair"
+      },
+      "legs": [
+       "C6",
+       "D6"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "umbrella tip D1",
+     "umbrella canopy F3",
+     "hood E3",
+     "arm E4",
+     "coat pocket E5",
+     "right-side boot D6",
+     "puddle F7",
+     "left-side boot C6",
+     "arm C5",
+     "hood C3",
+     "umbrella canopy B3"
+    ],
+    "questions": {
+     "edge": "no",
+     "eye_colour": "no",
+     "repair": "no"
+    },
+    "seen": "A child in a hooded raincoat and boots under an umbrella, standing in a puddle in the rain",
+    "strange": [
+     "the umbrella has no handle: the shaft D2 ends at the hood and the raised hand D4 holds nothing"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the umbrella handle is missing below the hood, so the hand holds nothing",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba80364",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "56ffa96b84da86a882cde018f9a6a060d4580744ad19d64e6491836d2840106c",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "edge",
@@ -75,47 +296,310 @@
     "the drawing is near the edge, small or off centre."
    ],
    [
-    "shared_area",
-    "BLOCK",
-    "1 area(s) carry two colours (3B2F2F, 8A5A3B): two parts run together. Close the gap with a line or a barrier."
-   ],
-   [
     "areas",
     "WARN",
     "7 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ],
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "child:person",
+  "warn": [
+   "edge",
+   "eye_colour",
+   "repair"
+  ],
+  "white": []
  },
  "otthon-15-ajandek": {
-  "hash": "1895fad973b0f217cbd69dad45cb0c5f00f19a142cef201e0b68c1843cc30ace",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sun, cloud and ground line",
+    "card": "k7fd7",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "gift box",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "bow loop C3",
+     "bow loop D3",
+     "bow knot D4",
+     "lid right corner E5",
+     "box right side E6",
+     "ground line F7",
+     "box bottom D8",
+     "ground line A7",
+     "lid left corner C5"
+    ],
+    "questions": {},
+    "seen": "A wrapped gift box with a bow, a sun and a cloud",
+    "strange": [
+     "the ribbon bands on the lid C5 and E5 stop at the lid's lower edge and do not go down the box C7, D7"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the ribbon stops at the lid and is missing on the lower box",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba80364",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "c1ded5af0827c4eaebff3543bf6d56b77eceaf30210385952c39aed6e0902266",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "gift:object",
+  "warn": [],
+  "white": []
  },
  "otthon-16b-torta": {
-  "hash": "385deea67ee2ff45f9b6f6434507d827c1c1baea9f0095f2db6314c800421906",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kde93",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "cake",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "middle candle flame C1",
+     "right candle D2",
+     "cream E3",
+     "upper tier E4",
+     "strawberry E5",
+     "lower tier F7",
+     "plate edge C8",
+     "lower tier A7",
+     "upper tier B4",
+     "strawberry B3",
+     "left candle C2"
+    ],
+    "questions": {},
+    "seen": "A two-tier birthday cake with three candles and strawberries",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the cream swirls between the candles are a jumble of small overlapping shapes C3, D3",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba80364",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "35be41ab8c44b60027eaa98993724f55b88db9733934ecd1f7007123d984d717",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "cake:object",
+  "warn": [],
+  "white": []
  },
  "otthon-17-vonat": {
-  "hash": "db04972608a32b0a4195dbb3ed2896b4b06eb0d51e1942d85e88be322cfb7b1b",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kd754",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "locomotive",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "cab roof B1-C1",
+     "chimney E2",
+     "boiler D4-E4",
+     "front cap F4",
+     "front cowcatcher F6-F7",
+     "front wheel E7",
+     "frame with slats C6",
+     "rear wheel B7",
+     "rear slanted cowcatcher A6-A7",
+     "cab with window B3"
+    ],
+    "questions": {},
+    "seen": "A toy steam locomotive seen from the side.",
+    "strange": [
+     "A second cowcatcher-like slanted plate at the rear (A6-A7); a locomotive has it at the front"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The rear end has a slanted plate like a second cowcatcher",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bf0581f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "d615ab25c33d74410d74c8ae388fcd4d0058289a6f27fa7b8768941c24e025a2",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "engine:vehicle",
+  "warn": [],
+  "white": []
  },
  "otthon-18b-hintalo": {
-  "hash": "45c854e6154a0e5cc81d1ed07ccf922739fdffe21b54a5455d9658fa245a0dce",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
-  "script": [
-   [
-    "shared_area",
-    "BLOCK",
-    "1 area(s) carry two colours (3B2F2F, 8A5A3B): two parts run together. Close the gap with a line or a barrier."
-   ]
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k1f4a",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B1",
+       "B1"
+      ],
+      "eyes": [
+       "B3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other eye is on the far side"
+      },
+      "legs": [
+       "B7",
+       "B6",
+       "E7",
+       "E6"
+      ],
+      "tails": [
+       "E4"
+      ],
+      "who": "horse",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "ears B1",
+     "mane B1-C3",
+     "back D4",
+     "tail E4-F5",
+     "rump E4",
+     "far hind leg stub E6",
+     "near hind leg E5-E7",
+     "rocker A7-F7",
+     "belly C6",
+     "near front leg B5-C7",
+     "far front leg B6",
+     "muzzle A3-B4",
+     "forelock A2-B2"
+    ],
+    "questions": {},
+    "seen": "A rocking horse with mane and tail on a curved rocker.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The far hind leg is only a short stub behind the near hind leg and reads poorly",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
   ],
-  "state": "baseline"
+  "batch": "bf0581f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "713efd9c24baaae7beae24fe21645f82f8c1588ef45208cf71dbb8382054ba89",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "rocking horse:toy",
+  "warn": [],
+  "white": []
  },
  "otthon-20-robot": {
   "hash": "8c1363b23d8ac202a7a461f46cfef3c9b44b908c9ae5380e33010bb2e2a1ea46",
@@ -140,9 +624,92 @@
   "state": "baseline"
  },
  "otthon-21-kacsa": {
-  "hash": "3d53bc24ff04b86b818adec17cd9e4bee8ca22255e8c93149659b6ba6aebc8cc",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
-  "script": [],
-  "state": "baseline"
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "house, cloud and ground",
+    "card": "k99c9",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "it floats or sits, legs are under the body",
+       "wings": "the other wing is on the far side"
+      },
+      "legs": [],
+      "tails": [
+       "B5"
+      ],
+      "who": "duck",
+      "wings": [
+       "C7"
+      ]
+     }
+    ],
+    "loose_lines": [
+     "short ground line from the house ending in the open at A6"
+    ],
+    "marks": [],
+    "merged_areas": [
+     "the house roof and the house wall take one colour (B4)"
+    ],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head tuft C3",
+     "head D3",
+     "beak E4",
+     "lower beak E4",
+     "chest E6",
+     "body bottom D8",
+     "tail B5",
+     "neck back C5",
+     "wing C6-D7"
+    ],
+    "questions": {
+     "eye_colour": "no"
+    },
+    "seen": "A rubber duck with a house, a cloud and ground lines behind.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "A second ground line left of the duck starts at the house and just stops in the open at A6",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bf0581f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "539003e1a7dbdaa5edc65c31f80a7a767823c87c3ef26a28ab5f4fb65fc887aa",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ]
+  ],
+  "state": "looked",
+  "subject": "duck:bird",
+  "warn": [
+   "eye_colour"
+  ],
+  "white": []
  }
 }

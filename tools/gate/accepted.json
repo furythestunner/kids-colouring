@@ -1,1 +1,9 @@
-[]
+[
+ {"id": "gyumi-07b-ananasz", "rule": "areas", "hash": "d57489d8f4d3f1e2230fc8a73f34341953a5347d5a86fcd2f3f20c302a2b7d5d", "reason": "Older sheet, in the app since before the gate, detailed by design. Very small parts join a neighbour on the canvas, so she never has to hit them."},
+ {"id": "jarmu-13b-motor", "rule": "areas", "hash": "69bc553e9e0c02c38b6ad3e8c40fa76281a16ef6784e1e0092cb804d1793f2ce", "reason": "Older sheet, in the app since before the gate, detailed by design. Very small parts join a neighbour on the canvas, so she never has to hit them."},
+ {"id": "jarmu-16b-kotro", "rule": "areas", "hash": "a37729d566402001403bcd8dc94a38cd16837d5f310f4a1c53220c868bac0e80", "reason": "Older sheet, in the app since before the gate, detailed by design. Very small parts join a neighbour on the canvas, so she never has to hit them."},
+ {"id": "jarmu-20b-gozmozdony", "rule": "areas", "hash": "aa48e262365d56c94819ff5f5c7c897c979510cee6032d2454841e448c3c540d", "reason": "Older sheet, in the app since before the gate, detailed by design. Very small parts join a neighbour on the canvas, so she never has to hit them."},
+ {"id": "kabala-07", "rule": "areas", "hash": "2f153b09e61069170c098361f3f4aa0f35994e2df23172dd6302c2fdb0b32668", "reason": "Older sheet, in the app since before the gate, detailed by design. Very small parts join a neighbour on the canvas, so she never has to hit them."},
+ {"id": "kabala-10", "rule": "areas", "hash": "de584563213627fd3d422a3c54c2a131938a1c6afac4390115c47c3fbb42ba1e", "reason": "Older sheet, in the app since before the gate, detailed by design. Very small parts join a neighbour on the canvas, so she never has to hit them."},
+ {"id": "otthon-20-robot", "rule": "areas", "hash": "62b5e3522bcd76dd89f347f50e27013ee75dd9ae85247c205e5fb61497bc0668", "reason": "Older sheet, in the app since before the gate, detailed by design. Very small parts join a neighbour on the canvas, so she never has to hit them."}
+]

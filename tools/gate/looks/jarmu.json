@@ -1,24 +1,164 @@
 {
  "jarmu-01b-auto": {
-  "hash": "245dcc5ae049f5ad368a827dccdff200b2fdf3f42bd2e9e944af76e80a82a0ff",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8d2b",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B3",
+       "C3"
+      ],
+      "ears": [
+       "C2",
+       "C2"
+      ],
+      "eyes": [
+       "C3",
+       "C3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "inside the car"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "teddy bear",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "car",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "roof C1-D1",
+     "windscreen and hood E3",
+     "far headlight F4",
+     "far side lamp F5",
+     "front bumper E6-F6",
+     "far front wheel E7",
+     "near front wheel D7",
+     "far rear wheel C7",
+     "near rear wheel B7",
+     "rear bumper A6",
+     "tail light A4",
+     "rear window and back B2"
+    ],
+    "questions": {},
+    "seen": "a small car with a teddy bear sitting inside",
+    "strange": [],
+    "unsure": [
+     "steering wheel position compared with the bear"
+    ],
+    "white_painted": [],
+    "worst": "the steering wheel is in the windscreen, apart from the bear, who sits in the side window",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc6982f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "a94a02d092aaf240fa3fb7724c9ed9852a497ad4eed49d0567586d081f57726e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
     "WARN",
     "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
-   ],
-   [
-    "shared_area",
-    "BLOCK",
-    "1 area(s) carry two colours (3B2F2F, E2413C): two parts run together. Close the gap with a line or a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "car:vehicle",
+  "warn": [],
+  "white": []
  },
  "jarmu-02-vonat": {
-  "hash": "83f20bcee727d16674f8ba5c04b23db84128a96310ae48a2f2caecb86a5df426",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kdb04",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "locomotive",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "chimney E2",
+     "boiler front knob F4",
+     "front buffer F5",
+     "front cowcatcher F6",
+     "rails A7-F7",
+     "wheels B6-E6",
+     "rear wedge like a second cowcatcher A6",
+     "cab B3-C4",
+     "cab roof B2-C2"
+    ],
+    "questions": {
+     "line_width": "no"
+    },
+    "seen": "a steam locomotive on a track",
+    "strange": [
+     "a second cowcatcher-shaped wedge at the rear end A6; a locomotive has one only at the front"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "a cowcatcher-like wedge also at the back of the engine",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc6982f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "a382d73b09593f73c9083476fe3c71746efa2d8b6b32adaef1ff58cfa5f11011",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -31,46 +171,355 @@
     "lines are 20.0 px, the theme has 12.0 px."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "engine:vehicle",
+  "warn": [
+   "line_width"
+  ],
+  "white": []
  },
  "jarmu-03b-repulo": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "clouds",
+    "card": "k028f",
+    "cut_off": [
+     "the clouds are left open at the bottom and at both sides (A5, A7, F6, F7, C8)"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "wings": "the far wing is behind the body"
+      },
+      "legs": [],
+      "tails": [
+       "B2"
+      ],
+      "who": "airplane",
+      "wings": [
+       "C3"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "cockpit windows E1",
+     "nose F2",
+     "belly D3",
+     "near wing C3-C4",
+     "right-hand end of belly near tail B4",
+     "left tailplane A3-B3",
+     "tail fin B2",
+     "roof of fuselage C2"
+    ],
+    "questions": {},
+    "seen": "an airliner flying above clouds",
+    "strange": [],
+    "unsure": [
+     "the near wing has a closed rounded root and looks laid on top of the body"
+    ],
+    "white_painted": [],
+    "worst": "the clouds stop abruptly and are not closed at the bottom and sides",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc6982f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "7621f0dcc02c519b4da80c8c12b33b21dfc63bfdc431d4984097dc1137596126",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "airplane:vehicle",
+  "warn": [],
+  "white": []
  },
  "jarmu-04-hajo": {
-  "hash": "40deb0142dc49c085376c0585490832b5fc26405d4f452ee28af81019a332f9c",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "night sky and sea",
+    "card": "k4160",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "boat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "roof knob D5",
+     "cabin front D5-E6",
+     "bow E6",
+     "hull bottom C7",
+     "water lines A7-F8",
+     "outboard motor B7",
+     "stern B7",
+     "cabin back C5",
+     "antenna mast C3-C4"
+    ],
+    "questions": {},
+    "seen": "a motorboat on water at night with a moon and three stars",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the antenna mast is a thin, busy shape with tiny areas and pegs",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc6982f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "5399b7239aea8b5748dc7fbdf1f4fcb876d4d92523601c7748766469bef9764e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "boat:vehicle",
+  "warn": [],
+  "white": []
  },
  "jarmu-05-traktor": {
-  "hash": "b1f967fb923b28d5414ac732bb55a22ec812f73d5c26f05e0854e0ee36a00585",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "hill, rainbow and sun",
+    "card": "kebdd",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "tractor",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "small scrap below the tractor at B8",
+     "small scrap at the lower right at F8"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "cab roof C4-D4",
+     "rear fender E5",
+     "rear wheel E7",
+     "step and tank D7",
+     "front wheel C7",
+     "far front wheel B8",
+     "front weight block A7-B7",
+     "grille B6",
+     "hood C5",
+     "mirror C4"
+    ],
+    "questions": {
+     "repair": "no"
+    },
+    "seen": "a tractor in front of a hill, a rainbow and the sun",
+    "strange": [],
+    "unsure": [
+     "the front wheel is almost as big as the rear wheel"
+    ],
+    "white_painted": [],
+    "worst": "two stray scraps on the ground at B8 and F8",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc6982f",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "86ad76a4f3160fb03e5c1fe503df9652a2ebfe2a1fc9308c45e543f7ea8de19c",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
-   [
-    "flood",
-    "WARN",
-    "the fill leaks through a gap (1.1% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
-   ],
    [
     "areas",
     "WARN",
     "10 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "tractor:vehicle",
+  "warn": [
+   "repair"
+  ],
+  "white": []
  },
  "jarmu-06-tuzolto": {
-  "hash": "c5b603e266d6d58305dedef96f8d19287171a45fdd4c25e4f59e271b59eaa3dd",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "hills, tree, sun and clouds",
+    "card": "k7d7e",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "fire engine",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "ladder A4-D4",
+     "roof light D4",
+     "roof light E4",
+     "small separate box right of the roof light E4",
+     "windscreen and cab front E5",
+     "headlight E6",
+     "front bumper E7",
+     "front wheel D7-D8",
+     "rear wheel B7-B8",
+     "rear bumper A7",
+     "rear lamp A6"
+    ],
+    "questions": {},
+    "seen": "A fire engine in front of hills, a tree, sun and clouds",
+    "strange": [
+     "small detached box above the front of the cab (E4)"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "A small box floats beside the right roof light above the cab, joined to nothing",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bacdabb",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "6ad8fcdbdc6db75d0357d62301a9e2347f1f47df34393025ce319273e16b65c3",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "fire:vehicle",
+  "warn": [],
+  "white": []
  },
  "jarmu-07b-busz": {
-  "hash": "814163265375244ed450e05c53a142d8c2d0c06286749404872ef08b28a5f6f2",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kb9fe",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "bus",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "roof hatch C1-D1",
+     "front roof E2-F3",
+     "side mirror E3",
+     "windscreen F3-F4",
+     "headlight F6",
+     "front bumper F7",
+     "front wheel D7-E8",
+     "rear wheel B7-B8",
+     "rear bumper A7",
+     "rear lamp A5-A6"
+    ],
+    "questions": {
+     "marks": "no",
+     "repair": "no"
+    },
+    "seen": "A small bus seen from the side",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The front wheel arch has doubled, uneven curves and an extra dark rim peeking out behind the tyre",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bacdabb",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "1ba936041adb7c457b32c0a475f10a7aa3f73d47befe480a02efe6f417a22293",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -81,19 +530,84 @@
     "marks",
     "WARN",
     "a page frame line may be left on the sheet"
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "bus:vehicle",
+  "warn": [
+   "marks",
+   "repair"
+  ],
+  "white": []
  },
  "jarmu-08b-bicikli": {
-  "hash": "a147538c7ad42997cfc62927d3f3f1d359be66a1137c7bd39b319019f3d69668",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8f99",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "bicycle",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "flowers E1-F2",
+     "basket E3-F4",
+     "saddle D2-E3",
+     "handlebar C2-D2",
+     "front fork B3-B6",
+     "left mudguard B4-C6",
+     "left wheel A4-C8",
+     "chain wheel C5-D7",
+     "pedal D6",
+     "right wheel D4-F8",
+     "right mudguards E4-F4"
+    ],
+    "questions": {
+     "eye_colour": "no"
+    },
+    "seen": "A bicycle with a flower basket",
+    "strange": [
+     "no chain and no lower stay from the chain wheel to the rear hub (D6-E6)"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "No chain or lower rear stay links the chain wheel to the hub of the wheel under the saddle",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bacdabb",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "f83dcd8ae615f6242f7d1b8717b50c0896a611f0f7ff6273b7c648a4c689b578",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
-   [
-    "shared_area",
-    "BLOCK",
-    "1 area(s) carry two colours (3B2F2F, 3B3B3B): two parts run together. Close the gap with a line or a barrier."
-   ],
    [
     "areas",
     "WARN",
@@ -103,42 +617,311 @@
     "areas",
     "WARN",
     "8 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ],
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "bicycle:vehicle",
+  "warn": [
+   "eye_colour"
+  ],
+  "white": []
  },
  "jarmu-09-helikopter": {
-  "hash": "123331fa4ddcc9e1030dc07a7b2dfb01441224620cdf19624dbdcbaae8f84110",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky with sun, clouds and ground",
+    "card": "ka01e",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "helicopter",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "main rotor B4-E4",
+     "rotor hub D4",
+     "tail rotor E5-F5",
+     "tail boom E5",
+     "black tip under tail rotor E5-F5",
+     "landing skid C7-D7",
+     "cabin nose C5-C6"
+    ],
+    "questions": {},
+    "seen": "A helicopter in the sky with a sun, two clouds and a ground line",
+    "strange": [
+     "tail rotor blades and tail fin overlap in a confused shape (E5-F5)"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The tail rotor is a jumble of overlapping blades and black patches that does not read clearly as a rotor",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bacdabb",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "165dbec858640e4406be986b5a4afa0e799752e54c44ba8e5bf28c8e07790ed1",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "helicopter:vehicle",
+  "warn": [],
+  "white": []
  },
  "jarmu-10b-raketa": {
-  "hash": "3320ccceac70401bcc3cd1ea7306059bc8ad13d8102f0d917addf365fedbfed7",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
-  "script": [],
-  "state": "baseline"
- },
- "jarmu-11b-teherauto": {
-  "hash": "0f1215dab7c79dff5bf3acf28bcbb650422cc237bc8c3373f447702be1e3a170",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "space with planets and stars",
+    "card": "keaf6",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "C3",
+       "E3"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "arms": "inside the rocket",
+       "legs": "inside the rocket"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "bear",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 6,
+    "off_model": [],
+    "outline": [
+     "nose cone D1",
+     "right side of body E3",
+     "right fin E5-E7",
+     "lower rings D6-D7",
+     "flame C7-D8",
+     "left fin B5-C7",
+     "ringed planet behind left fin A5-B6",
+     "black wedge between planet and left fin B5-C5"
+    ],
+    "questions": {
+     "eye_colour": "no"
+    },
+    "seen": "A bear astronaut in a rocket with two planets and three stars",
+    "strange": [
+     "black filled wedge between the ringed planet and the left fin (B5-C5)"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "A solid black wedge joins the ringed planet to the left fin; the ring end turns into a black blot",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bacdabb",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "9b67576ce44dfaa87a72bcdf648e122c111f75e464542b4628b0109ba5d17710",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
-    "shared_area",
-    "BLOCK",
-    "1 area(s) carry two colours (3B3B3B, 3D6FE0): two parts run together. Close the gap with a line or a barrier."
-   ],
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ]
+  ],
+  "state": "looked",
+  "subject": "rocket:vehicle+bear:toy",
+  "warn": [
+   "eye_colour"
+  ],
+  "white": []
+ },
+ "jarmu-11b-teherauto": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k41d0",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "dump truck",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "rocks C1-E2",
+     "tipper bed lip F2",
+     "tailgate slope F3",
+     "rear body and light F5",
+     "rear bumper block F6",
+     "rear wheel E7",
+     "fuel tank C6",
+     "front wheel B7",
+     "front bumper A5",
+     "cab B3"
+    ],
+    "questions": {},
+    "seen": "A dump truck loaded with rocks, seen from the side",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "Thin extra slivers along the right side of both tyres make the tread look busy",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8c9f61",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "355a5cfd30d422375d9f3b8b066f0ac4e7863bf0a2bd94ce386457f2c430d682",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [
    [
     "areas",
     "WARN",
     "64 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "truck:vehicle",
+  "warn": [],
+  "white": []
  },
  "jarmu-12-mento": {
-  "hash": "a6affaf98ba65614339bed44590ef8cb51d6ab66868b9ecfe2731ef5ef652ff2",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky with clouds, gull and road line",
+    "card": "k3c5f",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "too small to be drawn",
+       "legs": "tucked in flight",
+       "tails": "not drawn apart from the body"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "gull",
+      "wings": [
+       "F1",
+       "E2"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 4,
+    "off_model": [],
+    "outline": [
+     "high roof C4",
+     "roof window D4",
+     "windscreen E5",
+     "hood and headlight E6",
+     "front bumper E7",
+     "front wheel E7",
+     "side step C7-D7",
+     "rear wheel B7",
+     "rear bumper B7",
+     "rear light B6",
+     "rear knob B5",
+     "side mirror D5"
+    ],
+    "questions": {},
+    "seen": "A high-roof van on a road line, with two clouds on the left and right and a gull",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The gull is a thin shape with a black blob underneath and no clear head or tail",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8c9f61",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "59f277d2e3d43ab84381547c803cd550c6fd31522f2139e30fef51c7a71c2e3f",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -146,7 +929,10 @@
     "the fill leaks through a gap (0.4% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "ambulance:vehicle",
+  "warn": [],
+  "white": []
  },
  "jarmu-13b-motor": {
   "hash": "703b3817c76c21353efdc9a018a2bd22e4817a3cd3450af10179755706291308",
@@ -166,16 +952,152 @@
   "state": "baseline"
  },
  "jarmu-14b-ballon": {
-  "hash": "e45c5cb85620772abcc1847be69757bffe6e247ae20ea508bd288b2c31a2496e",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "clouds",
+    "card": "k2457",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "C7",
+       "D7"
+      ],
+      "ears": [
+       "C5",
+       "D5"
+      ],
+      "eyes": [
+       "C6",
+       "D6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "C7",
+       "D7"
+      ],
+      "hidden": {
+       "tails": "behind the body"
+      },
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "rabbit",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "balloon envelope C1-D1",
+     "right support strut D6",
+     "basket rim D7",
+     "basket D8",
+     "left support strut C6",
+     "rabbit ears C5 and D5",
+     "rabbit waving hand D7"
+    ],
+    "questions": {},
+    "seen": "A rabbit waving from the basket of a striped hot air balloon, with two clouds",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The rabbit is perched on top of the basket rim instead of standing inside the basket",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8c9f61",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "8a2781e7b38de4b394f7d087a1398b3f09afb7b945f4709c0db2140c1ceeeb5e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "balloon:toy",
+  "warn": [],
+  "white": []
  },
  "jarmu-15-tengeralattjaro": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kb72b",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "submarine",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "periscope D1",
+     "conning tower D3",
+     "hull right end E5",
+     "propeller upper blade F5",
+     "propeller hub F6",
+     "propeller lower blade F7",
+     "hull bottom D8",
+     "hull left end A6"
+    ],
+    "questions": {},
+    "seen": "A submarine with three portholes, a periscope, a propeller and one bubble",
+    "strange": [
+     "A small closed loop sticks on the upper propeller blade at F5"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The upper propeller blade has a small unexplained loop tab that the lower blade does not have",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8c9f61",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "471094ac45eb972306d81a81b9e118b127ceb9ddc55da2d51f3f1135596053b4",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "submarine:vehicle",
+  "warn": [],
+  "white": []
  },
  "jarmu-16b-kotro": {
   "hash": "2c4fb641d9c56826f1d29df114abbe0edd0f33364175757dc47cbfb0fb3cd135",
@@ -205,8 +1127,63 @@
   "state": "baseline"
  },
  "jarmu-17-villamos": {
-  "hash": "f47202458f4849ba1c13cf1fb44c6fda3a990126f03b326a568509d678364b11",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ke686",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "tram",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "pantograph B2-D2",
+     "roof base plates C3-D3",
+     "roof A3-F3",
+     "right side wall F5",
+     "wheels and undercarriage C8-E8",
+     "front bumper A7",
+     "left side wall A5"
+    ],
+    "questions": {
+     "line_width": "no",
+     "marks": "no",
+     "repair": "no"
+    },
+    "seen": "a tram",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the windscreen wiper is a long curve joined to a wide arc and looks odd B4-B5",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b233779",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "84d0b6706cce56ed8c59c9575e8642b569f35f4b95773acf088fd35969271c08",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -216,25 +1193,147 @@
    [
     "line_width",
     "WARN",
-    "lines are 20.0 px, the theme has 12.0 px."
+    "lines are 19.9 px, the theme has 12.0 px."
    ],
    [
     "marks",
     "WARN",
     "a page frame line may be left on the sheet"
+   ],
+   [
+    "repair",
+    "WARN",
+    "the drawing changed: compare the face before and after."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "tram:vehicle",
+  "warn": [
+   "line_width",
+   "marks",
+   "repair"
+  ],
+  "white": []
  },
  "jarmu-18b-roller": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kc36d",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "scooter",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "handlebar with two grips B1-D2",
+     "steering pole C2-B5",
+     "rear frame and deck C5-E7",
+     "rear mudguard D6-E6",
+     "rear wheel E7",
+     "front wheel B7",
+     "front fork B6",
+     "ground line with grass B8-E8"
+    ],
+    "questions": {},
+    "seen": "a kick scooter on the ground",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "a thin extra line beside the fork, between the steering column and the front wheel B6",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b233779",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
   "hash": "39a3302971763c328118fc25172248f3db7de8f1f1ae44bb05d0f77de5663baa",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "scooter:vehicle",
+  "warn": [],
+  "white": []
  },
  "jarmu-19-billenos": {
-  "hash": "752dfb2f3cbffaf407c1d4b9c8e6bb86345347a8396efdaf52bd95740714209c",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k7225",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "dump truck",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "tipper bed rim B2-E1",
+     "cab roof overhang E2",
+     "windscreen side E3",
+     "bonnet E4-F5",
+     "front bumper F6",
+     "front wheel E6-E7",
+     "middle wheel D7",
+     "rear wheel B7",
+     "rear of the tipper bed A4"
+    ],
+    "questions": {
+     "line_width": "no"
+    },
+    "seen": "a dump truck",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "a short curved line on the bonnet that ends loosely C4-D5",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b233779",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "3d6d5ed3e0c54ec225e9d477b1efb624dfdaf49245b1e68e90ded09e7ab231f6",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -247,7 +1346,12 @@
     "lines are 26.8 px, the theme has 12.0 px."
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "truck:vehicle",
+  "warn": [
+   "line_width"
+  ],
+  "white": []
  },
  "jarmu-20b-gozmozdony": {
   "hash": "aa48e262365d56c94819ff5f5c7c897c979510cee6032d2454841e448c3c540d",
@@ -267,8 +1371,64 @@
   "state": "baseline"
  },
  "jarmu-21b-hajo": {
-  "hash": "629c7b820fe4be409148138364c8018705fb6859ba72e0b223f3e7e252263792",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sun and water",
+    "card": "k4fbd",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "sailboat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "small flag C3",
+     "mast top D3",
+     "front sail (right) D4-E6",
+     "hull right end E6",
+     "water waves E7-F7",
+     "lower ripples C8 and E8",
+     "water waves B7-C7",
+     "hull left end C6",
+     "main sail (left) C4-D6",
+     "sun E2 with rays"
+    ],
+    "questions": {
+     "marks": "no"
+    },
+    "seen": "a sailboat on waves with a sun",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "an extra curved line inside the right sail leaves a narrow unpainted sliver beside the mast",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b32e465",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "0defeca26f3d7be847c5609ca6b8b628b119eaee09ae0d74fc1b6f1e14fcdf8c",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "marks",
@@ -276,11 +1436,77 @@
     "text or watermark found (3 marks)"
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "boat:vehicle",
+  "warn": [
+   "marks"
+  ],
+  "white": []
  },
  "jarmu-22-iskolabusz": {
-  "hash": "a2f2224fb4d33b83c753e3fc66853286ad65e160101a9271ad35a3c5b4f4e08d",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k6b17",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "bus",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "roof C1-D1",
+     "front top of body E2",
+     "side mirror E2-F3",
+     "bonnet F4",
+     "headlight/front tab F5",
+     "front bumper F6",
+     "front wheel E7",
+     "underside C7-D7",
+     "rear wheel B7",
+     "rear bumper A6",
+     "spare wheel or rear light A4-A5",
+     "rear of body B3"
+    ],
+    "questions": {
+     "line_width": "no",
+     "marks": "yes"
+    },
+    "seen": "a school bus seen from the side on a ground line",
+    "strange": [],
+    "unsure": [
+     "separate arch line above the rear wheel B5-C6"
+    ],
+    "white_painted": [],
+    "worst": "a second arch line floats above the rear wheel, joined to nothing at either end",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b32e465",
+  "canary": "found",
+  "date": "2026-12-24",
+  "gate": 1,
+  "hash": "2e13ba30526c02c79b78e547e478952d66f94615a2c6438f1b8578b019fd10d3",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [
    [
     "flood",
@@ -298,6 +1524,12 @@
     "a page frame line may be left on the sheet"
    ]
   ],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "bus:vehicle",
+  "warn": [
+   "line_width",
+   "marks"
+  ],
+  "white": []
  }
 }
