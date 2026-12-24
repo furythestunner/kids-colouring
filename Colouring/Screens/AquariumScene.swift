@@ -22,6 +22,8 @@ import UIKit
     var wag: CGFloat = 0
     var full: CGFloat = 0, gulp: CGFloat = 0, trick: CGFloat = 0
     var dropping = false, leaving = false
+    /// A finger carries it.
+    var held = false
     weak var flake: Flake?
 
     init(id: String, key: String, animal: SeaAnimal) {
@@ -64,6 +66,8 @@ import UIKit
 final class AquariumScene: SKScene {
     /// A tap on an animal that is still white: the id of its sheet.
     var onWhite: ((String) -> Void)?
+    /// One of her own animals was dropped on the bin: its id.
+    var onBin: ((String) -> Void)?
 
     private var swimmers: [Swimmer] = []
     private var flakes: [Flake] = []
@@ -76,6 +80,15 @@ final class AquariumScene: SKScene {
     private var finger: CGPoint?
     private var touch: UITouch?
     private var touchedAt: TimeInterval = 0
+    /// Her own animal under the finger: a tap is its trick, a drag carries it, and the bin takes it.
+    private struct Grab {
+        let swimmer: Swimmer
+        let start: CGPoint
+        let offset: CGVector
+    }
+    private var grab: Grab?
+    private var binOpen = false
+    private let bin = SKSpriteNode(texture: AquariumScene.binPicture())
 
     private static let bubble = AquariumScene.round(44, line: 5, fill: 0.33)
     private static let food = [0xF9AE62, 0xEF7C78, 0xFBD562].map { AquariumScene.flake(UInt32($0)) }
@@ -88,6 +101,9 @@ final class AquariumScene: SKScene {
         back.anchorPoint = .zero
         back.zPosition = -10
         addChild(back)
+        bin.zPosition = 70
+        bin.isHidden = true
+        addChild(bin)
         ring.zPosition = 90
         ring.isHidden = true
         addChild(ring)
@@ -96,10 +112,14 @@ final class AquariumScene: SKScene {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    /// Animals in the water, flakes, "white" while they are not her own.
+    /// Animals in the water, flakes, "white" while they are not her own, and where the first of her own is
+    /// (thousandths of the screen, "-" for none).
     var state: String {
         let here = swimmers.filter { !$0.leaving }
-        return "\(here.count) \(flakes.count) \(here.contains { $0.id.hasPrefix("white:") } ? "white" : "own")"
+        let white = here.contains { $0.id.hasPrefix("white:") }
+        let first = white ? nil : here.first { !$0.dropping }
+        let place = first.map { "\(Int($0.at.x / size.width * 1000)),\(Int($0.at.y / size.height * 1000))" } ?? "-"
+        return "\(here.count) \(flakes.count) \(white ? "white" : "own") \(place)"
     }
 
     // MARK: Pictures
@@ -123,6 +143,19 @@ final class AquariumScene: SKScene {
             oval.fill()
             UIColor(hex: Cartoon.inkHex).setStroke()
             oval.stroke()
+        })
+    }
+
+    /// The red bin, like the one of the Firkalény meadow.
+    private static func binPicture() -> SKTexture {
+        SKTexture(image: UIGraphicsImageRenderer(size: CGSize(width: 76, height: 76)).image { _ in
+            let plate = UIBezierPath(roundedRect: CGRect(x: 2, y: 2, width: 72, height: 72), cornerRadius: 24)
+            plate.lineWidth = 4
+            UIColor(hex: 0xFBA09C).setFill()
+            plate.fill()
+            UIColor(hex: Cartoon.inkHex).setStroke()
+            plate.stroke()
+            UIImage(named: "fn_trash")?.draw(in: CGRect(x: 13, y: 13, width: 50, height: 50))
         })
     }
 
@@ -154,8 +187,13 @@ final class AquariumScene: SKScene {
             wander(s)
         }
         for f in flakes { f.at = CGPoint(x: min(f.at.x, size.width - 20), y: min(f.at.y, sand)) }
+        bin.position = flip(binPlace)
         finger = nil
+        letGo(at: nil)
     }
+
+    /// Under the back button.
+    private var binPlace: CGPoint { CGPoint(x: size.width - 66, y: 156) }
 
     private func weed(_ name: String, _ root: CGPoint, scale: CGFloat, z: CGFloat, pace: Double) {
         let node = SKSpriteNode(imageNamed: "aqua_weed_\(name)")
@@ -205,7 +243,12 @@ final class AquariumScene: SKScene {
         wander(s)
         addChild(s.body)
         swimmers.append(s)
-        for (n, one) in swimmers.enumerated() {
+        order()
+    }
+
+    /// Who swims in front of whom.
+    private func order() {
+        for (n, one) in swimmers.enumerated() where !one.held {
             one.body.zPosition = (one.animal.move == .sit ? 4 : one.animal.move == .walk ? 6 : 10) + CGFloat(n) * 0.05
         }
     }
@@ -274,6 +317,7 @@ final class AquariumScene: SKScene {
         Sound.pop.play()
         if let hit {
             if hit.trick <= 0 { hit.trick = 1 }
+            grab = Grab(swimmer: hit, start: p, offset: CGVector(dx: hit.at.x - p.x, dy: hit.at.y - p.y))
             bubble(CGPoint(x: hit.at.x, y: hit.at.y - hit.size.height * 0.3), 5)
         } else {
             finger = p
@@ -282,15 +326,65 @@ final class AquariumScene: SKScene {
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let touch, touches.contains(touch), finger != nil else { return }
-        finger = flip(touch.location(in: self))
+        guard let touch, touches.contains(touch) else { return }
+        let p = flip(touch.location(in: self))
+        if let grab, !grab.swimmer.leaving {
+            let s = grab.swimmer
+            if !s.held {
+                guard hypot(p.x - grab.start.x, p.y - grab.start.y) > 14 else { return }
+                s.held = true
+                s.trick = 0
+                s.speed = .zero
+                s.body.zPosition = 80
+                finger = nil
+                Sound.tap.play()
+            }
+            s.at = CGPoint(x: p.x + grab.offset.dx, y: p.y + grab.offset.dy)
+            stayInside(s)
+            binOver(overBin(p))
+        } else if finger != nil {
+            finger = p
+        }
     }
 
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { lift(touches) }
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { lift(touches) }
+    private func overBin(_ p: CGPoint) -> Bool { hypot(p.x - binPlace.x, p.y - binPlace.y) < 80 }
 
-    private func lift(_ touches: Set<UITouch>) {
+    private func binOver(_ on: Bool) {
+        guard on != binOpen else { return }
+        binOpen = on
+        bin.removeAllActions()
+        bin.run(.scale(to: on ? 1.25 : 1, duration: 0.15))
+    }
+
+    /// The finger lets the carried animal go: into the bin, or it swims on from there. nil: the touch was taken away.
+    private func letGo(at p: CGPoint?) {
+        guard let s = grab?.swimmer else { return }
+        grab = nil
+        guard s.held else { return }
+        s.held = false
+        binOver(false)
+        guard !s.leaving, swimmers.contains(where: { $0 === s }) else { return }
+        if let p, overBin(p) {
+            // It shrinks into the bin.
+            swimmers.removeAll { $0 === s }
+            Sound.clear.play()
+            s.body.run(.sequence([.group([.move(to: flip(binPlace), duration: 0.35), .scale(to: 0.05, duration: 0.35),
+                                          .fadeOut(withDuration: 0.35)]), .removeFromParent()]))
+            onBin?(s.id)
+            return
+        }
+        Sound.pop.play()
+        order()
+        if s.animal.low { s.dropping = true } // it sinks back to the sand
+        wander(s)
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { lift(touches, cancelled: false) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { lift(touches, cancelled: true) }
+
+    private func lift(_ touches: Set<UITouch>, cancelled: Bool) {
         guard let touch, touches.contains(touch) else { return }
+        letGo(at: cancelled ? nil : flip(touch.location(in: self)))
         self.touch = nil
         finger = nil
     }
@@ -302,11 +396,12 @@ final class AquariumScene: SKScene {
         last = now
         clock += Double(dt)
         // A touch that ended while another screen came over this one.
-        if let touch, touch.phase == .ended || touch.phase == .cancelled { self.touch = nil; finger = nil }
+        if let touch, touch.phase == .ended || touch.phase == .cancelled { self.touch = nil; finger = nil; letGo(at: touch.phase == .ended ? flip(touch.location(in: self)) : nil) }
         // A finger that stays on an animal calls the others too.
-        if let touch, finger == nil, clock - touchedAt > 0.35 { finger = flip(touch.location(in: self)) }
+        if let touch, finger == nil, grab?.swimmer.held != true, clock - touchedAt > 0.35 { finger = flip(touch.location(in: self)) }
 
         for (n, s) in swimmers.enumerated() { move(s, n, dt) }
+        bin.isHidden = !swimmers.contains { !$0.leaving && !$0.id.hasPrefix("white:") }
         for s in swimmers where s.leaving && s.at.y < -s.size.height { s.body.removeFromParent() }
         swimmers.removeAll { $0.leaving && $0.at.y < -$0.size.height }
         for s in swimmers { draw(s, dt) }
@@ -392,6 +487,7 @@ final class AquariumScene: SKScene {
             s.at.x += s.speed.dx * dt
             return
         }
+        if s.held { return }
         if s.dropping {
             // Down through the water with bubbles, slower and slower; onto the sand at one pace.
             let end = animal.low ? size.height - s.feet - s.size.height / 2 : size.height * 0.4
@@ -498,6 +594,7 @@ final class AquariumScene: SKScene {
             across *= abs(mirrored) < 0.12 ? (mirrored < 0 ? -0.12 : 0.12) : mirrored
             angle -= min(max(s.speed.dy / 170, -0.3), 0.3) * s.way
         }
+        if s.held { angle += sin(t * 22) * 0.05 }
         if s.leaving { grow = 1 }
         s.body.position = flip(place)
         s.body.zRotation = angle
