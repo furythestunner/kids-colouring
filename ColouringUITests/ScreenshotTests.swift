@@ -1914,13 +1914,13 @@ final class ScreenshotTests: XCTestCase {
         shot("141-story-shelf-portrait")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
-        readBooks([("snow", 570, 148), ("rain", 504, 249), ("dragon", 600, 451)], firstShot: 142)
+        readBooks([("snow", 570, 148), ("rain", 552, 175), ("dragon", 600, 451)], firstShot: 142)
     }
 
     /// The other books. A test of its own: all seven in one ran out of its time on a busy cloud Mac.
     func testStoryBooks() {
         openMenu("story")
-        readBooks([("train", 361, 413), ("butterfly", 560, 251), ("egg", 575, 340), ("chameleon", 590, 220)], firstShot: 145)
+        readBooks([("train", 392, 388), ("butterfly", 560, 251), ("egg", 575, 340), ("chameleon", 590, 220)], firstShot: 145)
         pause(0.8)
         shot("149-story-shelf-own-colours")
     }

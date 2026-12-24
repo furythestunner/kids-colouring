@@ -185,7 +185,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   of the leaf, the flower and the rock). The shelf shows only covers; a cover has the child's own latest colours, also after the book starts again (a part
   not coloured yet has the colour of the book). In the ninth, the coloured door,
   the colour of the door leaf decides which of six worlds opens behind it (pages 3, 5 and 6; `doors` in the file, `Story.page`). A book has six or seven pages the child turns; the voice reads each one, no text on the
-  screen. On two or three pages the child colours by tapping (ten paints), and those things stay in the child's colours on every later page (the butterfly gets the caterpillar's). A part may
+  screen. On two or three pages the child colours by tapping (ten paints): 11 to 22 zones on a page, and one tap colours one zone (Balázs, 2026-12-24; `check_story` in the picture gate blocks a page where one tap would colour two zones or a zone is too small for a finger). Those things stay in the child's colours on every later page (the butterfly gets the caterpillar's). A part may
   stay white, the next page is always open. A tap on a figure makes it hop. The place and the colours are remembered for each book; after the last page it starts again, white.
   No score, no timer.
 - Living scribble "Firkalény" (home card, 2026-12-23, `Screens/ScribblePet*.swift`, `Model/ScribblePet.swift`): the child scribbles on a white paper with 8 colours; closed holes get a light tint.
