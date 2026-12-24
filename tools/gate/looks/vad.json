@@ -1,0 +1,176 @@
+{
+ "vad-01-elefant": {
+  "hash": "465825c8914f9274a0f5d0547a192f7e4b9b23ee2d8eaba189582299790c87f3",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "vad-02b-oroszlan": {
+  "hash": "f7553120393c2acbe6b90a81fe281a150bc25f198eb2483bd51bb9884c90d0ea",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-03-zsiraf": {
+  "hash": "24c7fbd24c7965be5401a88bcb526dbc65bf39da6d59d2970d0d433a66b397e6",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-04-majom": {
+  "hash": "9c70ed4d3796c7b45925faf6a4369699c4be371feda34c96ae15c2d22bfb661c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "unnamed",
+    "BLOCK",
+    "1 area(s) have no colour point (at [0.6357, 0.9134]). Add one; use FFFFFF for a part that stays white."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-05-medve": {
+  "hash": "ea5c2c39f8a3314d114a0135d8b5efa041db51c053bafbf7a6a51ac96d104d86",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "vad-06-zebra": {
+  "hash": "0c733f8f61ef9fba850eb5883473be84c854e0081b49a17532171a2c4e5128a4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-07-vizilo": {
+  "hash": "d36bfa46f3d49951491b959226b57a39373b38518fdb007e0b064d35fa936016",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "vad-08-orrszarvu": {
+  "hash": "91417ddbb7fbb11c552a6ec47c81794c1a608a1559d8b7d2b204d150daef7f9f",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.2% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-09-tigris": {
+  "hash": "c0eb38dd4fcb1339e603096e7180c27b24d9d827f63e9abd5f0420e5b404f90f",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-10b-farkas": {
+  "hash": "a221b7347cded9bd370c6ea432d4877f72c84c207ea36cc2008b45144e5154c5",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "vad-11b-szarvas": {
+  "hash": "4092441cedc428b55d05d6957591461592f94af911cc5df9504757b4c105b4c9",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-12b-koala": {
+  "hash": "7443e1485402bcb371b6d6b6f16661e32e04c3f638961fd51b05dba9a5b20c8c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-13-kenguru": {
+  "hash": "fc26702142336dc2d68e9d2a940fd335343e931d988e8eb7cba5a787bbc380f4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.7% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-14-bagoly": {
+  "hash": "34cb69eec882150294737ecd9bc04a927ea4968acb3920a1fbe983a4cbfe1909",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-15b-teve": {
+  "hash": "064d8b5a74c8ba2a57e803625b70692ffa5cc250384a2c1efbd2d4e5636d830f",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "line_width",
+    "WARN",
+    "lines are 11.4 px, the theme has 20.2 px."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-16b-mosomedve": {
+  "hash": "0b7da4415faa7eb67bfd1cae27b5b955791290fa0a4a1289ef8ec59830ddc160",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "vad-17b-beka": {
+  "hash": "c51518af460bd2489c544cb4f8666bb14c2198d7075be5bb167d916b5b0437eb",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ }
+}

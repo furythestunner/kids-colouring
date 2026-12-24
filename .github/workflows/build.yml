@@ -38,6 +38,12 @@ env:
   XCODEGEN_URL: https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
 
 jobs:
+  # A red picture gate makes this workflow red, so nothing is released. A pull request runs gate.yml by itself.
+  # A run by hand skips it; release.yml verifies the pictures again before it publishes.
+  picture-gate:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/gate.yml
+
   build:
     runs-on: macos-15
     timeout-minutes: 30

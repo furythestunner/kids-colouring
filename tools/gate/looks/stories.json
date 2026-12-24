@@ -1,0 +1,56 @@
+{
+ "story-butterfly": {
+  "hash": "87d9e428dfb8e94f2f066f5d84c476aeb825a24f23a3e522e8209491d6743be5",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "story-chameleon": {
+  "hash": "5cf1dc803245060509da8bad77016083da5baf230e8e22f1305c412f7d13dfa8",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "story-door": {
+  "hash": "6be37b26b888b2f99d90dee74f06513e6eefc8f983ad815fe8e8caf2533d67f7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "story-dragon": {
+  "hash": "ce12a41d31e3d33277f8c872f5124bcff8d810da18205a05a315f18ed87d4093",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "story-egg": {
+  "hash": "6a0cb1a912222a7d008deebc417fddb119665663bd72347d350b163c262ef824",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "story-rain": {
+  "hash": "398cda4cce1f298c6e470f57aa8461105c2498c94dbc7a5213b0aea34d36c2de",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "story-snow": {
+  "hash": "2d7a9d3b67bd0365d950e49ba46b863fb7ad30c7530faa4075ea40fc986e7bf8",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "story-star": {
+  "hash": "5f077e17eb2e7ff634975357efd7bd9317839a4abd4645153edbb40014160163",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "story-train": {
+  "hash": "ac25a5690e8536fc0986f21152d1aac0f00f273f793dbb7e32c3577a9cb6e152",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ }
+}

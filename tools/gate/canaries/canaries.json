@@ -1,0 +1,5 @@
+{
+ "bohochal": {"id": "viz-11-bohochal", "subject": "clownfish:fish", "fault": ["count:tails", "marks", "loose_lines"], "what": "a second tail fin in front of the face"},
+ "saska": {"id": "kert-19-saska", "subject": "grasshopper:insect", "fault": ["count:legs", "marks", "loose_lines"], "what": "extra leg pieces under the belly"},
+ "szitakoto": {"id": "kert-10-szitakoto", "subject": "dragonfly:insect", "fault": ["count:wings", "marks", "loose_lines"], "what": "six wings instead of four"}
+}

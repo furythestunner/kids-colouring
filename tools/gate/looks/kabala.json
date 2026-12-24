@@ -1,0 +1,251 @@
+{
+ "kabala-01": {
+  "hash": "abd062249f14b2e2a59c0e47e3d086d7f38334931b288cc0b1d7d31dae509ace",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "7 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ],
+   [
+    "marks",
+    "WARN",
+    "title lettering (4 letters): run fix with --titles to remove"
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kabala-02": {
+  "hash": "02ac2d2b32bae8f836ce0f267a0bb90362e516ea35503435c35026ad0f5dcd82",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "areas",
+    "WARN",
+    "7 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kabala-03": {
+  "hash": "2efdeeb6504011ed7ba6ac6df750292346e9b1fe6f01870e9155052b2b059319",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kabala-04": {
+  "hash": "59f3e761f8f65e6393318cc4f3f8fd894dfa441b3bbfd61313d4389debdcf2ac",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.4% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "6 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kabala-05": {
+  "hash": "4111901aeed64fd2e0caca21f1ab50d2135a570ce35426c0e2ccbc0ecbab6323",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "64 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kabala-06": {
+  "hash": "a739bdf66ba8e6b4e7e75f7b0a7fedc105f3e02126e1924e8d4691c2cc024d2b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kabala-07": {
+  "hash": "d86d6c8a554dfe169fa79af8e07f451ffbeb251d40f9a72971ce6e1ab25734db",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "bad_point",
+    "BLOCK",
+    "0 colour point(s) on the paper and 1 on a line. Move them into their part."
+   ],
+   [
+    "areas",
+    "BLOCK",
+    "91 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ],
+   [
+    "areas",
+    "WARN",
+    "9 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kabala-08": {
+  "hash": "46f0524297507208803913f57fe06d34de024027abe6cb94edca0cb120491c28",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kabala-09": {
+  "hash": "5939f1608269c136419d7a0b7eb76e0c61ab1baf9950c33f40dc9a75bbd9c544",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "edge",
+    "WARN",
+    "the drawing is near the edge, small or off centre."
+   ],
+   [
+    "shared_area",
+    "BLOCK",
+    "2 area(s) carry two colours (FBD9BC, FFFFFF): two parts run together. Close the gap with a line or a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "69 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ],
+   [
+    "areas",
+    "WARN",
+    "9 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ],
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kabala-10": {
+  "hash": "de584563213627fd3d422a3c54c2a131938a1c6afac4390115c47c3fbb42ba1e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "areas",
+    "BLOCK",
+    "84 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ],
+   [
+    "areas",
+    "WARN",
+    "10 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ],
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kabala-11": {
+  "hash": "7629780645a0867794913db32a56c33c45dc39932fdd0ba105466f93902bb4e8",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "edge",
+    "WARN",
+    "the drawing is near the edge, small or off centre."
+   ],
+   [
+    "bad_point",
+    "BLOCK",
+    "0 colour point(s) on the paper and 1 on a line. Move them into their part."
+   ],
+   [
+    "unnamed",
+    "BLOCK",
+    "1 area(s) have no colour point (at [0.9233, 0.3848]). Add one; use FFFFFF for a part that stays white."
+   ],
+   [
+    "areas",
+    "WARN",
+    "62 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ],
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kabala-12": {
+  "hash": "75c35210fb0958b49bf3005947f839c2c5e592917ea29c164f4a6f270ebff25a",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "edge",
+    "WARN",
+    "the drawing is near the edge, small or off centre."
+   ],
+   [
+    "areas",
+    "WARN",
+    "62 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ],
+   [
+    "areas",
+    "WARN",
+    "9 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ }
+}

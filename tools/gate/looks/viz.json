@@ -1,0 +1,122 @@
+{
+ "viz-01-hal": {
+  "hash": "322c28645bbe6a77af9e68fd3f33eefd4a1ca8b4d92f02d55ebee9b1c49d01d7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "viz-02b-teknos": {
+  "hash": "d19594962acf05dee8a7e8334b6415d41335c5c2f7e5bb72df7df565e06c396b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "viz-03-rak": {
+  "hash": "e7c2a28c8e63d1e221d1a45835ce2c0f58e0cc8531603fff2115c8d704933e15",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "viz-04b-tengericsillag": {
+  "hash": "2e67966de5211437ca29bd6ab78770bc7a235421f665a4b03b5278c14457446d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "viz-05b-polip": {
+  "hash": "eacde63fe6b04dfa31ad4a1f1edb1bced3ebf4b0a7ccaf7db1ee7f9c6c2ab657",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "viz-06b-csikohal": {
+  "hash": "5c848f7543aa3b98f25f147c3cbc0461da55e9d5798a64ef578bde7285aa01f4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "line_width",
+    "WARN",
+    "lines are 9.4 px, the theme has 17.6 px."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "viz-07-medusza": {
+  "hash": "8cb05070d097463abf13c183a84546aaa8b900aebf71dc2662ae7a9b337f5ee9",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "viz-08-kagylo": {
+  "hash": "be93960dc8cbb6187c90fe426093692e30f7b8d5beecb45dce99975834a3ec60",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "line_width",
+    "WARN",
+    "lines are 36.0 px, the theme has 17.6 px."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "viz-09-vilagitoto": {
+  "hash": "ba5e3157b965d15fc447facabdd0262127faa87d0d29f828365c14ee571ae8bd",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "viz-10-gombahal": {
+  "hash": "e6896a21ce654a8929ddc91d4d39747a93731f993217ec72ece1db95cf20b5a2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "viz-11-bohochal": {
+  "hash": "71a8525e5ad965a047d8146234aa387f84c8323d5127003ef5aee8a5e58e7849",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "viz-12-siraly": {
+  "hash": "168ef7efab30ff41b597904db50764349ec722745525e709b3b6d72152dd7ba7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "viz-13b-kalozhajo": {
+  "hash": "64c523f3a5cd6e8524d236c2dfb34b1d4cdccc544e1eb4263e9647c4f2be6e3e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "viz-14b-hattyu": {
+  "hash": "ed87f97808a49152204b42709c14d0c1eb3e01ed53cc57601df56422adb776c9",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "line_width",
+    "WARN",
+    "lines are 10.4 px, the theme has 17.6 px."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "viz-15b-capa": {
+  "hash": "f88a0861af9122cf7a34d5b81c729d4c656d10f286121a0d82778d77ed1f4550",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ }
+}

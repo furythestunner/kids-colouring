@@ -1,0 +1,57 @@
+name: Picture gate
+
+# No picture gets in before the scripts and a recorded look by eye pass it (tools/picture_gate.py,
+# .claude/skills/picture-gate). No path filter: a required check with one waits for ever on a docs pull request.
+# A push to main calls this from build.yml.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  picture-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: What changed
+        id: what
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          BASE="${PR_BASE:-$BEFORE}"
+          # A new branch or a force push has no usable "before".
+          git cat-file -e "${BASE:-none}^{commit}" 2>/dev/null || BASE=$(git rev-parse HEAD~1)
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          CHANGED=$(git diff --name-only "$BASE" HEAD -- Resources Colouring/Assets.xcassets Colouring/Stories tools/gate tools/picture_gate.py)
+          if [ -z "$CHANGED" ]; then
+            echo "No picture changed."
+          else
+            echo "$CHANGED"
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: astral-sh/setup-uv@v6
+        if: steps.what.outputs.run == 'yes'
+
+      - name: Script checks on the changed pictures
+        if: steps.what.outputs.run == 'yes'
+        env:
+          BASE: ${{ steps.what.outputs.base }}
+        run: |
+          uv run --python 3.12 --with pillow --with numpy --with scipy --with pymupdf --with scikit-image \
+            python -I tools/picture_gate.py check --base "$BASE"
+
+      - name: Every picture has a valid look
+        if: ${{ !cancelled() && steps.what.outputs.run == 'yes' }}
+        env:
+          BASE: ${{ steps.what.outputs.base }}
+        run: |
+          uv run --python 3.12 --with pillow --with numpy --with scipy --with pymupdf --with scikit-image \
+            python -I tools/picture_gate.py verify --base "$BASE"

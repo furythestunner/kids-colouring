@@ -1,0 +1,201 @@
+{
+ "kert-01-virag": {
+  "hash": "2929efc72c8f0e357900791c8fa03b210b33134559b617ac9d5d901b99e0bae8",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "kert-02b-fa": {
+  "hash": "7310bf1c72b14770d33e0f4b38258f586d95abaa78a66fbe2638d3cfa90c4430",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "line_width",
+    "WARN",
+    "lines are 8.6 px, the theme has 15.8 px."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kert-03b-katica": {
+  "hash": "d2faa7aa3cdf2e80a2e8389322f7b7b4fe8b31264bb660c3e6583654fd0690c0",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "kert-04-meh": {
+  "hash": "d8f818d77badeccf32e31be157ad7c81043d03584ac4b58759d11e952fa80331",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "line_width",
+    "WARN",
+    "lines are 34.3 px, the theme has 15.8 px."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kert-05-csiga": {
+  "hash": "1055ee7264cb830bb7d7f4ffc1745edb1c892c04495cfa6c0a746d0b96f722fe",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "line_width",
+    "WARN",
+    "lines are 28.6 px, the theme has 15.8 px."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kert-06-pillango": {
+  "hash": "59317a0b32c4365441a6812d81bb19744d28b9b5aabcd8d82547b842290e7c97",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "kert-07b-napraforgo": {
+  "hash": "85716fa145b7cbaff3cb61734765fbc427826cedffe97acd300f0872501c1980",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "line_width",
+    "WARN",
+    "lines are 9.4 px, the theme has 15.8 px."
+   ],
+   [
+    "shared_area",
+    "BLOCK",
+    "1 area(s) carry two colours (FFC107, FFD54F): two parts run together. Close the gap with a line or a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kert-08b-tulipan": {
+  "hash": "fdf87bcf25af12959013e4488a61249402e6d10d014aa790927837140df32ae6",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "kert-09-hernyo": {
+  "hash": "ca9f87c2980e8c8d3b1da16e0d3d2c355fc70147ccd72ff1ab1c1d78b28175ab",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "kert-10-szitakoto": {
+  "hash": "153542d5365458238a89705af62ee24184637659bbdc6c9da216cb0f6a2beb03",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "kert-11b-hangya": {
+  "hash": "a3c158982183777b101833f54c673e9b6591102c1689a63cfb69cbc3a7d27e8c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "6 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ],
+   [
+    "eye_colour",
+    "WARN",
+    "an area that looks like an eye has a colour. If it is an eye, give it an FFFFFF eye point."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kert-12b-kanna": {
+  "hash": "e36006df5b628ba6c37e749307ee33feda58560d7ac927ae50416cd8843c3687",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "kert-13b-feszek": {
+  "hash": "474eb7de2597ef96b88bda8d24fad80d777b12ad6697d3e70ddb811a1d824b20",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kert-14-madar": {
+  "hash": "2e7b2c7b03c4c06aaba64e8f969ea31f3cd12405d5bb740885151760c264bfbb",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "kert-15b-szivarvany": {
+  "hash": "d71ef50d26adc4c40da3d4b32a4369343d68d0bb79a404700540e28095e7b359",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "kert-16-nap": {
+  "hash": "e95ae9f957f747822ffde542675ff71e2e7cf3911bef484f91831528a758bd30",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "kert-17b-level": {
+  "hash": "ecb506725608197132e6e3b6ecbac53f7311f17c74a9d5f4b0bfa9cf58e033f7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kert-18b-pok": {
+  "hash": "a1ea104697e7387b1d2ff26c3a41a8d336de975eae4ba937093600ae859693e7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "7 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "kert-19-saska": {
+  "hash": "831dc10b74f3c296759487606fe63e79078b84f1a8445724a5d9bebe5ac0162b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "kert-21-torpe": {
+  "hash": "ef9831c15e4b16bf366979b0d8866fa1e52a83d50a38d5f200dd036d66a9a0fa",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ }
+}

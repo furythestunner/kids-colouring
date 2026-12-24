@@ -14,7 +14,6 @@ from pathlib import Path
 
 import fitz  # PyMuPDF
 import numpy as np
-import potrace
 from PIL import Image, ImageFilter
 from scipy import ndimage
 
@@ -39,6 +38,8 @@ def clean(ink: np.ndarray, k: int) -> np.ndarray:
 def trace(alpha: Image.Image, size: tuple[int, int], thicken: float = 0.0, k: int = 3) -> bytes:
     """alpha: the ink of a drawing (255 = line) laid out like the sheet, any resolution. size: the sheet's
     (width, height). thicken: sheet pixels added to every line's width. Returns the PDF."""
+    import potrace  # only tracing needs it: render() and pdf_bytes() run without
+
     w, h = size
     big = alpha.resize((w * k, h * k), Image.BICUBIC)
     # Minimal blur on full-size sheets keeps eyelashes, fingers and tiara spikes sharp.

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Security
 
@@ -87,6 +88,8 @@ struct RemoteIndex: Codable {
         let id: String
         let name: String
         let version: Int
+        /// Written by tools/publish_themes.py when every picture passed the picture gate.
+        var gate: String?
     }
     let themes: [Entry]
 }
@@ -95,6 +98,7 @@ enum SyncError: LocalizedError {
     case http(Int)
     case badResponse
     case badFileName(String)
+    case unchecked(String)
 
     var errorDescription: String? {
         switch self {
@@ -103,6 +107,7 @@ enum SyncError: LocalizedError {
         case .http(let code): return "Szerver hiba (HTTP \(code))."
         case .badResponse: return "Érthetetlen válasz a szervertől."
         case .badFileName(let name): return "Hibás fájlnév a témában: \(name)"
+        case .unchecked(let name): return "Ellenőrizetlen téma, a régi marad: \(name)"
         }
     }
 }
@@ -287,9 +292,21 @@ struct ThemeDownloader {
         return data
     }
 
+    /// The gate stamp over the files of a theme (name: SHA-256 in hex). Same recipe as `stamp` in tools/picture_gate.py.
+    static func gateStamp(_ hashes: [String: String]) -> String {
+        let lines = hashes.keys.sorted().map { "\($0) \(hashes[$0]!)\n" }.joined()
+        return String(sha256(Data("gate1\n\(lines)".utf8)).prefix(32))
+    }
+
+    private static func sha256(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
     /// Downloads into a hidden temp folder, writes theme.json last, then swaps it in.
+    /// A theme whose files do not match its gate stamp is refused: the old version stays.
     private func download(_ entry: RemoteIndex.Entry) async throws {
         guard Self.isValidThemeID(entry.id) else { throw SyncError.badFileName(entry.id) }
+        guard let gate = entry.gate else { throw SyncError.unchecked(entry.name) } // before any download
         let fm = FileManager.default
         let root = ThemeLibrary.downloadedRoot
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
@@ -307,14 +324,17 @@ struct ThemeDownloader {
         guard manifest.id == entry.id, !manifest.sheets.isEmpty else { throw SyncError.badResponse }
         var files = Set(manifest.sheets.flatMap { [$0.image, $0.thumb] + [$0.barrier, $0.vector].compactMap { $0 } })
         if !manifest.cover.isEmpty { files.insert(manifest.cover) }
+        var hashes = ["theme.json": Self.sha256(manifestData)]
         for name in files.sorted() {
             try Task.checkCancellation()
             guard Self.isValidFileName(name) else { throw SyncError.badFileName(name) }
             let target = tmp.appendingPathComponent(name)
             guard Self.insideRoot(target, root: tmp) else { throw SyncError.badFileName(name) }
             let data = try await fetch("themes/\(entry.id)/\(name)")
+            hashes[name] = Self.sha256(data)
             try data.write(to: target, options: .atomic)
         }
+        guard Self.gateStamp(hashes) == gate else { throw SyncError.unchecked(entry.name) }
         try "\(entry.version)".write(to: tmp.appendingPathComponent(".version"), atomically: true, encoding: .utf8)
         try manifestData.write(to: tmp.appendingPathComponent("theme.json"), options: .atomic)
 

@@ -1,0 +1,148 @@
+{
+ "otthon-01-haz": {
+  "hash": "ca16e411df0e525c4351f53038b6cc25afb0a6597f36d1f5d8b2a522ac527fd6",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "otthon-02b-maci": {
+  "hash": "b27bfc4429025d86e5da14d0f66ee1116229621cf1122aaa724440a494735994",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 2 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "otthon-03b-baba": {
+  "hash": "92a430c99151c7b5c8b7928637a2d474adcc3400cd3ab4573209aa85551ef216",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "otthon-04b-lufi": {
+  "hash": "563b2f44c93de64e8af15c4afa63b7be4a3ca24137078491dc4053bee850d19c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "otthon-05b-sarkany": {
+  "hash": "725bef60b83d1912714a85f3f21c5f64a4232b0e18901f914c2aefbddfc340d5",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "shared_area",
+    "BLOCK",
+    "1 area(s) carry two colours (E53935, FFD54F): two parts run together. Close the gap with a line or a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "otthon-06b-torony": {
+  "hash": "cc1b5fb0661ff52474efb8cab07955dde877b3883bfe5d768525ae8b3ac0dc8b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "otthon-08b-agy": {
+  "hash": "ab90daef18313d7ea8ed1ae62c03240df5ccc7487e75f6f8e595c884432ccc4a",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "otthon-12b-esernyo": {
+  "hash": "64713ba27431708a0d479abf01f35d039e84f78921c6c4e38fbc05d2e3efe6a3",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "edge",
+    "WARN",
+    "the drawing is near the edge, small or off centre."
+   ],
+   [
+    "shared_area",
+    "BLOCK",
+    "1 area(s) carry two colours (3B2F2F, 8A5A3B): two parts run together. Close the gap with a line or a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "7 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "otthon-15-ajandek": {
+  "hash": "1895fad973b0f217cbd69dad45cb0c5f00f19a142cef201e0b68c1843cc30ace",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "otthon-16b-torta": {
+  "hash": "385deea67ee2ff45f9b6f6434507d827c1c1baea9f0095f2db6314c800421906",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "otthon-17-vonat": {
+  "hash": "db04972608a32b0a4195dbb3ed2896b4b06eb0d51e1942d85e88be322cfb7b1b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "otthon-18b-hintalo": {
+  "hash": "45c854e6154a0e5cc81d1ed07ccf922739fdffe21b54a5455d9658fa245a0dce",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "shared_area",
+    "BLOCK",
+    "1 area(s) carry two colours (3B2F2F, 8A5A3B): two parts run together. Close the gap with a line or a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "otthon-20-robot": {
+  "hash": "8c1363b23d8ac202a7a461f46cfef3c9b44b908c9ae5380e33010bb2e2a1ea46",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "64 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ],
+   [
+    "areas",
+    "BLOCK",
+    "11 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "otthon-21-kacsa": {
+  "hash": "3d53bc24ff04b86b818adec17cd9e4bee8ca22255e8c93149659b6ba6aebc8cc",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ }
+}

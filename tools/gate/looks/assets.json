@@ -1,0 +1,1094 @@
+{
+ "AppIcon": {
+  "hash": "ef36dc809c728f718353f606087f0acc45b188b9883cf523cd814599e71ab477",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "aqua_land": {
+  "hash": "373da84d02eea40cf50a2a36be1c661424d20af1155716e0dca068a87252bae6",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "aqua_port": {
+  "hash": "9660a1804be1ee12f6d076a7703cf60bc1ec97096fe4320e5df3052b7c8285b0",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "aqua_weed_far": {
+  "hash": "db00b998806691ca223f3a6b6823fc7cc1efde0f3fc600beea37fcd0a41561b0",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "aqua_weed_green": {
+  "hash": "a9cfe34fea86d7820f06f2b2d1206fb5f2a5947883bba99ffde6cd1a86102d17",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "aqua_weed_light": {
+  "hash": "74ef093f41f9375d059d414570e4551bd9f371707d884b2d1807223ee90d3f81",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_again": {
+  "hash": "f4e1872cd1659765eb2f8f379afcfb80082599563536fb412b48e51f090af94c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_back": {
+  "hash": "e38d8bf3533b2789bce1bb202af45cfe9df35ffd4aab244643a19412da98d99b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_cancel": {
+  "hash": "a36003cc5e36bdcd86998166b5fb69723d28e029bdb32646b354f4d87dd1b3be",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_dice": {
+  "hash": "a159476886599e93da5d8be692739693d348991c7009433d7696e5069d881833",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_done": {
+  "hash": "fd31b572e2222b4b830bda493e2f758394bff30121b5b433317a71f46cd2b93b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_food": {
+  "hash": "73acda82219a62c05b13b0923be5a7194cdaf5b58ed010f7abccf44c65da03a4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_heart": {
+  "hash": "2772cd7ad6ef407c5cc4e0ec0d889c43855e3575693f2069400afd7fc676f5ca",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_home": {
+  "hash": "65fb7feff0035fa29d5f9a92731f26dc49cadba950d2b775e2fb7f5461084a49",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_minus": {
+  "hash": "97bbb5c82df32f19e47ee92b959114b199f95f29f726b7803a06e5a5f59fc271",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_mirror": {
+  "hash": "94ad1c65b4dc7156efed080a2baaef92576f05d25cfba7f42b9f8b41b5f384c2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_music": {
+  "hash": "404d9146cead2dd59fdf23bc05ea4e1f2fd4adaa8bf8a94854b3dc2a2b45ce84",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_next": {
+  "hash": "903bcf050bfd8914e0ae476970ca27f5a8dd7759f473b65da56ccbee8b479a54",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_palette": {
+  "hash": "94a35a8125a78e485f1807ed506da8d596aeae502902045e0f7b0128105c571d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_parent": {
+  "hash": "9d86e2c55cb4fe5981eeac36920faf955b3d5b499a07fdb9e89ca6234fba84c5",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_plus": {
+  "hash": "fe8e0bb53787ba2e04ad908b2ba8dbeb90e2d649747891f52a6c2d9fbd077881",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_sound": {
+  "hash": "fa77f1dafcabe2ad85d9894ed579f4cdfc569fe4c44052e005029801619d8d27",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_sound_off": {
+  "hash": "b06cb8ea85f12bfd5bf3e47571c83fe242f63c58e2e78e2842d9202c0b099c5b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_star": {
+  "hash": "9ed03e910e25a6829ad0bd4ead670edd4a9d740e726b3d2a18addb3fc0e36d4f",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_trash": {
+  "hash": "0334203d452ebdcead7ffc3919f4ea3debab8cf2eb745ae8f787d449f58a9b3f",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_undo": {
+  "hash": "7e8f8410f29ea60f7f7103de2342999dafd2dbb5e9dbe355886cb33e11061447",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "fn_zoom": {
+  "hash": "2ec8d6ab823c56b4e042a0798d7fab20af6c3a581f24a599a9518ea17ab3561b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hunt_land_back": {
+  "hash": "86b5f703777cacc11bed2b880972812b6fa7da6e30bf8d0fb7268535e331e4a3",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hunt_land_front": {
+  "hash": "93d36a9f2cc6d36abc60a0a2836396232afc0d8c78605030f5cd4bbb55a153f7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hunt_port_back": {
+  "hash": "05e2c6ab95a786644a0d76b442c34d181c7840ed0a872bed271b8b13c08edf20",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hunt_port_front": {
+  "hash": "2a0b2cb44df943b722978053e70f4ff0332ffb81df2f65c4c2e6f71a8994574d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_alps": {
+  "hash": "6db650be47af04de6d6b7d784f5e542ec72101ba9caefb931e89621dd0d3cb2f",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_balloons": {
+  "hash": "94d704ae7520ccd98571529e45898da9982d500a707e4e59258fd75755e3287a",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_bookshop": {
+  "hash": "4c4bab8e1e516df5b453ab566694a50c658e028d21000eaf1515bd1710e2615e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_canal": {
+  "hash": "9218729348cf10ce59603a5ca8448e6c992f9ae207153e322bab9d19260372c2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_castle": {
+  "hash": "e232055dc92dc7034f39b91a89e0333b979ae78921a62a00a039dfb8cf96c781",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_christmas": {
+  "hash": "8e610ae2ebb9da50aab19b65dba34d6ad291516a52c5eec8cd39f33efda3071c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_flowers": {
+  "hash": "3987a3bfd65ac258944b5bd8059dfff31d2b0d705bcbe8500ebaff77a0d0286c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_garden": {
+  "hash": "c1aab244c7cbf499322f3d9b60fb2528f5eaa11a884e1aeb23f00e8245fcffb3",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_harbour": {
+  "hash": "c04a4b845a567924a348f5d9d6d361662cb73920eaa75d2299db0c4d7c8284a4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_jungle": {
+  "hash": "241304c745e13e40c44be12a29a85ea806cdc3889f6fc75ab25db905dc7cc8d1",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_lanterns": {
+  "hash": "2e2f12691d14ad90cffa7f51c77810fa9bf13e9b2192c43c43a42abc4fb89651",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_reef": {
+  "hash": "4c74e3eb2bea13a26bcf03a8ae13261c09f350dbc5368d6e46aba5b2100b0ff6",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_spices": {
+  "hash": "577a12f366d382f0b62d5c320e93486e85637e1dce625e68d150fc8dcafad7e1",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_tulips": {
+  "hash": "64ffda89f149ebc5235a8cc62dee0f5a527e3010b21027603d16f3e72a12e55a",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "jigsaw_winter": {
+  "hash": "559c4425bc39aaa349a5c2fb1fb9a4fb3df0597c34547a795301bf5f9d9986d7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mascot_cat": {
+  "hash": "1f9fcde9d1886aa089bf5c9903cda1b04206d0aaa27275fa07c4b93bf07bcbdf",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mascot_princess": {
+  "hash": "f67c6d2d064b7f75f4824425a6314a3289a86980685c73194443a28b3874c713",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_aquarium": {
+  "hash": "c9625579c5bf82d29a54f64d06f43d642a13ebffe187ccef727c537c437b2d39",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_assisted": {
+  "hash": "3be0c4d279381d895b4987c910edf461af372cb45e291ea8453d45e0449df1f0",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_balloons": {
+  "hash": "aed45f4965f5e886ef2da51627144f89652e10728510bc9272dcaa5589ab2ee3",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_count": {
+  "hash": "bdcec2abcf043970201654d795280bb5e4e00b1fda6c8d986e42bc9df64cedac",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_digits": {
+  "hash": "f646710010e3396ae7a00d9785acc2e03523cc726aa336872f33d20a720ba8f2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_dots": {
+  "hash": "31336e7f4d5ab55ad45406ea98b1a8b008b92f076a8738b5bfdb8f440c2a5356",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_fill": {
+  "hash": "dfd5fdad72c939a573aea89e912d69523586e45f7f60b81a56b2599ec041c236",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_free": {
+  "hash": "b0ce8bf7e2a6a1bd0b48afe783fd828e90f53ec13ae380cc0eefbb286c9a19db",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_gallery": {
+  "hash": "bbdce8fb18b200a9b14136e09a432b85e7ccd1074a655f36a7a12cfeb33dd5c2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_hunt": {
+  "hash": "598a8ac5baa7333180a5185f483144da93d335d629f55b5c81929b545b55219a",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_letters": {
+  "hash": "42668dcd4d0dbb41b66d86aa92a2d672cf3bd88c21844928f66034f3e0364e0e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_maze": {
+  "hash": "1e7a363ac6879a4ad8b8f4afd712753ce638670c9a9005b0b55f137d151adec1",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_memory": {
+  "hash": "96ce2f1294db1df661c2ca1c94dcae73e347bbe68eb49bc39ed386b36bb103e2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_mirror": {
+  "hash": "43fd734a0c31cbe09f78a6fbe88d648c0e7ace73c618e8059283e92a0b2a9839",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_mix": {
+  "hash": "7fd53a1408d31b72e6f229b76951cf31e7315ca3541dc2c8b825e8869140dcbd",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_next": {
+  "hash": "ffe816ebeff214f91a84a21c01ba47711ea8e16f549694061a629821b0824c73",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_numbers": {
+  "hash": "0825e5f9355bc7359bfa3feaff2bc7bf253d9111865c72c037dfd47eaedf6654",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_pairs": {
+  "hash": "d271fd4a51faf2bfe840d4bdd5938dfb2a8654657f4911a5c66072193a607951",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_paper": {
+  "hash": "d88e501cc54347051bc15d181d3de507b2e5e6c0598bbb4c4124cae1ad1ab485",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_parts": {
+  "hash": "533b448a98a73770874589a8770dcbf077b259a7341ed3014aad059745ba6542",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_pet": {
+  "hash": "f223df7ec46474c9e5fb2696d27b006377190da28b1c1238c57f8fec4e91fc8c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_pixel": {
+  "hash": "b9921dd56ec3a28ac5cfcec4aa7534efab41e226e68313f8729846c0fd57c38c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_puzzle": {
+  "hash": "f1bb69776e390f09a39bd55ed2de5485f908d830a2a174035c735131fdeda9df",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_railway": {
+  "hash": "d3ab913b23b505485a7db26bd4098b6ae3878f51d9791c9f7d305b17f9e7449e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_scratch": {
+  "hash": "22ee6375e1727423d8f5430d6c14fddb55772fdd88bc457076df471dfc4653c2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_stickers": {
+  "hash": "cf72e73751da08d4a8d832c3358355cfaddd5d1452330ba9bead3282b00dc184",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_story": {
+  "hash": "fe6ae43c0bfe294c9022831f2858a10134431e14f709ff0aff3c91b80a42d9cb",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "menu_trace": {
+  "hash": "1947a31f41b2031c05a259e267960ddb077609f64ad4b4137119d96daf72c8bc",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_bowl": {
+  "hash": "c29b87d13298724e8933cd04a9978947b2a2a7d0dc5b3a2f0ef4ff4287525c60",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_farm": {
+  "hash": "44753b0d3acac81d77a47bf5eb0fde5650024024f2ff778c066d784dc898abc2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_farm_balloon": {
+  "hash": "943b4ef512337c270524caa9c7da8df76b75411a8da4d6205570b783e74a49bd",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_farm_hill": {
+  "hash": "848408247dcfe1caa90618dab109e1a3e830cb917cbde11cd89fade82803f8b0",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_farm_pig": {
+  "hash": "91a179678a8f5c013fbb08d7247be8bd874b13e1c30354ff38935b11b320fe7b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_farm_roof": {
+  "hash": "f009b067c182edd55c24ae16eb1565ad3a721bda2ae5b03e2ba089bdb3d8fe1f",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_farm_sky": {
+  "hash": "81a24ffc3122388fcdc885339e5cc8858e5df46e08e4e6859e65eb0250cdd09c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_garden": {
+  "hash": "55283bf4cf0b1b2ba38ad6c7db6e76fe5ae8b6587a4632edc0008c584f37d624",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_garden_cap": {
+  "hash": "7bd7cc186b4517e4ba1da648244ea2d0f34eb13e4b58daae37550168765a4183",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_garden_flower": {
+  "hash": "03686a1d5c97968a6c2c363af6a06448692743c2460b8d03c592b34203f06738",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_garden_hill": {
+  "hash": "6c539f86d6ae1f88470519ffa86b8759f2c79735e4697f8857639ed661f45fe8",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_garden_shell": {
+  "hash": "1509120dd85b3065778c7fd5f6377b08fb99e6809b3685b97d17e0ffc61afada",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_garden_sky": {
+  "hash": "c5b40bed5f0dda246a7fb93dc5f83a4f0a5d0ee6f36031c30c05418a28a38082",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_pot_black": {
+  "hash": "de5b488a4a53a3c5ee67519b7b9fea3c4e405cfdb38ab960cd61a101fc84609e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_pot_blue": {
+  "hash": "c76d92fc98a9041cbadb9ff45b08fa839167de5d11ca8f87038c0a41194e8c36",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_pot_red": {
+  "hash": "ff5c419b2da1e4fc8a0e17cc02861e78a0183485d68e2d5bd39d09186886fc9d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_pot_white": {
+  "hash": "5979627ed5a77618c72eee78ea6f132b3cc0750c95b7583ff078fafa61718b19",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_pot_yellow": {
+  "hash": "669d81a800f4af03ff218688d421adb55a9cdeab52d26654f6f79ed66ab646a4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_sea": {
+  "hash": "7ef25d6ef8c9d3feee6cb218fcf4c6aa616fdea92c6d6d29e387558bada668f2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_sea_hull": {
+  "hash": "0ab209b7884a7e6e6c85e4dadc2f0a93a88b929c88809658817f0b8fd7f7cc4c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_sea_sail": {
+  "hash": "3d1111b43bdc003fe0cfe1fdcad145db0ab221c6766018512ad9ee8ed7b08c52",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_sea_sea": {
+  "hash": "d8f2504d9804684fcc37fdda57d9b26b17d85a3938a9fc9bed46d2ee82b72fcb",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_sea_sky": {
+  "hash": "52b41192a842cb171deee7790e9c6afb7aa3ee755c382bff3f3e017bc1c759de",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "mix_sea_whale": {
+  "hash": "5a1e7925b002b86271d154411640168aa363a4e50d7fd747602500277bf089fc",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_apple": {
+  "hash": "b08cafbb1f1446a652351f512aec2569fde977d4f831dd8f91e066f8193bd6b4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_ball": {
+  "hash": "3e3f22fc0cfca1b366c46686b084eca05bb23c4b9d8dfa02efacd5fdd224ee34",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_balloon": {
+  "hash": "a574e649b1c2cb30f4594ed3f7f7c357a01958c9b047ba9e121c34e1f589c145",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_balloon_blue": {
+  "hash": "8c06da56623ce6ab13b626938e577c1c61e467d43a0d9bf3e93f278f122fc735",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_banana": {
+  "hash": "4725923ee60b5ca4fbe2eef5acea0385c5696777cf99b729ee4bca8518f5e956",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_bed": {
+  "hash": "081a289cb20aa57b6aaabbdf7888b3d65d7f2208c12da10b01f1bddf849f7c26",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_blossom": {
+  "hash": "7c11b868a3623c181b1bac28259f9b32079665e24a98fbbbe7acfaf3f35c5e70",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_bow": {
+  "hash": "bca49cfe1f51b2710b32913862f642da742ea363b418624c53a49a1a17c4ae83",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_bunny": {
+  "hash": "be81faaef6c616f9b7423eb241720354859a1e1ff57a8b0d405874e07d00c219",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_butterfly": {
+  "hash": "b2dc635cd7da74cc1e797d436be5cbb0f6cc93595787fe8f25bfe94be83d0304",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_candle": {
+  "hash": "e36374723ad5b4c9213e1c3b3209d2ead0dcc9b882b132b78cfbd20ca70198cf",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_car": {
+  "hash": "e0f7af9d9f43f6f36b2069b28ab37b29f4ccd5e36183af096f5af92c74e8b783",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_cat": {
+  "hash": "96f06f3d5fd73453c2336bfe7fe75d2a8edd9057d014073aa71b05b900f009ba",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_chick": {
+  "hash": "015665bebb3136bd863b95fe9d37ef68c1c242588ab0420e1380bcb4d19c527b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_clock": {
+  "hash": "b8435de16b77e56623edeaf19ee534a81e33b3bdb3b2dc392ea4abcf0f25ad1b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_cloud": {
+  "hash": "19c56228f4093025da375b3b68895b1d10b7a4c4bab76253813612bd229f779c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_cookie": {
+  "hash": "fd926720825db3c09ab486f12b3b1b827a4ad68caaecc4e63e9535443d481609",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_cow": {
+  "hash": "8f7c4261a1bb66413151f31ddb1c3a2bf494f1f98d7e99a4d8f486da3ff5a1d2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_cucumber": {
+  "hash": "efdb03cc828d7fa430ab97c0166d3824d6bc7ef141955dbf4a7fa9ba7c66f64c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_daisy": {
+  "hash": "9aebc4d57c33ec13494664c1f6c1880a5613ad5cf8b90bf6bae80a71daa3f8a1",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_deer": {
+  "hash": "f7864ac6997148ab246edc8c6142ce8e654fcd50692296d41b88c7ea048dd652",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_dino": {
+  "hash": "a7abcf333a91cfe18bec053cf539ef6eb6fbc75a017320b3973c1d6603ad9f45",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_dog": {
+  "hash": "80b59a26db43e428b44f14391424ac38f611afe568306c2281e00819faf53ea7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_fish": {
+  "hash": "8630f02cfd4e3c6d9d47b263b46c4d30166af425a7757ff3fb285d0ab689a384",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_flower": {
+  "hash": "07aedd0752ac1d2bb739f755e431cc9c8bd4ccc837db9b05c4c4ecdad20736c3",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_fox": {
+  "hash": "c9248a72dab7983676d58738b63667d6d49fd6f7da88e913175bcbee9fe0de58",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_giraffe": {
+  "hash": "6a9284f651db292e3ddf2fdef9242c9bdc2a66ba40273fd8410708efa98105f7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_heart": {
+  "hash": "f35f9bb67fe03651a5a141f9430788568bf217f12ddac607f527592f1d4a82c2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_hedgehog": {
+  "hash": "13627af310ee43c0bddab19ccf4c951fc0306c18014ce59f7991ef60a31918c5",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_hen": {
+  "hash": "fa6ce568a14efe2245112d59a646685bf384874579d325cd4645c6c09f8660b8",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_hole": {
+  "hash": "845d87510af8a5650954897958fe7f8fa59d2602f3cf4a1b0dbb1aa7c3248a8c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_horse": {
+  "hash": "cdbf57b77c8981a37ba49a17d4a129cc703073c54182d640ab90341bc80c1799",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_house": {
+  "hash": "b2803963427530f5e2e3cb3d3db233e61e0b4425547052232e49c16ed04a06d9",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_hug": {
+  "hash": "d19e1b389987e409192f3d1f0191bf81e3dc8f94899700d067ed511fe9238187",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_ice": {
+  "hash": "28bcb2d4b4a6b468976878f005061daf0af29e70be3311765d67226d7a6f5807",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_jacket": {
+  "hash": "9bfefb8db69f394bfe88bad05cdbe9b2c0b17697936d5f0510c1d7cea96fbdff",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_jar": {
+  "hash": "1070c87005fe29344dda6d7db937cd0ac5fbe0b5c4f3166ecafa9cbaad5543e5",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_ladybug": {
+  "hash": "7aad5df8bf7b92fea63fbbfb785f4b94ef4123597a95fca9cf7304f1bccce7cb",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_lion": {
+  "hash": "1d331a3deda1a2a63e818a0312055e28ce1e93304574e136722c7d8dddcb004c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_moon": {
+  "hash": "410a7d3eade24204410c19db4b170590d51c891a9a0f8407ae3b4c5a8c374ca4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_mouse": {
+  "hash": "dff1da6eddc68672c3ce486b9843fb1d4ee704d5cdb5d75e98237dfae40748aa",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_mushroom": {
+  "hash": "b6a219c73ed1cd6e5ef4ad7e78c1dd99e25a428be998f20d72e72978bb93ca44",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_road": {
+  "hash": "bdb62b7b32fd2d41494eb25533d06d5583023181aaed398cea81b6f7a9e2dabd",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_rocket": {
+  "hash": "0277860e0b1a4a70d6008f191637f25b25734ad1c3f0ee4bdc310b8a48f8c9ed",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_shirt": {
+  "hash": "3804c568a3fbcb2f30783f216558d6ec574051e59ce7ea799564eb7003b47ff4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_snail": {
+  "hash": "329ab016507db4209356fc4769c9c9c8bb5b9f6fc896c69092aa1ca67eda352e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_star": {
+  "hash": "984f378eaabae1f4f3e0b4d23ab26f13ecd152f583231609f4eadd0c57740049",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_strawberry": {
+  "hash": "840440739d05532c7609ed1b2909d8adaf33cdf50facd4b3d7d3f53252e4a702",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_sun": {
+  "hash": "5c99e08097b87434573cef1e117690844c2b9a714c986347327e7249b38f83be",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_taxi": {
+  "hash": "edf0e93eeb0f3ab83bc3e2936e00b6c8cb0deafbc8d19726511b83161357f18d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_teddy": {
+  "hash": "004b7e304277a6b0d795aa32afac36079672926363f1d42f1579b1c3ad508ad5",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_toilet": {
+  "hash": "508788435bc97bc78657699d5d5308098b1a7d02702c540ce841a87ec7a5abde",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_train": {
+  "hash": "eb192c38dab4c01e64a88e303be77b95e89aeb633abf4ca65333cebc6647cbba",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_tree": {
+  "hash": "db24e1770465f5581c20538f753416a48579f1c8b0d63408b16c85c523439a75",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_tulip": {
+  "hash": "f0de4e6835f6c17cd340fca8c25d307a1f7911b01fd1a9b380ed3e2d149359e6",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "obj_zebra": {
+  "hash": "a7e67c3e852ad95ec87482ebc269a49500407ae9b49032b226545f435ede45ef",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_flower": {
+  "hash": "c3b2ffa06a430e5e44118a4796356c2bef5651b17a261cf2f459af22c8bae41e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_forest_land": {
+  "hash": "2bfb7d50b2719d9162e4b78a87aa10ef2b06555f299e43ebf2933984bd3f37f2",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_forest_port": {
+  "hash": "fd8a66ac4feb26667cfbef122dcb59ba15b060b1e8b9b51d703de97e89ba276a",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_forest_thumb": {
+  "hash": "c9de634a8b3e613270809def68fa8ca5463309f650735b14a4464ba0d20dcebb",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_house": {
+  "hash": "d77351656b02448f3ebd6fe1796ec4178b94df55cdf7621c57aff8b7668321c1",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_room_land": {
+  "hash": "ca5fc2bffbc7e2ab1f59f8c2a00d5c3c1cb8ed5a4a87222db767f15a5a3fa225",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_room_port": {
+  "hash": "bac950bc30c7e7e42613eac90ccef89f50467271cdf56b2e5fe24e2a707a25e3",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_room_thumb": {
+  "hash": "cbb7c7da32061b28591c5b2b0817169c748d5bd1359c4c14d51af328b0a78a0c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_sea_land": {
+  "hash": "74ea7a96843ac7e6c8465067b77c1afa42121969b1793b8e582aca308165b03d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_sea_port": {
+  "hash": "0c19388246405a888cddebbfc1893ed98dbca90ceabe2ebefa3af94543638bae",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_sea_thumb": {
+  "hash": "9b8ad10047e1b06b91f987896d5134d68c650a0fc2572f774f0649e7c09fc53d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "scene_tree": {
+  "hash": "092cbf971121fa6709c2e3f41e87f99fc23ab2c887685d6f68f2f1bb19ddfb19",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_brush": {
+  "hash": "5f4c0f7b0124358adad217ffa29010aa49132606f630e35851e233969679392b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_bucket": {
+  "hash": "0b3c46e337f8c3e0e40e9800008d3121176b14d81f8f3b5469a2eada49fd2250",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_crayon": {
+  "hash": "86f778732731a65887bf1d4c9b57b2f7b585d7b2c093f7bf8d16b2b2e34abede",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_eraser": {
+  "hash": "a2d4095cc63844baf2685bb4f42801cdc857acfe5932b26379c82ad527273395",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_glitter": {
+  "hash": "8967f6b5ae26a1bab6e95f651d7ba89b065fb9d5acd2117c003bc05b74c916ea",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_marker": {
+  "hash": "4cdd6f007f00ac76e3a4f20512d784152ff40bbb14beefadd220cb949d322828",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_pattern": {
+  "hash": "f7c2003b3db5683d597ccd428bafe90ccd2f66e19b9d7c490f0bdc53289c8bad",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_pencil": {
+  "hash": "5cbc7414fb76975c9d337f9dd0ed781fac9bcab371eba9d6c8e2d9fe7986a106",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_rainbow": {
+  "hash": "29a2888ae8c1162aa03d07adc8d6996b473dbee45ae25cadb9c144f673afd578",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_roller": {
+  "hash": "c023ca4411d56d4b37db05f0bf51dfc0671cc19cd40bd442593658255331738b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_spray": {
+  "hash": "878e90eb42acd23e90eae6919d7809f57b460b8f87775937ccd7b2934647be4e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_stamp": {
+  "hash": "a45813e6992f21ce37828f895cf654b8d692522265f66d321577b5903e2c5057",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "tool_sticker": {
+  "hash": "9af3979a97803642bd6df40372965ffd91be67bf354aebfb23ffbb29c94a17f9",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "welcome_bg": {
+  "hash": "3bf6937f7e98dec34565d82622e5df58088caf7762a6ccb17300fd1b16624dcf",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ }
+}

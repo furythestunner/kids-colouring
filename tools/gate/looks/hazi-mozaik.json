@@ -1,0 +1,110 @@
+{
+ "hazi-mozaik-hazi-01-kutya": {
+  "hash": "ae92a7e1e2cfc7c0ff6fe1f8bd8bbc72e5f14ce6717e2439cd7ab816ef5b597d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-mozaik-hazi-02-cica": {
+  "hash": "761812228418446a60461d8818682c5531e5bcd5f6f48591f6613ce7ab440891",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-mozaik-hazi-03-nyuszi": {
+  "hash": "dd10bb513a2997ff0f7e1e30041af36aae83f88ee5b004d830e5c4e0eea5957e",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.2% of the sheet, 0 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-mozaik-hazi-04-malac": {
+  "hash": "8c09cea9f57f9eb12db283def2cdfeab653b3c440a24a7a1977a1ddabdeba57b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-mozaik-hazi-05-tehen": {
+  "hash": "5034ba4b3de6c23160a2df7ea9983f856e7ede9f31ff1bb51e93c09083e7fdf8",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-mozaik-hazi-06-lo": {
+  "hash": "f883eb7be1b7637ed2ead22bebb1db7fe3df65504332e19ccae3025c7976c59b",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-mozaik-hazi-07-birka": {
+  "hash": "2344077bb249a80df350d0c0a803d029c177448d1bd7111525b2640cf04333bb",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-mozaik-hazi-08-kecske": {
+  "hash": "436d09da09076cc1c6e67b881dc2c9fd186617c9a10067a68ba416468536bbac",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "hazi-mozaik-hazi-09-kacsa": {
+  "hash": "6129c8f12f45bef7847d8bbc8b86dc3d44d9e2ca006c89ab14a2ab9c02c68678",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-mozaik-hazi-10-tyuk": {
+  "hash": "2ab2e8feb31615d32556c252976086b2039de95acb8e978c58ed4cda22fb454a",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-mozaik-hazi-11-kakas": {
+  "hash": "862e61708f27f2270c30dc8d53983c8565d77fea1aa952d32bd27211931c8c9c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "hazi-mozaik-hazi-12-cica": {
+  "hash": "f0ada49a7860f60ba1a9f32cca08ef27e3a902e70047b5f15e93573724a0d956",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "marks",
+    "WARN",
+    "2 faint watermark piece(s) found"
+   ]
+  ],
+  "state": "baseline"
+ }
+}

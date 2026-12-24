@@ -1,0 +1,165 @@
+{
+ "gyumi-01b-alma": {
+  "hash": "65d5693d0165b716dd818f2333521fcde5dbf7493f2c4ad24635e5a9f8dd032c",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "gyumi-02b-korte": {
+  "hash": "33d89cc04f6bad06f39719f09774c542a12c7c2b29a186f5a2726fc9be06fc2f",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "gyumi-03-repa": {
+  "hash": "cd37a8fb66cdeeff3eab914abc64b91d1ed50c88415f606c8845b17aa8cca4c4",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "line_width",
+    "WARN",
+    "lines are 30.7 px, the theme has 17.2 px."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "gyumi-04-eper": {
+  "hash": "c7ee6d3612f1950cbee53b0931aad2a476817653d279c50b1bd449315333ea64",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "gyumi-05-szolo": {
+  "hash": "2c0ffea5decc1c429cad85240effe22879595fc7ec89a7dea1927baa5d571d29",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "gyumi-06b-cseresznye": {
+  "hash": "ea56e4414204eb3f9c0648ae889688024178afeead936b8c6911879926c6df77",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "gyumi-07b-ananasz": {
+  "hash": "d57489d8f4d3f1e2230fc8a73f34341953a5347d5a86fcd2f3f20c302a2b7d5d",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "line_width",
+    "WARN",
+    "lines are 7.3 px, the theme has 17.2 px."
+   ],
+   [
+    "shared_area",
+    "BLOCK",
+    "1 area(s) carry two colours (E6A117, F4C44E): two parts run together. Close the gap with a line or a barrier."
+   ],
+   [
+    "areas",
+    "WARN",
+    "74 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ],
+   [
+    "areas",
+    "BLOCK",
+    "12 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ],
+   [
+    "marks",
+    "WARN",
+    "5 letter-like marks inside the figure; 5 letter-like marks inside the figure"
+   ]
+  ],
+  "state": "baseline"
+ },
+ "gyumi-08b-dinnye": {
+  "hash": "f6a4ddb8bdb36d0e4b98835572de0db36d186252fcfd0bfc0a9dc3651a704d7f",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "gyumi-09b-paradicsom": {
+  "hash": "995411708c9efa29d4cc632c9d1add65d71d43ed05ea5675cbea8b18fd6513c0",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "areas",
+    "WARN",
+    "74 areas: too busy for a small child (limit 80). Join parts or simplify the drawing."
+   ],
+   [
+    "areas",
+    "WARN",
+    "6 areas are too thin for a finger (limit 10). Join them or draw them bigger."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "gyumi-10-tok": {
+  "hash": "8bfcc332394f774eac5e73fce21301d854ae229a690ee28522894fe741219edc",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "gyumi-11-kukorica": {
+  "hash": "6d17df1f9979069a00fd551c7b59c27213871609a57584f4386cf1f1c26370b0",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "gyumi-12-paprika": {
+  "hash": "672411672f13022f7b8cee4d11331af8e10b669fd229c9f00da94126653abe62",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "gyumi-13b-gomba": {
+  "hash": "5e2bcabf123e8d8fe069b8cce66c195d47a6d1641fac3df118433f064289e9f7",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "unnamed",
+    "BLOCK",
+    "1 area(s) have no colour point (at [0.5182, 0.4941]). Add one; use FFFFFF for a part that stays white."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "gyumi-14b-uborka": {
+  "hash": "85f691f6e78d12ebbef56f44a8e0f9bba1d6a390e2ceeb24d431cb64d4739347",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "line_width",
+    "WARN",
+    "lines are 9.1 px, the theme has 17.2 px."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "gyumi-17-retek": {
+  "hash": "52556cfaada7e5f4673e8ef0cc970f19033d011a8de0238650ff23ccfb7da3a5",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ },
+ "gyumi-18-kosar": {
+  "hash": "376a59aae084f5609681890c9539d81f4e1495243a648608e75ea5aead98ec30",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [
+   [
+    "shared_area",
+    "BLOCK",
+    "1 area(s) carry two colours (3B2F2F, E0AC69): two parts run together. Close the gap with a line or a barrier."
+   ]
+  ],
+  "state": "baseline"
+ },
+ "gyumi-19-brokkoli": {
+  "hash": "7d58be5370dc78aa009da37a7ef82a3cb678dc4b3b951197da4e36b8cf251386",
+  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "script": [],
+  "state": "baseline"
+ }
+}

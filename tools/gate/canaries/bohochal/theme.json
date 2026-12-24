@@ -1,0 +1,143 @@
+{
+ "id": "viz",
+ "name": "Tenger",
+ "group": "basic",
+ "cover": "viz-11-bohochal-thumb.png",
+ "sheets": [
+  {
+   "id": "viz-11-bohochal",
+   "image": "viz-11-bohochal.png",
+   "thumb": "viz-11-bohochal-thumb.png",
+   "colours": [
+    {
+     "at": [
+      0.5261,
+      0.2269
+     ],
+     "hex": "FFFFFF"
+    },
+    {
+     "at": [
+      0.4856,
+      0.2145
+     ],
+     "hex": "FFFFFF"
+    },
+    {
+     "at": [
+      0.448,
+      0.2282
+     ],
+     "hex": "FFFFFF"
+    },
+    {
+     "at": [
+      0.4026,
+      0.251
+     ],
+     "hex": "FFFFFF"
+    },
+    {
+     "at": [
+      0.574,
+      0.2588
+     ],
+     "hex": "FFFFFF"
+    },
+    {
+     "at": [
+      0.3704,
+      0.3024
+     ],
+     "hex": "FFFFFF"
+    },
+    {
+     "at": [
+      0.6062,
+      0.2933
+     ],
+     "hex": "FFFFFF"
+    },
+    {
+     "at": [
+      0.4939,
+      0.4222
+     ],
+     "hex": "F39A1E"
+    },
+    {
+     "at": [
+      0.2693,
+      0.3916
+     ],
+     "hex": "FFFFFF"
+    },
+    {
+     "at": [
+      0.3401,
+      0.5993
+     ],
+     "hex": "F39A1E"
+    },
+    {
+     "at": [
+      0.7048,
+      0.6162
+     ],
+     "hex": "F39A1E"
+    },
+    {
+     "at": [
+      0.9314,
+      0.5179
+     ],
+     "hex": "F39A1E"
+    },
+    {
+     "at": [
+      0.0686,
+      0.5674
+     ],
+     "hex": "F39A1E"
+    },
+    {
+     "at": [
+      0.2219,
+      0.5674
+     ],
+     "hex": "FFFFFF"
+    },
+    {
+     "at": [
+      0.5149,
+      0.6071
+     ],
+     "hex": "F39A1E"
+    },
+    {
+     "at": [
+      0.3445,
+      0.7666
+     ],
+     "hex": "FFFFFF"
+    },
+    {
+     "at": [
+      0.5969,
+      0.7744
+     ],
+     "hex": "FFFFFF"
+    },
+    {
+     "at": [
+      0.74634,
+      0.47233
+     ],
+     "hex": "FFFFFF",
+     "eye": true
+    }
+   ],
+   "vector": "viz-11-bohochal.pdf"
+  }
+ ]
+}
