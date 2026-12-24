@@ -1575,8 +1575,8 @@ final class ScreenshotTests: XCTestCase {
         func state() -> [String] { (water.value as? String ?? "").split(separator: " ").map(String.init) }
         func wait(_ seconds: Double, _ why: String, _ ok: ([String]) -> Bool) {
             let deadline = Date().addingTimeInterval(seconds)
-            while !(state().count == 3 && ok(state())) && Date() < deadline { pause(0.3) }
-            XCTAssertTrue(state().count == 3 && ok(state()), "\(why): \(state())")
+            while !(state().count == 4 && ok(state())) && Date() < deadline { pause(0.3) }
+            XCTAssertTrue(state().count == 4 && ok(state()), "\(why): \(state())")
         }
         // Cutting the sheets takes a while in a debug build.
         wait(60, "three white animals must swim") { $0[0] == "3" && $0[2] == "white" }
@@ -1652,6 +1652,25 @@ final class ScreenshotTests: XCTestCase {
         pause(1)
         openMenu("aquarium")
         wait(30, "they must still be there") { $0[0] == "2" && $0[2] == "own" }
+        // One of them pulled onto the bin goes for good; it swims, so more than one try may be needed.
+        let k = min(app.frame.width, app.frame.height) / 768
+        let bin = CGVector(dx: 1 - 66 * k / app.frame.width, dy: 156 * k / app.frame.height)
+        for _ in 0..<8 where state().first == "2" {
+            let at = (state().last ?? "").split(separator: ",").compactMap { Double($0) }
+            guard at.count == 2 else { pause(1); continue }
+            water.coordinate(withNormalizedOffset: CGVector(dx: at[0] / 1000, dy: at[1] / 1000))
+                .press(forDuration: 0.1, thenDragTo: water.coordinate(withNormalizedOffset: bin))
+            pause(1)
+        }
+        wait(5, "the bin must take one animal") { $0[0] == "1" && $0[2] == "own" }
+        shot("147-aquarium-binned")
+        app.buttons["back"].firstMatch.tap()
+        pause(1)
+        openMenu("aquarium")
+        wait(30, "the one in the bin must stay away") { $0[0] == "1" && $0[2] == "own" }
+        app.buttons["aquarium-mine"].tap()
+        XCTAssertTrue(app.buttons["aquarium-drawing-0"].waitForExistence(timeout: 5), "the other drawing must stay in the tray")
+        XCTAssertFalse(app.buttons["aquarium-drawing-1"].exists, "the one in the bin must leave the tray too")
     }
 
     /// Firkalény: a scribble gets eyes and wakes in the meadow, a tap makes it jump, and it is still there when the game opens again.

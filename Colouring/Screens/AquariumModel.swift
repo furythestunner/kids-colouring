@@ -38,7 +38,7 @@ struct SeaAnimal {
 /// Which of her sea animals are in the water. Kept on the iPad.
 @MainActor final class AquariumModel: ObservableObject {
     static let most = 12
-    private static let wetKey = "aquarium.wet", seenKey = "aquarium.seen"
+    private static let wetKey = "aquarium.wet", seenKey = "aquarium.seen", goneKey = "aquarium.gone"
 
     struct Drawing: Identifiable, Equatable {
         let id: String
@@ -59,6 +59,10 @@ struct SeaAnimal {
     private var white: [(id: String, animal: SeaAnimal, job: FigureCut.Job)] = []
     private var hasOwn: Bool { wet.contains { !broken.contains($0) } }
 
+    init() {
+        scene.onBin = { [weak self] id in self?.remove(id) }
+    }
+
     /// Called when the screen shows, and again when a picture is saved meanwhile.
     func start(store: ArtworkStore, library: ThemeLibrary) {
         // Without the theme nothing can be shown, and nothing may be forgotten.
@@ -68,10 +72,12 @@ struct SeaAnimal {
             return ("white:" + id, animal, FigureCut.blank(sheet, of: theme))
         }
         broken = []
+        let gone = Set(UserDefaults.standard.stringArray(forKey: Self.goneKey) ?? [])
         drawings = store.doneArtworks.compactMap { art in
             guard art.themeID == SeaAnimal.themeID, let animal = SeaAnimal.bySheet[art.sheetID],
                   var job = FigureCut.job(art, store: store, library: library) else { return nil }
             job.alone = true
+            if gone.contains(job.key) { return nil }
             return Drawing(id: art.id.uuidString, animal: animal, job: job)
         }
         let ids = drawings.map(\.id), defaults = UserDefaults.standard
@@ -146,6 +152,19 @@ struct SeaAnimal {
             bringIn(drawing.id, drawing.animal, drawing.job, drop: true, delay: 0)
         }
         save()
+    }
+
+    /// Dropped on the bin: it leaves the water and the tray for good. The drawing stays in Kész rajzok; when she paints on it
+    /// again and finishes it, it has a new key, so it comes back.
+    private func remove(_ id: String) {
+        guard let drawing = drawings.first(where: { $0.id == id }) else { return }
+        let defaults = UserDefaults.standard
+        defaults.set((defaults.stringArray(forKey: Self.goneKey) ?? []).filter { !$0.hasPrefix(id) } + [drawing.job.key], forKey: Self.goneKey)
+        drawings.removeAll { $0.id == id }
+        wet.removeAll { $0 == id }
+        defaults.set(drawings.map(\.id), forKey: Self.seenKey)
+        save()
+        if !hasOwn { showWhite(drop: true) }
     }
 
     private func save() { UserDefaults.standard.set(wet, forKey: Self.wetKey) }
