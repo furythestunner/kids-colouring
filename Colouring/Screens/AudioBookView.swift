@@ -12,6 +12,10 @@ struct AudioBookView: View {
     @State private var page = 0
     /// After an arrow the player needs a moment: until then its time and state are the old ones.
     @State private var settled = Date.distantPast
+#if DEBUG
+    /// What happened, for the UI test: t = tap on the page, b = big button, 1 to n = arrow to that page, e = the end.
+    @State private var trail = ""
+#endif
     @State private var pictures: [UIImage] = []
 
     var body: some View {
@@ -48,11 +52,11 @@ struct AudioBookView: View {
             .padding(16)
             .frame(width: geo.size.width, height: geo.size.height)
             .contentShape(Rectangle())
-            .onTapGesture { toggle() }
+            .onTapGesture { note("t"); toggle() }
             .animation(.easeInOut(duration: 0.9), value: page)
             .accessibilityElement(children: .ignore)
             .accessibilityIdentifier("audio-page")
-            .accessibilityLabel(book.title)
+            .accessibilityLabel(pageLabel)
             .accessibilityValue("\(page + 1)/\(book.pages.count)/\(playing ? "play" : "pause")")
         }
     }
@@ -71,14 +75,13 @@ struct AudioBookView: View {
                     .opacity(page > 0 ? 1 : 0)
                     .disabled(page == 0)
                 Spacer()
-                button(playing ? "pause.fill" : "play.fill", fill: Cartoon.done, label: playing ? "Állj" : "Lejátszás", id: "audio-play") { toggle() }
+                button(playing ? "pause.fill" : "play.fill", fill: Cartoon.done, label: playing ? "Állj" : "Lejátszás", id: "audio-play") { note("b"); toggle() }
                 Spacer()
                 button("forward.end.fill", fill: .white, label: "Következő lap", id: "audio-next") { go(to: page + 1) }
                     .opacity(page < book.pages.count - 1 ? 1 : 0)
                     .disabled(page >= book.pages.count - 1)
             }
             .padding(.bottom, 20)
-            .opacity(playing ? 0.45 : 1) // the picture stays visible under them
         }
         .padding(.horizontal, 28)
     }
@@ -88,8 +91,24 @@ struct AudioBookView: View {
             IconGlyph(symbol: symbol, size: 50).frame(width: 72, height: 72)
         }
         .buttonStyle(CartoonButtonStyle(fill: fill, radius: 24))
+        .opacity(playing ? 0.45 : 1) // the picture stays visible under it
+        .contentShape(Rectangle())
         .accessibilityLabel(label)
         .accessibilityIdentifier(id)
+    }
+
+    private var pageLabel: String {
+#if DEBUG
+        return book.title + " " + trail
+#else
+        return book.title
+#endif
+    }
+
+    private func note(_ event: String) {
+#if DEBUG
+        trail += event
+#endif
     }
 
     // MARK: Sound
@@ -108,6 +127,7 @@ struct AudioBookView: View {
                     let now = book.page(at: player.currentTime)
                     if now != page { page = now }
                 } else {
+                    note("e")
                     pause() // the end of the book, or a phone call
                 }
             }
@@ -134,6 +154,7 @@ struct AudioBookView: View {
 
     private func go(to n: Int) {
         guard book.pages.indices.contains(n) else { return }
+        note("\(n + 1)")
         Sound.tap.play()
         page = n
         guard let player else { return }

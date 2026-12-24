@@ -2045,7 +2045,7 @@ final class ScreenshotTests: XCTestCase {
                 if now == value { return }
                 pause(0.2)
             }
-            XCTFail("\(why): \(seen.joined(separator: ", ")) instead of \(value)")
+            XCTFail("\(why): \(seen.joined(separator: ", ")) instead of \(value), events: \(page.label)")
         }
         wait(for: "2/3/play", "the page did not turn by itself")
         app.buttons["audio-play"].tap()
