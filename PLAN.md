@@ -82,7 +82,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   hearts, snowflakes and balloons (`Celebration.swift`). After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
-- Home screen (2026-12-22, Balázs): a folder with three tabs, Rajzolás, Játékok and Kész rajzok (`HomeTab`), from edge to edge of the page, with
+- Home screen (2026-12-22, Balázs): a folder with tabs, Rajzolás, Játékok, Mesék (only when a private audio book is on the iPad) and Kész rajzok (`HomeTab`), from edge to edge of the page, with
   the parents' gear as a plain icon in a strip at the bottom right, under the cards (`parentStrip`). Four cards in a row (three on a standing iPad), so 12 places fit a lying iPad without scrolling; with more, the top of the fourth row shows. Cards that scroll out fade into the page (`softEdges`), and the list stops with a whole row on top (`RowStops`). Rajzolás starts with the wide "Folytasd" card: the newest
   picture without the green "done" (`ArtworkMeta.finished`; for older pictures the sticker of the green "done" tells); no such picture, no card.
   Kész rajzok shows the pictures that got the green "done" (Balázs, 2026-12-22 and 2026-12-23; `doneArtworks`; also those from before 2026-12-15, where nobody can tell); the small bin button there opens the
@@ -181,7 +181,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   built-in Víz theme swim in the child's own colours, cut out by the app. A newly finished one drops into the water by itself, and all are still there the next day. A finger held in the
   water calls the swimmers; the food jar drops flakes and they eat; a tap on an animal makes it turn or jump. The fish button opens a tray (with no drawing yet: the white sheets at once): the brush offers the ten white sheets (then the
   drawing screen in "Vonalon belül", only the animal takes paint, not the background; and the green "done" goes back to the water at once, without the letter card and the party), and a tap on a drawing lets it in or out (a grey shadow: it is in the water). At most 12 in the water, then the oldest leaves;
-  its drawing stays. While none of her own is in the water, three white ones swim (the tank is never empty), and a tap on one opens its sheet. No score, no timer.
+  its drawing stays. One of her own animals can be dragged; dropped on the red bin (under the back button) it leaves the water and the tray, and its drawing stays in Kész rajzok. While none of her own is in the water, three white ones swim (the tank is never empty), and a tap on one opens its sheet. No score, no timer.
 - Picture stories "Mese" (home card, 2026-12-23, `Screens/StoryShelfView.swift` (the shelf), `Screens/StoryView.swift` (a book), `Model/Story.swift`; art and texts:
   `tools/draw_story.py`, `tools/story_tales.py` and `tools/story_door.py` write `Stories/story-<id>.json`): nine books with the two mascots: the little star, the cold snowman, the wet little rabbit,
   the dragon's birthday, the little engine, the little caterpillar, the egg (the baby dinosaur and its mother wear its colours), the chameleon (it takes the colours
@@ -191,6 +191,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   screen. On two or three pages the child colours by tapping (ten paints): 11 to 22 zones on a page, and one tap colours one zone (Balázs, 2026-12-24; `check_story` in the picture gate blocks a page where one tap would colour two zones or a zone is too small for a finger). Those things stay in the child's colours on every later page (the butterfly gets the caterpillar's). A part may
   stay white, the next page is always open. A tap on a figure makes it hop. The place and the colours are remembered for each book; after the last page it starts again, white.
   No score, no timer.
+- Books that read themselves aloud (2026-12-24, `Screens/AudioBookView.swift`, `Model/AudioBook.swift`): the family's own private stories, on their own home tab "Mesék" (Balázs, 2026-12-24), a card
+  each with a small speaker. A storyteller's recording plays and the pages turn with it; a tap on the page or the button stops and starts it, two arrows turn a page. The iPad stays awake while it plays and the music
+  is off. The app downloads them from the private themes repo with the themes (`books.json`, `books/<id>/`); `tools/publish_book.py` writes them there. Without a downloaded book the tab is not there.
 - Living scribble "Firkalény" (home card, 2026-12-23, `Screens/ScribblePet*.swift`, `Model/ScribblePet.swift`): the child scribbles on a white paper with 8 colours; closed holes get a light tint.
   From the tray it pulls (or taps) eyes, a mouth, boots or bird legs, arms and horns onto the scribble; they hold on to it, also on a thin open line, and can be moved or pulled off again. Undo and bin.
   Green "done": missing eyes, smile and boots come by themselves, the scribble opens its eyes, hops to a meadow and walks about. A tap makes it jump and giggle, with hearts. A creature can be dragged to another place, or onto the bin of the meadow, which takes it away. The pencil button brings a new paper.

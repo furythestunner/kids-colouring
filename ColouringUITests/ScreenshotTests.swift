@@ -1575,8 +1575,8 @@ final class ScreenshotTests: XCTestCase {
         func state() -> [String] { (water.value as? String ?? "").split(separator: " ").map(String.init) }
         func wait(_ seconds: Double, _ why: String, _ ok: ([String]) -> Bool) {
             let deadline = Date().addingTimeInterval(seconds)
-            while !(state().count == 3 && ok(state())) && Date() < deadline { pause(0.3) }
-            XCTAssertTrue(state().count == 3 && ok(state()), "\(why): \(state())")
+            while !(state().count == 4 && ok(state())) && Date() < deadline { pause(0.3) }
+            XCTAssertTrue(state().count == 4 && ok(state()), "\(why): \(state())")
         }
         // Cutting the sheets takes a while in a debug build.
         wait(60, "three white animals must swim") { $0[0] == "3" && $0[2] == "white" }
@@ -1652,6 +1652,25 @@ final class ScreenshotTests: XCTestCase {
         pause(1)
         openMenu("aquarium")
         wait(30, "they must still be there") { $0[0] == "2" && $0[2] == "own" }
+        // One of them pulled onto the bin goes for good; it swims, so more than one try may be needed.
+        let k = min(app.frame.width, app.frame.height) / 768
+        let bin = CGVector(dx: 1 - 66 * k / app.frame.width, dy: 156 * k / app.frame.height)
+        for _ in 0..<8 where state().first == "2" {
+            let at = (state().last ?? "").split(separator: ",").compactMap { Double($0) }
+            guard at.count == 2 else { pause(1); continue }
+            water.coordinate(withNormalizedOffset: CGVector(dx: at[0] / 1000, dy: at[1] / 1000))
+                .press(forDuration: 0.1, thenDragTo: water.coordinate(withNormalizedOffset: bin))
+            pause(1)
+        }
+        wait(5, "the bin must take one animal") { $0[0] == "1" && $0[2] == "own" }
+        shot("147-aquarium-binned")
+        app.buttons["back"].firstMatch.tap()
+        pause(1)
+        openMenu("aquarium")
+        wait(30, "the one in the bin must stay away") { $0[0] == "1" && $0[2] == "own" }
+        app.buttons["aquarium-mine"].tap()
+        XCTAssertTrue(app.buttons["aquarium-drawing-0"].waitForExistence(timeout: 5), "the other drawing must stay in the tray")
+        XCTAssertFalse(app.buttons["aquarium-drawing-1"].exists, "the one in the bin must leave the tray too")
     }
 
     /// Firkalény: a scribble gets eyes and wakes in the meadow, a tap makes it jump, and it is still there when the game opens again.
@@ -1995,6 +2014,56 @@ final class ScreenshotTests: XCTestCase {
         waitCover("door", for: "1", "the cover does not have the child's colour")
         pause(0.8)
         shot("154-story-shelf-nine")
+    }
+
+    /// A book that reads itself aloud: the pages turn with the sound, it stops and starts, and the arrows turn a page.
+    func testAudioBook() {
+        app.terminate()
+        app.launchArguments = ["-test.noWelcome", "YES", "-test.audioBook", "YES"]
+        app.launch()
+        let tab = app.buttons["tab-stories"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "no stories tab although there is a book")
+        tab.tap()
+        let book = app.buttons["audio-book-sample"]
+        XCTAssertTrue(book.waitForExistence(timeout: 5), "the audio book is not on its tab")
+        pause(0.8)
+        shot("150-tab-stories")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        shot("151-tab-stories-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        book.tap()
+        let page = app.descendants(matching: .any)["audio-page"].firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "the audio book did not open")
+        func wait(for value: String, _ why: String) {
+            let deadline = Date().addingTimeInterval(20)
+            var seen: [String] = []
+            while Date() < deadline {
+                let now = page.value as? String ?? "nothing"
+                if now != seen.last { seen.append(now) }
+                if now == value { return }
+                pause(0.2)
+            }
+            XCTFail("\(why): \(seen.joined(separator: ", ")) instead of \(value), events: \(page.label)")
+        }
+        wait(for: "2/3/play", "the page did not turn by itself")
+        app.buttons["audio-play"].tap()
+        wait(for: "2/3/pause", "the button did not stop the voice")
+        shot("152-audio-book")
+        app.buttons["audio-next"].tap()
+        wait(for: "3/3/pause", "the arrow did not turn the page")
+        page.tap()
+        wait(for: "3/3/play", "a tap on the page did not start the voice")
+        app.buttons["audio-prev"].tap()
+        wait(for: "2/3/play", "the voice did not go back with the page")
+        pause(2)
+        wait(for: "2/3/play", "the voice did not go on after the jump")
+        app.buttons["audio-next"].tap()
+        pause(1)
+        wait(for: "3/3/play", "the voice did not go on with the next page")
+        app.buttons["back"].tap()
+        XCTAssertTrue(book.waitForExistence(timeout: 5), "Back does not lead to the stories tab")
     }
 
     private var storyPage: XCUIElement { app.descendants(matching: .any)["story-page"].firstMatch }

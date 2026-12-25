@@ -265,12 +265,18 @@ enum Music {
     static var volume: Float { Float(UserDefaults.standard.object(forKey: "music.volume") as? Double ?? 0.18) }
     private static var targetVolume: Float { Speech.isDucking ? volume * 0.3 : volume }
 
+    /// A book reads itself aloud: no music until it stops, also when headphones are plugged in meanwhile.
+    static var held = false {
+        didSet { held ? pause() : start() }
+    }
+
     /// Starts the music if it is on and not already playing.
     static func start() {
         guard isOn else {
             Sound.musicMuted ? pause() : stop()
             return
         }
+        if held { return }
         if let player, player.isPlaying { return }
         if player == nil {
             _ = SoundBank.shared
