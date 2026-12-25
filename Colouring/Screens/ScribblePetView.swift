@@ -50,14 +50,19 @@ struct ScribblePetView: View {
         .ignoresSafeArea()
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
+            meadowSound(model.mode)
             if model.mode == .draw, model.drawing.isEmpty { Speech.say("Firkálj valamit! Aztán adj neki szemet és lábat!") }
         }
+        .onChange(of: model.mode) { _, mode in meadowSound(mode) }
         .onChange(of: phase) { _, now in if now != .active { model.save() } }
         .onDisappear {
             model.save()
             Speech.stop()
+            SoundBank.shared.background(.meadow, on: false)
         }
     }
+
+    private func meadowSound(_ mode: ScribblePetModel.Mode) { SoundBank.shared.background(.meadow, on: mode != .draw) }
 
     /// The same question as before "clear all" on a drawing.
     private var clearCheck: some View {
@@ -92,7 +97,7 @@ struct ScribblePetView: View {
 
     private func finish() {
         guard model.mode == .draw else { return }
-        Sound.wake.play()
+        PackSound.petWake.play(else: .wake)
         model.finish()
         Speech.praise(.drawing)
     }

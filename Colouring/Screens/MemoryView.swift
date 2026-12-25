@@ -170,12 +170,12 @@ struct MemoryView: View {
         closing?.cancel()
         if open.count >= 2 { open = [] } // the two different cards turn back at once
         open.append(i)
-        Sound.tap.play()
+        PackSound.card.play(else: .tap)
         guard open.count == 2 else { return }
         if cards[open[0]] == cards[open[1]] {
             done.formUnion(open)
             open = []
-            Sound.twinkle.play()
+            PackSound.pair.play(else: .twinkle)
             if done.count == cards.count { finish() }
         } else {
             closing = Task {

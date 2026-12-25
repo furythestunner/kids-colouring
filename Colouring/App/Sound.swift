@@ -29,7 +29,26 @@ enum Sound: String {
 
     static var isOn: Bool { !effectsMuted && (UserDefaults.standard.object(forKey: "sound.on") as? Bool ?? true) }
 
-    func play() { SoundBank.shared.play(rawValue) }
+    func play() {
+        if let newer, newer.play() { return }
+        SoundBank.shared.play(rawValue)
+    }
+
+    /// The sound of the pack that takes the place of this one everywhere, once it is on the iPad.
+    private var newer: PackSound? {
+        switch self {
+        case .tap: return .tap
+        case .pop: return .pop
+        case .colour: return .colour
+        case .undo: return .undo
+        case .clear: return .bin
+        case .fanfare: return .fanfare
+        default: return nil
+        }
+    }
+
+    /// The scratch picture: like a drawing tool. false: the sound is not on the iPad.
+    static func scratch() -> Bool { SoundBank.shared.moving("scratch", PackSound.scratch.url) }
 
     /// The sound of a drawing tool: plays only while the finger moves on the screen, stops at once when it lifts.
     /// false: this tool has no such sound.
@@ -196,7 +215,7 @@ final class SoundBank {
         scrub?.stop()
         scrub = nil
         scrubURL = nil
-        scrubTool = nil
+        scrubName = nil
         scrubUp = false
         background.values.forEach { $0.stop() }
         background.removeAll()
@@ -250,7 +269,7 @@ final class SoundBank {
 
     private var scrub: AVAudioPlayer?
     private var scrubURL: URL?
-    private var scrubTool: Tool?
+    private var scrubName: String?
     private var scrubIdle: DispatchWorkItem?
     private var scrubStop: DispatchWorkItem?
     private var scrubUp = false // our own flag: the player's volume reads are not reliable during a fade
@@ -263,17 +282,19 @@ final class SoundBank {
 
     /// Called on touch down and on every move: the loop fades in, and fades out if no move comes for `hold` seconds.
     /// false: this tool has no loop.
-    func strokeMoving(_ tool: Tool, hold: Double = 0.15) -> Bool {
-        if scrubTool != tool {
-            // The file is looked for once for each tool, not on every move.
+    func strokeMoving(_ tool: Tool, hold: Double = 0.15) -> Bool { moving(tool.rawValue, Self.loop(of: tool), hold: hold) }
+
+    func moving(_ name: String, _ url: @autoclosure () -> URL?, hold: Double = 0.15) -> Bool {
+        if scrubName != name {
+            // The file is looked for once for each loop, not on every move.
             scrubIdle?.cancel()
             scrubStop?.cancel()
             scrubStop = nil
             scrub?.stop()
             scrub = nil
             scrubUp = false
-            scrubTool = tool
-            scrubURL = Self.loop(of: tool)
+            scrubName = name
+            scrubURL = url()
         }
         guard let url = scrubURL else { return false }
         guard Sound.isOn else { return true }

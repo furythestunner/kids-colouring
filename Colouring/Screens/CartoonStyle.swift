@@ -146,7 +146,10 @@ struct FnButton: View {
 
     var body: some View {
         VStack(spacing: 7) {
-            Button { if tapSound { Sound.tap.play() }; action() } label: {
+            Button {
+                if tapSound { if glyph == "fn_back" { PackSound.back.play(else: .tap) } else { Sound.tap.play() } }
+                action()
+            } label: {
                 Image(glyph)
                     .resizable()
                     .frame(width: 44, height: 44)
@@ -212,7 +215,7 @@ struct HeartBadge: View {
     let action: () -> Void
 
     var body: some View {
-        Button { Sound.tap.play(); action() } label: {
+        Button { if isOn { Sound.tap.play() } else { PackSound.heart.play(else: .tap) }; action() } label: {
             Image(systemName: "heart.fill")
                 .font(.system(size: 19, weight: .bold))
                 .foregroundStyle(isOn ? Color(rgb: 0xFF5D5D) : Color(rgb: 0xD9D3E3))

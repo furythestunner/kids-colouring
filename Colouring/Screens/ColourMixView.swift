@@ -470,7 +470,7 @@ struct ColourMixView: View {
         withAnimation(.easeInOut(duration: 0.4)) { pouring = i }
         try await wait(0.4)
         withAnimation(.easeIn(duration: 0.12)) { stream = true }
-        Sound.pop.play()
+        PackSound.pour.play(else: .pop)
         withAnimation(.easeOut(duration: 0.45)) { inBowl = i + 1 }
         try await wait(0.5)
         withAnimation(.easeOut(duration: 0.12)) { stream = false }
@@ -479,6 +479,7 @@ struct ColourMixView: View {
     }
 
     @MainActor private func mix() async throws {
+        PackSound.swirl.play()
         withAnimation(.easeInOut(duration: 1.5)) { swirl = true }
         withAnimation(.easeIn(duration: 0.9).delay(0.6)) { blended = true }
         try await wait(1.5)

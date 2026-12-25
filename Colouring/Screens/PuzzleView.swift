@@ -324,7 +324,7 @@ struct PuzzleBoardView: View {
                     .onChanged { _ in
                         if held == -1 {
                             held = i
-                            Sound.tap.play()
+                            PackSound.pieceUp.play(else: .tap)
                         }
                     }
                     .onEnded { value in

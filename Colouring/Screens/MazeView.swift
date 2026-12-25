@@ -210,7 +210,7 @@ struct MazeView: View {
 
     private func finish() {
         withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { arrived = true }
-        Sound.twinkle.play()
+        PackSound.meow.play(else: .twinkle)
         finishing = Task {
             do { try await Task.sleep(nanoseconds: 700_000_000) } catch { return }
             Sound.fanfare.play()

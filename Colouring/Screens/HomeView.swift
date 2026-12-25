@@ -134,7 +134,7 @@ struct HomeView: View {
 
     private func tabButton(_ item: HomeTab) -> some View {
         let open = tab == item
-        return Button { Sound.tap.play(); show(item) } label: {
+        return Button { PackSound.tab.play(else: .tap); show(item) } label: {
             HStack(spacing: 4) {
                 Image(item.icon).resizable().scaledToFit().frame(height: open ? 74 : 56)
                 Text(item.title)

@@ -60,11 +60,21 @@ struct StickerSceneView: View {
         .ignoresSafeArea()
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: askClear)
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { model.start(store: store, library: library) }
+        .onAppear {
+            model.start(store: store, library: library)
+            backgroundSound(model.background)
+        }
+        .onChange(of: model.background) { _, n in backgroundSound(n) }
         .onDisappear {
             model.save()
             Speech.stop()
+            backgroundSound(nil)
         }
+    }
+
+    /// The quiet sound of the background on the screen: forest, sea or room.
+    private func backgroundSound(_ n: Int?) {
+        for (i, sound) in [PackSound.forest, .sea, .room].enumerated() { SoundBank.shared.background(sound, on: i == n) }
     }
 
     private func backgroundButton(_ i: Int) -> some View {

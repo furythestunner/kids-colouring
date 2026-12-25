@@ -430,7 +430,7 @@ struct BalloonGameView: View {
             wobbles[i] = now
             return
         }
-        Sound.pop.play()
+        PackSound.balloonPop.play(else: .pop)
         popped[i] = Pop(date: now, flown: flown(now))
         order.append(i)
         hintStart = nil
@@ -443,9 +443,10 @@ struct BalloonGameView: View {
         do {
             try await Task.sleep(nanoseconds: UInt64(Self.fall * 1_000_000_000))
             landed.insert(i)
-            Sound.twinkle.play()
+            PackSound.chick.play(else: .twinkle)
             guard landed.count % Self.perKind == 0 else { return }
             try await Task.sleep(nanoseconds: 800_000_000)
+            if PackSound.balloonHen.play() { try await Task.sleep(nanoseconds: 900_000_000) } // all three are home
         } catch { return }
         guard party == nil else { return }
         if askNo + 1 < asked.count {

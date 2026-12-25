@@ -14,7 +14,21 @@ enum PackSound: String, CaseIterable {
     case water = "aqua_water", splash = "aqua_splash", eat = "aqua_eat", food = "aqua_food", jump = "aqua_jump"
     // Railway. The rolling train is a loop.
     case chug = "train_chug", whistle = "train_whistle", brake = "train_brake", wagon = "train_wagon"
-    case bunny = "animal_bunny", cow = "animal_cow", hen = "animal_hen"
+    case bunny = "animal_bunny", cow = "animal_cow", hen = "animal_hen", teddy = "animal_teddy", dino = "animal_dino"
+    // Quiet loops behind a game.
+    case forest = "bg_forest", sea = "bg_sea", room = "bg_room", meadow = "pet_meadow", garden = "hunt_garden"
+    // Firkalény, letter hunt, balloons.
+    case petSteps = "pet_steps", petJump = "pet_jump", petBabble = "pet_babble", petWake = "pet_wake"
+    case leaves = "hunt_leaves", cookie = "hunt_cookie", happyCat = "hunt_cat"
+    case balloonPop = "balloon_pop", chick = "balloon_chick", balloonHen = "balloon_hen"
+    // Puzzles, memory, maze, matching, colour mixing, lanterns, stories, scratch picture (a loop).
+    case pieceUp = "puzzle_lift", pieceIn = "puzzle_click", card = "card_flip", pair = "pair_found"
+    case meow = "maze_meow", joined = "line_joined", pour = "mix_pour", swirl = "mix_swirl"
+    case lantern = "lantern_hang", lanternsLit = "lantern_light", page = "story_page", hop = "story_hop", scratch
+    // Buttons and the party at the end. The first line replaces the older sounds of the app everywhere (`Sound.newer`).
+    case tap = "ui_tap", pop = "ui_pop", colour = "ui_colour", undo = "ui_undo", bin = "ui_bin", fanfare = "party_fanfare"
+    case heart = "ui_heart", tab = "ui_tab", back = "ui_back"
+    case fireworks = "party_fireworks", balloons = "party_balloons", cheer = "party_cheer"
 
     var url: URL? {
         let url = SoundPack.folder.appendingPathComponent("\(rawValue).wav")
