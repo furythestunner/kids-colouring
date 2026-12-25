@@ -1749,6 +1749,15 @@ final class ScreenshotTests: XCTestCase {
         }
         XCTAssertEqual(figures(), before - 1, "the bin must take one creature")
         shot("177-pet-binned")
+        // A tap on the bin asks first; Törlés takes every creature and brings a new paper.
+        let b = bin.frame, whole = app.frame
+        app.coordinate(withNormalizedOffset: CGVector(dx: b.midX / whole.width, dy: b.midY / whole.height)).tap()
+        let yes = app.buttons["pet-clear-yes"]
+        XCTAssertTrue(yes.waitForExistence(timeout: 5), "a tap on the bin must ask")
+        shot("178-pet-clear-ask")
+        yes.tap()
+        XCTAssertTrue(paper.waitForExistence(timeout: 5), "after the bin a new paper must come")
+        XCTAssertEqual(figures(), 0, "the bin must take every creature")
     }
 
     /// Balloon game: a wrong balloon changes nothing, the asked ones pop and free their chicks, then the hen asks for the next.

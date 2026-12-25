@@ -43,8 +43,10 @@ struct ScribblePetView: View {
                 }
                 .padding(.horizontal, 28)
                 .padding(.top, 20)
+                if model.askClear { clearCheck }
             }
         }
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: model.askClear)
         .ignoresSafeArea()
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
@@ -55,6 +57,37 @@ struct ScribblePetView: View {
             model.save()
             Speech.stop()
         }
+    }
+
+    /// The same question as before "clear all" on a drawing.
+    private var clearCheck: some View {
+        ZStack {
+            Cartoon.ink.opacity(0.42)
+                .onTapGesture { model.askClear = false }
+            HStack(spacing: 40) {
+                askButton("fn_cancel", .white, "Mégse", "pet-clear-no") {
+                    Sound.tap.play()
+                    model.askClear = false
+                }
+                askButton("fn_trash", Cartoon.delete, "Törlés", "pet-clear-yes") {
+                    Sound.clear.play()
+                    model.askClear = false
+                    model.clearPets()
+                }
+            }
+            .padding(36)
+            .cartoonPanel(radius: 28)
+            .transition(.scale(scale: 0.7).combined(with: .opacity))
+        }
+    }
+
+    private func askButton(_ glyph: String, _ fill: Color, _ label: String, _ id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(glyph).resizable().frame(width: 64, height: 64).frame(width: 96, height: 96)
+        }
+        .buttonStyle(CartoonButtonStyle(fill: fill, radius: 26, edge: 8))
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
     }
 
     private func finish() {
