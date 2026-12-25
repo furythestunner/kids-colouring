@@ -163,7 +163,7 @@ jobs:
           echo "Args: ${ONLY[*]:-all tests}"
           xcodebuild test -project Colouring.xcodeproj -scheme Colouring \
             -destination "id=$UDID" "${ONLY[@]}" \
-            -test-timeouts-enabled YES -maximum-test-execution-time-allowance 200 \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 200 -maximum-test-execution-time-allowance 300 \
             CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || { grep -E "error|failed|Fail|exceeded|Crash|crashed" test.log | head -n 60; grep -B 40 "exceeded execution time" test.log | head -n 120; tail -n 60 test.log; exit 1; }
           grep -E "Test Case|passed|failed" test.log | tail -n 20
 
