@@ -41,7 +41,7 @@ RATE = 24000
 TOGETHER = 20
 PAUSE = " <long pause> <long pause>\n\n"
 RAW = ROOT / "dist" / "voice-raw"  # not in git
-EAR = "gemini-3.6-flash"  # writes down what it hears
+EAR, SECOND_EAR = "gemini-3.5-flash-lite", "gemini-3.6-flash"  # write down what they hear; the second one when the first hears it wrong
 
 
 def texts():
@@ -67,7 +67,7 @@ def texts():
 def post(path, body):
     request = urllib.request.Request(API + path, json.dumps(body).encode(), {
         "x-goog-api-key": os.environ.get("GEMINI_API_KEY", "none"), "Content-Type": "application/json"})
-    for wait in (5, 15, 30, None):
+    for wait in (5, 15, 30, 60, 60, None):
         try:
             with urllib.request.urlopen(request, timeout=120) as r:
                 return json.load(r)
@@ -162,26 +162,25 @@ def save(x, path):
                    input=x.astype("<f4").tobytes(), check=True)
 
 
-def heard(clips):
-    """What a second AI hears in each clip. It does not get the texts, so it cannot guess."""
-    parts = []
-    for n, x in enumerate(clips, 1):
-        mp3 = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-b:a", "48k", "-f", "mp3", "-"],
-                             input=x.astype("<f4").tobytes(), capture_output=True, check=True).stdout
-        parts += [{"text": f"Clip {n}:"}, {"inlineData": {"mimeType": "audio/mp3", "data": base64.b64encode(mp3).decode()}}]
-    parts.append({"text": f"Write down word for word what you hear in each of the {len(clips)} clips (Hungarian or English), exactly as "
-                          "it is pronounced, also when a word is said wrong or is cut off. A JSON list with one string per clip."})
-    answer = post(f"models/{EAR}:generateContent", {
-        "contents": [{"parts": parts}],
-        "generationConfig": {"responseMimeType": "application/json", "responseSchema": {"type": "ARRAY", "items": {"type": "STRING"}}}})
-    said = json.loads("".join(p.get("text", "") for p in answer["candidates"][0]["content"]["parts"]))
-    if len(said) != len(clips):
-        raise ValueError(f"{len(said)} answers for {len(clips)} clips")
-    return said
+def heard(x, ear=EAR):
+    """What a second AI hears in one clip. It does not get the text, so it cannot guess. One clip per question: with many
+    clips in one question it mixed up their numbers, and texts were cut in the wrong place (2026-12-25)."""
+    quiet = np.zeros(RATE // 5, np.float32)
+    mp3 = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-b:a", "64k", "-f", "mp3", "-"],
+                         input=np.concatenate([quiet, x, quiet]).astype("<f4").tobytes(), capture_output=True, check=True).stdout
+    answer = post(f"models/{ear}:generateContent", {"contents": [{"parts": [
+        {"inlineData": {"mimeType": "audio/mp3", "data": base64.b64encode(mp3).decode()}},
+        {"text": "Write down word for word the speech (Hungarian or English), as pronounced. Only the words, nothing else."}]}]})
+    return "".join(p.get("text", "") for p in answer["candidates"][0].get("content", {}).get("parts", [])).strip()
 
 
 def words(text):
     return re.findall(r"\w+", text.lower())
+
+
+def fits(a, b):
+    """From 0 to 1: how near what was heard is to the text."""
+    return difflib.SequenceMatcher(None, "".join(a), "".join(b), False).ratio()
 
 
 def raw_file(part, style, model):
@@ -196,33 +195,36 @@ def make(part, style, model, again):
         RAW.mkdir(parents=True, exist_ok=True)
         raw.write_bytes(record(PAUSE.join(part), style, model))
     clips = phrases(samples(raw.read_bytes()))
-    for attempt in range(3):
-        try:
-            said = heard(clips)
-            break
-        except ValueError as e:  # it sometimes skips a clip
-            if attempt == 2:
-                raise RuntimeError(e) from None
+    notes = raw.with_suffix(".json")  # what was heard is kept too: the free plan allows few questions a minute
+    known = json.loads(notes.read_text(encoding="utf-8")) if notes.exists() and not again else []
+    for x in clips[len(known):]:
+        known.append(heard(x))
+        notes.write_text(json.dumps(known, ensure_ascii=False), encoding="utf-8")
+    said = known
+    # Sometimes the voice reads the pause mark aloud.
+    keep = [n for n, t in enumerate(said) if not re.search(r"\b(long|lang|lánk) p", t.lower())]
+    clips, said = [clips[n] for n in keep], [said[n] for n in keep]
     out, at = [], 0
     try:
         counts = match(part, said)
     except RuntimeError:
         raw.unlink()
+        notes.unlink()
         raise
     for text, count in zip(part, counts):
-        a, b = words(text), words(" ".join(said[at:at + count]))
         x = tidy(np.concatenate(clips[at:at + count]))
+        a, b = words(text), words(heard(x))
+        if "".join(a) != "".join(b):
+            b = max(b, words(heard(x, SECOND_EAR)), key=lambda w: fits(a, w))
         at += count
         # "Mókus mama" and "Mókusmama" sound the same.
         wrong = [] if "".join(a) == "".join(b) else [
             f"{' '.join(a[i:j]) or '-'} -> {' '.join(b[k:l]) or '-'}"
             for tag, i, j, k, l in difflib.SequenceMatcher(None, a, b, False).get_opcodes() if tag != "equal"]
-        good = difflib.SequenceMatcher(None, "".join(a), "".join(b), False).ratio() >= 0.8
+        good = fits(a, b) >= 0.8
         path = OUT / f"voice-{hashlib.sha1(text.encode()).hexdigest()[:10]}.m4a"
         if good:
             save(x, path)
-        else:
-            raw.unlink(missing_ok=True)  # so that the next run records it again
         out.append((text, path.stem if good else None, wrong))
     return out
 
@@ -254,7 +256,7 @@ def main():
     for t in old:
         (OUT / f"{index.pop(t)}.m4a").unlink(missing_ok=True)
     failed = 0
-    pool = concurrent.futures.ThreadPoolExecutor(5)
+    pool = concurrent.futures.ThreadPoolExecutor(3)
     jobs = [(part, pool.submit(make, part, style, args.model, bool(args.redo))) for part, style in groups(todo, want)]
     for part, job in jobs:
         try:
