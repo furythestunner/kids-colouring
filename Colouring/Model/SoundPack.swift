@@ -6,7 +6,8 @@ import Foundation
 /// themes (sounds.json lists them, the files are in sounds/). tools/publish_sounds.py writes them there.
 /// While a sound is not on the iPad, the app plays its own older sound.
 enum PackSound: String, CaseIterable {
-    // Drawing tools. The first five are loops that play while the finger moves.
+    // Drawing tools. The first two lines are loops that play while the finger moves.
+    case pencil = "tool_pencil", crayon = "tool_crayon", roller = "tool_roller", glitter = "tool_glitter"
     case marker = "tool_marker", brush = "tool_brush", spray = "tool_spray", rainbow = "tool_rainbow", eraser = "tool_eraser"
     case stamp = "tool_stamp", sticker = "tool_sticker", bucket = "tool_bucket", pattern = "tool_pattern"
     // Aquarium. The water is a loop.

@@ -58,7 +58,11 @@ extension Tool {
     /// Plays while the finger draws.
     var strokeSound: PackSound? {
         switch self {
+        case .pencil: return .pencil
+        case .crayon: return .crayon
         case .marker: return .marker
+        case .roller: return .roller
+        case .glitter: return .glitter
         case .brush: return .brush
         case .spray: return .spray
         case .rainbow: return .rainbow

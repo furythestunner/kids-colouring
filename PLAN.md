@@ -66,10 +66,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Button sounds: tap, erase, undo and success (twinkle) are Stable Audio effects (wav in Colouring/Sounds). The eraser
   and the spray play a looped scrub sound (scrub.wav) only while the finger moves; it stops at once on lift. The
   other effects are still synthesised (tools/make_sounds.py).
-- Sound pack (ElevenLabs, picked by ear by Balázs, 2026-12-25): 21 sounds. Tools: marker, brush, spray, rainbow and eraser sound
-  while the finger moves; stamp, sticker, bucket and mosaic sound once; picking one of these tools plays a short piece of its
+- Sound pack (ElevenLabs, picked by ear by Balázs, 2026-12-25): 25 sounds. Tools: pencil, crayon, marker, brush, roller, spray, glitter, rainbow and eraser sound
+  while the finger moves; stamp, sticker, bucket and mosaic sound once; picking a tool plays a short piece of its
   sound. Aquarium: quiet water, splash, eating, food, jump. Rajzvasút: rolling train, brake, whistle, new wagon, and the bunny, cow and
-  hen call when a train stops at them. Pencil, crayon, roller, glitter, bear and dino have no new sound yet. The licence forbids sharing
+  hen call when a train stops at them. Bear and dino have no sound yet. The licence forbids sharing
   the files on their own, so they are in the private themes repo (`tools/publish_sounds.py`) and come with the themes on Wi-Fi;
   until then the app plays its older sounds. Code: `Model/SoundPack.swift`, `App/Sound.swift`.
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
