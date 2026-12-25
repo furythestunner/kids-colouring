@@ -128,7 +128,7 @@ struct ParentSettings: View {
                 Section("Hangok") {
                     Toggle("Hangeffektek", isOn: $soundOn)
                         .onChange(of: soundOn) { _, on in
-                            if on { Sound.setEffectsMuted(false) }
+                            if on { Sound.setEffectsMuted(false) } else { SoundBank.shared.refreshBackground() }
                         }
                     if soundOn && Sound.effectsMuted {
                         Text("A rajzolás Hang panelján jelenleg némítva van.")
