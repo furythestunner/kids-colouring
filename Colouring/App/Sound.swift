@@ -1,6 +1,6 @@
 import AVFoundation
 
-/// Short sound effects. The files are made by tools/make_sounds.py.
+/// Short sound effects, always in the app. The files are made by tools/make_sounds.py. The newer ones are in `PackSound`.
 /// Ambient audio: the iPad's silent switch mutes them, and other audio keeps playing.
 /// The parent can turn them off in the parent area ("sound.on").
 enum Sound: String {
@@ -13,7 +13,10 @@ enum Sound: String {
     /// Kept for the code that asks about the effects and the voice.
     static var muted: Bool { effectsMuted }
 
-    static func setEffectsMuted(_ on: Bool) { UserDefaults.standard.set(on, forKey: "audio.effectsMuted") }
+    static func setEffectsMuted(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: "audio.effectsMuted")
+        SoundBank.shared.refreshBackground()
+    }
     static func setMusicMuted(_ on: Bool) { UserDefaults.standard.set(on, forKey: "audio.musicMuted") }
 
     private static let migrated: Void = {
@@ -28,8 +31,17 @@ enum Sound: String {
 
     func play() { SoundBank.shared.play(rawValue) }
 
-    /// The eraser's scrubbing: plays only while the finger moves on the screen, stops at once when it lifts.
-    static func scrubMoving() { SoundBank.shared.scrubMoving() }
+    /// The sound of a drawing tool: plays only while the finger moves on the screen, stops at once when it lifts.
+    /// false: this tool has no such sound.
+    @discardableResult
+    static func stroke(_ tool: Tool) -> Bool { SoundBank.shared.strokeMoving(tool) }
+
+    /// The child picks a tool: a short piece of its own sound. false: it has none.
+    static func picked(_ tool: Tool) -> Bool {
+        SoundBank.shared.scrubEnd()
+        return tool.tapSound?.play() ?? (tool.strokeSound?.url != nil && SoundBank.shared.strokeMoving(tool, hold: 0.6))
+    }
+
     static func scrubEnd() { SoundBank.shared.scrubEnd() }
 
     /// One note of the dot game; each new dot is a higher note.
@@ -39,6 +51,31 @@ enum Sound: String {
     static func step(_ index: Int) {
         let i = max(index, 0) % 14
         dot(i <= 7 ? i : 14 - i)
+    }
+}
+
+extension Tool {
+    /// Plays while the finger draws.
+    var strokeSound: PackSound? {
+        switch self {
+        case .marker: return .marker
+        case .brush: return .brush
+        case .spray: return .spray
+        case .rainbow: return .rainbow
+        case .eraser: return .eraser
+        default: return nil
+        }
+    }
+
+    /// Plays once for each tap.
+    var tapSound: PackSound? {
+        switch self {
+        case .stamp: return .stamp
+        case .sticker: return .sticker
+        case .bucket: return .bucket
+        case .pattern: return .pattern
+        default: return nil
+        }
     }
 }
 
@@ -69,6 +106,7 @@ final class SoundBank {
     func reactivateSession() {
         configureSession()
         Music.start()
+        refreshBackground()
     }
 
     @objc private func handleInterruption(_ note: Notification) {
@@ -77,6 +115,7 @@ final class SoundBank {
         DispatchQueue.main.async { [weak self] in
             if type == .began {
                 self?.scrubEnd()
+                self?.pauseBackground()
                 Music.pause()
             } else {
                 self?.reactivateSession()
@@ -89,6 +128,7 @@ final class SoundBank {
             guard let self else { return }
             self.configureSession()
             if Music.isOn { Music.start() }
+            self.refreshBackground()
         }
     }
 
@@ -97,50 +137,141 @@ final class SoundBank {
             guard let self else { return }
             self.players.removeAll()
             self.next.removeAll()
-            self.scrub?.stop()
-            self.scrub = nil
-            self.scrubUp = false
+            self.dropLoops()
             self.configureSession()
             Music.resetAfterMediaReset()
+            self.refreshBackground()
         }
     }
 
     func play(_ name: String) {
         guard Sound.isOn else { return }
+        start(name, url: Bundle.main.url(forResource: name, withExtension: "wav"))
+    }
+
+    /// false: this sound is not on the iPad.
+    func play(_ sound: PackSound, volume: Float) -> Bool {
+        guard players[sound.rawValue] != nil || sound.url != nil else { return false }
+        guard Sound.isOn else { return true }
+        return start(sound.rawValue, url: sound.url, volume: volume)
+    }
+
+    @discardableResult
+    private func start(_ name: String, url: URL?, volume: Float = 1) -> Bool {
         if players[name] == nil {
-            guard let url = Bundle.main.url(forResource: name, withExtension: "wav") else { return }
+            guard let url else { return false }
             let loaded = (0..<3).compactMap { _ -> AVAudioPlayer? in
                 let p = try? AVAudioPlayer(contentsOf: url)
                 p?.prepareToPlay()
                 return p
             }
-            guard !loaded.isEmpty else { return } // do not cache transient load failure forever
+            guard !loaded.isEmpty else { return false } // do not cache transient load failure forever
             players[name] = loaded
         }
-        guard let list = players[name], !list.isEmpty else { return }
+        guard let list = players[name], !list.isEmpty else { return false }
         let i = (next[name] ?? 0) % list.count
         next[name] = i + 1
         let p = list[i]
+        p.volume = volume
         p.currentTime = 0
         p.play()
+        return true
     }
 
-    // MARK: Scrub loop (eraser)
+    /// New sounds came from the themes repo: the old ones are let go, and what should sound now starts again.
+    func packChanged() {
+        for sound in PackSound.allCases { players[sound.rawValue] = nil }
+        dropLoops()
+        refreshBackground()
+    }
+
+    private func dropLoops() {
+        scrubIdle?.cancel()
+        scrubStop?.cancel()
+        scrub?.stop()
+        scrub = nil
+        scrubURL = nil
+        scrubTool = nil
+        scrubUp = false
+        background.values.forEach { $0.stop() }
+        background.removeAll()
+    }
+
+    // MARK: Background loops (the water, the rolling train)
+
+    private var background: [PackSound: AVAudioPlayer] = [:]
+    private var wanted: [PackSound: Float] = [:]
+
+    /// Turns a quiet background loop on or off. Safe to call on every frame. Nothing happens while the sound is not on the iPad.
+    func background(_ sound: PackSound, on: Bool, volume: Float = 1) {
+        guard on != (wanted[sound] != nil) else { return }
+        wanted[sound] = on ? volume : nil
+        refreshBackground()
+    }
+
+    /// After a new switch, an interruption or a return to the app: what is wanted plays, the rest fades out.
+    func refreshBackground() {
+        for (sound, volume) in wanted where Sound.isOn {
+            if background[sound] == nil, let url = sound.url, let p = try? AVAudioPlayer(contentsOf: url) {
+                p.numberOfLoops = -1
+                p.prepareToPlay()
+                background[sound] = p
+            }
+            guard let p = background[sound] else { continue }
+            if !p.isPlaying {
+                p.volume = 0
+                p.play()
+            }
+            p.setVolume(Speech.isDucking ? volume * 0.3 : volume, fadeDuration: 0.4)
+        }
+        for (sound, p) in background where p.isPlaying && (wanted[sound] == nil || !Sound.isOn) {
+            p.setVolume(0, fadeDuration: 0.3)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                guard let self, self.wanted[sound] == nil || !Sound.isOn else { return }
+                p.pause()
+            }
+        }
+    }
+
+    func pauseBackground() { background.values.forEach { $0.pause() } }
+
+    // MARK: The loop of the drawing tool
 
     private var scrub: AVAudioPlayer?
+    private var scrubURL: URL?
+    private var scrubTool: Tool?
     private var scrubIdle: DispatchWorkItem?
     private var scrubStop: DispatchWorkItem?
     private var scrubUp = false // our own flag: the player's volume reads are not reliable during a fade
 
-    /// Called on touch down and on every move: the loop fades in, and fades out if no move comes for 0.15 s.
-    func scrubMoving() {
-        guard Sound.isOn else { return }
-        if scrub == nil, let url = Bundle.main.url(forResource: "scrub", withExtension: "wav") {
+    /// The new sound of the tool; the eraser and the spray have an older one in the app.
+    private static func loop(of tool: Tool) -> URL? {
+        tool.strokeSound?.url
+            ?? (tool == .eraser || tool == .spray ? Bundle.main.url(forResource: "scrub", withExtension: "wav") : nil)
+    }
+
+    /// Called on touch down and on every move: the loop fades in, and fades out if no move comes for `hold` seconds.
+    /// false: this tool has no loop.
+    func strokeMoving(_ tool: Tool, hold: Double = 0.15) -> Bool {
+        if scrubTool != tool {
+            // The file is looked for once for each tool, not on every move.
+            scrubIdle?.cancel()
+            scrubStop?.cancel()
+            scrubStop = nil
+            scrub?.stop()
+            scrub = nil
+            scrubUp = false
+            scrubTool = tool
+            scrubURL = Self.loop(of: tool)
+        }
+        guard let url = scrubURL else { return false }
+        guard Sound.isOn else { return true }
+        if scrub == nil {
             scrub = try? AVAudioPlayer(contentsOf: url)
             scrub?.numberOfLoops = -1
             scrub?.prepareToPlay()
         }
-        guard let p = scrub else { return }
+        guard let p = scrub else { return false }
         scrubIdle?.cancel()
         scrubStop?.cancel()
         scrubStop = nil
@@ -155,7 +286,8 @@ final class SoundBank {
         }
         let work = DispatchWorkItem { [weak self] in self?.scrubEnd() }
         scrubIdle = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + hold, execute: work)
+        return true
     }
 
     /// Finger lifted, stroke cancelled or finger still: fade out in 0.05 s and stop.

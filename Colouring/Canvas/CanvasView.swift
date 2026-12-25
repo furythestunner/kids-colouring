@@ -658,11 +658,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         paintNeedsRefresh = true
         if tool == .glitter || tool == .rainbow {
             startEmitter(at: p)
-            Sound.twinkle.play()
-        } else if tool == .eraser || tool == .spray {
-            Sound.scrubMoving()
+            if !Sound.stroke(tool) { Sound.twinkle.play() }
         } else if tool == .stamp {
-            Sound.sticker.play()
+            PackSound.stamp.play(else: .sticker)
+        } else {
+            Sound.stroke(tool)
         }
     }
 
@@ -670,7 +670,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         guard let last = lastPoint, hypot(p.x - last.x, p.y - last.y) >= 0.5 else { return }
         drawSegment(from: last, to: p)
         lastPoint = p
-        if tool == .eraser || tool == .spray { Sound.scrubMoving() }
+        Sound.stroke(tool)
         if emitter.birthRate > 0 {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
@@ -1856,7 +1856,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         trimUndo()
         refreshPaint()
         if tool != .eraser { burst(at: p) }
-        (tool == .eraser ? Sound.erase : Sound.fill).play()
+        if tool == .eraser { Sound.erase.play() } else { (tool == .pattern ? PackSound.pattern : .bucket).play(else: .fill) }
         numberFilled(area: area)
         onChange?()
     }
@@ -1926,7 +1926,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         if let map = regions, !closed.isEmpty, map.area(at: p, closed: closed) == 0 { return }
         let item = StickerItem(emoji: stickerEmoji, x: Double(p.x), y: Double(p.y), size: 220)
         stickers.append(item)
-        Sound.sticker.play()
+        PackSound.sticker.play(else: .sticker)
         addStickerLayer(item, animated: true)
         undoStack.append(.sticker)
         trimUndo()

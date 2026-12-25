@@ -235,6 +235,11 @@ struct ThemeDownloader {
             let (books, bookError) = try await AudioBook.sync(with: self)
             changed += books
             firstError = firstError ?? bookError
+            do {
+                if try await SoundPack.sync(with: self) { changed.append("Hangok") }
+            } catch let error where Self.affectsOneThemeOnly(error) {
+                firstError = firstError ?? error
+            }
             return (changed, firstError)
         } catch {
             return (changed, error)

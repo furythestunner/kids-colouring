@@ -233,7 +233,7 @@ final class AquariumScene: SKScene {
         if drop {
             s.dropping = true
             s.at = CGPoint(x: animal.low ? .random(in: size.width * 0.3...size.width * 0.7) : size.width / 2, y: -s.size.height / 2 - 10)
-            Sound.twinkle.play()
+            PackSound.splash.play(else: .twinkle)
         } else {
             // The starfish sits left or right, so the crab has room.
             var x = CGFloat.random(in: 0.14...0.86)
@@ -264,6 +264,7 @@ final class AquariumScene: SKScene {
     // MARK: Food, bubbles, hearts
 
     func feed() {
+        PackSound.food.play()
         let n = 12
         for i in 0..<n {
             let node = SKSpriteNode(texture: Self.food[i % Self.food.count], size: CGSize(width: 19, height: 15))
@@ -314,12 +315,13 @@ final class AquariumScene: SKScene {
         }
         touch = one
         touchedAt = clock
-        Sound.pop.play()
         if let hit {
+            PackSound.jump.play(else: .pop)
             if hit.trick <= 0 { hit.trick = 1 }
             grab = Grab(swimmer: hit, start: p, offset: CGVector(dx: hit.at.x - p.x, dy: hit.at.y - p.y))
             bubble(CGPoint(x: hit.at.x, y: hit.at.y - hit.size.height * 0.3), 5)
         } else {
+            Sound.pop.play()
             finger = p
             bubble(p, 3)
         }
@@ -528,7 +530,7 @@ final class AquariumScene: SKScene {
                 s.full = .random(in: 0.6...1.6)
                 s.gulp = 1
                 heart(s)
-                Sound.pop.play()
+                PackSound.eat.play(else: .pop, volume: 0.6) // up to twelve animals eat at the same time
             }
         } else if s.bored <= 0 || hypot(goal.x - s.at.x, animal.low ? 0 : goal.y - s.at.y) < 40 {
             wander(s)
