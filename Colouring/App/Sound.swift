@@ -106,6 +106,7 @@ final class SoundBank {
     func reactivateSession() {
         configureSession()
         Music.start()
+        suspended = false
         refreshBackground()
     }
 
@@ -201,6 +202,7 @@ final class SoundBank {
 
     private var background: [PackSound: AVAudioPlayer] = [:]
     private var wanted: [PackSound: Float] = [:]
+    private var suspended = false
 
     /// Turns a quiet background loop on or off. Safe to call on every frame. Nothing happens while the sound is not on the iPad.
     func background(_ sound: PackSound, on: Bool, volume: Float = 1) {
@@ -211,6 +213,7 @@ final class SoundBank {
 
     /// After a new switch, an interruption or a return to the app: what is wanted plays, the rest fades out.
     func refreshBackground() {
+        guard !suspended else { return }
         for (sound, volume) in wanted where Sound.isOn {
             if background[sound] == nil, let url = sound.url, let p = try? AVAudioPlayer(contentsOf: url) {
                 p.numberOfLoops = -1
@@ -233,7 +236,11 @@ final class SoundBank {
         }
     }
 
-    func pauseBackground() { background.values.forEach { $0.pause() } }
+    /// The app goes away or something else takes the sound: nothing starts again until `reactivateSession`.
+    func pauseBackground() {
+        suspended = true
+        background.values.forEach { $0.pause() }
+    }
 
     // MARK: The loop of the drawing tool
 
