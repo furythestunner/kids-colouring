@@ -127,7 +127,7 @@ struct StoryView: View {
 
     private func turnButton(symbol: String, flipped: Bool = false, fill: Color, label: String, id: String,
                             action: @escaping () -> Void) -> some View {
-        Button { Sound.tap.play(); action() } label: {
+        Button { PackSound.page.play(else: .tap); action() } label: {
             IconGlyph(symbol: symbol, size: 50)
                 .scaleEffect(x: flipped ? -1 : 1)
                 .frame(width: 72, height: 72)
@@ -298,7 +298,7 @@ struct StoryPageView: View {
             }
         }
         guard hopping == nil, let i = page.layers.indices.last(where: { page.layers[$0].tap == true && page.layers[$0].contains(p) }) else { return }
-        Sound.pop.play()
+        PackSound.hop.play(else: .pop)
         withAnimation(.easeOut(duration: 0.18)) { hopping = i }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { hopping = nil }

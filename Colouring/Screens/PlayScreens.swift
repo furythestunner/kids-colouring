@@ -402,7 +402,7 @@ final class ScratchSurface: UIView {
         let p = sheetPoint(t)
         last = p
         scratch(from: p, to: p)
-        Sound.erase.play()
+        if !Sound.scratch() { Sound.erase.play() }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -410,16 +410,19 @@ final class ScratchSurface: UIView {
         let p = sheetPoint(t)
         scratch(from: a, to: p)
         last = p
+        _ = Sound.scratch()
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         last = nil
+        Sound.scrubEnd()
         flushCoverIfNeeded(force: true)
         checkDone()
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         last = nil
+        Sound.scrubEnd()
         flushCoverIfNeeded(force: true)
         checkDone()
     }

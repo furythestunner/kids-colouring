@@ -285,6 +285,12 @@ struct CelebrationOverlay: View {
             if Date().timeIntervalSince(party.start) > 0.7 { onDone() }
         }
         .task {
+            // Under the fanfare and the praise, so it is quieter.
+            switch party.kind {
+            case .fireworks: PackSound.fireworks.play(volume: 0.6)
+            case .balloons: PackSound.balloons.play(volume: 0.6)
+            default: PackSound.cheer.play(volume: 0.5)
+            }
             do {
                 try await Task.sleep(nanoseconds: UInt64(party.kind.duration * 1_000_000_000))
             } catch {

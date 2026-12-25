@@ -349,7 +349,7 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
         if fromTray { trayCell(piece)?.picture.alpha = 0 } else { pieceView(piece).isHidden = true }
         trayReturn?.cancel()
         if trayOpen { UIView.animate(withDuration: 0.15) { self.tray.alpha = 0 } }
-        Sound.tap.play()
+        PackSound.pieceUp.play(else: .tap)
         UIView.animate(withDuration: 0.12, delay: 0, options: .beginFromCurrentState) { self.move(to: finger) }
     }
 
@@ -443,7 +443,7 @@ final class JigsawBoardView: UIView, UIScrollViewDelegate, UICollectionViewDataS
             let loose = Set(game.loose.map(\.piece))
             waiting += art.neighbours(piece).filter { loose.contains($0) && isNear(pieceView($0).center, $0) }
         }
-        Sound.pop.play()
+        PackSound.pieceIn.play(else: .pop)
     }
 
     /// The whole picture, without its cut lines.

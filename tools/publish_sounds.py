@@ -27,7 +27,8 @@ def main():
     if not (args.repo / "index.json").exists():
         sys.exit(f"{args.repo} is not a clone of the themes repo")
     swift = (ROOT / "Colouring/Model/SoundPack.swift").read_text(encoding="utf-8")
-    known = set(re.findall(r'"((?:tool|aqua|train|animal)_[a-z]+)"', swift))
+    cases = "\n".join(line for line in swift.split("var url")[0].splitlines() if line.strip().startswith("case "))
+    known = set(re.findall(r'"([a-z]+_[a-z]+)"', cases)) | {"scratch"}
     new = sorted(args.folder.glob("*.wav"))
     unknown = [f.name for f in new if f.stem not in known]
     if not new or unknown:

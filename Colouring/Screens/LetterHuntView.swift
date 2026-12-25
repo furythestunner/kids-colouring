@@ -128,8 +128,12 @@ struct LetterHuntView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { begin(target: order[roundNo]) }
+        .onAppear {
+            SoundBank.shared.background(.garden, on: true)
+            begin(target: order[roundNo])
+        }
         .onDisappear {
+            SoundBank.shared.background(.garden, on: false)
             speakTask?.cancel()
             flights.forEach { $0.cancel() }
             Speech.stop()
@@ -340,7 +344,7 @@ struct LetterHuntView: View {
         hintTick += 1
         // Only sounds here: the voice names the letter at the start, on the speaker button and on the bubble (Balázs, 2026-12-22).
         if letter == round.target {
-            Sound.pop.play()
+            PackSound.leaves.play(else: .pop)
             withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) { found[i] = .popped }
             flights.append(Task { await feed(i) })
         } else {
@@ -357,11 +361,13 @@ struct LetterHuntView: View {
             try await Task.sleep(nanoseconds: 620_000_000)
             found[i] = .eaten
             munch = true
-            Sound.twinkle.play()
+            PackSound.cookie.play(else: .twinkle)
             try await Task.sleep(nanoseconds: 220_000_000)
             munch = false
             guard eaten >= Self.targets, party == nil else { return }
+            // The cat is full and happy. It finishes before the fanfare.
             try await Task.sleep(nanoseconds: 300_000_000)
+            if PackSound.happyCat.play() { try await Task.sleep(nanoseconds: 1_200_000_000) }
         } catch { return }
         guard party == nil else { return }
         Sound.fanfare.play()

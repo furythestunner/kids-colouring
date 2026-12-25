@@ -39,7 +39,7 @@ struct RoundIconButton: View {
 
     var body: some View {
         let side = max(size, 60)
-        Button(action: { Sound.tap.play(); action() }) {
+        Button(action: { if symbol == "chevron.backward" { PackSound.back.play(else: .tap) } else { Sound.tap.play() }; action() }) {
             IconGlyph(symbol: symbol, size: side * 0.7)
                 .frame(width: side, height: side)
         }

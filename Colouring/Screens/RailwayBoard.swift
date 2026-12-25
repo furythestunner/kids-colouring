@@ -629,7 +629,7 @@ final class RailwayBoardView: UIView {
         if PackSound.brake.play() { later(0.5) { Self.toot() } } else { Self.toot() }
     }
 
-    private static let voices: [String: PackSound] = ["obj_bunny": .bunny, "obj_cow": .cow, "obj_hen": .hen]
+    private static let voices: [String: PackSound] = ["obj_bunny": .bunny, "obj_cow": .cow, "obj_hen": .hen, "obj_teddy": .teddy, "obj_dino": .dino]
 
     /// Not any more when the child has left the screen.
     private func later(_ seconds: Double, _ sound: @escaping () -> Void) {
