@@ -324,6 +324,9 @@ final class PetBody {
     /// The creature that was finished just now: it hops down from the paper.
     private(set) var newborn: UUID?
 
+    /// The bin of the meadow was tapped: the screen asks before all creatures go.
+    @Published var askClear = false
+
     /// A part is in the finger. The buttons wait: undo or done would lose or double it.
     @Published var carrying = false
 
@@ -463,6 +466,15 @@ final class PetBody {
         pets.removeAll { $0.id == id }
         bodies[id] = nil
         if newborn == id { newborn = nil }
+        save()
+    }
+
+    /// The bin of the meadow, after the question: every creature goes, and a new paper comes.
+    func clearPets() {
+        pets = []
+        bodies = [:]
+        newborn = nil
+        mode = .draw
         save()
     }
 

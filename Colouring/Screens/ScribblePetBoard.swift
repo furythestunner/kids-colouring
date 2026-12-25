@@ -498,6 +498,12 @@ final class ScribblePetBoardView: UIView {
         for touch in touches {
             let p = touch.location(in: self)
             guard mode == .draw else {
+                if grab == nil, !bin.isHidden, overBin(p) {
+                    // A tap on the bin asks before all creatures go; a creature dragged onto it goes alone.
+                    Sound.tap.play()
+                    model.askClear = true
+                    continue
+                }
                 guard let found = petAt(p) else { continue }
                 let (id, w) = found
                 if grab == nil {
