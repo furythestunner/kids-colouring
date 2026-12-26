@@ -35,6 +35,7 @@ struct ColouringApp: App {
                     } else if phase == .background {
                         Sound.scrubEnd()
                         Speech.stop()
+                        SoundBank.shared.pauseBackground()
                         Music.pause()
                     }
                 }

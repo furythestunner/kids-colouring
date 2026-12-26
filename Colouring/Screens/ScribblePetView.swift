@@ -43,23 +43,61 @@ struct ScribblePetView: View {
                 }
                 .padding(.horizontal, 28)
                 .padding(.top, 20)
+                if model.askClear { clearCheck }
             }
         }
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: model.askClear)
         .ignoresSafeArea()
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
+            meadowSound(model.mode)
             if model.mode == .draw, model.drawing.isEmpty { Speech.say("Firkálj valamit! Aztán adj neki szemet és lábat!") }
         }
+        .onChange(of: model.mode) { _, mode in meadowSound(mode) }
         .onChange(of: phase) { _, now in if now != .active { model.save() } }
         .onDisappear {
             model.save()
             Speech.stop()
+            SoundBank.shared.background(.meadow, on: false)
         }
+    }
+
+    private func meadowSound(_ mode: ScribblePetModel.Mode) { SoundBank.shared.background(.meadow, on: mode != .draw) }
+
+    /// The same question as before "clear all" on a drawing.
+    private var clearCheck: some View {
+        ZStack {
+            Cartoon.ink.opacity(0.42)
+                .onTapGesture { model.askClear = false }
+            HStack(spacing: 40) {
+                askButton("fn_cancel", .white, "Mégse", "pet-clear-no") {
+                    Sound.tap.play()
+                    model.askClear = false
+                }
+                askButton("fn_trash", Cartoon.delete, "Törlés", "pet-clear-yes") {
+                    Sound.clear.play()
+                    model.askClear = false
+                    model.clearPets()
+                }
+            }
+            .padding(36)
+            .cartoonPanel(radius: 28)
+            .transition(.scale(scale: 0.7).combined(with: .opacity))
+        }
+    }
+
+    private func askButton(_ glyph: String, _ fill: Color, _ label: String, _ id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(glyph).resizable().frame(width: 64, height: 64).frame(width: 96, height: 96)
+        }
+        .buttonStyle(CartoonButtonStyle(fill: fill, radius: 26, edge: 8))
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
     }
 
     private func finish() {
         guard model.mode == .draw else { return }
-        Sound.wake.play()
+        PackSound.petWake.play(else: .wake)
         model.finish()
         Speech.praise(.drawing)
     }

@@ -411,9 +411,10 @@ struct WhatNextView: View {
             try await Task.sleep(nanoseconds: 570_000_000)
             hung += 1
             flight = nil
-            Sound.twinkle.play()
+            PackSound.lantern.play(else: .twinkle)
             guard hung == Self.places else { return }
             try await Task.sleep(nanoseconds: 350_000_000)
+            PackSound.lanternsLit.play()
             withAnimation(.easeInOut(duration: 0.8)) { lit = true }
             try await Task.sleep(nanoseconds: 2_200_000_000)
         } catch { return }

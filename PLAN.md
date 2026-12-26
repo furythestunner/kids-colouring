@@ -69,6 +69,15 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Button sounds: tap, erase, undo and success (twinkle) are Stable Audio effects (wav in Colouring/Sounds). The eraser
   and the spray play a looped scrub sound (scrub.wav) only while the finger moves; it stops at once on lift. The
   other effects are still synthesised (tools/make_sounds.py).
+- Sound pack (ElevenLabs, picked by ear by Balázs, 2026-12-25): Tools: pencil, crayon, marker, brush, roller, spray, glitter, rainbow and eraser sound
+  while the finger moves; stamp, sticker, bucket and mosaic sound once; picking a tool plays a short piece of its
+  sound. Aquarium: quiet water, splash, eating, food, jump. Rajzvasút: rolling train, brake, whistle, new wagon, and the animals
+  call when a train stops at them. The other games
+  have their own too (2026-12-25): quiet backgrounds (sticker scene, Firkalény, letter hunt), creatures, balloons, cards, puzzle
+  pieces, paint, lanterns, page turns, scratching, and the party. The sounds he chose to keep stay (tap, pop, colour, undo, bin);
+  a new one for them takes over by itself once it is published (`Sound.newer`). A sound that is not published yet: the older one plays. The licence forbids sharing
+  the files on their own, so they are in the private themes repo (`tools/publish_sounds.py`) and come with the themes on Wi-Fi;
+  until then the app plays its older sounds. Code: `Model/SoundPack.swift`, `App/Sound.swift`.
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
 - Colours: one colour button opens 24 swatches in rainbow rows of 6 (bright, light, dark, browns and greys).
 - The back button is always top right (left-handed mode: top left on the colouring screen, with the colours).
@@ -196,7 +205,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   is off. The app downloads them from the private themes repo with the themes (`books.json`, `books/<id>/`); `tools/publish_book.py` writes them there. Without a downloaded book the tab is not there.
 - Living scribble "Firkalény" (home card, 2026-12-23, `Screens/ScribblePet*.swift`, `Model/ScribblePet.swift`): the child scribbles on a white paper with 8 colours; closed holes get a light tint.
   From the tray it pulls (or taps) eyes, a mouth, boots or bird legs, arms and horns onto the scribble; they hold on to it, also on a thin open line, and can be moved or pulled off again. Undo and bin.
-  Green "done": missing eyes, smile and boots come by themselves, the scribble opens its eyes, hops to a meadow and walks about. A tap makes it jump and giggle, with hearts. A creature can be dragged to another place, or onto the bin of the meadow, which takes it away. The pencil button brings a new paper.
+  Green "done": missing eyes, smile and boots come by themselves, the scribble opens its eyes, hops to a meadow and walks about. A tap makes it jump and giggle, with hearts. A creature can be dragged to another place, or onto the bin of the meadow, which takes it away. A tap on the bin asks first (like "clear all"), then takes every creature and brings a new paper. The pencil button brings a new paper.
   The last five creatures and a half-done paper stay on the iPad. The voice speaks only at the start and when one wakes. No score, no timer.
 - Drawn railway "Rajzvasút" (home card, 2026-12-23, `Screens/RailwayView.swift`, `Screens/RailwayBoard.swift`, `Model/Railway.swift`, `Model/RailJoin.swift`): the child draws a line in one of eight
   colours; it becomes a track, and a train goes along it. A shaky line is made soft and no bend is tighter than the train can take, so it never jumps. A line that ends near its start

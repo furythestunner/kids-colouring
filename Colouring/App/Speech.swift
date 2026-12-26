@@ -335,6 +335,7 @@ enum Music {
 
     /// Quieter while the voice speaks, so the child hears the words.
     static func duck(_ on: Bool) {
+        SoundBank.shared.refreshBackground()
         guard let player, player.isPlaying else { return }
         player.setVolume(on ? volume * 0.3 : volume, fadeDuration: 0.25)
     }

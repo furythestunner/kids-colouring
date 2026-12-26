@@ -494,6 +494,7 @@ final class RailwayBoardView: UIView {
     func stop() {
         link?.invalidate()
         link = nil
+        SoundBank.shared.background(.chug, on: false)
     }
 
     fileprivate func tick(_ link: CADisplayLink) {
@@ -504,7 +505,7 @@ final class RailwayBoardView: UIView {
 
     private func tick(_ dt: Double) {
         let now = CACurrentMediaTime()
-        var turned = false
+        var turned = false, rolling = false
         quietly {
             if tracks.values.contains(where: { !$0.painted && now >= $0.readyAt }) { paintGround() }
             for id in tracks.keys {
@@ -519,13 +520,14 @@ final class RailwayBoardView: UIView {
                         turned = true
                     }
                     if !reached.isEmpty {
-                        Self.toot()
+                        arrive()
                         reached.forEach(greet)
                         let on = reached.filter { thing in model.things.contains { $0.id == thing && RailwayModel.animals.contains($0.kind) } }
                             .prefix(train.wagons < RailTrain.most(on: track.ways) ? 1 : 0)
                         if !on.isEmpty { train.wait = 2.8 }
                         boarding += on.map { (thing: $0, line: id, at: now + 1) }
                     }
+                    if train.wait <= 0 { rolling = true }
                     let way = train.leg ?? track.ways[0]
                     trains[id] = train
                     model.places[id] = train.s / way.length
@@ -540,6 +542,7 @@ final class RailwayBoardView: UIView {
                 tracks[id] = track
             }
         }
+        SoundBank.shared.background(.chug, on: rolling, volume: 0.5)
         if turned { findStops() }
         let due = boarding.filter { $0.at <= now }
         guard !due.isEmpty else { return }
@@ -554,7 +557,7 @@ final class RailwayBoardView: UIView {
               let kind = model.things.first(where: { $0.id == thing && $0.train == nil })?.kind else { return }
         model.ride(thing, on: line)
         update()
-        Sound.pop.play()
+        PackSound.wagon.play(else: .pop)
         guard !calm, let to = track.train.lastSeat else { return }
         let time = 0.55
         track.train.arrive(after: time)
@@ -582,6 +585,7 @@ final class RailwayBoardView: UIView {
         guard let view = thingViews[id] else { return }
         model.stops += 1
         view.hop(times: 3)
+        if let voice = Self.voices[view.kind] { later(1.5) { voice.play() } }
         for (x, y) in [(CGFloat(0), CGFloat(-50)), (20, -40)] {
             let heart = CALayer()
             heart.contents = UIImage(named: "obj_heart")?.cgImage
@@ -618,7 +622,21 @@ final class RailwayBoardView: UIView {
         CATransaction.commit()
     }
 
-    static func toot() { Sound.toot.play() }
+    static func toot() { PackSound.whistle.play(else: .toot) }
+
+    /// The train stops: first the brake, then the whistle. An animal calls after them (`greet`).
+    private func arrive() {
+        if PackSound.brake.play() { later(0.5) { Self.toot() } } else { Self.toot() }
+    }
+
+    private static let voices: [String: PackSound] = ["obj_bunny": .bunny, "obj_cow": .cow, "obj_hen": .hen, "obj_teddy": .teddy, "obj_dino": .dino]
+
+    /// Not any more when the child has left the screen.
+    private func later(_ seconds: Double, _ sound: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            if self?.window != nil { sound() }
+        }
+    }
 
     // MARK: Touches
 
@@ -867,9 +885,11 @@ final class RailwayBoardView: UIView {
 
 /// An animal, a tree or a house beside the track, with its shadow.
 private final class RailThingView: UIView {
+    let kind: String
     private let picture = UIImageView()
 
     init(kind: String) {
+        self.kind = kind
         super.init(frame: CGRect(x: 0, y: 0, width: 88, height: 88))
         let shadow = CAShapeLayer()
         shadow.path = CGPath(ellipseIn: CGRect(x: 14, y: 78, width: 60, height: 16), transform: nil)

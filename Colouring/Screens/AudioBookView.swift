@@ -155,7 +155,7 @@ struct AudioBookView: View {
     private func go(to n: Int) {
         guard book.pages.indices.contains(n) else { return }
         note("\(n + 1)")
-        Sound.tap.play()
+        PackSound.page.play(else: .tap)
         page = n
         guard let player else { return }
         settled = Date().addingTimeInterval(0.4)

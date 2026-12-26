@@ -163,7 +163,7 @@ final class ColouringController: ObservableObject {
     }
 
     private func toolChanged() {
-        Sound.tap.play()
+        if !Sound.picked(tool) { Sound.tap.play() }
         canvas.tool = tool
         if tool.usesColour { lastColourTool = tool }
         showStickers = tool == .sticker || tool == .stamp

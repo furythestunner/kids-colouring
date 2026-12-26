@@ -335,7 +335,7 @@ struct ParosView: View {
         let l = round.left[left.index]
         let r = round.right[right.index]
         if l.pair == r.pair {
-            Sound.pop.play()
+            PackSound.joined.play(else: .pop)
             withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { done.append(l.pair) }
             say(l)
             if done.count >= Self.pairs {

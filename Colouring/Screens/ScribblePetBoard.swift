@@ -168,6 +168,7 @@ final class ScribblePetBoardView: UIView {
         }
     }
     private var walkers: [UUID: Walker] = [:]
+    private var lastSteps: CFTimeInterval = 0
 
     /// A creature of the meadow under a finger: a tap makes it jump, a drag carries it, and the bin takes it.
     private struct Grab {
@@ -435,6 +436,11 @@ final class ScribblePetBoardView: UIView {
             if w.wait > 0 {
                 w.wait -= dt
                 w.walk = max(0, w.walk - dt * 4)
+                // A few steps when one sets off, not all the time: up to five creatures walk here.
+                if w.wait <= 0, CACurrentMediaTime() - lastSteps > 6 {
+                    lastSteps = CACurrentMediaTime()
+                    PackSound.petSteps.play(volume: 0.4)
+                }
             } else {
                 let way = w.goal - w.x
                 w.facing = way < 0 ? -1 : 1
@@ -498,6 +504,12 @@ final class ScribblePetBoardView: UIView {
         for touch in touches {
             let p = touch.location(in: self)
             guard mode == .draw else {
+                if grab == nil, !bin.isHidden, overBin(p) {
+                    // A tap on the bin asks before all creatures go; a creature dragged onto it goes alone.
+                    Sound.tap.play()
+                    model.askClear = true
+                    continue
+                }
                 guard let found = petAt(p) else { continue }
                 let (id, w) = found
                 if grab == nil {
@@ -696,7 +708,7 @@ final class ScribblePetBoardView: UIView {
         w.jump = 0.6
         w.view.layer.zPosition = CGFloat(w.lane) + 1
         w.shadow.zPosition = CGFloat(w.lane) + 0.5
-        Sound.pop.play()
+        PackSound.petJump.play(else: .pop)
     }
 
     /// A creature that is touched jumps, giggles and sends hearts.
@@ -706,7 +718,7 @@ final class ScribblePetBoardView: UIView {
         front.wait = 1.5
         front.taps += 1
         front.view.accessibilityValue = "\(front.taps)"
-        Sound.giggle.play()
+        PackSound.petBabble.play(else: .giggle)
         let top = ground(front) - (front.view.creature.box.height + 70) * front.small * unit
         for i in 0..<4 {
             let heart = UIImageView(image: UIImage(named: "fn_heart"))

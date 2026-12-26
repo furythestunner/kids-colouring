@@ -44,12 +44,14 @@ struct AquariumView: View {
             showing = true
             model.scene.onWhite = { sheet in open(sheet) }
             model.scene.isPaused = false
+            SoundBank.shared.background(.water, on: true)
             model.start(store: store, library: library)
         }
         .onChange(of: store.artworks) { if showing { model.start(store: store, library: library) } }
         .onDisappear {
             showing = false
             model.scene.isPaused = true
+            SoundBank.shared.background(.water, on: false)
             model.scene.onWhite = nil // it holds this view, and so the whole water
         }
     }
