@@ -7,6 +7,8 @@ final class ScreenshotTests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = true
+        // Every screen, lying and standing: on a slow cloud Mac one turn of the iPad can take a minute (2026-12-26).
+        if name.contains("testScreens") { executionTimeAllowance = 480 }
         XCUIDevice.shared.orientation = .landscapeLeft
         app = XCUIApplication()
         app.launchArguments = ["-test.noWelcome", "YES"]
@@ -765,17 +767,28 @@ final class ScreenshotTests: XCTestCase {
         let top = piece.identifier == "jigsaw-tray-\(cols - 1)"
         let width = board.frame.width / CGFloat(cols), height = board.frame.height / CGFloat(rows)
         let middle = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        // A finger drags the piece 40 points above itself.
-        piece.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .press(forDuration: 0.5, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 40)), withVelocity: .slow, thenHoldForDuration: 0.3)
-        pause(0.6)
+        // A finger drags the piece 40 points above itself. The simulator sometimes loses a drag, and then the piece is still in the tray.
+        pause(0.6) // the tray may still roll, and a touch would only stop it
+        tries = 0
+        while piece.exists, tries < 3 {
+            piece.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.5, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 40)), withVelocity: .slow, thenHoldForDuration: 0.3)
+            pause(0.6)
+            tries += 1
+        }
+        XCTAssertFalse(piece.exists, "the corner piece did not leave the tray")
         XCTAssertEqual(count.label, "\(placed) / 48", "in the middle of the board a corner piece only lies")
         let grip = width * 0.4
         let corner = board.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: top ? 0 : 1))
             .withOffset(CGVector(dx: -width / 2 + grip + 30, dy: (top ? height / 2 : -height / 2) + 40))
-        middle.withOffset(CGVector(dx: grip, dy: 0))
-            .press(forDuration: 0.1, thenDragTo: corner, withVelocity: .slow, thenHoldForDuration: 0.3)
-        pause(0.6)
+        // Again only helps after a lost drag: a piece that moved but did not snap is no longer in the middle.
+        tries = 0
+        while count.label == "\(placed) / 48", tries < 3 {
+            middle.withOffset(CGVector(dx: grip, dy: 0))
+                .press(forDuration: 0.1, thenDragTo: corner, withVelocity: .slow, thenHoldForDuration: 0.3)
+            pause(0.6)
+            tries += 1
+        }
         shot("129b-jigsaw-corner")
         XCTAssertEqual(count.label, "\(placed + 1) / 48", "a corner piece pushed a little too far must still snap")
     }
@@ -1015,16 +1028,25 @@ final class ScreenshotTests: XCTestCase {
             pause(0.3)
             XCTAssertEqual(cat.value as? String, "\(at[0]),\(at[1])", "the cat must not jump over a wall")
         }
+        // The simulator sometimes loses a drag: then the same step is tried again.
         for (i, next) in way.enumerated() {
-            point(at).press(forDuration: 0.05, thenDragTo: point(next))
+            for _ in 0..<3 where cat.value as? String != "\(next[0]),\(next[1])" {
+                point(at).press(forDuration: 0.05, thenDragTo: point(next))
+                pause(0.2)
+            }
             if i == way.count / 2 { shot("106-maze-half") }
             at = next
         }
+        let end = "\(goal[0]),\(goal[1])"
+        XCTAssertEqual(cat.value as? String, end, "the cat must reach the princess")
         sleep(1)
         shot("107-maze-party")
+        // A new maze: another way, or (the random maze can have the same way) the cat is back at the start.
         let first = way.map { "\($0[0]),\($0[1])" }.joined(separator: " ")
-        expectation(for: NSPredicate(format: "value != %@", first), evaluatedWith: wayText) // a new maze
-        waitForExpectations(timeout: 15)
+        let deadline = Date().addingTimeInterval(20)
+        func isNew() -> Bool { wayText.value as? String != first || cat.value as? String != end }
+        while !isNew(), Date() < deadline { pause(0.5) }
+        XCTAssertTrue(isNew(), "no new maze after the party")
         app.buttons["maze-level-3"].tap()
         pause(0.5)
         XCTAssertEqual(board.value as? String, "9x6", "the hardest maze is 9 by 6")
