@@ -1569,6 +1569,7 @@ final class ScreenshotTests: XCTestCase {
     /// Aquarium: white animals until she has her own; the food is eaten; a sheet from the tray is coloured and comes back
     /// into the water; a tap in the tray takes it out and lets it in; it is still there when the game opens again.
     func testAquarium() {
+        executionTimeAllowance = 300 // it takes 190 to 210 s, and a slow Mac needs more than the usual 4 minutes
         openMenu("aquarium")
         let water = app.descendants(matching: .any)["aquarium-water"].firstMatch
         XCTAssertTrue(water.waitForExistence(timeout: 10), "no water")
