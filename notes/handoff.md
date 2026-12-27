@@ -11,4 +11,4 @@ Read by /session-start. Open work: the GitHub issues. Decisions and rulings: `qu
 - 🟡 Update and test 0.8.1 (600) (added 2026-12-22, updated 2026-12-26, about 10 min): on the iPad, AltStore > My Apps > Update next to Színező. Test Kirakó, Memória, Labirintus, palm rest, and the new Mesék tab (audio books, songs, storyteller voice, and new game/tool sounds).
 
 ## Unfinished
-None. PRs through #231 are merged (#160 closed by PR #231). #224 was finished in kids-colouring-themes PR #75 (c30240d) and commented as ready to close.
+None. PRs through #231 are merged (#160 closed by PR #231). #224 was finished in kids-colouring-themes PR #75 (c30240d) and closed.
