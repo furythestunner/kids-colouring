@@ -42,6 +42,22 @@ pull request that adds or changes a feature updates its line in `PLAN.md`. `INST
 - Any new or changed picture (sheet, theme, icon, asset, story, puzzle): the skill `/picture-gate`; `picture_gate.py
   verify` ends with 0 failing before merging or publishing. It holds the flood-fill check (no LEAK) too. A change to the
   sheet tools: `tools/test_picture_gate.py` passes.
+- Any new or changed story or song (audio books, songs, or built-in picture stories): review text and audio against
+  current evidence-based child psychology and health guidelines for ages 3 to 5 (WHO, AAP, APA, EAPD/AAPD, Hintalovon)
+  before recording or publishing:
+  - Separate feelings from behaviour; use co-regulation, calm boundaries, realistic setbacks and voluntary repair (no
+    shaming, isolation or parentification).
+  - Model bodily autonomy and consent (no forced affection, secrets vs. surprises, freeze-response reassurance,
+    shame-free anatomical names alongside everyday Hungarian words, and realistic caregiver exceptions like kindergarten
+    staff).
+  - Respect neurodivergent and peer boundaries (no forced sharing of comfort toys, no child-as-caregiver burden, clear
+    self-protection phrases, asking before changing another child's build).
+  - Match health guidelines in routine songs (for example, toothbrushing songs run at least 2 minutes, spit without
+    rinsing, no threats or guilt).
+  - Keep family names consistent ("Anya", "Apa") and keep at least a 2.5-second pause after any closing prompt asking
+    the child to repeat or act before the narrator praises her.
+  - Never publish text changes without matching generated audio; park unfinished recordings in the backlog if TTS
+    credits are out.
 - A change the child sees: say what Balázs should try on the iPad after the update, step by step.
 
 ## Hard rules
