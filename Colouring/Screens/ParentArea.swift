@@ -145,6 +145,10 @@ struct ParentSettings: View {
                         }
                         .pickerStyle(.segmented)
                         .accessibilityIdentifier("voice-gender")
+                        Text(voicePackStatus)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("voice-pack-status")
                         Toggle("Angol dicséret is (néha)", isOn: $englishPraiseOn)
                             .accessibilityIdentifier("voice-english")
                     }
@@ -274,6 +278,20 @@ struct ParentSettings: View {
                 }
             }
         }
+    }
+
+    private var voicePackStatus: String {
+        _ = sync.running
+        _ = sync.lastSync
+        let counts = VoicePack.downloadedCounts()
+        let parts: [String] = [("female", "Női"), ("male", "Férfi")].compactMap { id, label in
+            guard let n = counts[id], n > 0 else { return nil }
+            return "\(label) (\(n) hang)"
+        }
+        if parts.isEmpty {
+            return "Még nincs letöltve (az iPad hangja és a régi felvételek szólnak). Fent koppints a Frissítés most gombra!"
+        }
+        return "Letöltve: \(parts.joined(separator: ", "))."
     }
 
     private static var versionText: String {
