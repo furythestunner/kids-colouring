@@ -65,12 +65,15 @@ struct DressUpView: View {
         GeometryReader { geo in
             let layout: Layout = geo.size.width > geo.size.height ? .lying : .standing
             let k = min(geo.size.width / layout.size.width, geo.size.height / layout.size.height)
+            // The scenery is larger than the design. It gets the design's frame too, or it moves everything beside it.
             ZStack {
                 scenery
+                    .frame(width: layout.size.width, height: layout.size.height)
                 girl(layout)
                 if outside {
                     DressWeather(weather: weather)
                         .frame(width: Self.scenerySize, height: Self.scenerySize)
+                        .frame(width: layout.size.width, height: layout.size.height)
                         .allowsHitTesting(false)
                     Color.clear
                         .contentShape(Rectangle())

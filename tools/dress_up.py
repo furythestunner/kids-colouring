@@ -36,6 +36,7 @@ GARMENTS = [
     ("girl_sneakers", "feet", "Tornacipő"), ("girl_ballet", "feet", "Balettcipő"), ("girl_sandals", "feet", "Szandál"),
 ]
 SIZE = 1024
+OUTLINE = (44, 27, 46)  # the line colour of the Nano Banana girl
 
 
 def key_of(raw):
@@ -103,12 +104,12 @@ def cut(raw_folder):
     def legs(a, m):
         """Below the hem of a dress: bare legs that belong under the shoes."""
         skin = skin_of(a) & m
-        skin[:845] = False
+        skin[:825] = False
         lab, n = nd.label(nd.binary_opening(skin, iterations=3))
         under = np.zeros_like(m)
         for i in range(1, n + 1):
             ys, xs = np.where(lab == i)
-            if len(xs) < 900:
+            if len(xs) < 150:
                 continue
             top = {x: ys[xs == x].min() for x in np.unique(xs)}
             xs = sorted(top)
@@ -155,13 +156,27 @@ def cut(raw_folder):
             top = nd.binary_opening(m & ~nd.binary_dilation(nd.binary_opening(hair, iterations=2), iterations=4), iterations=4)
             top = biggest(top, 0.05)
         show = top
-        if slot == "feet":  # the leg over a shoe stays with the shoe on the girl, not in the tray
-            skin = skin_of(a) & (np.indices(m.shape)[0] < 900)
-            skin = nd.binary_opening(skin & m, iterations=2)
-            show = biggest(nd.binary_opening(m & ~nd.binary_dilation(skin, iterations=9), iterations=5), 0.2)
+        if slot in ("feet", "body"):  # the leg over a shoe or under a hem stays on the girl, not in the tray
+            skin = nd.binary_opening(skin_of(a) & m, iterations=2)
+            lab, n = nd.label(skin)
+            edge = nd.binary_dilation(~m, iterations=5)
+            row = np.indices(m.shape)[0]
+            ends = m & ((row < 900) if slot == "feet" else (row > 780))
+            leg = np.isin(lab, [i for i in range(1, n + 1) if ((lab == i) & edge & ends).any()])
+            # Hair and hands at the edge of a sleeve look the same as on the base picture.
+            same = nd.gaussian_filter(np.abs(a - base_a).max(2).astype(float), 1.2) < 26
+            r, g, b = base_a[..., 0], base_a[..., 1], base_a[..., 2]
+            hers = same & (skin_of(base_a) | ((r > 150) & (r - g > 60) & (g < 150) & (b < 125)))
+            leg |= nd.binary_opening(hers & m, iterations=1)
+            show = nd.binary_opening(m & ~nd.binary_dilation(leg, iterations=3), iterations=5 if slot == "feet" else 8)
+            show = biggest(show, 0.2 if slot == "feet" else 0.05)
         if slot == "back":
             show = m
-        thumb = layer(im, show)
+        # Where the girl was cut away the garment has no outline: every tray picture gets a thin one all round.
+        smooth = nd.gaussian_filter(show.astype(float), 2) > 0.5
+        round_ = nd.binary_dilation(smooth, iterations=4)
+        inked = np.where((smooth & show)[..., None], a, OUTLINE).astype("uint8")
+        thumb = layer(Image.fromarray(inked), round_)
         thumb = thumb.crop(thumb.getbbox())
         thumb.thumbnail((200, 200), Image.LANCZOS)
         save(f"{id_}_thumb", thumb)
