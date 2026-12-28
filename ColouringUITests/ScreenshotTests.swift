@@ -1849,7 +1849,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["dress-hatstraw"].tap()
         pause(0.5)
         XCTAssertEqual(worn(), ["dresssummer", "hatstraw"], "a tap puts it on")
-        app.buttons["dress-rain"].press(forDuration: 0.1, thenDragTo: on(0.5, 0.6))
+        app.buttons["dress-rain"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: on(0.5, 0.6))
         pause(0.5)
         XCTAssertEqual(worn(), ["rain", "hatstraw"], "a drag puts it on in place of the dress")
         on(0.5, 0.12).tap()
