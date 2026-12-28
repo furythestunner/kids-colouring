@@ -54,17 +54,17 @@ def _beach():
 def _jungle():
     leaf = lambda x, y, k, turn: _turned(x, y, k, turn, shape('M0 0C40 -60 120 -70 170 -40C120 -10 50 10 0 0Z', 'CFE8C8', 0, alpha=.8))
     return (_clouds(WHITE, .6) + shape(GREEN_BAND, 'DDEFD6', 0)
-            + leaf(-40, 120, 1.1, 20) + leaf(1080, 90, 1.1, 160) + leaf(1070, 420, .9, 200)
+            + leaf(-110, 120, 1.1, 20) + leaf(1080, 90, 1.1, 160) + leaf(1070, 420, .9, 200)
             + grass(870, 660) + flower(950, 680, 'F9B9CB'))
 
 
 def _party():
     flags = []
-    for i in range(13):
-        x = -20 + i * 88
-        y = 40 + 18 * math.sin(i / 12 * math.pi)
+    for i in range(19):
+        x = -284 + i * 88
+        y = 40 + 18 * math.sin((i - 3) / 12 * math.pi)
         flags += shape(f'M{x - 26} {y}L{x + 26} {y}L{x} {y + 40}Z', ('F9B9CB', 'FBD562', '9AD493', '79B4EC')[i % 4], 0, alpha=.55)
-    return _meadow() + stroke('M-60 40Q520 70 1100 40', 'C9B6A0', 3, alpha=.6) + flags
+    return _meadow() + stroke('M-320 30Q520 70 1360 30', 'C9B6A0', 3, alpha=.6) + flags
 
 
 def _turned(x, y, k, turn, items):
@@ -115,25 +115,41 @@ def _flock(x, y, ink='5C6C8A'):
     return _bird(x, y, .85, ink) + _bird(x + 44, y + 20, .7, ink) + _bird(x + 84, y - 4, .6, ink)
 
 
-def _meadow_front():
-    return (grass(60, 722) + flower(140, 736, 'F9B9CB') + flower(205, 748, WHITE) + grass(250, 740)
-            + flower(880, 740, 'FBD562') + grass(950, 712) + flower(1000, 730, 'F9B9CB'))
+def _meadow_front(right=True):
+    left = grass(60, 722) + flower(140, 736, 'F9B9CB') + flower(205, 748, WHITE) + grass(250, 740)
+    return left + (flower(880, 740, 'FBD562') + grass(950, 712) + flower(1000, 730, 'F9B9CB') if right else [])
 
 
 # The pages that tell (1 is the first page) whose own grass reaches the bottom of the page: they get flowers there.
 FRONT = {'rain': {1, 3}, 'dragon': {1, 3, 5, 7}, 'train': {1, 3, 5}, 'butterfly': {1, 3, 7}, 'egg': {1, 3, 5},
          'chameleon': {1, 3, 5, 7}}
+# Pages whose grass stops short: flowers only on the left (rain page 3: the river is on the right).
+LEFT_ONLY = {('rain', 3)}
+
+# Worlds behind the door, by their sky colour (story_door.backdrop): the mood the colour alone would guess wrong.
+DOOR_MOOD = {'8CCBEF': 'still',  # under the sea: no haze, no birds
+             'FFF0C2': 'day',    # the sunny meadow, not a sunset
+             'FBD9C4': 'dusk-still'}  # the mountain: its smoke puffs are where the birds would fly
+# Pages that tell (book, page from 1) with their own mood.
+PAGE_MOOD = {('egg', 3): 'still',        # the cold wind: no sunny haze, no birds
+             ('chameleon', 7): 'day-still'}  # the sun's rays are where the birds would fly
 
 
-def _sky(page):
+def _sky(page, mood=None):
     """(behind, in front) for the first layer of a page that tells."""
     items = page['layers'][0]['items']
-    mood = _mood(page['sky'])
+    mood = mood or _mood(page['sky'])
+    if mood == 'still':
+        return ([], [])
+    if mood.endswith('-still'):
+        back, _ = _sky(page, mood[:-6])
+        return (back, [])
     if mood == 'night':
         lights = _glows(items)
         dots = [(145, 85), (365, 78), (585, 78), (790, 82), (955, 120), (105, 240), (610, 175), (870, 300), (260, 260)]
         dots = [(x, y) for x, y in dots if all(math.hypot(x - a, y - b) > r * .75 for a, b, r in lights)]
-        return (_haze(-10, 220, '3E4A8C', .1), [it for x, y in dots for it in shape(oval(x, y, 3.2, 3.2), 'FFF3C4', 0, alpha=.85)])
+        # Behind the clouds and the moon: the stars are far away.
+        return (_haze(-10, 220, '3E4A8C', .1) + [it for x, y in dots for it in shape(oval(x, y, 3.2, 3.2), 'FFF3C4', 0, alpha=.85)], [])
     if mood == 'dusk':
         return (_haze(-10, 220, 'F2B2BA', .14) + _haze(300, 260, 'FFF0C8', .1), _flock(560, 70, '8A6B78'))
     if mood == 'rain':
@@ -154,17 +170,21 @@ def dress(book):
         page['sky'] = 'FFF5DE'
         page['layers'][0]['items'] = PAPER[theme]() + page['layers'][0]['items']
     tellers = [p for p in book['pages'] if not p.get('areas')]
-    tellers += [p for ps in book.get('doors', {}).get('pages', {}).values() for p in ps.values()]
+    behind = [p for ps in book.get('doors', {}).get('pages', {}).values() for p in ps.values()]
+    tellers += behind
+    behind = {id(p) for p in behind}
     done = set()
     for page in tellers:
         if id(page) in done:
             continue
         done.add(id(page))
-        back, front = _sky(page)
-        if book['id'] == 'butterfly' and page is book['pages'][6]:
+        n = next((i + 1 for i, p in enumerate(book['pages']) if p is page), None)
+        mood = DOOR_MOOD.get(page['sky']) if id(page) in behind else PAGE_MOOD.get((book['id'], n))
+        back, front = _sky(page, mood)
+        if book['id'] == 'butterfly' and n == 7:
             front = [it for it in front if it.get('ink') != '5C6C8A']  # the butterfly flies where the birds would be
-        if book['pages'].index(page) + 1 in FRONT.get(book['id'], ()) if page in book['pages'] else False:
-            front = front + _meadow_front()
+        if n in FRONT.get(book['id'], ()):
+            front = front + _meadow_front(right=(book['id'], n) not in LEFT_ONLY)
         first = page['layers'][0]
         first['items'] = [dict(it) for it in back] + first['items'] + [dict(it) for it in front]
     return book

@@ -585,8 +585,8 @@ def butterflystory():
             layer(picture(GIRL, 40, 290, 340), tap=True),
             layer(picture(CAT, 700, 300, 320, flip=True), tap=True),
             layer(at(545, 625, .8, caterpillar(sad=True)), tap=True)]},
-        colouring('Itt egy nagy virág zöld levelekkel. Színezd ki a virágot a kis hernyónak!', at(560, 275, 1.22, bloom()), picture(CAT, 55, 345, 260)),
-        {'say': 'Nyam-nyam, csám-csám! A hernyó jóízűen falatozott a zöld levélből, amíg tele nem lett a pocakja. „Köszönöm, ez nagyon finom volt” – mondta elégedetten. Aztán végignézett magán, és megkérdezte: „Szerintetek milyen lenne, ha színes csíkjaim lennének?” „Válassz színeket, és mi segítünk!” – mondta a hercegnő.', 'sky': 'CFE5FA', 'layers': [
+        colouring('Itt egy nagy virág, széles levelekkel. Színezd ki a virágot a kis hernyónak!', at(560, 275, 1.22, bloom()), picture(CAT, 55, 345, 260)),
+        {'say': 'Nyam-nyam, csám-csám! A hernyó jóízűen falatozott a nagy levélből, amíg tele nem lett a pocakja. „Köszönöm, ez nagyon finom volt” – mondta elégedetten. Aztán végignézett magán, és megkérdezte: „Szerintetek milyen lenne, ha színes csíkjaim lennének?” „Válassz színeket, és mi segítünk!” – mondta a hercegnő.', 'sky': 'CFE5FA', 'layers': [
             layer(sun(560, 190, 50), cloud(180, 200, .9), hills, near, shape(oval(505, 706, 200, 15), '8CC48F', 0), bits),
             layer(at(845, 440, 1, bloom()), move='slow', tap=True),
             layer(at(505, 636, .88, caterpillar()), tap=True),
@@ -812,7 +812,7 @@ def bird(sad=False, fly=False):
 
 def big_leaf():
     """The stem is on the right; the upper side is the place for the chameleon."""
-    out = stroke('M236 8Q300 20 330 66', INK, 21) + stroke('M236 8Q300 20 330 66', '8CC98C', 12)
+    out = stroke('M236 8Q276 10 300 30', INK, 21) + stroke('M236 8Q276 10 300 30', '8CC98C', 12)
     out += zones('a1', 'M-300 26C-220 -150 -60 -216 80 -190C190 -170 244 -80 240 8C120 -20 -140 -26 -300 26Z', ['M-74 30Q-64 -100 -14 -220H400V30Z', 'M62 30Q70 -100 116 -220H400V30Z'])
     out += zones('a2', 'M-300 26C-140 -26 120 -20 240 8C220 100 110 160 -10 156C-130 150 -240 96 -300 26Z', ['M-74 -40Q-70 60 -44 190H400V-40Z', 'M62 -40Q64 60 78 190H400V-40Z'])
     for i, (x, y, r) in enumerate(((-124, -56, 20), (8, -130, 20), (146, -64, 21), (-128, 62, 18), (4, 76, 21), (134, 72, 18))):
@@ -861,7 +861,7 @@ def chameleonstory():
             layer(at(520, 578, .95, chameleon(scared=True)), tap=True)]},
         colouring('Itt egy nagy levél! Színezd ki, hogy a kaméleon elbújhasson rajta!', at(590, 320, 1.3, big_leaf()), picture(GIRL, 5, 395, 225)),
         {'say': 'A kaméleon felmászott a levélre, és nézd csak: pont olyan színű lett, mint a levél! A madár körbe-körbe repült, és kereste. „Hová tűnt?” – csodálkozott. „Hihihi” – kuncogott halkan a kaméleon, mert ez már egy kicsit mulatságos volt. A cica rákacsintott: „Jó kis búvóhely!”', 'sky': 'D3EEF2', 'layers': [
-            layer(jungle, near, bits, shape(oval(600, 706, 260, 16), '7FBF86', 0), stroke('M930 529Q928 630 900 706', INK, 24), stroke('M930 529Q928 630 900 706', '8CC98C', 14)),
+            layer(jungle, near, bits, shape(oval(600, 706, 260, 16), '7FBF86', 0)),
             layer(at(560, 455, 1.12, big_leaf()) + at(585, 400, .92, wears(chameleon(('a1', 'a2', 'a3')))), tap=True),
             layer(at(300, 190, .8, bird(fly=True)), move='bob', tap=True),
             layer(picture(CAT, 20, 430, 260), tap=True)]},
