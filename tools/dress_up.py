@@ -291,7 +291,7 @@ def room(weather):
     s = box(0, 0, W, W, "#FBE6D3", 0, 0) + "".join(box(x, 0, 52, wall, "#F8DBC5", 0, 0) for x in range(24, W, 150))
     s += box(-10, wall, W + 20, 600, "#E3B98F") + box(-10, wall - 18, W + 20, 24, "#FFFDF8")
     s += L(f"M-10 {wall + 110}H1250M200 {wall + 8}V{wall + 108}M560 {wall + 8}V{wall + 108}M920 {wall + 8}V{wall + 108}", "#CFA175", 3)
-    s += window(weather)
+    s += f'<g transform="translate(0 40)">{window(weather)}</g>'
     # The wardrobe: it goes on past the right edge of a standing iPad.
     s += box(806, 372, 250, 400, "#C98F62", 18) + box(792, 356, 278, 30, "#DBA871", 12)
     s += box(824, 400, 102, 268, "#DBA871", 10) + box(936, 400, 102, 268, "#DBA871", 10) + box(824, 684, 214, 66, "#DBA871", 10)
