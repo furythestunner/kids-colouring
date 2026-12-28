@@ -35,7 +35,9 @@ GARMENTS = [
     ("girl_boots", "feet", "Bundás csizma"), ("girl_wellies", "feet", "Gumicsizma"),
     ("girl_sneakers", "feet", "Tornacipő"), ("girl_ballet", "feet", "Balettcipő"), ("girl_sandals", "feet", "Szandál"),
 ]
+BARE = {"girl_tutu"}  # leaves the shoulders bare: that skin belongs to the girl, not into the tray picture
 SIZE = 1024
+HAIR_SHADE = (196, 88, 68)
 OUTLINE = (44, 27, 46)  # the line colour of the Nano Banana girl
 
 
@@ -84,7 +86,7 @@ def cut(raw_folder):
 
     def skin_of(a):
         r, g, b = a[..., 0], a[..., 1], a[..., 2]
-        return (r > 225) & (g > 140) & (g < 222) & (b > 110) & (b < 190) & (r - b > 45) & (r - b < 110)
+        return (r > 225) & (g > 140) & (g < 222) & (b > 110) & (b < 190) & (r - b > 45) & (r - b < 110) & (g > b + 6)  # not the pink of a dress
 
     base = load("base_girl")
     base_a = np.asarray(base).astype(int)
@@ -141,7 +143,14 @@ def cut(raw_folder):
         im, a, m = garment(raw)
         under = back = None
         top = m
+        gap = None
         if slot == "body":
+            if raw in BARE:
+                # Bare arms are thinner than the sleeves of the base girl: what is now white beside a braid
+                # gets the shade of hair.
+                gap = nd.binary_dilation(nd.binary_opening(m & (a.min(2) > 243), iterations=1), iterations=3) & m & (a.min(2) > 120)
+                gap[700:] = False
+                im = Image.fromarray(np.where(gap[..., None], HAIR_SHADE, a).astype("uint8"))
             low = legs(a, m)
             top = m & ~low
             if low.any():
@@ -161,14 +170,19 @@ def cut(raw_folder):
             lab, n = nd.label(skin)
             edge = nd.binary_dilation(~m, iterations=5)
             row = np.indices(m.shape)[0]
-            ends = m & ((row < 900) if slot == "feet" else (row > 780))
-            leg = np.isin(lab, [i for i in range(1, n + 1) if ((lab == i) & edge & ends).any()])
+            ends = m & ((row < 900) if slot == "feet" else (row > 825))
+            leg = skin if raw in BARE else np.isin(lab, [i for i in range(1, n + 1) if ((lab == i) & edge & ends).any()])
             # Hair and hands at the edge of a sleeve look the same as on the base picture.
             same = nd.gaussian_filter(np.abs(a - base_a).max(2).astype(float), 1.2) < 26
             r, g, b = base_a[..., 0], base_a[..., 1], base_a[..., 2]
-            hers = same & (skin_of(base_a) | ((r > 150) & (r - g > 60) & (g < 150) & (b < 125)))
+            hers = same & (skin_of(base_a) | ((r > 150) & (r - g > 60) & (g < 150) & (b < 125)) | ((row > 900) & (slot == "body")))
             leg |= nd.binary_opening(hers & m, iterations=1)
-            show = nd.binary_opening(m & ~nd.binary_dilation(leg, iterations=3), iterations=5 if slot == "feet" else 8)
+            show = nd.binary_opening(m & ~nd.binary_dilation(leg, iterations=3), iterations=5)
+            holes, n = nd.label(~show)
+            small = nd.sum(~show, holes, range(1, n + 1))
+            show |= np.isin(holes, [i + 1 for i, v in enumerate(small) if v < 500])
+            if gap is not None:
+                show &= ~nd.binary_dilation(gap, iterations=3)
             show = biggest(show, 0.2 if slot == "feet" else 0.05)
         if slot == "back":
             show = m
