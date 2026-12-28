@@ -4,14 +4,11 @@ import SwiftUI
 /// puzzles come first and show how much is done. Reached from "Kirakó" through the parents' sum, so digits may show here.
 struct JigsawPickerView: View {
     @EnvironmentObject private var router: Router
-    @EnvironmentObject private var library: ThemeLibrary
     @AppStorage("jigsaw.level") private var level = 0
     @State private var items: [Item] = []
 
     private struct Item: Identifiable {
         let source: PuzzleSource
-        /// nil: one of the puzzle's own pictures.
-        let sheet: (theme: Theme, info: SheetInfo)?
         /// Done pieces in percent; nil: not started.
         let done: Int?
         var id: String { "\(source.themeID)/\(source.sheetID)" }
@@ -57,11 +54,7 @@ struct JigsawPickerView: View {
     }
 
     @ViewBuilder private func tile(_ item: Item) -> some View {
-        if let sheet = item.sheet {
-            PuzzleTile(theme: sheet.theme, sheet: sheet.info) { router.go(.jigsaw(item.source, level: level)) }
-        } else {
-            OwnPictureTile(name: item.source.sheetID) { router.go(.jigsaw(item.source, level: level)) }
-        }
+        OwnPictureTile(name: item.source.sheetID) { router.go(.jigsaw(item.source, level: level)) }
     }
 
     private func levelButton(_ i: Int) -> some View {
@@ -87,13 +80,10 @@ struct JigsawPickerView: View {
     }
 
     private func refresh() {
-        func item(_ source: PuzzleSource, _ sheet: (theme: Theme, info: SheetInfo)?) -> Item {
+        let all = Jigsaw.ownPictures.map { name -> Item in
+            let source = PuzzleSource(themeID: Jigsaw.ownTheme, sheetID: name)
             let save = JigsawSave.load(source, level: level)
-            return Item(source: source, sheet: sheet, done: save.map { $0.placed.count * 100 / Jigsaw.count(level) })
-        }
-        let own = Jigsaw.ownPictures.map { item(PuzzleSource(themeID: Jigsaw.ownTheme, sheetID: $0), nil) }
-        let all = own + Jigsaw.sheets(library: library).map { theme, sheet in
-            item(PuzzleSource(themeID: theme.id, sheetID: sheet.id), (theme: theme, info: sheet))
+            return Item(source: source, done: save.map { $0.placed.count * 100 / Jigsaw.count(level) })
         }
         items = all.filter { $0.done != nil } + all.filter { $0.done == nil }
     }
