@@ -240,6 +240,11 @@ struct ThemeDownloader {
             } catch let error where Self.affectsOneThemeOnly(error) {
                 firstError = firstError ?? error
             }
+            do {
+                if try await VoicePack.sync(with: self) { changed.append("Mesélő hang") }
+            } catch let error where Self.affectsOneThemeOnly(error) {
+                firstError = firstError ?? error
+            }
             return (changed, firstError)
         } catch {
             return (changed, error)

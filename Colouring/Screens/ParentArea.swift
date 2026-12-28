@@ -85,6 +85,7 @@ struct ParentSettings: View {
     @AppStorage("sound.on") private var soundOn = true
     @AppStorage("voice.on") private var voiceOn = true
     @AppStorage("voice.english") private var englishPraiseOn = true
+    @AppStorage(VoicePack.choiceKey) private var voiceGender = VoicePack.defaultVoice
     @AppStorage("music.on") private var musicOn = true
     @AppStorage("music.volume") private var musicVolume = 0.18
     @AppStorage("pixel.keys") private var pixelKeys = PixelKeys.shapes.rawValue
@@ -138,6 +139,12 @@ struct ParentSettings: View {
                     Toggle("Beszéd (számok, betűk, szavak)", isOn: $voiceOn)
                         .accessibilityIdentifier("voice-on")
                     if voiceOn {
+                        Picker("Mesélő hang", selection: $voiceGender) {
+                            Text("Női").tag("female")
+                            Text("Férfi").tag("male")
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("voice-gender")
                         Toggle("Angol dicséret is (néha)", isOn: $englishPraiseOn)
                             .accessibilityIdentifier("voice-english")
                     }
@@ -165,8 +172,8 @@ struct ParentSettings: View {
                             Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
                         }
                     }
-                    Text("A némító kapcsoló és a hangerő gombok is hatnak rájuk. A beszéd az iPad magyar hangját használja: "
-                         + "szebb hang a Beállítások > Kisegítő lehetőségek > Felolvasott tartalom > Hangok > Magyar alatt tölthető le.")
+                    Text("A némító kapcsoló és a hangerő gombok is hatnak rájuk. A letöltött mesélő hangok Wi-Fin érkeznek a témákkal; "
+                         + "hiányukban az iPad magyar hangja szólal meg.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

@@ -54,10 +54,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Praise (2026-12-21, Balázs's daughter): when a picture, game or task is finished the voice praises. About one time in three it is
   English ("Good job!", "You've done well!", "Beautiful!", "Well done!", "Wonderful!", "Great job!"), else Hungarian ("Ügyes vagy!", "Szuper!" ...); never the
   same line twice in a row. "Nagyon szép!", "Gyönyörű!", "Beautiful!" and "Wonderful!" come only after a picture (drawing, pixel, scratch), not after a game (Balázs, 2026-12-22). The storyteller's recordings, also in English. Parent switch "Angol dicséret is" under the voice switch. Code: `Speech.praise`.
-- Storyteller voice (Balázs, 2026-12-24): the stories (Mese) and the praise are recordings of a natural voice in the app (`Colouring/Voice/`, `voice.json` names the
-  file of each text), made with Gemini TTS, voice Vindemiatrix, by `tools/make_voice.py`; no network needed. A text without a recording is said by the iPad's voice, so
-  run the script again after changing a story or a praise line. Family use only: check Google's terms before an App Store release.
-- Voice (iPad's Hungarian voice for all the rest, parent switch): pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
+- Storyteller voice (Balázs, 2026-12-24, extended 2026-12-28 #232): the bundled stories and praise (`Colouring/Voice/`, Gemini TTS Vindemiatrix) work offline, and ElevenLabs voice packs downloaded from the private themes repo (`Model/VoicePack.swift`, `voices.json` + `voices/female.pack` Teresa X and `voices/male.pack` Narrator) cover all numbers (0 to 100), phonetic Hungarian letters (44 letters with official names like `eff`, `el`, `el-ipszilon`, `es`, `essz`), colours, shapes, words, prompts, praise, and stories. Parent area picks Női (default) or Férfi. Any text without a recording falls back to the iPad's Hungarian voice.
+- Voice (parent switch): pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; the Hang button under "back" opens a small panel with
   two switches: music, and effects with the drawing voice (each remembered; the Hang icon shows "off" only when both are off). Stuck for 12 s: the next dot or number hops once, silently.
 - Background music: 18 soft tracks of 40 to 90 s (felt piano, harp, nylon guitar, kalimba, flute), made with Stable
@@ -66,16 +64,13 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   order (all songs once before a repeat; the same tune on another instrument never follows itself), quiet, quieter while the voice speaks; parent switch and volume. The silent switch mutes all sound.
   Licence: Stability AI Community License (free under 1M USD yearly revenue, outputs belong to us); the app is
   family use only. The older synthesised songs (tools/make_music.py) are no longer used.
-- Button sounds: tap, erase, undo and success (twinkle) are Stable Audio effects (wav in Colouring/Sounds). The eraser
-  and the spray play a looped scrub sound (scrub.wav) only while the finger moves; it stops at once on lift. The
-  other effects are still synthesised (tools/make_sounds.py).
-- Sound pack (ElevenLabs, picked by ear by Balázs, 2026-12-25): Tools: pencil, crayon, marker, brush, roller, spray, glitter, rainbow and eraser sound
-  while the finger moves; stamp, sticker, bucket and mosaic sound once; picking a tool plays a short piece of its
+- Button sounds (offline fallback): tap, erase, undo and success (twinkle) are Stable Audio effects (wav in Colouring/Sounds); the other fallback effects are synthesised (`tools/make_sounds.py`).
+- Sound pack (ElevenLabs, picked by ear by Balázs, 2026-12-25 and 2026-12-28): Tools: pencil, crayon, marker, brush, roller, spray, glitter, rainbow and eraser sound
+  while the finger moves; stamp, sticker, bucket, mosaic and single-tap eraser sound once; picking a tool plays a short piece of its
   sound. Aquarium: quiet water, splash, eating, food, jump. Rajzvasút: rolling train, brake, whistle, new wagon, and the animals
   call when a train stops at them. The other games
-  have their own too (2026-12-25): quiet backgrounds (sticker scene, Firkalény, letter hunt), creatures, balloons, cards, puzzle
-  pieces, paint, lanterns, page turns, scratching, and the party. The sounds he chose to keep stay (tap, pop, colour, undo, bin);
-  a new one for them takes over by itself once it is published (`Sound.newer`). A sound that is not published yet: the older one plays. The licence forbids sharing
+  have their own too: quiet backgrounds (sticker scene, Firkalény, letter hunt), creatures, balloons, cards, wooden puzzle
+  pieces (lift and click), paint, story fill, lanterns, page turns, scratching, twinkle success chime, 20-note kalimba dot scale (`dot_0` to `dot_19`), and the party. All button and effect sounds (`tap`, `pop`, `colour`, `undo`, `bin`, `twinkle`, `fill`, `erase`, `sticker`, `fanfare`) take over automatically once published (`Sound.newer`). The licence forbids sharing
   the files on their own, so they are in the private themes repo (`tools/publish_sounds.py`) and come with the themes on Wi-Fi;
   until then the app plays its older sounds. Code: `Model/SoundPack.swift`, `App/Sound.swift`.
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.

@@ -42,6 +42,10 @@ enum Sound: String {
         case .colour: return .colour
         case .undo: return .undo
         case .clear: return .bin
+        case .twinkle: return .twinkle
+        case .fill: return .storyFill
+        case .erase: return .eraseTap
+        case .sticker: return .sticker
         case .fanfare: return .fanfare
         default: return nil
         }
@@ -63,8 +67,15 @@ enum Sound: String {
 
     static func scrubEnd() { SoundBank.shared.scrubEnd() }
 
-    /// One note of the dot game; each new dot is a higher note.
-    static func dot(_ index: Int) { SoundBank.shared.play("dot\(min(max(index, 0), 19))") }
+    /// One note of the dot game; each new dot is a higher note. Uses the kalimba sound pack when on the iPad.
+    static func dot(_ index: Int) {
+        let i = min(max(index, 0), 19)
+        if let url = SoundPack.dotURL(i) {
+            SoundBank.shared.playURL(url, key: "pack_dot_\(i)")
+        } else {
+            SoundBank.shared.play("dot\(i)")
+        }
+    }
 
     /// One note of a long way (the maze): the notes go up 7 steps and down again, so they never stay high.
     static func step(_ index: Int) {
@@ -173,6 +184,11 @@ final class SoundBank {
         start(name, url: Bundle.main.url(forResource: name, withExtension: "wav"))
     }
 
+    func playURL(_ url: URL, key: String) {
+        guard Sound.isOn else { return }
+        start(key, url: url)
+    }
+
     /// false: this sound is not on the iPad.
     func play(_ sound: PackSound, volume: Float) -> Bool {
         guard players[sound.rawValue] != nil || sound.url != nil else { return false }
@@ -205,6 +221,7 @@ final class SoundBank {
     /// New sounds came from the themes repo: the old ones are let go, and what should sound now starts again.
     func packChanged() {
         for sound in PackSound.allCases { players[sound.rawValue] = nil }
+        for i in 0..<20 { players["pack_dot_\(i)"] = nil }
         dropLoops()
         refreshBackground()
     }

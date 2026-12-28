@@ -49,6 +49,7 @@ RULES = [
     (r"^Colouring/Screens/ParentArea\.swift$", ["testParentGateAndScratchNext", "testJigsaw"]),
     (r"^Colouring/Screens/SoundPanel\.swift$|^Colouring/App/(Sound|Speech)\.swift$", ["testSoundAndPortrait"]),
     (r"^Colouring/Model/SoundPack\.swift$", ["testSoundAndPortrait", "testAquarium", "testRailway"]),
+    (r"^Colouring/Model/VoicePack\.swift$", ["testSoundAndPortrait"]),
     (r"^Colouring/Model/Favourites\.swift$", ["testFavourites"]),
     (r"^Colouring/Assets\.xcassets/mascot_", ["testMascots"]),
     (r"^Colouring/Screens/ThemeFoldersView\.swift$", ["testMascotSheets", "testModes", "testParts", "testFavourites"]),
