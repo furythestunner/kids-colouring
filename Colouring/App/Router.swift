@@ -49,6 +49,8 @@ enum Route: Hashable {
     case whatNext
     /// The balloon popping game (Lufipukkasztó).
     case balloons
+    /// The dress-up game (Öltöztető).
+    case dressUp
     /// The drawn railway (Rajzvasút).
     case railway
     /// The sticker scene (Matricás jelenet): her finished drawings on a background.

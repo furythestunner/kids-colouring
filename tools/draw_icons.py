@@ -105,6 +105,10 @@ menu={
 # paper fan: draw properly
 menu['paper']=''.join(g(card(0,-52,58,80,f),f'translate(92 128) rotate({a})') for f,a in(('blue',-36),('pink',-13),('yel',10),('white',33)))+pencil('red','translate(136 88) rotate(38) scale(1.02)')+spark(24,24,10)+spark(172,30,7,'blue')
 menu['pet']=l('M66 100V124M112 102V124',13)+l('M66 100V122M112 102V122',8,'#8FCB93')+p('M56 118H72V124Q82 124 82 132H56Z','red',3)+p('M102 118H118V124Q128 124 128 132H102Z','red',3)+l('M40 76Q24 70 20 54M146 72Q162 64 166 50',12)+l('M40 76Q24 70 20 54M146 72Q162 64 166 50',7,'#8FCB93')+p('M88 24C130 12 156 44 144 78C134 108 74 116 48 94C24 72 40 34 88 24Z','grn',4)+l('M60 88C46 70 58 42 84 38M126 44C136 60 128 84 108 92M74 96Q92 102 104 95',5,'#6DB37A')+''.join(f'<circle cx="{x}" cy="56" r="13" fill="#fff" stroke="{INK}" stroke-width="4"/><circle cx="{x+3}" cy="58" r="7" fill="{INK}"/><circle cx="{x+1}" cy="55" r="2.4" fill="#fff"/>' for x in (77,107))+l('M78 78Q92 92 106 78',4.5)+spark(24,24,9)+spark(168,24,7,'pink')
+menu['dress']=(l('M95 30V20Q95 9 104 9Q113 9 112 17',5)+l('M95 30L62 45M95 30L128 45',6)+l('M95 30L62 45M95 30L128 45',3,'#DBA871')
+ +p('M70 40Q72 52 95 54Q118 52 120 40L136 46L130 72L118 70L122 82Q146 104 150 126Q95 142 40 126Q44 104 68 82L72 70L60 72L54 46Z','pink',4)
+ +p('M68 82Q95 92 122 82L124 74Q95 84 66 74Z','yel',3)+l('M80 96Q74 112 72 128M110 96Q116 112 118 128',3)+hi('M56 108Q50 114 49 120',4)
+ +star(95,112,9,'yel',3)+spark(28,34,10)+spark(164,78,8,'blue'))
 out={}
 thinf=lambda v:re.sub(r'(stroke="#4E3036" stroke-width=")([\d.]+)',lambda m:m[1]+{'29':'26.4','33':'30','23':'20.5','16':'13.4','20':'17'}.get(m[2],f'{float(m[2])*.74:.2f}'),v)
 for k,v in fn.items():
