@@ -315,48 +315,219 @@ def colouring(say, art, *mates):
             'layers': [layer(FLOOR)] + [layer(m, tap=True) for m in mates] + [layer(art)]}
 
 
+def _band(y, h, fill, alpha=1.0):
+    return shape(f'M-400 {y}H1424V{y + h}H-400Z', fill, 0, alpha=alpha)
+
+
+def _soft_cloud(x, y, k, fill=WHITE, alpha=0.75):
+    return at(x, y, k, shape('M-70 28C-104 28 -108 -14 -72 -16C-70 -52 -22 -62 -4 -36C18 -58 62 -42 58 -10C98 -12 98 28 66 28Z', fill, 0, alpha=alpha))
+
+
+def _bird(x, y, k=1.0, ink='5C6C8A'):
+    return at(x, y, k, stroke('M-22 6Q-11 -10 0 2Q11 -10 22 6', ink, 3.2))
+
+
+def _cottage(x, y, k=1.0):
+    out = []
+    # chimney + gentle smoke puffs
+    out += shape('M26 -64H44V-28H26Z', 'C98772', 3)
+    out += shape(oval(40, -82, 9, 7), WHITE, 0, alpha=0.8) + shape(oval(54, -98, 12, 9), WHITE, 0, alpha=0.65)
+    # walls & roof
+    out += shape('M-52 -22H52V46H-52Z', 'FFF2D6', 3.5)
+    out += shape('M-66 -18L0 -74L66 -18Z', 'E88B7D', 3.5)
+    # arched door & warm glowing window
+    out += shape('M-16 46V8C-16 -6 16 -6 16 8V46Z', 'B98660', 3)
+    out += shape(oval(-30, 10, 10, 11), 'FFE694', 2.8) + stroke('M-40 10H-20M-30 -1V21', INK, 2)
+    out += shape(oval(30, 10, 10, 11), 'FFE694', 2.8) + stroke('M20 10H40M30 -1V21', INK, 2)
+    return at(x, y, k, out)
+
+
+def _bush_tree(x, y, k=1.0, fill='9AD19A'):
+    out = shape('M-11 -6H11V48H-11Z', 'B98660', 3)
+    out += shape('M-44 -4C-56 -30 -34 -62 -6 -58C10 -72 44 -58 40 -26C56 -12 46 16 20 12C4 22 -30 20 -44 -4Z', fill, 3.5)
+    out += shape(oval(-14, -34, 14, 10), 'B8E3B5', 0, alpha=0.7)
+    return at(x, y, k, out)
+
+
+def _tiny_butterfly(x, y, k, fill, turn=0):
+    out = (shape('M0 0C-22 -22 -34 2 -14 10C-26 20 -10 30 0 12Z', fill, 2.2)
+           + shape('M0 0C22 -22 34 2 14 10C26 20 10 30 0 12Z', fill, 2.2)
+           + stroke('M0 -6V16', INK, 2.6))
+    return at(x, y, k, out, turn)
+
+
+def _lighthouse_island(x, y, k=1.0):
+    out = []
+    # sandy/green island mound
+    out += shape('M-98 44Q-42 -8 10 -6Q62 -4 104 44Z', 'B7DDA8', 3.5)
+    out += shape('M-78 44Q-24 14 36 16Q72 18 96 44Z', 'F5DFB0', 0)
+    # striped lighthouse tower
+    out += shape('M-22 14L-14 -88H14L22 14Z', WHITE, 3.5)
+    out += within('M-22 14L-14 -88H14L22 14Z', shape('M-30 -64H30V-44H-30ZM-30 -24H30V-4H-30Z', 'EF7C78', 0))
+    out += stroke('M-22 14L-14 -88H14L22 14Z', INK, 3.5)
+    # lantern room & dome
+    out += shape('M-18 -88H18V-108H-18Z', 'FFF0A6', 3)
+    out += shape('M-22 -108Q0 -132 22 -108Z', 'EF7C78', 3)
+    out += [{'glow': [0, -98, 42]}]
+    return at(x, y, k, out)
+
+
+def _sea_fish(x, y, k, fill, flip=False):
+    m = -1 if flip else 1
+    out = (shape(f'M{m * 26} 0C{m * 10} -18 {-m * 16} -16 {-m * 28} 0C{-m * 16} 16 {m * 10} 18 {m * 26} 0Z', fill, 2.5)
+           + shape(f'M{-m * 24} 0L{-m * 42} -14V14Z', fill, 2.5)
+           + shape(oval(m * 12, -3, 3.2, 3.2), '322739', 0))
+    return at(x, y, k, out)
+
+
+def _crescent(x, y, k=1.0):
+    return ([{'glow': [x, y, 165 * k]}]
+            + at(x, y, k, shape('M22 -58C-30 -62 -66 -20 -56 28C-46 72 14 84 50 46C4 52 -22 24 -18 -10C-16 -32 0 -50 22 -58Z', 'FFF0B8', 3.5)))
+
+
+def _water_drops(spots, fill='E8F7FF', line=2.5):
+    out = []
+    for x, y, r in spots:
+        out += shape(f'M{x} {y - r * 1.4}Q{x + r} {y} {x} {y + r}Q{x - r} {y} {x} {y - r * 1.4}Z', fill, line)
+    return out
+
+
+def _shimmer(cx, y_start, rows, fill, alpha=0.55):
+    out = []
+    for i, (w, dy) in enumerate(rows):
+        out += shape(f'M{cx - w} {y_start + dy}H{cx + w}Q{cx + w + 6} {y_start + dy + 4} {cx + w} {y_start + dy + 8}H{cx - w}Q{cx - w - 6} {y_start + dy + 4} {cx - w} {y_start + dy}Z', fill, 0, alpha=alpha * (1 - i * 0.12))
+    return out
+
+
 def starstory():
+    # Soft pastel paper backdrops for colouring pages (low-contrast, zero clutter, all tap zones preserved)
+    p2_bg = (_soft_cloud(160, 125, .85, WHITE, .72) + _soft_cloud(880, 110, .95, WHITE, .72)
+             + shape('M-400 585Q120 535 520 570T1424 555V1100H-400Z', 'E3F0D6', 0)
+             + grass(150, 665) + grass(845, 650) + grass(930, 690)
+             + flower(230, 685, 'F9B9CB') + flower(810, 685, WHITE)
+             + _tiny_butterfly(260, 210, .75, 'F9B9CB', -14) + _tiny_butterfly(865, 285, .68, 'FBD562', 18)
+             + FLOOR)
+    p4_bg = (_soft_cloud(155, 115, .8, WHITE, .65) + _soft_cloud(880, 125, .9, WHITE, .65)
+             + shape('M-400 595' + 'q48 -18 96 0t96 0' * 10 + 'V1100H-400Z', 'DFF0FA', 0)
+             + stroke('M140 660q22 -10 44 0t44 0M760 675q22 -10 44 0t44 0', 'B9DDF5', 4)
+             + shape(oval(175, 260, 11, 11), 'D4EEFC', 0, alpha=.7) + shape(oval(198, 222, 7, 7), 'D4EEFC', 0, alpha=.7)
+             + shape(oval(900, 250, 13, 13), 'D4EEFC', 0, alpha=.7) + shape(oval(874, 210, 8, 8), 'D4EEFC', 0, alpha=.7)
+             + FLOOR)
+    p6_bg = ([{'glow': [520, 345, 290]}]
+             + _soft_cloud(120, 625, 1.05, 'EAEFF9', .85) + _soft_cloud(910, 615, 1.1, 'EAEFF9', .85)
+             + _soft_cloud(520, 665, .85, 'F0F3FA', .7)
+             + at(155, 125, .15, shape('M' + 'L'.join('{:.2f} {:.2f}'.format(*ray(55 if i % 2 else 120, i)) for i in range(10)) + 'Z', 'F6D365', 0))
+             + at(255, 92, .1, shape('M' + 'L'.join('{:.2f} {:.2f}'.format(*ray(55 if i % 2 else 120, i)) for i in range(10)) + 'Z', 'F6D365', 0))
+             + at(865, 112, .16, shape('M' + 'L'.join('{:.2f} {:.2f}'.format(*ray(55 if i % 2 else 120, i)) for i in range(10)) + 'Z', 'F6D365', 0))
+             + at(935, 205, .11, shape('M' + 'L'.join('{:.2f} {:.2f}'.format(*ray(55 if i % 2 else 120, i)) for i in range(10)) + 'Z', 'F6D365', 0))
+             + FLOOR)
+
     return {'id': 'star', 'title': 'A kis csillag', 'cover': 6, 'pages': [
-        {'say': 'Reggel a hercegnő és a cica egy kis csillagot talált a fűben. Leesett az égről! Vigyük haza!', 'sky': 'CFE5FA', 'layers': [
-            layer(cloud(450, 140, 1), cloud(790, 90, .75),
-                  shape('M-400 520Q-200 540 -10 470Q260 330 560 450T1040 400Q1130 315 1424 380V1100H-400Z', 'CDEBC0', 3.5),
-                  shape('M-400 640Q-200 640 -10 590Q420 470 1040 570Q1230 600 1424 590V1100H-400Z', 'AEDDA9', 3.5),
-                  stroke('M640 -200L640 -10C600 130 590 260 540 420', WHITE, 8, dash=[2, 24]),
-                  twinkle(642, 30, .16), twinkle(628, 130, .19), twinkle(606, 235, .22), twinkle(572, 340, .25),
-                  grass(120, 700), grass(360, 735), grass(820, 725), grass(690, 620),
-                  flower(250, 715, 'F9B9CB'), flower(770, 690, WHITE), flower(935, 650, 'F9B9CB'),
-                  shape(oval(522, 668, 105, 16), '8CC48F', 0)),
+        # Page 1: Morning meadow discovery
+        {'say': 'Kora reggel volt, amikor a hercegnő és a cica kisétált a harmatos rétre. Egyszer csak halk szipogást hallottak a virágok közül. Hát egy egészen apró csillag kuporgott a fűben! „Jaj, gurulva lepottyantam a felhőről, és egyedül nem tudok visszarepülni!” – suttogta szomorúan. „Ne aggódj, kis csillag, itt vagyunk veled” – simogatta meg finoman a hercegnő. „Együtt kitaláljuk, hogyan vigyünk haza!”',
+         'sky': 'C8E3FA', 'layers': [
+            layer(_band(180, 360, 'FFF3D4', .18), _band(260, 280, 'FFF3D4', .22), _band(330, 210, 'FFF3D4', .28),
+                  [{'glow': [125, 345, 200]}],
+                  shape(oval(125, 345, 56, 56), 'FDE078', 3.5),
+                  stroke('M125 270V250M184 294L198 280M202 345H222M66 294L52 280', 'F5BC52', 6),
+                  cloud(420, 120, .92), cloud(825, 92, .75), _soft_cloud(255, 185, .56, WHITE, .7),
+                  _bird(295, 118, .65), _bird(340, 142, .52),
+                  # Far misty hill
+                  shape('M-400 485Q-120 390 220 435Q580 350 960 415Q1180 375 1424 410V1100H-400Z', 'D7EDD8', 3),
+                  # Cosy cottage & trees perched clearly on the hill between princess and cat
+                  _bush_tree(425, 385, .66, 'A5D6A2'), _cottage(505, 378, .72), _bush_tree(585, 392, .62, '8FC98E'),
+                  _bush_tree(62, 445, .86, '9AD19A'), _bush_tree(960, 405, .9, '8FC98E'),
+                  shape('M-400 545Q-160 545 20 485Q290 365 590 465T1060 420Q1220 365 1424 415V1100H-400Z', 'C2E7B8', 3.5),
+                  # Foreground meadow
+                  shape('M-400 640Q-180 635 0 588Q440 485 1040 572Q1230 600 1424 588V1100H-400Z', 'A2D99D', 3.5),
+                  # Sparkle fall trail from sky to star
+                  stroke('M645 -180L640 -10C600 130 586 255 538 425', WHITE, 8, dash=[2, 24]),
+                  twinkle(642, 34, .16), twinkle(628, 128, .2), twinkle(604, 232, .22), twinkle(570, 336, .26), twinkle(546, 420, .16),
+                  # Grass, wildflowers & butterflies
+                  grass(90, 695), grass(210, 645), grass(360, 735), grass(690, 620), grass(825, 725), grass(955, 680),
+                  flower(165, 710, 'FBD562'), flower(255, 720, 'F9B9CB'), flower(415, 675, WHITE),
+                  flower(635, 675, 'FBD562'), flower(775, 695, WHITE), flower(925, 650, 'F9B9CB'),
+                  _tiny_butterfly(295, 265, .72, 'F9B9CB', -18), _tiny_butterfly(755, 245, .65, 'FBD562', 14),
+                  shape(oval(522, 668, 108, 18), '84BE87', 0)),
             layer(picture('mascot_princess', 105, 268, 390), tap=True),
             layer(picture('mascot_cat', 610, 300, 370, flip=True), tap=True),
             layer(at(522, 582, .86, star(plain=True, face='sad'), -9), tap=True)]},
-        colouring('Színezd ki a hőlégballont!', at(545, 240, .9, balloon()),
-                  picture('mascot_cat', 92, 330, 265)),
-        {'say': 'Repül a hőlégballon! De jaj, elállt a szél. Ki segít? Nézd csak, egy farok a vízben!', 'sky': 'BFE0FA', 'layers': [
-            layer(cloud(200, 215, 1), cloud(850, 250, 1.15), cloud(745, 120, .6)),
+
+        # Page 2: Colouring - Hot-air balloon (exact coordinates & areas preserved for UI tests)
+        {'say': 'A rét szélén egy nagy, fehér hőlégballon pihent. Színezd ki szép tarkára, hogy messzire repíthessen minket!',
+         'sky': 'FFF5DE', 'areas': [it['area'] for it in at(545, 240, .9, balloon()) if 'area' in it],
+         'layers': [layer(p2_bg), layer(picture('mascot_cat', 92, 330, 265), tap=True), layer(at(545, 240, .9, balloon()))]},
+
+        # Page 3: Flying over the sea, wind stops, whale tail peeks out
+        {'say': 'Huss! A színes hőlégballon lágyan felemelkedett, és már a kék tenger fölött ringatózott. A kis csillag kikukucskált a kosárból: „Nézzétek, milyen csillogó a víz!” Ám egyszer csak elcsendesedett a szél, és a ballon megállt egy helyben. „Hmm, most hogyan jutunk feljebb?” – vakarta meg a fülét a cica. Ekkor csobb! – valami nagy és kíváncsi bukkant ki a hullámok közül!',
+         'sky': 'B9DDF9', 'layers': [
+            layer(_band(360, 290, 'E4F3FD', .22), _band(440, 210, 'E4F3FD', .28), _band(510, 140, 'E4F3FD', .34),
+                  cloud(185, 195, .95), cloud(860, 225, 1.1), cloud(730, 105, .62),
+                  _bird(295, 120, .75), _bird(345, 148, .58), _bird(645, 165, .65),
+                  _lighthouse_island(115, 575, .92),
+                  waves(592, 'A2D0F4')),
             layer(at(560, 684, .95, fluke() + area('w1b', 'M238 -85C232 -40 226 0 190 60L300 60C290 10 284 -30 276 -68Z')),
+                  _water_drops([(738, 530, 7), (768, 502, 6), (866, 515, 7), (892, 548, 5.5)], 'E8F7FF', 2.5),
                   move='slow', tap=True),
-            layer(waves(640, '8CC3EE', 'C9E4FA')),
+            layer(waves(640, '85BFEB', 'CBE6FA'),
+                  _sea_fish(255, 622, .65, 'F9AE62'), _sea_fish(920, 635, .58, 'F9B9CB', flip=True),
+                  waves(712, '6FAEE2', 'B6DCF7')),
             layer(at(445, 218, .86, balloon(crew=True, passenger=True)), move='bob', tap=True)]},
-        colouring('Színezd ki a bálnát!', at(575, 410, 1.15, whale(spout=True)),
-                  picture('mascot_princess', 62, 385, 270)),
-        {'say': 'A bálna nagyot fúj, és a ballon felszáll, egészen az égig!', 'sky': 'FBD9B8', 'layers': [
-            layer(shape(oval(830, 520, 78, 78), 'FBD562'), cloud(770, 190, 1.1, 'FFF1E4'), cloud(130, 330, .85, 'FFF1E4'),
-                  waves(560, '8FB9E6', 'C4DBF5'),
+
+        # Page 4: Colouring - Whale (exact coordinates & areas preserved for UI tests)
+        {'say': 'Egy barátságos bálna úszott oda, hogy segítsen! Színezd ki a bálnát, milyen színű legyen a háta meg a vízsugara?',
+         'sky': 'FFF5DE', 'areas': [it['area'] for it in at(575, 410, 1.15, whale(spout=True)) if 'area' in it],
+         'layers': [layer(p4_bg), layer(picture('mascot_princess', 62, 385, 270), tap=True), layer(at(575, 410, 1.15, whale(spout=True)))]},
+
+        # Page 5: Sunset - Whale blows the balloon up to the sky!
+        {'say': 'A bálna vidáman csettintett az uszonyával, és mély levegőt vett. „Kapaszkodjatok, indul a vízlift!” – kuncogott, aztán fúúú! Egy hatalmas, sziporkázó vízsugarat fújt az ég felé. A ballon könnyedén megemelkedett a lágy, aranyos naplementében, egyre feljebb a puha felhők közé. A hercegnő és a cica boldogan integettek: „Köszönjük, kedves bálna!”',
+         'sky': 'FCD4B4', 'layers': [
+            layer(_band(-10, 140, 'F2B2BA', .35), _band(-10, 240, 'F5BFC2', .28),
+                  _band(300, 290, 'FFF0C8', .25), _band(390, 200, 'FFF0C8', .32), _band(470, 120, 'FFF4D4', .38),
+                  [{'glow': [830, 510, 215]}],
+                  shape(oval(830, 520, 78, 78), 'FBD562', 3.5),
+                  cloud(775, 175, 1.05, 'FFF1E4'), cloud(130, 310, .85, 'FFF1E4'), _soft_cloud(600, 290, .65, 'FFF4E8', .7),
+                  _bird(640, 130, .65, '8A6B78'), _bird(690, 152, .52, '8A6B78'), _bird(210, 160, .6, '8A6B78'),
+                  # Soft rainbow mist arc behind the spout
+                  stroke('M275 510C275 390 555 390 555 510', 'F9B9CB', 10, alpha=.48),
+                  stroke('M290 510C290 404 540 404 540 510', 'FBD562', 10, alpha=.48),
+                  stroke('M305 510C305 418 525 418 525 510', '9AD493', 10, alpha=.48),
+                  waves(560, '8DB7E4', 'C4DBF5'),
+                  _shimmer(830, 588, [(64, 0), (48, 22), (34, 44), (20, 66)], 'FFE799', .7),
                   area('w5', 'M372 545C378 490 380 460 366 432H456C442 460 444 490 450 545Z'),
                   area('w5b', 'M330 440C290 440 290 396 326 398C330 368 372 366 384 386C400 362 436 366 444 388C464 370 500 380 496 402'
-                             'C530 402 530 440 494 440C480 462 446 458 436 444C420 462 392 460 382 446C368 460 340 458 330 440Z')),
+                             'C530 402 530 440 494 440C480 462 446 458 436 444C420 462 392 460 382 446C368 460 340 458 330 440Z'),
+                  _water_drops([(298, 368, 7), (324, 336, 5.5), (518, 362, 7), (496, 334, 5.5)], 'FFF7E6', 2.4),
+                  twinkle(338, 366, .12), twinkle(495, 355, .13)),
             layer(at(461, 634, .86, whale()), move='slow', tap=True),
-            layer(waves(716, '7FADDF')),
+            layer(waves(710, '75A4D8', 'B0CFF0')),
             layer(at(411, 144, .58, balloon(crew=True, passenger=True)), move='bob', tap=True)]},
-        colouring('A kis csillag elvesztette a színét. Színezd ki, hogy újra ragyogjon!',
-                  at(520, 345, 2.05, star()), picture('mascot_princess', 62, 385, 270), picture('mascot_cat', 690, 395, 235, flip=True)),
-        {'say': 'A csillag hazaért, és neked ragyog. Jó éjszakát, kis csillag!', 'sky': '7F8CCB', 'layers': [
-            layer(*[twinkle(x, y, .09 if i % 2 else .13) for i, (x, y) in enumerate(NIGHT)], [{'glow': [730, 215, 250]}]),
+
+        # Page 6: Colouring - Little star (exact coordinates & areas preserved for UI tests)
+        {'say': 'Már majdnem itthon vagyunk, de a nagy úton elhalványult a kis csillag fénye. Színezd ki őt, hogy újra melegen ragyoghasson!',
+         'sky': 'FFF5DE', 'areas': [it['area'] for it in at(520, 345, 2.05, star()) if 'area' in it],
+         'layers': [layer(p6_bg), layer(picture('mascot_princess', 62, 385, 270), tap=True),
+                    layer(picture('mascot_cat', 690, 395, 235, flip=True), tap=True), layer(at(520, 345, 2.05, star()))]},
+
+        # Page 7 (Cover & Ending): Magical starry night
+        {'say': 'Pitty-putty, csillám-villám! A kis csillag visszaugrott a helyére a bársonyos esti égre, a barátai pedig örömmel körbetáncolták. „Köszönöm, hogy segítettetek!” – kacsintott le a kosárba. Lent a bálna már békésen szuszogott a ringatózó hullámokon, a hold pedig ezüsthidat festett a vízre. A hőlégballon lassan hazafelé lebegett a csendes éjszakában. Jó éjszakát, kis csillag, jó éjszakát, kedves bálna!',
+         'sky': '7380C4', 'layers': [
+            layer(_band(-10, 160, '4F5BA0', .45), _band(-10, 290, '5965AC', .3),
+                  _band(420, 210, '97A4DB', .22), _band(500, 130, 'A4B0E3', .26),
+                  _crescent(485, 118, .76),
+                  _soft_cloud(535, 505, 1.05, '9BA7DE', .42), _soft_cloud(940, 490, .95, '9BA7DE', .38),
+                  *[twinkle(x, y, .09 if i % 2 else .14) for i, (x, y) in enumerate(NIGHT)],
+                  twinkle(605, 120, .12), twinkle(620, 255, .1), twinkle(855, 145, .15), twinkle(878, 290, .11), twinkle(660, 360, .1),
+                  *[shape(oval(x, y, 3.2, 3.2), 'FFF3C4', 0, alpha=.85) for x, y in ((145, 85), (365, 78), (585, 78), (790, 82), (955, 120), (105, 240), (610, 175))],
+                  [{'glow': [730, 215, 255]}]),
             layer(at(730, 215, 1.2, star(face='happy'), 6), move='slow', tap=True),
-            layer(waves(610, '6C86C9', '9DB1E4')),
-            layer(at(745, 655, .66, whale(asleep=True)), move='slow', tap=True),
-            layer(waves(700, '5F78BD')),
-            layer(at(270, 300, .72, balloon(crew=True)), move='bob', tap=True)]},
+            layer(waves(610, '5D77BC', '95ACE0'),
+                  _shimmer(485, 642, [(52, 0), (40, 20), (28, 40), (18, 60)], 'FFF2C2', .55)),
+            layer(at(745, 655, .66, whale(asleep=True)),
+                  shape(oval(618, 598, 7, 7), 'CFE2FA', 0, alpha=.7), shape(oval(605, 574, 5, 5), 'CFE2FA', 0, alpha=.6),
+                  move='slow', tap=True),
+            layer(waves(700, '4C65AC', '8198D1')),
+            layer([{'glow': [270, 445, 88]}], at(270, 300, .72, balloon(crew=True)), move='bob', tap=True)]},
     ]}
 
 
@@ -442,7 +613,7 @@ if __name__ == '__main__':
         colours = {a: colours.get(a) or colours[kind(a)] for a in sorted(used)}
         book['colours'] = colours
         path = os.path.join(OUT, f"story-{book['id']}.json")
-        with open(path, 'w', encoding='utf-8') as fh:
+        with open(path, 'w', encoding='utf-8', newline='\n') as fh:
             json.dump(book, fh, ensure_ascii=False, separators=(',', ':'))
             fh.write('\n')
         print(os.path.basename(path), os.path.getsize(path), 'bytes')
