@@ -9,7 +9,7 @@ enum PackSound: String, CaseIterable {
     // Drawing tools. The first two lines are loops that play while the finger moves.
     case pencil = "tool_pencil", crayon = "tool_crayon", roller = "tool_roller", glitter = "tool_glitter"
     case marker = "tool_marker", brush = "tool_brush", spray = "tool_spray", rainbow = "tool_rainbow", eraser = "tool_eraser"
-    case stamp = "tool_stamp", sticker = "tool_sticker", bucket = "tool_bucket", pattern = "tool_pattern"
+    case stamp = "tool_stamp", sticker = "tool_sticker", bucket = "tool_bucket", pattern = "tool_pattern", eraseTap = "tool_erase_tap"
     // Aquarium. The water is a loop.
     case water = "aqua_water", splash = "aqua_splash", eat = "aqua_eat", food = "aqua_food", jump = "aqua_jump"
     // Railway. The rolling train is a loop.
@@ -24,9 +24,9 @@ enum PackSound: String, CaseIterable {
     // Puzzles, memory, maze, matching, colour mixing, lanterns, stories, scratch picture (a loop).
     case pieceUp = "puzzle_lift", pieceIn = "puzzle_click", card = "card_flip", pair = "pair_found"
     case meow = "maze_meow", joined = "line_joined", pour = "mix_pour", swirl = "mix_swirl"
-    case lantern = "lantern_hang", lanternsLit = "lantern_light", page = "story_page", hop = "story_hop", scratch
+    case lantern = "lantern_hang", lanternsLit = "lantern_light", page = "story_page", hop = "story_hop", storyFill = "story_fill", scratch
     // Buttons and the party at the end. The first line replaces the older sounds of the app everywhere (`Sound.newer`).
-    case tap = "ui_tap", pop = "ui_pop", colour = "ui_colour", undo = "ui_undo", bin = "ui_bin", fanfare = "party_fanfare"
+    case tap = "ui_tap", pop = "ui_pop", colour = "ui_colour", undo = "ui_undo", bin = "ui_bin", twinkle = "ui_twinkle", fanfare = "party_fanfare"
     case heart = "ui_heart", tab = "ui_tab", back = "ui_back"
     case fireworks = "party_fireworks", balloons = "party_balloons", cheer = "party_cheer"
 
@@ -52,6 +52,11 @@ struct SoundPack: Codable {
     static let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Sounds", isDirectory: true)
     private static let list = "pack.json"
+
+    static func dotURL(_ index: Int) -> URL? {
+        let url = folder.appendingPathComponent("dot_\(index).wav")
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
 
     private var isComplete: Bool {
         files.keys.allSatisfy { FileManager.default.fileExists(atPath: Self.folder.appendingPathComponent($0).path) }

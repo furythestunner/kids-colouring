@@ -171,8 +171,15 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
     }
 
     private func playRecording(of text: String) -> Bool {
-        guard let name = recordings[text], let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
-              let p = try? AVAudioPlayer(contentsOf: url) else { return false }
+        let url: URL?
+        if let packURL = VoicePack.url(for: text) {
+            url = packURL
+        } else if let name = recordings[text] {
+            url = Bundle.main.url(forResource: name, withExtension: "m4a")
+        } else {
+            url = nil
+        }
+        guard let url, let p = try? AVAudioPlayer(contentsOf: url) else { return false }
         p.delegate = self
         guard p.play() else { return false }
         player = p

@@ -8,7 +8,7 @@ import UIKit
 struct Letter: Identifiable, Hashable {
     /// The letter as written: "A", "Á", "CS", "DZS".
     let text: String
-    /// Its name aloud: "á", "bé", "csé". "áá", "éé", "íí", "óó", "úú", "őő" and "űű" are doubled so the voice says the long vowel and not "kis hosszú ő".
+    /// Its Hungarian phonetic name aloud: "á", "bé", "csé", "eff", "el", "el-ipszilon", "es", "essz".
     let name: String
     /// A word with this letter (mostly at the start) and its picture; nil for Q and Y.
     let word: String?
@@ -27,7 +27,7 @@ enum Alphabet {
     /// The 44 letters, in Hungarian ABC order.
     static let all: [Letter] = [
         Letter(text: "A", name: "a", word: "ALMA", emoji: "🍎"),
-        Letter(text: "Á", name: "áá", word: "ÁGY", emoji: "🛏️"),
+        Letter(text: "Á", name: "á", word: "ÁGY", emoji: "🛏️"),
         Letter(text: "B", name: "bé", word: "BANÁN", emoji: "🍌"),
         Letter(text: "C", name: "cé", word: "CICA", emoji: "🐱"),
         Letter(text: "CS", name: "csé", word: "CSIGA", emoji: "🐌"),
@@ -35,35 +35,35 @@ enum Alphabet {
         Letter(text: "DZ", name: "dzé", word: "BODZA", emoji: "🌼"),
         Letter(text: "DZS", name: "dzsé", word: "DZSEKI", emoji: "🧥"),
         Letter(text: "E", name: "e", word: "EGÉR", emoji: "🐭"),
-        Letter(text: "É", name: "éé", word: "ÉJJEL", emoji: "🌙"),
-        Letter(text: "F", name: "ef", word: "FA", emoji: "🌳"),
+        Letter(text: "É", name: "é", word: "ÉJJEL", emoji: "🌙"),
+        Letter(text: "F", name: "eff", word: "FA", emoji: "🌳"),
         Letter(text: "G", name: "gé", word: "GOMBA", emoji: "🍄"),
         Letter(text: "GY", name: "gyé", word: "GYERTYA", emoji: "🕯️"),
         Letter(text: "H", name: "há", word: "HAL", emoji: "🐟"),
         Letter(text: "I", name: "i", word: "ING", emoji: "👕"),
-        Letter(text: "Í", name: "íí", word: "ÍJ", emoji: "🏹"),
+        Letter(text: "Í", name: "í", word: "ÍJ", emoji: "🏹"),
         Letter(text: "J", name: "jé", word: "JÉG", emoji: "🧊"),
         Letter(text: "K", name: "ká", word: "KUTYA", emoji: "🐶"),
         Letter(text: "L", name: "el", word: "LÓ", emoji: "🐴"),
-        Letter(text: "LY", name: "ejj", word: "LYUK", emoji: "🕳️"),
-        Letter(text: "M", name: "em", word: "MACI", emoji: "🧸"),
-        Letter(text: "N", name: "en", word: "NAP", emoji: "☀️"),
-        Letter(text: "NY", name: "eny", word: "NYUSZI", emoji: "🐰"),
+        Letter(text: "LY", name: "el-ipszilon", word: "LYUK", emoji: "🕳️"),
+        Letter(text: "M", name: "emm", word: "MACI", emoji: "🧸"),
+        Letter(text: "N", name: "enn", word: "NAP", emoji: "☀️"),
+        Letter(text: "NY", name: "enny", word: "NYUSZI", emoji: "🐰"),
         Letter(text: "O", name: "o", word: "OROSZLÁN", emoji: "🦁"),
-        Letter(text: "Ó", name: "óó", word: "ÓRA", emoji: "⏰"),
+        Letter(text: "Ó", name: "ó", word: "ÓRA", emoji: "⏰"),
         Letter(text: "Ö", name: "ö", word: "ÖLELÉS", emoji: "🤗"),
-        Letter(text: "Ő", name: "őő", word: "ŐZ", emoji: "🦌"),
+        Letter(text: "Ő", name: "ő", word: "ŐZ", emoji: "🦌"),
         Letter(text: "P", name: "pé", word: "PILLANGÓ", emoji: "🦋"),
         Letter(text: "Q", name: "kú", word: nil, emoji: nil),
-        Letter(text: "R", name: "er", word: "RÓKA", emoji: "🦊"),
+        Letter(text: "R", name: "err", word: "RÓKA", emoji: "🦊"),
         Letter(text: "S", name: "es", word: "SÜNI", emoji: "🦔"),
-        Letter(text: "SZ", name: "esz", word: "SZÍV", emoji: "❤️"),
+        Letter(text: "SZ", name: "essz", word: "SZÍV", emoji: "❤️"),
         Letter(text: "T", name: "té", word: "TEHÉN", emoji: "🐄"),
         Letter(text: "TY", name: "tyé", word: "TYÚK", emoji: "🐔"),
         Letter(text: "U", name: "u", word: "UBORKA", emoji: "🥒"),
-        Letter(text: "Ú", name: "úú", word: "ÚT", emoji: "🛣️"),
+        Letter(text: "Ú", name: "ú", word: "ÚT", emoji: "🛣️"),
         Letter(text: "Ü", name: "ü", word: "ÜVEG", emoji: "🫙"),
-        Letter(text: "Ű", name: "űű", word: "ŰRHAJÓ", emoji: "🚀"),
+        Letter(text: "Ű", name: "ű", word: "ŰRHAJÓ", emoji: "🚀"),
         Letter(text: "V", name: "vé", word: "VONAT", emoji: "🚂"),
         Letter(text: "W", name: "dupla vé", word: "WC", emoji: "🚽"),
         Letter(text: "X", name: "iksz", word: "TAXI", emoji: "🚕"),
