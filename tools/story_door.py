@@ -98,24 +98,29 @@ ALL = lambda p, s: dict(zip(p.split(), s.split()))
 # world: friend (in the colours of the door), its place on page 3, on page 5, in the open door on page 6; the ball on page 5; the texts
 WORLDS = {
     'sea': (lambda s=False: wears(repaint(whale(spout=s), ALL('w1 w2 w3 w4 w5 w6', 'd1 d2 d3 d4 d4 d2'))), (735, 370, .85), (520, 520, .85), (-14, 60, .3), (446, 262, .62),
-            'Kinyílt az ajtó, és mögötte ott a tenger! Itt lakik a bálna. Pont olyan színű, mint az ajtó!',
-            'A bálna a vízsugarával tartja a levegőben a labdát. Hopp, le ne essen!'),
+            'Kinyílt az ajtó, és mögötte ott hullámzott a tenger! Sós szellő fújt, és a homok meleg volt a talpuk alatt. Egy bálna bukkant ki a vízből, és vidáman fújt egyet: „Sziasztok, itt lakom!” „Nézd, pont olyan színű, mint az ajtó!” – kiáltott fel a cica.',
+            'A bálna felfelé fújta a vízsugarát, és a labda táncolt rajta a levegőben. Fel-le, fel-le, mint egy szökőkútban! „Hopp, le ne essen!” – nevetett a hercegnő. A cica tapsolt, a bálna pedig vidáman pislogott.'),
     'forest': (lambda s=False: wears(tinted_bunny()), (765, 465, 1.25), (515, 520, 1.05), (0, 110, .62), (520, 218, .62),
-               'Kinyílt az ajtó, és mögötte ott az erdő! Itt lakik a kisnyúl. Pont olyan színű, mint az ajtó!',
-               'A kisnyúl a fülével dobálja a labdát. Hopp, le ne essen!'),
+               'Kinyílt az ajtó, és mögötte ott susogott az erdő! Madarak csiripeltek, és friss fenyőillat szállt. A fák közül egy kisnyúl ugrált elő: „Sziasztok, itt lakom!” „Nézd, pont olyan színű, mint az ajtó!” – kiáltott fel a cica.',
+               'A kisnyúl a hosszú fülével pöckölte a labdát, pattin-pattan! Aztán a feje tetejére gurította. „Hopp, le ne essen!” – nevetett a hercegnő. A cica is megpróbálta a fülével, de a labda elgurult, és mindannyian jót kacagtak.'),
     'meadow': (lambda s=False: wears(repaint(butterfly(), ALL('c1 c2 c3 c4 c5 c6 c7 v1 v2 v3 v4 v5', 'd1 d2 d1 d2 d4 d4 d3 d3 d3 d3 d3 d2'))), (735, 330, .95), (650, 255, .8), (0, 20, .34), (640, 425, .6),
-               'Kinyílt az ajtó, és mögötte ott a virágos rét! Itt lakik a pillangó. Pont olyan színű, mint az ajtó!',
-               'A pillangó felkapja a labdát, és magasra repül vele. Hopp, kapjuk el!'),
+               'Kinyílt az ajtó, és mögötte ott virágzott a rét! Méhecskék zümmögtek, és édes virágillat szállt. Egy pillangó libbent eléjük: „Sziasztok, itt lakom!” „Nézd, pont olyan színű, mint az ajtó!” – kiáltott fel a cica.',
+               'A pillangó óvatosan felkapta a labdát, és magasra repült vele. Rebb-rebb, egyre feljebb, a virágok fölé! „Hopp, kapjuk el!” – kiáltotta a hercegnő, és kinyújtotta a kezét. A pillangó finoman leejtette a labdát, és a cica elkapta.'),
     'mountain': (lambda s=False: wears(repaint(dragon(), ALL('k1 k2 k3 k4', 'd1 d3 d2 d4'))), (755, 435, 1.05), (520, 490, .92), (0, 100, .36), (520, 228, .62),
-                 'Kinyílt az ajtó, és mögötte ott a tűzhányó! Itt lakik a kis sárkány. Pont olyan színű, mint az ajtó!',
-                 'A kis sárkány a feje tetején egyensúlyozza a labdát. Hopp, le ne essen!'),
+                 'Kinyílt az ajtó, és mögötte ott magasodott a tűzhányó! Meleg szél fújt, és a hegy teteje halványan füstölgött. Egy kis sárkány totyogott eléjük: „Sziasztok, itt lakom!” „Nézd, pont olyan színű, mint az ajtó!” – kiáltott fel a cica.',
+                 'A kis sárkány a feje tetején egyensúlyozta a labdát, és közben lassan lépegetett. Billeg-ballag, billeg-ballag! „Hopp, le ne essen!” – nevetett a hercegnő. A sárkány nagyon figyelt, és a labda végig fent maradt.'),
     'night': (lambda s=False: [{'glow': [0, 0, 190]}] + wears(repaint(star(face='happy'), ALL('s1 s2 s3 s4 s5 s6', 'd2 d3 d2 d3 d2 d1'))), (750, 340, 1.6), (610, 270, 1.35), (0, 20, .7), (560, 530, .62),
-              'Kinyílt az ajtó, és mögötte ott a csillagos ég! Itt lakik a kis csillag. Pont olyan színű, mint az ajtó!',
-              'A felhőkön pattog a labda, egyre magasabbra! A kis csillag nagyot nevet.'),
-    'snow': (lambda s=False: wears(repaint(snowman(), ALL('h1 h2 h3 h4 h5 h6 h7', 'd1 d2 d3 d1 d4 d4 d2'))), (755, 450, .95), (520, 500, .9), (0, 90, .42), (520, 182, .62),
-             'Kinyílt az ajtó, és mögötte ott a hófödte domb! Itt lakik a hóember. A sapkája pont olyan színű, mint az ajtó!',
-             'A hóember a feje tetején egyensúlyozza a labdát. Hopp, le ne essen!'),
+              'Kinyílt az ajtó, és mögötte ott ragyogott a csillagos ég! Puha felhők úsztak, és minden halkan csillogott. A kis csillag ugrált eléjük: „Sziasztok, itt lakom!” „Nézd, pont olyan színű, mint az ajtó!” – kiáltott fel a cica.',
+              'A labda a puha felhőkön pattogott, egyre magasabbra, pimm-pamm! A kis csillag utána ugrált, és nagyokat nevetett. „Hopp, el ne gurulj!” – kiáltotta a hercegnő. A cica is felugrott egy felhőre, és az olyan puha volt, mint egy párna.'),
+    'snow': (lambda s=False: wears(repaint(stout_arms(snowman()), ALL('h1 h2 h3 h4 h5 h6 h7', 'd1 d2 d3 d1 d4 d4 d2'))), (755, 450, .95), (520, 500, .9), (0, 90, .42), (520, 182, .62),
+             'Kinyílt az ajtó, és mögötte ott fehérlett a hófödte domb! Hópelyhek szállingóztak, és ropogott a hó a lábuk alatt. Egy hóember integetett nekik: „Sziasztok, itt lakom!” „Nézd, a sapkája pont olyan színű, mint az ajtó!” – kiáltott fel a cica.',
+             'A hóember a feje tetején egyensúlyozta a labdát, és közben óvatosan billegett. Ide-oda, ide-oda! „Hopp, le ne essen!” – nevetett a hercegnő. A cica egy kis hógolyót gurított a labda mellé, hogy legyen neki társa.'),
 }
+
+
+def stout_arms(items):
+    """The snowman is small in this book: thicker stick arms, so they show between the body and the mittens."""
+    return [{**it, 'line': 13} if it.get('ink') == 'A8754F' else it for it in items]
 
 
 def tinted_bunny():
@@ -151,7 +156,7 @@ def world_pages(w):
         layer(picture(GIRL, 30, 400, 290), tap=True), layer(picture(CAT, 730, 430, 265, flip=True), tap=True)] + snowing()}
     floor = {'sea': 'F6E2B3', 'forest': 'A3D3A0', 'meadow': 'BEE0A0', 'mountain': 'EDB884', 'night': 'C9CDF3', 'snow': WHITE}[w]
     inside = shape(PANEL, sky, 0) + [{'glow': [0, 40, 150]}] + shape('M-112 250V190Q0 160 112 196V250Z', floor, 3.5) + at(*c, friend())
-    six = {'say': 'Ideje hazamenni. De az ajtó itt marad a réten. Ha legközelebb más színűre fested, máshová nyílik! Jó éjszakát!', 'sky': '7F8CCB', 'layers': [
+    six = {'say': 'Lassan esteledett, ideje volt hazamenni. Elköszöntek az új barátjuktól, és visszaléptek az ajtón a rétre. Az ajtó ott maradt a fűben, és halványan világított. „Holnap visszajövünk?” – kérdezte a cica. „Igen, és ha más színűre festjük, egészen máshová nyílik majd!” – mosolygott a hercegnő. Jó éjszakát!', 'sky': '7F8CCB', 'layers': [
         layer(night(170, 140), ground((500, 'Q-200 480 0 450Q260 360 560 450T1040 400Q1130 315 1424 380'), '7FB08E'), ground((620, 'Q-200 610 -10 590Q420 520 1040 580Q1230 600 1424 590'), '8FC093'),
               [{'glow': [580, 400, 330]}]),
         layer(at(580, 395, 1.02, open_door(inside)), tap=True),
@@ -173,11 +178,11 @@ def doorstory():
     bits = grass(130, 735) + grass(880, 725) + flower(250, 740, 'F9B9CB') + flower(800, 745, WHITE) + flower(940, 655, 'FBD562')
     three, five, six = world_pages('snow')
     return {'id': 'door', 'title': 'A színes ajtó', 'cover': 5, 'pages': [
-        {'say': 'A hercegnő és a cica egy fehér ajtót talált a réten. Se ház, se fal, csak egy ajtó! Vajon hová nyílik?', 'sky': 'CFE5FA', 'layers': [
+        {'say': 'Egy szép napon a hercegnő és a cica egy fehér ajtót talált a réten. Se ház, se fal, csak egy ajtó állt a fűben! A cica körbeszaladta, de mögötte is csak a rét volt. „Ez furcsa” – mondta a hercegnő. „Vajon hová nyílik?”', 'sky': 'CFE5FA', 'layers': [
             layer(cloud(250, 150, 1), cloud(780, 130, .8), HILLS, NEAR, bits), layer(at(520, 390, .98, white_door), tap=True),
             layer(picture(GIRL, 40, 330, 330), tap=True), layer(picture(CAT, 690, 350, 310, flip=True), tap=True)]},
         colouring('Színezd ki az ajtót! Amilyen színű lesz, olyan világ nyílik mögötte.', at(560, 310, 1.12, door()), picture(CAT, 90, 340, 265)),
         three,
-        colouring('Játsszunk valamit! Színezd ki a labdát!', ball(570, 365, 2.2), picture(GIRL, 40, 370, 285)),
+        colouring('Játsszunk együtt egy labdával! Színezd ki a labdát, ahogy neked tetszik!', ball(570, 365, 2.2), picture(GIRL, 40, 370, 285)),
         five, six],
         'doors': {'area': 'd1', 'rule': RULE, 'pages': {w: dict(zip('245', world_pages(w))) for w in WORLDS if w != 'snow'}}}

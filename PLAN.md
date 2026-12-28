@@ -193,7 +193,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   the colour of the door leaf decides which of six worlds opens behind it (pages 3, 5 and 6; `doors` in the file, `Story.page`). A book has six or seven pages the child turns; the voice reads each one, no text on the
   screen. On two or three pages the child colours by tapping (ten paints): 11 to 22 zones on a page, and one tap colours one zone (Balázs, 2026-12-24; `check_story` in the picture gate blocks a page where one tap would colour two zones or a zone is too small for a finger). Those things stay in the child's colours on every later page (the butterfly gets the caterpillar's). A part may
   stay white, the next page is always open. A tap on a figure makes it hop. The place and the colours are remembered for each book; after the last page it starts again, white.
-  No score, no timer.
+  No score, no timer. A page that tells has 4 to 6 sentences with dialogue and sound words, read by the Női or Férfi storyteller voice
+  (2026-12-28; A kis csillag in PR #242, the other eight after it). `tools/story_dress.py` gives those eight a pale backdrop behind
+  each picture to colour and a little more sky (haze, birds, night stars) and flowers on the pages that tell.
 - Books that read themselves aloud (2026-12-24, `Screens/AudioBookView.swift`, `Model/AudioBook.swift`): the family's own private stories, on their own home tab "Mesék" (Balázs, 2026-12-24), a card
   each with a small speaker. A storyteller's recording plays and the pages turn with it; a tap on the page or the button stops and starts it, two arrows turn a page. The iPad stays awake while it plays and the music
   is off. The app downloads them from the private themes repo with the themes (`books.json`, `books/<id>/`); `tools/publish_book.py` writes them there. Songs are books too (2026-12-26, tidy-up and toothbrushing: a sung recording and two pictures, id `zene-...`, after the stories). Without a downloaded book the tab is not there.

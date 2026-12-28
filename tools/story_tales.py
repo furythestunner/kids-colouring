@@ -141,15 +141,15 @@ def snowstory():
     dusk = ground((600, 'Q200 520 620 580T1424 560'), 'C9D6F2')
     yard = ground((640, 'Q300 590 700 640T1424 620'), 'DDE6F8')
     return {'id': 'snow', 'title': 'A fázós hóember', 'cover': 4, 'pages': [
-        {'say': 'Esik a hó. A hercegnő és a cica egy hóembert talál a dombon. Szegény nagyon fázik! Adjunk rá sapkát és sálat!', 'sky': 'CFE0F5', 'layers': [
+        {'say': 'Puha hópelyhek szállingóztak, amikor a hercegnő és a cica felkaptatott a dombra. A tetején egy hóember álldogált, és vacogott: „Brrr, de hideg van!” „Fázol, hóember?” – kérdezte kedvesen a hercegnő. „Igen, egy kicsit” – bólintott a hóember. „Hoztunk neked sapkát és sálat. Kéred?” – dorombolta a cica, és a hóember boldogan rábólintott.', 'sky': 'CFE0F5', 'layers': [
             layer(hill, pine(70, 500, .8), pine(960, 470, .9), pine(860, 480, .6), near, shape(oval(520, 664, 130, 16), 'D5E3F3', 0)),
             layer(picture(GIRL, 25, 300, 365), tap=True),
             layer(picture(CAT, 675, 305, 345, flip=True), tap=True),
             layer(at(520, 450, .9, snowman(dressed=False, sad=True)), tap=True),
             layer(flakes(SNOW), move='slow')]},
-        colouring('Színezd ki a hóember sapkáját és sálját!', at(570, 372, 1.12, snowman()),
+        colouring('Itt a meleg sapka és a puha sál. Színezd ki őket, hogy jó melegen tartsák a hóembert!', at(570, 372, 1.12, snowman()),
                   picture(CAT, 92, 330, 265)),
-        {'say': 'De jó meleg! Most már a hóember is nevet. Szeretne lecsúszni a dombról. De mivel? Nézd, valami kilátszik a hóból!', 'sky': 'CFE0F5', 'layers': [
+        {'say': '„Ó, de jó meleg lett!” – mosolygott a hóember, és megpaskolta a puha sálat. „Most már kedvem lenne játszani. Mit szólnátok egy csúszáshoz le a dombról?” A cica körbeszaglászott a hóban. „Nézzétek, ott valami kilátszik a hó alól!” – nyávogta izgatottan. Hát egy szánkó volt!', 'sky': 'CFE0F5', 'layers': [
             layer(hill, pine(60, 500, .7), pine(950, 460, .8)),
             layer(at(880, 600, .85, sled(), -24), tap=True),
             layer(near, shape(oval(390, 676, 120, 16), 'D5E3F3', 0)),
@@ -157,16 +157,16 @@ def snowstory():
             layer(at(400, 462, .9, snowman()), move='bob', tap=True),
             layer(picture(CAT, 545, 350, 280, flip=True), tap=True),
             layer(flakes(SNOW), move='slow')]},
-        colouring('Színezd ki a szánkót!', at(600, 485, 1.35, sled()), picture(GIRL, 45, 385, 270)),
-        {'say': 'Hujjé! Siklik a szánkó lefelé a dombon. De jaj, közben sötétedni kezd. Hogy találnak haza?', 'sky': 'F6CDBF', 'layers': [
+        colouring('Színezd ki a szánkót, hogy vidáman csússzon le a dombról!', at(600, 485, 1.35, sled()), picture(GIRL, 45, 385, 270)),
+        {'say': 'Hujjé! Mind a hárman felültek a szánkóra, és sssss, lesiklottak a dombon. A hó porzott, a cica kacagott, a hercegnő pedig erősen kapaszkodott. Lent a domb alján megálltak: közben lement a nap, és szürkülni kezdett. „Hmm, merre is van a ház?” – kérdezte a hóember. „Semmi baj, ha lassan és együtt megyünk, hazatalálunk” – mondta nyugodtan a hercegnő.', 'sky': 'F6CDBF', 'layers': [
             layer(shape(oval(850, 380, 66, 66), 'FBD562'), ground((470, 'Q300 420 700 500T1424 440'), 'E3E4F6'), pine(900, 540, .9), pine(1010, 560, .7),
                   slope, pine(80, 290, .8), stroke('M120 372Q250 420 330 500M170 350Q290 400 370 480', 'DCE6F5', 7)),
-            layer(rider(GIRL, 312, 352, 235) + at(612, 398, .72, snowman()) + rider(CAT, 402, 360, 225) + at(520, 560, 1.12, sled()), move='bob', tap=True),
+            layer(rider(GIRL, 312, 352, 235) + at(612, 420, .66, snowman()) + rider(CAT, 402, 360, 225) + at(520, 560, 1.12, sled()), move='bob', tap=True),
             layer(shape('M-400 660Q300 630 700 664T1424 700V1100H-400Z', WHITE, 3.5)),
             layer(flakes(SNOW[:12]), move='slow')]},
-        colouring('Színezd ki a lámpást, hogy világítson az úton!', at(525, 365, 1.75, lantern()),
+        colouring('A hercegnő táskájában lapult egy kis lámpás. Színezd ki, hogy fényesen világítson az úton!', at(525, 365, 1.75, lantern()),
                   picture(GIRL, 62, 385, 270), picture(CAT, 690, 395, 235, flip=True)),
-        {'say': 'A lámpás fényénél mindenki hazatalál. A hóember a ház előtt őrködik egész éjjel. Jó éjszakát, hóember!', 'sky': '6F7FBF', 'layers': [
+        {'say': 'A lámpás meleg fénye megmutatta az utat, és a kis csapat lépésről lépésre hazaért. A ház ablakaiban már világosság égett, a hó pedig csillogott a holdfényben. „Köszönöm, hogy segítettetek, már egyáltalán nem fázom” – mondta a hóember. „Én szeretek kint lenni a hóban, itt maradok a ház előtt, és nézem a csillagokat.” A hercegnő és a cica integettek neki. Jó éjszakát, hóember!', 'sky': '6F7FBF', 'layers': [
             layer(night(660, 130), dusk, pine(60, 580, .9, '7FB59A'), pine(980, 570, .8, '7FB59A'), at(270, 520, 1.15, cottage(True, True)), yard,
                   [{'glow': [555, 560, 190]}]),
             layer(at(555, 590, .62, lantern()), tap=True),
@@ -258,30 +258,30 @@ def rainstory():
     evening = ground((600, 'Q300 540 700 590T1424 570'), '8FC093')
     bank = shape('M1424 560Q1000 520 850 590Q770 640 800 800H1424Z', 'AEDDA9', 3.5)
     return {'id': 'rain', 'title': 'Az elázott kisnyúl', 'cover': 4, 'pages': [
-        {'say': 'Zuhog az eső. Egy kisnyúl ázik a fa alatt, és nem tud hazamenni. Segítsünk neki!', 'sky': 'BBCFE0', 'layers': [
+        {'say': 'Kipp-kopp, kipp-kopp, kopogott az eső a leveleken. Egy kisnyúl kuporgott a fa alatt, és csöpögött a füléről a víz. „Nem tudok hazamenni, mert csupa víz minden” – szipogta. „Ázni tényleg nem jó, értem, hogy szomorú vagy” – guggolt le mellé a hercegnő. „Gyere, keresünk valamit, ami megvéd az esőtől!” – mondta a cica.', 'sky': 'BBCFE0', 'layers': [
             layer(cloud(190, 170, 1.3, 'E4EAF2'), cloud(560, 130, 1.5, 'D7E0EA'), cloud(870, 200, 1.1, 'E4EAF2'), back, tree(545, 520, 1.55), near,
                   shape(oval(330, 712, 90, 15), '9CC7E6', 3), shape(oval(800, 700, 80, 13), '9CC7E6', 3), grass(120, 730), grass(900, 660)),
             layer(drops()),
             layer(picture(GIRL, 60, 300, 360), tap=True),
             layer(picture(CAT, 665, 320, 340, flip=True), tap=True),
             layer(at(545, 545, .92, bunny(sad=True)), tap=True)]},
-        colouring('Színezd ki az esernyőt!', at(585, 330, 1.35, umbrella()), picture(CAT, 40, 350, 260)),
-        {'say': 'Az esernyő alatt már senki sem ázik. De nézd, a patak kiöntött! Hogyan jutnak át rajta?', 'sky': 'BBCFE0', 'layers': [
+        colouring('A cica előhúzott egy nagy esernyőt. Színezd ki vidámra, hogy mindhármukat megvédje az esőtől!', at(585, 330, 1.35, umbrella()), picture(CAT, 40, 350, 260)),
+        {'say': 'Most már csak az esernyőn kopogott az eső, alatta mindenki száraz maradt. A kisnyúl megrázta a fülét, és végre elmosolyodott. A patakhoz érve azonban megtorpantak: a sok esőtől kiáradt a víz, és elöntötte az ösvényt. „Itt nem tudunk átlépni” – mondta óvatosan a kisnyúl. „Igazad van, a mély vízbe nem megyünk bele. Keressünk inkább egy hajót!” – felelte a hercegnő.', 'sky': 'BBCFE0', 'layers': [
             layer(cloud(170, 170, 1.2, 'E4EAF2'), cloud(700, 140, 1.4, 'D7E0EA'), back, tree(960, 420, .8), waves(520, '8CC3EE', 'C9E4FA'),
-                  shape('M-400 560Q200 520 440 580Q590 630 600 1100H-400Z', 'A3D3A0', 3.5), grass(90, 730), reeds(640, 650, .9)),
+                  shape('M-400 560Q200 520 440 580Q620 630 640 1100H-400Z', 'A3D3A0', 3.5), grass(90, 730), reeds(660, 650, .9)),
             layer(drops(60)),
-            layer(at(316, 330, 1.36, umbrella()) + picture(GIRL, 10, 368, 295) + at(300, 594, .72, bunny()) + picture(CAT, 345, 405, 265, flip=True),
+            layer(at(316, 330, 1.36, umbrella()) + picture(GIRL, 10, 368, 295) + at(300, 594, .72, bunny()) + picture(CAT, 318, 405, 265, flip=True),
                   move='bob', tap=True)]},
-        colouring('Színezd ki a hajót!', at(600, 455, 1.28, boat()), picture(GIRL, 20, 385, 260)),
-        {'say': 'A hajó átviszi őket a vízen. Eláll az eső, és kisüt a nap! De melyik a kisnyúl háza?', 'sky': 'CFE9FB', 'layers': [
+        colouring('A parton egy kis vitorlás hajó ringatózott. Színezd ki a hajót, hogy biztonságban átvigyen a vízen!', at(600, 455, 1.28, boat()), picture(GIRL, 20, 385, 260)),
+        {'say': 'Lötyi-lötty, ringott a kis hajó a hullámokon, a szél pedig belekapott a vitorlába. Mire átértek a túlpartra, az eső is elállt, és kibújt a nap a felhők mögül. „Nézzétek, mennyi csillogó vízcsepp!” – kiáltott fel a cica. A kisnyúl izgatottan fészkelődött: „Már közel vagyunk, mindjárt megmutatom a házamat!”', 'sky': 'CFE9FB', 'layers': [
             layer(sun(860, 215, 56), cloud(190, 230, 1), cloud(620, 130, .7), ground((470, 'Q200 400 560 450T1424 420'), 'CDEBC0'), tree(930, 470, .8), tree(80, 440, .7),
                   waves(540, '8CC3EE', 'C9E4FA')),
             layer(at(480, 540, 1.12, boat(hull=False)) + rider(GIRL, 195, 375, 240, show=.68) + at(445, 512, .7, bunny(low=True)) + rider(CAT, 520, 392, 215, show=.7)
                   + at(480, 540, 1.12, boat(rig=False)), move='bob', tap=True),
             layer(waves(650, '7DB6E6')), layer(reeds(880, 770, 1.1), reeds(120, 775, .9))]},
-        colouring('Megérkeztek! Ez a kisnyúl gombaháza. Színezd ki, hogy szép legyen!', at(555, 345, 1.45, mushroom()),
+        colouring('Megérkeztek! Itt lakik a kisnyúl, egy gombaházban. Színezd ki, hogy vidám és barátságos legyen!', at(555, 345, 1.45, mushroom()),
                   picture(CAT, 40, 385, 235)),
-        {'say': 'A kisnyúl hazaért, és mindenkit behív a meleg házba. Szép álmokat, kisnyúl!', 'sky': '7F8CCB', 'layers': [
+        {'say': 'Este lett, a felhők elvonultak, és kigyúltak a csillagok. A kisnyúl kinyitotta a gombaház ajtaját, és meleg szállt ki belőle. „Bejönnétek egy kicsit megmelegedni?” – kérdezte. A hercegnő és a cica örömmel bólintott, az esernyőt pedig az ajtó mellé támasztották. Szép álmokat, kisnyúl!', 'sky': '7F8CCB', 'layers': [
             layer(night(180, 200), ground((560, 'Q200 480 640 540T1424 500'), '7FB08E'), evening,
                   shape('M-400 690Q100 640 300 700Q420 740 380 1100H-400Z', '6C86C9', 3.5)),
             layer([{'glow': [640, 470, 330]}], at(640, 400, 1.2, mushroom(True)), tap=True),
@@ -352,6 +352,8 @@ BALLOON_CUTS = {'f1': ['M-80 -14Q0 10 80 -14V80H-80Z', 'M-80 22Q0 46 80 22V80H-8
 def balloons():
     """Five balloons on strings that meet at (0, 250)."""
     out = [it for _, x, y, _ in BUNCH for it in stroke(f'M{x} {y + 74}Q{x * .7} {y + 150} 0 250', line=3.5)]
+    out += (shape('M0 250C-22 232 -34 262 -14 262Z', 'EF7C78', 3) + shape('M0 250C22 232 34 262 14 262Z', 'EF7C78', 3)
+            + shape(oval(0, 252, 7, 7), 'EF7C78', 3))  # the bow that ties the strings
     for name, x, y, _ in BUNCH:
         out += at(x, y, 1, shape('M0 66L-12 84H12Z', 'F6D7A8', 4.5)
                   + zones(name, 'M0 -76C40 -76 62 -46 60 -10C58 26 30 68 0 68S-58 26 -60 -10C-62 -46 -40 -76 0 -76Z', BALLOON_CUTS[name])
@@ -380,28 +382,28 @@ def table(x, y, w):
 def dragonstory():
     near = ground((650, 'Q300 590 700 640T1424 620'), 'A3D3A0')
     return {'id': 'dragon', 'title': 'A szülinapos sárkány', 'cover': 6, 'pages': [
-        {'say': 'A hegyen egy kis sárkány ül egyedül. Ma van a születésnapja, és azt hiszi, hogy mindenki elfelejtette. Dehogy felejtettük el!', 'sky': 'CFE5FA', 'layers': [
+        {'say': 'Fent a hegyen egy kis sárkány üldögélt, és lógatta az orrát. Ma volt a születésnapja, de még senki sem köszöntötte fel. „Talán elfelejtették” – sóhajtotta. Ekkor felbukkant a hercegnő és a cica. „Boldog születésnapot, kis sárkány! Dehogy felejtettük el, meglepetést hoztunk neked!”', 'sky': 'CFE5FA', 'layers': [
             layer(cloud(330, 130, .9), cloud(650, 170, .8), mountains(), near, shape(oval(520, 690, 170, 18), '8CC48F', 0), grass(110, 720), grass(900, 700)),
             layer(picture(GIRL, -5, 330, 320), tap=True),
             layer(picture(CAT, 725, 350, 300, flip=True), tap=True),
             layer(at(515, 495, .9, dragon(sad=True)), tap=True)]},
-        colouring('Színezd ki a sárkányt, hogy szép legyen az ünnepre!', at(600, 350, 1.26, dragon()), picture(CAT, 40, 360, 255)),
-        {'say': 'Milyen szép lett! De mi hiányzik még a születésnaphoz? Bizony, a torta!', 'sky': 'CFE5FA', 'layers': [
+        colouring('Az ünnepre a kis sárkány is ünneplőbe öltözik. Színezd ki, milyen színekben ünnepeljen?', at(600, 350, 1.26, dragon()), picture(CAT, 40, 360, 255)),
+        {'say': '„Hű, de ünneplős lettem!” – forgott körbe boldogan a sárkány, és a szárnya is megrebbent. A cica közben színes zászlókat akasztott fel, a hercegnő pedig egy asztalt hozott a fűre. „Már csak egy dolog hiányzik” – mondta mosolyogva a hercegnő. „Mi lehet az?” – kérdezte kíváncsian a kis sárkány. Bizony, a torta!', 'sky': 'CFE5FA', 'layers': [
             layer(mountains(), bunting(150), near, shape(oval(260, 700, 170, 16), '8CC48F', 0)),
             layer(at(255, 490, .95, dragon()), move='bob', tap=True),
             layer(table(735, 555, 220), shape(oval(735, 553, 120, 15), 'E9F2FA', 4)),
             layer(picture(GIRL, 495, 440, 245), tap=True), layer(picture(CAT, 790, 445, 235, flip=True), tap=True)]},
-        colouring('Színezd ki a tortát!', at(580, 370, 1.4, cake()), picture(GIRL, 20, 385, 260)),
-        {'say': 'A sárkány fúj egy egészen picit, és már égnek is a gyertyák! Ilyet csak ő tud.', 'sky': 'F9D9C4', 'layers': [
+        colouring('Itt a szülinapi torta három gyertyával! Színezd ki, milyen finom legyen?', at(580, 370, 1.4, cake()), picture(GIRL, 20, 385, 260)),
+        {'say': 'Ott állt a torta az asztalon, de a gyertyák még nem égtek. „Én segíthetek!” – mondta a kis sárkány, és nagyon óvatosan, egészen picit fújt. Pfff! Egy apró láng táncolt elő, és meggyújtotta mind a három gyertyát. „Milyen óvatosan csináltad!” – tapsolt a cica. Ilyet csak egy sárkány tud!', 'sky': 'F9D9C4', 'layers': [
             layer(mountains('D9BFD9', 'B9D8A6'), bunting(150), ground((650, 'Q300 590 700 640T1424 620'), 'A8CF97'), shape(oval(280, 700, 170, 16), '8DB984', 0)),
             layer(at(280, 480, .98, dragon(blow=True)), tap=True),
             layer(shape('M298 494Q366 440 436 446Q416 464 444 474Q470 464 496 478Q462 488 454 508Q420 502 400 516Q350 522 298 506Z', 'F9AE62')
                   + shape('M326 498Q380 464 418 476Q402 492 372 502Z', 'FFF3C4', 0), move='bob'),
             layer(table(690, 590, 230), at(690, 468, .74, cake(True)), tap=True),
             layer(picture(CAT, 830, 440, 230, flip=True), tap=True)]},
-        colouring('Kellenek még lufik is! Színezd ki mindet!', at(530, 292, 1.32, balloons()),
+        colouring('Egy szülinapra lufik is kellenek! Színezd ki mindet, ahogy neked tetszik!', at(530, 292, 1.32, balloons()),
                   picture(GIRL, 62, 385, 270), picture(CAT, 730, 395, 235, flip=True)),
-        {'say': 'Boldog születésnapot, kis sárkány! Most már soha többé nem lesz egyedül. Vége a mesének!', 'sky': 'CFE5FA', 'layers': [
+        {'say': 'Boldog születésnapot, kis sárkány! A színes lufik vidáman lebegtek, a zászlók pedig lengtek a szélben. Együtt énekeltek, aztán mindenki kapott egy szelet tortát. „Ez a legszebb születésnapom!” – mosolygott a sárkány. „Jövőre is együtt ünneplünk!” – mondta a hercegnő. Vége a mesének!', 'sky': 'CFE5FA', 'layers': [
             layer(mountains(), bunting(140), near, shape(oval(480, 716, 190, 16), '8CC48F', 0)),
             layer(at(165, 330, .82, balloons()), move='slow', tap=True),
             layer(at(480, 470, 1.05, dragon()), move='bob', tap=True),
@@ -492,24 +494,24 @@ def trainstory():
                 + stroke(f'M{a - 20} 600l-40 60M{a - 80} 640l-30 50M{b + 30} 610l36 58M{b + 90} 640l30 56', '8CC48F', 5))
     sand = ground((640, 'Q300 590 700 630T1424 610'), 'F6DFA9')
     return {'id': 'train', 'title': 'A kismozdony', 'cover': 4, 'pages': [
-        {'say': 'A kismozdony a tengerhez szeretne menni. De nincsenek színei, és ezért szégyell elindulni. Segítsünk neki!', 'sky': 'CFE5FA', 'layers': [
+        {'say': 'Tüüü-tüüü! A kismozdony a síneken állt, és a tengerről álmodozott. „Ma elmegyek a tengerhez, és homokvárat építek!” – mondta. Aztán végignézett magán, és kicsit elszontyolodott: „Úgy szeretnék színes ruhában utazni!” A hercegnő és a cica odasiettek hozzá. „Segítünk, válassz színeket, aztán indulhatunk!”', 'sky': 'CFE5FA', 'layers': [
             layer(cloud(420, 140, 1), cloud(740, 180, .7), hills, tree(900, 440, .8), near, rails(646), grass(150, 740), flower(330, 730, 'F9B9CB'), flower(800, 735, WHITE)),
             layer(at(545, 524, 1, engine(sad=True)), tap=True),
             layer(picture(GIRL, 45, 330, 320), tap=True),
             layer(picture(CAT, 745, 385, 265, flip=True), tap=True)]},
-        colouring('Színezd ki a mozdonyt!', at(610, 385, 1.42, engine()), picture(CAT, 20, 370, 245)),
-        {'say': 'Zakatol a vonat a dombok között. De állj! Elfogyott a sín, és nincs híd a völgy fölött!', 'sky': 'CFE5FA', 'layers': [
+        colouring('Színezd ki a kismozdonyt! Milyen színekben utazzon a tengerhez?', at(610, 385, 1.42, engine()), picture(CAT, 20, 370, 245)),
+        {'say': 'Csuh-csuh-csuh! Zakatolt a kismozdony a zöld dombok között, a hercegnő és a cica pedig a kocsiból integettek. A füst kis karikákban szállt az ég felé. Egyszer csak csikorogva megálltak: elfogyott a sín, és egy mély völgy volt előttük! „Hú, ez ijesztő” – suttogta a kismozdony. „Jól tetted, hogy megálltál. Most kitalálunk valamit” – mondta nyugodtan a hercegnő.', 'sky': 'CFE5FA', 'layers': [
             layer(cloud(250, 170, 1), cloud(760, 180, .8), ground((470, 'Q200 380 560 430T1424 400'), 'CDEBC0'), tree(985, 440, .7), cliff(550, 890), rails(502, -400, 552), rails(502, 900, 1424)),
             layer(smoke(458, 262, .7), move='slow'),
             layer(train(395, 502, .62), tap=True)]},
-        colouring('Színezz nekik szivárványhidat!', at(590, 575, 1, arches(620, 440, 44)), picture(GIRL, 10, 385, 255)),
-        {'say': 'Ez a legszebb híd a világon! A vonat átgurul a szivárványon. És mi az ott, az a nagy kékség? A tenger!', 'sky': 'D9EEFC', 'layers': [
+        colouring('Építsünk hidat a völgy fölé! Színezz egy szép szivárványhidat!', at(590, 575, 1, arches(620, 440, 44)), picture(GIRL, 10, 385, 255)),
+        {'say': 'Csodálatos szivárványhíd ívelt a völgy fölött. A kismozdony mély levegőt vett, és lassan, óvatosan átgurult rajta. „Sikerült!” – sípolt boldogan a túloldalon. A cica előrehajolt: „Nézzétek, ott messze csillog valami nagy és kék!” Bizony, a tenger volt az!', 'sky': 'D9EEFC', 'layers': [
             layer(sun(870, 210, 50), cloud(180, 180, .8), waves(470, '8CC3EE', 'C9E4FA'), cliff(270, 760)),
             layer(at(515, 560, 1, arches(900, 150, 19))),
             layer(smoke(575, 212, .55), move='slow'),
             layer(train(566, 417, .5), tap=True)]},
-        colouring('Megérkeztek! Színezd ki a homokvárat!', at(545, 335, 1.4, castle()), picture(CAT, 20, 385, 240)),
-        {'say': 'Milyen szép nap volt! Lemegy a nap, és a kismozdony elégedetten elalszik a parton. Jó éjszakát!', 'sky': 'F9CDB4', 'layers': [
+        colouring('Megérkeztek a tengerpartra, és közösen homokvárat építettek. Színezd ki a homokvárat!', at(545, 335, 1.4, castle()), picture(CAT, 20, 385, 240)),
+        {'say': 'Milyen jó nap volt! A hullámok halkan susogtak, a nap pedig narancssárgán lement a víz fölött. A hercegnő kagylókat gyűjtött, a cica a homokvár tornyát díszítette. A kismozdony elégedetten pöfékelt egyet: „Köszönöm, hogy velem jöttetek!” Aztán lehunyta a szemét, és elszundított a parton. Jó éjszakát, kismozdony!', 'sky': 'F9CDB4', 'layers': [
             layer(shape(oval(560, 470, 84, 84), 'FBD562'), cloud(200, 150, .9, 'FFF1E4'), cloud(760, 190, .7, 'FFF1E4'), at(760, 480, .8, arches(520, 330, 24)),
                   waves(470, '8FB9E6', 'C4DBF5'), sand, shell(440, 735, 'F9B9CB'), shell(620, 705, WHITE, .8), shell(900, 730, 'FBD562', .9)),
             layer(at(250, 512, .92, engine()), tap=True),
@@ -568,9 +570,9 @@ def butterfly():
         out += area(nth('v3', n), oval(m * 122, 92, 34, 31), 4.5) + area(nth('v4', n), oval(m * 66, 48, 20, 18), 4.5)
         out += area(nth('v5', n), oval(m * 180, -50, 19, 17), 4.5)
         out += stroke(f'M{m * 14} -96Q{m * 24} -150 {m * 56} -166', line=6) + area(nth('c7', n), oval(m * 62, -170, 16, 16), 5)
-    out += zones('c6', 'M-24 0Q-28 100 0 144Q28 100 24 0Z', ['M-40 46Q0 58 40 46V160H-40Z', 'M-40 84Q0 96 40 84V160H-40Z'])
-    out += area('c5', oval(0, -44, 54, 56), 5)
-    return out + eye(-20, -52, 11) + eye(20, -52, 11) + cheek(-34, -30, 10) + cheek(34, -30, 10) + smile(0, -30, 13, 4.5)
+    out += zones('c6', 'M-24 -34Q-30 100 0 144Q30 100 24 -34Z', ['M-40 46Q0 58 40 46V160H-40Z', 'M-40 84Q0 96 40 84V160H-40Z'])
+    out += area('c5', oval(0, -78, 46, 46), 5)
+    return out + eye(-18, -86, 10) + eye(18, -86, 10) + cheek(-30, -66, 9) + cheek(30, -66, 9) + smile(0, -66, 12, 4.5)
 
 
 def butterflystory():
@@ -578,27 +580,27 @@ def butterflystory():
     near = ground((620, 'Q-200 610 -10 590Q420 520 1040 580Q1230 600 1424 590'), 'AEDDA9')
     bits = grass(130, 730) + grass(880, 720) + flower(250, 740, 'F9B9CB') + flower(800, 745, WHITE) + flower(940, 655, 'FBD562')
     return {'id': 'butterfly', 'title': 'A kis hernyó', 'cover': 6, 'pages': [
-        {'say': 'A kertben egy kis hernyó álmodozik. Repülni szeretne, mint a madarak! De most még csak éhes. Keressünk neki egy szép virágot!', 'sky': 'CFE5FA', 'layers': [
+        {'say': 'A napos kertben egy kis hernyó mászott a fűben. Felnézett az égre, ahol madarak repültek. „Egyszer én is szeretnék repülni” – álmodozott. Aztán megkordult a pocakja: korr-korr! „De most nagyon éhes vagyok.” „Keressünk neked egy finom virágot!” – mondta a cica.', 'sky': 'CFE5FA', 'layers': [
             layer(cloud(430, 130, 1), cloud(720, 190, .7), hills, near, shape(oval(560, 690, 190, 15), '8CC48F', 0), bits),
             layer(picture(GIRL, 40, 290, 340), tap=True),
             layer(picture(CAT, 700, 300, 320, flip=True), tap=True),
             layer(at(545, 625, .8, caterpillar(sad=True)), tap=True)]},
-        colouring('Színezz neki egy szép virágot!', at(560, 275, 1.22, bloom()), picture(CAT, 55, 345, 260)),
-        {'say': 'Nyam, de finom volt a levele! A hernyó jóllakott. Csak olyan fehér, mint a hó. Szeretne ő is színes lenni!', 'sky': 'CFE5FA', 'layers': [
+        colouring('Itt egy nagy virág, széles levelekkel. Színezd ki a virágot a kis hernyónak!', at(560, 275, 1.22, bloom()), picture(CAT, 55, 345, 260)),
+        {'say': 'Nyam-nyam, csám-csám! A hernyó jóízűen falatozott a nagy levélből, amíg tele nem lett a pocakja. „Köszönöm, ez nagyon finom volt” – mondta elégedetten. Aztán végignézett magán, és megkérdezte: „Szerintetek milyen lenne, ha színes csíkjaim lennének?” „Válassz színeket, és mi segítünk!” – mondta a hercegnő.', 'sky': 'CFE5FA', 'layers': [
             layer(sun(560, 190, 50), cloud(180, 200, .9), hills, near, shape(oval(505, 706, 200, 15), '8CC48F', 0), bits),
             layer(at(845, 440, 1, bloom()), move='slow', tap=True),
             layer(at(505, 636, .88, caterpillar()), tap=True),
             layer(picture(GIRL, 50, 340, 290), tap=True)]},
-        colouring('Színezd ki a hernyót!', at(600, 430, 1.35, caterpillar()), picture(GIRL, 20, 385, 255)),
-        {'say': 'A hernyó elálmosodott, és bebújt a gubójába. Csitt, mélyen alszik! Vajon mi lesz belőle?', 'sky': '7F8CCB', 'layers': [
+        colouring('Színezd ki a kis hernyót! Milyen színes csíkokat kapjon?', at(600, 430, 1.35, caterpillar()), picture(GIRL, 20, 385, 255)),
+        {'say': 'Lement a nap, és a kis hernyó nagyokat ásított. Felmászott egy ágra, és puha gubót szőtt maga köré, mint egy meleg takarót. Csitt, csitt, most mélyen alszik. A hold vigyáz rá, a csillagok pislákolnak, a hercegnő és a cica pedig halkan suttognak. Vajon mi lesz belőle, mire felébred?', 'sky': '7F8CCB', 'layers': [
             layer(night(190, 210), ground((560, 'Q200 480 640 540T1424 500'), '7FB08E'), ground((640, 'Q300 590 700 640T1424 620'), '8FC093')),
             layer(at(850, 470, .8, bloom()), tap=True),
             layer(at(540, 352, 1.15, cocoon()), move='slow', tap=True),
-            layer(shape('M-400 60Q200 170 560 120Q760 96 1424 150V110Q800 50 560 78Q240 116 -400 10Z', 'A8754F'), leaf(400, 128, .8, 30), leaf(640, 104, .8, 14), leaf(310, 122, .6, 150)),
+            layer(shape('M-400 60Q200 170 560 120Q760 96 1424 150V110Q800 50 560 78Q240 116 -400 10Z', 'A8754F'), leaf(400, 108, .8, 30), leaf(640, 96, .8, 14), leaf(310, 104, .6, 150)),
             layer(picture(GIRL, 180, 470, 230), tap=True), layer(picture(CAT, 625, 490, 215, flip=True), tap=True)]},
-        colouring('Nézd, pillangó lett belőle! Színezd ki a foltokat a szárnyán!', at(560, 345, 1.42, butterfly()),
+        colouring('Reggel kinyílt a gubó, és nézd: pillangó lett a kis hernyóból! Színezd ki a foltokat a szárnyán!', at(560, 345, 1.42, butterfly()),
                   picture(CAT, 10, 400, 215)),
-        {'say': 'Repül! És pont olyan színes, mint a kis hernyó volt. Szép utat, pillangó!', 'sky': 'CFE5FA', 'layers': [
+        {'say': 'Rebb-rebb! A pillangó kitárta a szárnyát, és először óvatosan, aztán egyre bátrabban repült. Pont olyan színes volt, mint a kis hernyó. „Repülök, tényleg repülök!” – kiáltotta boldogan. Leszállt a virágra, és megköszönte a finom falatot. Aztán vidáman körberepülte a hercegnőt és a cicát. Szép utat, pillangó!', 'sky': 'CFE5FA', 'layers': [
             layer(sun(170, 210, 50), cloud(820, 240, .9), hills, near, bits),
             layer(at(800, 480, .85, bloom()), move='slow', tap=True),
             layer(at(520, 270, 1, butterfly(), -8), move='bob', tap=True),
@@ -734,28 +736,30 @@ def eggstory():
     fern = lambda x, y, k=1.0: at(x, y, k, stroke('M0 0Q-4 -60 -44 -96M0 0Q2 -70 4 -122M0 0Q10 -60 52 -90', '6FB07A', 9))
     bits = grass(130, 740) + grass(880, 730) + flower(250, 742, 'F9B9CB') + flower(810, 748, WHITE) + fern(965, 660) + fern(20, 640, .8)
     volcano = shape('M640 520L770 270Q820 250 870 270L1010 520Z', 'D9BFD9') + shape('M752 304L770 270Q820 250 870 270L890 306Q862 324 846 304Q824 330 800 306Q776 326 752 304Z', 'F08A86', 3.5)
+    volcano += (shape(oval(812, 236, 26, 18), 'EEF0F5', 3) + shape(oval(842, 204, 32, 22), 'EEF0F5', 3)
+                + shape(oval(818, 166, 24, 17), 'EEF0F5', 3))
     return {'id': 'egg', 'title': 'Mi lakik a tojásban?', 'cover': 4, 'pages': [
-        {'say': 'A hercegnő és a cica egy óriási tojást talált a fűben. Kipp-kopp, kipp-kopp! Valaki kopog belülről. Vajon ki lakik benne?', 'sky': 'CFE5FA', 'layers': [
+        {'say': 'Egy napos reggelen a hercegnő és a cica egy óriási tojást talált a fűben. Kipp-kopp, kipp-kopp! Valaki halkan kopogott belülről. „Hallottad?” – súgta a cica, és hegyezni kezdte a fülét. „Valaki van benne!” – csodálkozott a hercegnő. Vajon ki lakik a tojásban?', 'sky': 'CFE5FA', 'layers': [
             layer(cloud(330, 140, 1), cloud(610, 180, .7), volcano, hills, near, shape(oval(530, 684, 150, 17), '8CC48F', 0), bits),
             layer(picture(GIRL, 60, 300, 350), tap=True),
             layer(picture(CAT, 670, 315, 330, flip=True), tap=True),
             layer(at(530, 532, .96, egg(plain=True)), move='bob', tap=True),
             layer(stroke('M424 392l-20 -24M460 342l-12 -30M636 392l20 -24M600 342l12 -30', 'F5B64A', 8), move='bob')]},
-        colouring('Színezd ki a nagy tojást!', at(575, 335, 1.6, egg()), picture(CAT, 60, 340, 265)),
-        {'say': 'Jaj, hideg szél fúj, és a tojás didereg! Keressünk neki egy puha, meleg fészket!', 'sky': 'C3D3EA', 'layers': [
+        colouring('Színezd ki a nagy tojást! Milyen mintás legyen?', at(575, 335, 1.6, egg()), picture(CAT, 60, 340, 265)),
+        {'say': 'Egyszer csak hűvös szél kerekedett, sssuhh! A tojás megremegett, mintha didergett volna. „Szerintem fázik” – mondta a hercegnő, és óvatosan megsimogatta a héját. „A tojásoknak meleg fészek kell” – tette hozzá a cica. Gyorsan puha mohát és szalmát gyűjtöttek, hogy meleg fészket készítsenek.', 'sky': 'C3D3EA', 'layers': [
             layer(cloud(200, 170, 1.2, 'E4EAF2'), cloud(700, 140, 1.4, 'D7E0EA'), hills, near, shape(oval(520, 694, 140, 16), '8CC48F', 0), bits),
             layer(at(520, 548, .92, egg()), move='bob', tap=True),
             layer(picture(GIRL, 80, 360, 300), tap=True), layer(picture(CAT, 665, 375, 285, flip=True), tap=True),
             layer(stroke('M40 300H300C360 300 360 236 312 240C284 244 288 276 312 272M420 330H820C890 330 890 256 836 262C804 268 812 302 836 296M120 370H250M600 380H720', WHITE, 9, alpha=.85), move='slow')]},
-        colouring('Színezd ki a puha fészket!', at(590, 390, 1.5, nest()), picture(GIRL, 5, 385, 235)),
-        {'say': 'Reccs, roppan a tojás! Kibújt belőle egy kis dinó! És pont ugyanolyan, mint a tojása volt. De hol van az anyukája?', 'sky': 'CFE5FA', 'layers': [
+        colouring('Színezd ki a puha fészket, hogy kényelmes és meleg legyen!', at(590, 390, 1.5, nest()), picture(GIRL, 5, 385, 235)),
+        {'say': 'Reccs-ropp! A tojás megrepedt, és kidugta a fejét egy kis dinó. Pislogott egyet, aztán nagyot ásított, a tojáshéj pedig ott maradt a fején, mint egy vicces kalap. És nézd: pont olyan mintás, mint a tojása volt! „Szia, kis dinó, de jó, hogy itt vagy!” – köszöntötte a hercegnő. A dinó körülnézett, és halkan megkérdezte: „Hol van az anyukám?”', 'sky': 'CFE5FA', 'layers': [
             layer(sun(170, 170, 50), cloud(800, 160, .9), hills, near, shape(oval(530, 716, 260, 16), '8CC48F', 0), bits),
             layer(at(530, 580, 1.05, nest(front=False))),
             layer(at(625, 415, 1.08, wears(dino(True))) + at(494, 207, 1.08, shell_hat()) + at(530, 455, 1.14, shell_low()), tap=True),
             layer(at(530, 580, 1.05, nest(back=False))),
             layer(picture(GIRL, 20, 400, 285), tap=True), layer(picture(CAT, 755, 420, 265, flip=True), tap=True)]},
-        colouring('A kis dinó megéhezett. Színezd ki neki a gyümölcsöket!', at(590, 400, 1.5, fruit()), picture(CAT, 10, 400, 230)),
-        {'say': 'Megjött az anyukája! Rögtön megismerte, hiszen pont ugyanolyan, mint ő. Összebújnak, és mindig együtt lesznek. Szép álmokat, kis dinó!', 'sky': '7F8CCB', 'layers': [
+        colouring('Amíg az anyukáját várják, a kis dinó megéhezett. Színezd ki neki a gyümölcsöket!', at(590, 400, 1.5, fruit()), picture(CAT, 10, 400, 230)),
+        {'say': 'Este puha, lassú lépteket hallottak: dobb, dobb. Megérkezett a dinó anyukája! „Itt vagy, kicsim!” – mondta boldogan, és rögtön megismerte a kis dinót. A kis dinó odaszaladt hozzá, és nagyot bújtak. Megköszönték a hercegnőnek és a cicának, hogy vigyáztak rá, aztán együtt ették meg a gyümölcsöt. Szép álmokat, kis dinó!', 'sky': '7F8CCB', 'layers': [
             layer(night(150, 170), ground((520, 'Q200 440 640 500T1424 460'), '7FB08E'), ground((620, 'Q300 570 700 620T1424 600'), '8FC093')),
             layer(at(655, 440, 1.32, wears(dino())), move='slow', tap=True),
             layer(at(500, 610, .62, wears(dino())) + at(424, 491, .62, shell_hat()), tap=True),
@@ -808,7 +812,7 @@ def bird(sad=False, fly=False):
 
 def big_leaf():
     """The stem is on the right; the upper side is the place for the chameleon."""
-    out = stroke('M236 8Q300 20 330 66', INK, 21) + stroke('M236 8Q300 20 330 66', '8CC98C', 12)
+    out = stroke('M236 8Q276 10 300 30', INK, 21) + stroke('M236 8Q276 10 300 30', '8CC98C', 12)
     out += zones('a1', 'M-300 26C-220 -150 -60 -216 80 -190C190 -170 244 -80 240 8C120 -20 -140 -26 -300 26Z', ['M-74 30Q-64 -100 -14 -220H400V30Z', 'M62 30Q70 -100 116 -220H400V30Z'])
     out += zones('a2', 'M-300 26C-140 -26 120 -20 240 8C220 100 110 160 -10 156C-130 150 -240 96 -300 26Z', ['M-74 -40Q-70 60 -44 190H400V-40Z', 'M62 -40Q64 60 78 190H400V-40Z'])
     for i, (x, y, r) in enumerate(((-124, -56, 20), (8, -130, 20), (146, -64, 21), (-128, 62, 18), (4, 76, 21), (134, 72, 18))):
@@ -850,25 +854,25 @@ def chameleonstory():
     jungle = palm(70, 560, 1.05) + palm(965, 540, 1.1) + back
     bits = grass(110, 735) + grass(900, 730) + flower(330, 745, 'F9B9CB') + flower(720, 748, WHITE)
     return {'id': 'chameleon', 'title': 'A kaméleon elbújik', 'cover': 6, 'pages': [
-        {'say': 'A dzsungelben egy fehér kaméleon sétál. Jaj, jön egy nagy madár! A kaméleon félős, és szeretne elbújni. Segítsünk neki!', 'sky': 'D3EEF2', 'layers': [
+        {'say': 'A dzsungelben egy fehér kaméleon sétált lassan, óvatosan. Egyszer csak suhh, egy nagy, kék madár repült fölé! A kaméleon megijedt, és mozdulni sem mert. „Félek, el szeretnék bújni!” – suttogta. „Semmi baj, ha félsz. Segítünk búvóhelyet találni” – mondta halkan a hercegnő.', 'sky': 'D3EEF2', 'layers': [
             layer(cloud(330, 110, .8), jungle, near, shape(oval(520, 682, 190, 16), '7FBF86', 0), bits),
             layer(at(750, 200, .9, bird(fly=True)), move='bob', tap=True),
             layer(picture(GIRL, 10, 330, 310), tap=True), layer(picture(CAT, 735, 365, 280, flip=True), tap=True),
             layer(at(520, 578, .95, chameleon(scared=True)), tap=True)]},
-        colouring('Színezd ki a nagy levelet, hogy elbújhasson rajta!', at(590, 320, 1.3, big_leaf()), picture(GIRL, 5, 395, 225)),
-        {'say': 'Nézd csak! A kaméleon pont olyan színű lett, mint a levél. A madár keresi, de nem látja. Hihihi, kuncog a kaméleon!', 'sky': 'D3EEF2', 'layers': [
-            layer(jungle, near, bits, shape(oval(600, 706, 260, 16), '7FBF86', 0), stroke('M930 529Q928 630 900 706', INK, 24), stroke('M930 529Q928 630 900 706', '8CC98C', 14)),
+        colouring('Itt egy nagy levél! Színezd ki, hogy a kaméleon elbújhasson rajta!', at(590, 320, 1.3, big_leaf()), picture(GIRL, 5, 395, 225)),
+        {'say': 'A kaméleon felmászott a levélre, és nézd csak: pont olyan színű lett, mint a levél! A madár körbe-körbe repült, és kereste. „Hová tűnt?” – csodálkozott. „Hihihi” – kuncogott halkan a kaméleon, mert ez már egy kicsit mulatságos volt. A cica rákacsintott: „Jó kis búvóhely!”', 'sky': 'D3EEF2', 'layers': [
+            layer(jungle, near, bits, shape(oval(600, 706, 260, 16), '7FBF86', 0)),
             layer(at(560, 455, 1.12, big_leaf()) + at(585, 400, .92, wears(chameleon(('a1', 'a2', 'a3')))), tap=True),
             layer(at(300, 190, .8, bird(fly=True)), move='bob', tap=True),
             layer(picture(CAT, 20, 430, 260), tap=True)]},
-        colouring('Itt jön megint a madár! Színezz ki gyorsan egy nagy virágot!', at(590, 350, 1.55, big_flower()), picture(CAT, 0, 420, 215)),
-        {'say': 'Most meg olyan a kaméleon, mint a virág! A madár megint nem látja. Szomorúan leül: nem bántalak, csak játszani szeretnék veled!', 'sky': 'D3EEF2', 'layers': [
+        colouring('Itt jön megint a madár! Színezz ki egy nagy virágot, hogy a kaméleon oda is elbújhasson!', at(590, 350, 1.55, big_flower()), picture(CAT, 0, 420, 215)),
+        {'say': 'A kaméleon átmászott a virágra, és most olyan lett, mint a virág! A madár megint nem találta, ezért leült a fűbe. „Nem akarlak bántani” – mondta kedvesen. „Csak játszani szeretnék veled.” A kaméleon óvatosan kikukucskált: „Tényleg? Akkor bújócskázhatunk, ha te is szeretnéd!”', 'sky': 'D3EEF2', 'layers': [
             layer(cloud(420, 130, .8), jungle, near, shape(oval(660, 706, 250, 16), '7FBF86', 0), bits, stroke('M660 500V706', INK, 28), stroke('M660 500V706', '8CC98C', 18)),
             layer(at(660, 400, 1.42, big_flower()) + at(680, 410, 1.2, wears(chameleon(('c1', 'c2', 'c3')))), tap=True),
             layer(at(225, 560, 1, mirror(bird(sad=True))), tap=True),
             layer(picture(GIRL, 800, 505, 220), tap=True)]},
-        colouring('Akkor játsszunk bújócskát! Színezd ki a nagy követ is!', at(600, 355, 1.25, rock()), picture(GIRL, 0, 430, 200)),
-        {'say': 'A kaméleon a kőre ül, és felveszi a levél, a virág és a kő színét is. Már nem fél! A madárral egész nap együtt bújócskáznak. Vége a mesének!', 'sky': 'CFE5FA', 'layers': [
+        colouring('Kezdődhet a bújócska! Színezd ki a nagy követ, hogy legyen még egy búvóhely!', at(600, 355, 1.25, rock()), picture(GIRL, 0, 430, 200)),
+        {'say': 'A kaméleon felült a kőre, és a levél, a virág és a kő színét is magára vette. „Most már nem félek, mert tudom, hogy a madár a barátom” – mondta. A madár eltakarta a szemét, és hangosan számolt: egy, kettő, három! Egész délután bújócskáztak, a hercegnő és a cica pedig velük nevetett. Vége a mesének!', 'sky': 'CFE5FA', 'layers': [
             layer(sun(520, 130, 46), jungle, near, shape(oval(540, 752, 300, 16), '7FBF86', 0), grass(60, 740), grass(930, 740),
                   stroke('M885 400V640', INK, 18), stroke('M885 400V640', '8CC98C', 10)),
             layer(at(885, 385, .5, big_flower()), move='slow', tap=True), layer(at(150, 410, .5, big_leaf(), -20), move='slow', tap=True),
