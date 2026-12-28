@@ -90,7 +90,7 @@ struct DressUpView: View {
                         .transition(.scale.combined(with: .opacity))
                 }
                 if let drag, drag.moved {
-                    Image("dress_\(drag.id)_thumb")
+                    Image(Self.trayPicture(drag.id))
                         .resizable()
                         .scaledToFit()
                         .frame(width: 150, height: 150)
@@ -170,8 +170,10 @@ struct DressUpView: View {
 
     // MARK: The girl
 
-    /// Behind her, she herself, then what lies over her, from the bottom to the top.
-    private static let over: [DressGarment.Slot] = [.feet, .body, .back, .neck, .face, .hat]
+    /// What lies over her and her shoes, from the bottom to the top.
+    private static let over: [DressGarment.Slot] = [.back, .neck, .face, .hat]
+    /// Above this line (on the 1024 x 1024 girl) a skirt or a coat never meets the shoes.
+    private static let hem: CGFloat = 800
     /// What a finger on her takes off first.
     private static let touch: [DressGarment.Slot] = [.hat, .face, .neck, .feet, .body, .back]
 
@@ -182,15 +184,18 @@ struct DressUpView: View {
             ForEach(clothes) { g in
                 if let box = g.back { part("dress_\(g.id)_back", box, k) }
             }
-            part("dress_girl", DressClothes.girl, k)
-            ForEach(clothes) { g in
-                if let box = g.under { part("dress_\(g.id)_under", box, k) }
+            let dress = clothes.first { $0.slot == .body }
+            if let dress, let box = dress.girl {
+                part("dress_girl_\(dress.id)", box, k)
+            } else {
+                part("dress_girl", DressClothes.girl, k)
             }
-            ForEach(Self.over, id: \.self) { slot in
-                ForEach(clothes.filter { $0.slot == slot }) { g in
-                    if let box = g.top { part("dress_\(g.id)_top", box, k) }
-                }
+            tops(clothes, .feet, k)
+            if let dress, !dress.trousers, let box = dress.top {
+                part("dress_\(dress.id)_top", box, k)
+                    .mask(alignment: .topLeading) { Rectangle().padding(.top, Self.hem * k) }
             }
+            ForEach(Self.over, id: \.self) { tops(clothes, $0, k) }
         }
         .frame(width: layout.girlSize, height: layout.girlSize, alignment: .topLeading)
         .contentShape(Rectangle())
@@ -207,6 +212,12 @@ struct DressUpView: View {
         .scaleEffect(x: 1, y: hop ? 1.03 : 1, anchor: .bottom)
         .rotationEffect(.degrees(sway ? 3 : (outside ? -3 : 0)), anchor: UnitPoint(x: 0.5, y: 0.96))
         .position(layout.girl)
+    }
+
+    private func tops(_ clothes: [DressGarment], _ slot: DressGarment.Slot, _ k: CGFloat) -> some View {
+        ForEach(clothes.filter { $0.slot == slot }) { g in
+            if let box = g.top { part("dress_\(g.id)_top", box, k) }
+        }
     }
 
     private func part(_ name: String, _ box: CGRect, _ k: CGFloat) -> some View {
@@ -230,6 +241,11 @@ struct DressUpView: View {
 
     // MARK: Tray
 
+    private static func trayPicture(_ id: String) -> String {
+        let hasBack = DressClothes.all.first { $0.id == id }?.back != nil
+        return "dress_\(id)_\(hasBack ? "tray" : "top")"
+    }
+
     private func tray(_ layout: Layout) -> some View {
         let columns = (DressClothes.all.count + layout.rows - 1) / layout.rows
         let cell = CGSize(width: (layout.tray.width - 12) / CGFloat(columns), height: (layout.tray.height - 12) / CGFloat(layout.rows))
@@ -250,7 +266,7 @@ struct DressUpView: View {
 
     private func trayCell(_ g: DressGarment, on: Bool, size: CGSize, layout: Layout) -> some View {
         let held = drag?.id == g.id
-        return Image("dress_\(g.id)_thumb")
+        return Image(Self.trayPicture(g.id))
             .resizable()
             .scaledToFit()
             .padding(7)

@@ -9,8 +9,10 @@ The raw folder holds base_girl.png (1024 x 1024, white background) and one pictu
 by Nano Banana with "add this garment, keep everything else exactly the same". The pose does not move, so what differs
 from the base picture is the garment. The raw pictures are not in the repo (project files, dressup/raw/).
 
-One garment has up to four pictures: _top (over the girl; the wings have none), _under (bare legs below a hem, under the shoes), _back (behind
-the girl: cape, wings) and _thumb (in the tray). They are cropped; the table says where they lie on the 1024 x 1024 girl.
+One garment has one picture, _top (over the girl), or for the cape and the wings _back (behind her). They are cropped; the
+table says where they lie on the 1024 x 1024 girl. The tray shows the same picture, for the cape and the wings
+_tray, from a raw picture of the garment alone (alone_cape.png, alone_wings.png). A dress, coat or trousers also has a
+whole girl who wears it (dress_girl_<id>): she stands in place of the plain girl, then the shoes, then _top hides the shafts.
 A new garment: one raw picture, one line in GARMENTS, run `cut`, then the skill picture-gate.
 """
 import json
@@ -35,11 +37,11 @@ GARMENTS = [
     ("girl_boots", "feet", "Bundás csizma"), ("girl_wellies", "feet", "Gumicsizma"),
     ("girl_sneakers", "feet", "Tornacipő"), ("girl_ballet", "feet", "Balettcipő"), ("girl_sandals", "feet", "Szandál"),
 ]
-BARE = {"girl_tutu"}  # leaves the shoulders bare: that skin belongs to the girl, not into the tray picture
+BARE = {"girl_tutu"}  # leaves her arms and legs bare
+STRIPED = {"girl_dungarees"}  # its white stripes look like the white shirt of the base girl
+TROUSERS = {"girl_dungarees", "girl_pyjamas"}  # boots go over them; a skirt or a coat goes over the boots
+FOOT = {"girl_ballet", "girl_sandals"}  # shoes that show the bare foot
 SIZE = 1024
-HAIR_SHADE = (196, 88, 68)
-LINING = (210, 93, 112)  # the inside of the cape
-BUTTERFLY = (150, 96, 72)
 OUTLINE = (44, 27, 46)  # the line colour of the Nano Banana girl
 
 
@@ -51,7 +53,7 @@ def key_of(raw):
 
 def cut(raw_folder):
     import numpy as np
-    from PIL import Image, ImageDraw, ImageFilter
+    from PIL import Image, ImageFilter
     from scipy import ndimage as nd
 
     raw_folder = Path(raw_folder)
@@ -94,73 +96,58 @@ def cut(raw_folder):
     base_a = np.asarray(base).astype(int)
     girl = figure(base)
 
-    def garment(name):
+    def garment(name, slot):
+        """The mask of what differs from the base picture, without the rim of hair, skin, sock and shadow around it."""
         im = load(name)
         a = np.asarray(im).astype(int)
-        diff = nd.gaussian_filter(np.abs(a - base_a).max(2).astype(float), 1.2) > 26
-        moved = (np.abs(a - base_a).max(2)[330:440, 440:560] > 60).mean()
-        if moved > 0.03 and dict((g[0], g[1]) for g in GARMENTS)[name] != "face":
+        raw = np.abs(a - base_a).max(2)
+        if (raw[330:440, 440:560] > 60).mean() > 0.03 and slot != "face":
             sys.exit(f"{name}: the face moved, make the picture again")
-        m = nd.binary_fill_holes(nd.binary_closing(diff, iterations=4))
-        m = biggest(nd.binary_opening(m, iterations=5), 0.04, 500)
-        return im, a, nd.binary_dilation(m, iterations=2) & figure(im, girl)
+        diff = nd.gaussian_filter(raw.astype(float), 1.2)
+        m = nd.binary_fill_holes(nd.binary_closing(diff > 26, iterations=14 if name in STRIPED else 4))
+        m = nd.binary_dilation(biggest(nd.binary_opening(m, iterations=5), 0.04, 500), iterations=2) & figure(im, girl)
+        if slot == "back":
+            return a, m
+        row, col = np.indices(m.shape)
+        r, g, b = base_a[..., 0], base_a[..., 1], base_a[..., 2]
+        hair = (r > 140) & (r - g > 60) & (g < 170) & (b < 140)
+        rim = m & (diff < 16) & (hair | skin_of(base_a) | ((row > 880) & (r > 120)))  # as on the base picture
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        rim |= m & hair & (r > 140) & (r - g > 60) & (g < 130) & (b < 110) & (slot != "feet")  # hair in the shade
+        skin = nd.binary_opening(skin_of(a) & m, iterations=2)
+        if slot == "body":
+            rim |= m & (a.min(2) > 246)  # the gap between arm and waist
+        if name in BARE:
+            rim |= skin | (m & (r > 150) & (r - b > 22))
+        elif slot == "body":  # below the hem and in the neck
+            rim |= skin & ((row > 825) | ((row < 600) & (abs(col - 496) < 60)))
+        elif slot == "feet" and name not in FOOT:
+            rim |= skin & (row < 900)
+        # From the outside in, up to the line of the garment.
+        lab, _ = nd.label(nd.binary_dilation(rim, iterations=2) | ~m)
+        cut = m & (lab != lab[0, 0])
+        if slot in ("hat", "neck", "face"):  # the shadow it throws on her
+            light = nd.gaussian_filter(a.max(2).astype(float), 0.7) > 125
+            lab, _ = nd.label((light & cut) | ~cut)
+            tight = biggest(nd.binary_opening(cut & (lab != lab[0, 0]), iterations=7 if slot == "neck" else 3), 0.05)
+            if tight.sum() > 0.6 * cut.sum():  # a thin line (the wreath) lets the flood in: then keep it as it was
+                cut = tight
+        cut = biggest(nd.binary_opening(cut, iterations={"body": 7, "neck": 5, "feet": 5}.get(slot, 2)), 0.2 if slot == "feet" else 0.05)
+        if slot == "feet":  # a level opening
+            lab, n = nd.label(cut)
+            for k, part in enumerate(nd.find_objects(lab), 1):
+                width = (lab[part] == k).sum(1)
+                top = np.argmax(width > 0.8 * np.median(width[:40]))
+                cut[: part[0].start + top, part[1]] = False
+        return a, cut
 
-    def legs(a, m):
-        """Below the hem of a dress: bare legs that belong under the shoes."""
-        skin = skin_of(a) & m
-        skin[:825] = False
-        lab, n = nd.label(nd.binary_opening(skin, iterations=3))
-        under = np.zeros_like(m)
-        for i in range(1, n + 1):
-            ys, xs = np.where(lab == i)
-            if len(xs) < 150:
-                continue
-            top = {x: ys[xs == x].min() for x in np.unique(xs)}
-            xs = sorted(top)
-            for x in range(xs[0] - 12, xs[-1] + 13):
-                near = min(xs, key=lambda q: abs(q - x))
-                under[top[near] - 2:, x] = True
-        return under
-
-    def filled(mask):
-        """Every row closed from its first to its last point."""
-        out = mask.copy()
-        for y in range(SIZE):
-            xs = np.where(mask[y])[0]
-            if len(xs):
-                out[y, xs[0]:xs[-1] + 1] = True
-        return out
-
-    def closed_cape(a, back, top):
-        """The lining goes on behind her, from side to side; the collar with its bow lies on it."""
-        clear = back & ~nd.binary_dilation(girl, iterations=9)
-        shape = Image.new("1", (SIZE, SIZE))
-        ImageDraw.Draw(shape).polygon([(392, 530), (602, 530), (690, 630), (735, 740), (640, 855), (500, 880), (355, 855), (260, 740), (304, 630)], fill=1)
-        hidden = np.asarray(shape) & (girl | nd.binary_dilation(girl, iterations=9) | (np.indices(girl.shape)[0] < 640))
-        show = clear | top | hidden
-        art = np.where(((clear | top) & show)[..., None], a, LINING)
-        return art, show
-
-    def closed_wings(a, back):
-        """Both wings move to the middle, with the body of a butterfly between them; the nearest colour fills what she hid."""
-        clear = back & ~nd.binary_dilation(girl, iterations=9)
-        near = nd.distance_transform_edt(~(clear & (a.max(2) > 130)), return_distances=False, return_indices=True)
-        full = np.where(clear[..., None], a, a[near[0], near[1]])
-        y, x = np.indices(clear.shape)
-        mid = SIZE // 2 - 16
-        side = np.abs(x - mid)  # the upper and the lower edge of the wings go on to the middle
-        show = clear | (filled(clear) & (y > 500 - 0.5 * side) & (y < np.minimum(720 + 0.55 * side, 792)))
-        step = 120
-        art = np.concatenate([np.roll(full[:, :mid], step, 1), np.roll(full[:, mid:], -step, 1)], 1)
-        left, right = np.roll(show[:, :mid], step, 1), np.roll(show[:, mid:], -step, 1)
-        left[:, :step] = False
-        right[:, -step:] = False
-        show = biggest(np.concatenate([left, right], 1), 0.2)
-        for grow, colour in ((8, OUTLINE), (0, BUTTERFLY)):
-            body = (side / (26 + grow)) ** 2 + ((y - 590) / (170 + grow)) ** 2 < 1
-            art[body] = colour
-            show = show | body
-        return art, show
+    def outlined(a, mask):
+        """The picture with an even line along its edge, also where the girl was cut away."""
+        smooth = nd.gaussian_filter(mask.astype(float), 3.5 if mask.sum() > 30000 else 2) > 0.5
+        near = nd.distance_transform_edt(~mask, return_distances=False, return_indices=True)
+        art = np.where(mask[..., None], a, a[near[0], near[1]])
+        line = smooth & ~nd.binary_erosion(smooth, iterations=5)
+        return layer(Image.fromarray(np.where(line[..., None], OUTLINE, art).astype("uint8")), smooth)
 
     def save(name, image):
         folder = CATALOGUE / f"{name}.imageset"
@@ -182,74 +169,32 @@ def cut(raw_folder):
             print("missing", raw)
             continue
         key, id_ = key_of(raw), f"dress_{key_of(raw)}"
-        im, a, m = garment(raw)
-        under = back = None
+        a, m = garment(raw, slot)
+        back = girl_box = None
         top = m
-        gap = None
         if slot == "body":
-            if raw in BARE:
-                # Bare arms are thinner than the sleeves of the base girl: what is now white beside a braid
-                # gets the shade of hair.
-                gap = nd.binary_dilation(nd.binary_opening(m & (a.min(2) > 243), iterations=1), iterations=3) & m & (a.min(2) > 120)
-                gap[700:] = False
-                im = Image.fromarray(np.where(gap[..., None], HAIR_SHADE, a).astype("uint8"))
-            low = legs(a, m)
-            top = m & ~low
-            if low.any():
-                under = m & nd.binary_dilation(low, iterations=5)
-        elif slot == "back":
-            cream = (a.max(2) > 185) & (a.max(2) - a.min(2) < 60)  # her shirt around the bow and the straps
+            im = load(raw)
+            girl_box = cropped(f"dress_girl_{key}", layer(im, figure(im)))
+        if slot == "back":
+            cream = (a.max(2) > 185) & (a.max(2) - a.min(2) < 60)  # her shirt around the bow
             top = m & nd.binary_erosion(girl, iterations=2) & ~nd.binary_dilation(cream, iterations=2)
             top = biggest(nd.binary_opening(top, iterations=2), 0.1)
-            if key == "wings":  # thin straps do not cut out well: the wings only stand behind her
-                top = np.zeros_like(m)
             back = m & ~nd.binary_erosion(girl, iterations=5)
-        elif slot == "hat":  # no hair on a cut-out hat
-            r, g, b = a[..., 0], a[..., 1], a[..., 2]
-            hair = (r > 150) & (r - g > 75) & (g < 130) & (b < 100) & (np.abs(a - base_a).max(2) < 90)
-            hair[:200] = False
-            top = nd.binary_opening(m & ~nd.binary_dilation(nd.binary_opening(hair, iterations=2), iterations=4), iterations=4)
-            top = biggest(top, 0.05)
-        if slot in ("hat", "neck", "face"):  # the shadow it throws on her lies outside its line: flood in up to the line
-            light = nd.gaussian_filter(a.max(2).astype(float), 0.7) > 125
-            lab, _ = nd.label((light & top) | ~top)
-            tight = biggest(nd.binary_opening(top & (lab != lab[0, 0]), iterations=5 if slot == "neck" else 3), 0.05)
-            if tight.sum() > 0.6 * top.sum():  # a thin line (the wreath) lets the flood in: then keep it as it was
-                top = tight
-        show = top
-        if slot in ("feet", "body"):  # the leg over a shoe or under a hem stays on the girl, not in the tray
-            skin = nd.binary_opening(skin_of(a) & m, iterations=2)
-            lab, n = nd.label(skin)
-            edge = nd.binary_dilation(~m, iterations=5)
-            row = np.indices(m.shape)[0]
-            ends = m & ((row < 900) if slot == "feet" else (row > 825))
-            leg = skin if raw in BARE else np.isin(lab, [i for i in range(1, n + 1) if ((lab == i) & edge & ends).any()])
-            # Hair and hands at the edge of a sleeve look the same as on the base picture.
-            same = nd.gaussian_filter(np.abs(a - base_a).max(2).astype(float), 1.2) < 26
-            r, g, b = base_a[..., 0], base_a[..., 1], base_a[..., 2]
-            hers = same & (skin_of(base_a) | ((r > 150) & (r - g > 60) & (g < 150) & (b < 125)) | ((row > 900) & (slot == "body")))
-            leg |= nd.binary_opening(hers & m, iterations=1)
-            show = nd.binary_opening(m & ~nd.binary_dilation(leg, iterations=3), iterations=5)
-            holes, n = nd.label(~show)
-            small = nd.sum(~show, holes, range(1, n + 1))
-            show |= np.isin(holes, [i + 1 for i, v in enumerate(small) if v < 500])
-            if gap is not None:
-                show &= ~nd.binary_dilation(gap, iterations=3)
-            show = biggest(show, 0.2 if slot == "feet" else 0.05)
-        art = a
-        if slot == "back":  # what she hides is not in the picture: close it for the tray
-            art, show = closed_cape(a, back, top) if key == "cape" else closed_wings(a, back)
-        # Where the girl was cut away the garment has no outline: every tray picture gets a thin one all round.
-        smooth = nd.gaussian_filter(show.astype(float), 2) > 0.5
-        round_ = nd.binary_dilation(smooth, iterations=4)
-        inked = np.where((smooth & show)[..., None], art, OUTLINE).astype("uint8")
-        thumb = layer(Image.fromarray(inked), round_)
-        thumb = thumb.crop(thumb.getbbox())
-        thumb.thumbnail((200, 200), Image.LANCZOS)
-        save(f"{id_}_thumb", thumb)
+            back = layer(Image.fromarray(a.astype("uint8")), back)
+            alone = raw_folder / f"alone_{key}.png"
+            if alone.exists():  # the same garment without her, for the tray
+                im = Image.open(alone).convert("RGB").resize((SIZE, SIZE), Image.LANCZOS)
+                im = layer(im, figure(im))
+                im = im.crop(im.getbbox())
+                save(f"{id_}_tray", im.resize((im.width // 2, im.height // 2), Image.LANCZOS))
+            else:
+                print("missing", alone.name)
+        pictures = {"top": None if key == "wings" else outlined(a, top), "back": back}  # the straps of the wings are too thin
         entry = [f'id: "{key}"', f"slot: .{slot}", f'title: "{title}"']
-        for part, mask in (("top", top if top.any() else None), ("under", under), ("back", back)):
-            entry.append(f"{part}: {cropped(f'{id_}_{part}', layer(im, mask)) if mask is not None else 'nil'}")
+        for part, picture in pictures.items():
+            entry.append(f"{part}: {cropped(f'{id_}_{part}', picture) if picture else 'nil'}")
+        entry.append(f"girl: {girl_box or 'nil'}")
+        entry.append(f"trousers: {str(raw in TROUSERS).lower()}")
         lines.append(f"        DressGarment({', '.join(entry)}),")
         print(key, "ok")
     lines.append("    ]")
@@ -264,10 +209,14 @@ struct DressGarment: Identifiable {
     let id: String
     let slot: Slot
     let title: String
-    /// `dress_<id>_top` over the girl, `_under` the bare legs under the shoes, `_back` behind the girl.
+    /// `dress_<id>_top` over the girl, `_back` behind her. The tray shows `_top`, for a garment with a back
+    /// `dress_<id>_tray`.
     let top: CGRect?
-    let under: CGRect?
     let back: CGRect?
+    /// `dress_girl_<id>` in place of the girl: she already wears it. Then the shoes; the hem of a skirt or a coat goes over
+    /// their shafts, trousers go into them.
+    let girl: CGRect?
+    let trousers: Bool
 }
 
 enum DressClothes {
@@ -320,15 +269,15 @@ def window(weather):
     sky = {"sun": "#BFE1F8", "rain": "#B9C7D6", "snow": "#BFD3EC"}[weather]
     body = box(0, 0, 230, 230, sky, 0, 0)
     if weather == "sun":
-        body += sun(62, 58, 0.62) + cloud(164, 172, 0.5)
+        body += sun(62, 58, 0.62) + cloud(174, 178, 0.42)
     elif weather == "rain":
-        body += cloud(66, 58, 0.52, "#DDE4EC") + cloud(168, 76, 0.52, "#DDE4EC")
+        body += cloud(57, 56, 0.42, "#DDE4EC") + cloud(174, 70, 0.42, "#DDE4EC")
         body += drops([(34, 140), (74, 160), (98, 132), (146, 146), (188, 132), (54, 194), (166, 188), (206, 176)])
     else:
         body += P("M-10 190Q110 160 240 186V240H-10Z", "#fff")
         body += "".join(flake(*q) for q in ((36, 40, 9), (88, 78, 7), (150, 46, 9), (196, 92, 7), (52, 144, 7), (156, 140, 8), (200, 34, 6)))
     return (f'<svg x="250" y="330" width="230" height="230" viewBox="0 0 230 230">{body}</svg>'
-            + L("M365 330V560M250 445H480", "#FFFDF8", 12) + L("M244 324H486V566H244Z", "#FFFDF8", 14) + L("M236 316H494V574H236Z")
+            + L("M365 330V560M250 445H480", INK, 15) + L("M365 330V560M250 445H480", "#F3D9B4", 9) + L("M244 324H486V566H244Z", "#F3D9B4", 14) + L("M251 331H479V559H251Z", INK, 3) + L("M236 316H494V574H236Z")
             + P("M222 300C246 396 242 480 208 556H188V300Z", "#F9B9CB") + P("M508 300C484 396 488 480 522 556H542V300Z", "#F9B9CB")
             + P("M172 288H558V306H172Z", "#C98F62"))
 
