@@ -97,7 +97,7 @@ def cut(raw_folder):
         a = np.asarray(im).astype(int)
         diff = nd.gaussian_filter(np.abs(a - base_a).max(2).astype(float), 1.2) > 26
         moved = (np.abs(a - base_a).max(2)[330:440, 440:560] > 60).mean()
-        if moved > 0.03:
+        if moved > 0.03 and dict((g[0], g[1]) for g in GARMENTS)[name] != "face":
             sys.exit(f"{name}: the face moved, make the picture again")
         m = nd.binary_fill_holes(nd.binary_closing(diff, iterations=4))
         m = biggest(nd.binary_opening(m, iterations=5), 0.04, 500)
@@ -164,6 +164,12 @@ def cut(raw_folder):
             hair[:200] = False
             top = nd.binary_opening(m & ~nd.binary_dilation(nd.binary_opening(hair, iterations=2), iterations=4), iterations=4)
             top = biggest(top, 0.05)
+        if slot in ("hat", "neck", "face"):  # the shadow it throws on her lies outside its line: flood in up to the line
+            light = nd.gaussian_filter(a.max(2).astype(float), 0.7) > 125
+            lab, _ = nd.label((light & top) | ~top)
+            tight = biggest(nd.binary_opening(top & (lab != lab[0, 0]), iterations=5 if slot == "neck" else 3), 0.05)
+            if tight.sum() > 0.6 * top.sum():  # a thin line (the wreath) lets the flood in: then keep it as it was
+                top = tight
         show = top
         if slot in ("feet", "body"):  # the leg over a shoe or under a hem stays on the girl, not in the tray
             skin = nd.binary_opening(skin_of(a) & m, iterations=2)
