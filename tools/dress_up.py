@@ -9,11 +9,11 @@ The raw folder holds base_girl.png (1024 x 1024, white background) and one pictu
 by Nano Banana with "add this garment, keep everything else exactly the same". The pose does not move, so what differs
 from the base picture is the garment. The raw pictures are not in the repo (project files, dressup/raw/).
 
-One garment has one picture, _top (over the girl), or for the cape and the wings _back (behind her). They are cropped; the
-table says where they lie on the 1024 x 1024 girl. The tray shows the same picture, for the cape and the wings
-_tray, from a raw picture of the garment alone (alone_cape.png, alone_wings.png). A dress, coat or trousers also has a
-whole girl who wears it (dress_girl_<id>): she stands in place of the plain girl, then the shoes, then _top hides the shafts.
-A new garment: one raw picture, one line in GARMENTS, run `cut`, then the skill picture-gate.
+Hats, glasses, scarf and shoes have one picture, _top. A garment for the body is a whole girl who wears it
+(dress_girl_<id>), and _top is only its hem, over the shoes. The cape and the wings lie behind her (_back). The garments for
+the body and the back have a tray picture of their own (_tray), from a raw picture of the garment alone (alone_<id>.png).
+All are cropped; the table says where they lie on the 1024 x 1024 girl.
+A new garment: one raw picture (two for the body and the back), one line in GARMENTS, run `cut`, then the skill picture-gate.
 """
 import json
 import math
@@ -38,10 +38,12 @@ GARMENTS = [
     ("girl_sneakers", "feet", "Tornacipő"), ("girl_ballet", "feet", "Balettcipő"), ("girl_sandals", "feet", "Szandál"),
 ]
 BARE = {"girl_tutu"}  # leaves her arms and legs bare
+OPEN = {"girl_rainhat": 7, "girl_sunglasses": 5}  # points of her fringe and eyelashes that touch the edge
 STRIPED = {"girl_dungarees"}  # its white stripes look like the white shirt of the base girl
 TROUSERS = {"girl_dungarees", "girl_pyjamas"}  # boots go over them; a skirt or a coat goes over the boots
 FOOT = {"girl_ballet", "girl_sandals"}  # shoes that show the bare foot
 SIZE = 1024
+HEM = 800  # above this line a skirt or a coat never meets the shoes
 OUTLINE = (44, 27, 46)  # the line colour of the Nano Banana girl
 
 
@@ -132,7 +134,7 @@ def cut(raw_folder):
             tight = biggest(nd.binary_opening(cut & (lab != lab[0, 0]), iterations=7 if slot == "neck" else 3), 0.05)
             if tight.sum() > 0.6 * cut.sum():  # a thin line (the wreath) lets the flood in: then keep it as it was
                 cut = tight
-        cut = biggest(nd.binary_opening(cut, iterations={"body": 7, "neck": 5, "feet": 5}.get(slot, 2)), 0.2 if slot == "feet" else 0.05)
+        cut = biggest(nd.binary_opening(cut, iterations=OPEN.get(name, {"body": 7, "neck": 5, "feet": 5}.get(slot, 2))), 0.2 if slot == "feet" else 0.05)
         if slot == "feet":  # a level opening
             lab, n = nd.label(cut)
             for k, part in enumerate(nd.find_objects(lab), 1):
@@ -141,11 +143,13 @@ def cut(raw_folder):
                 cut[: part[0].start + top, part[1]] = False
         return a, cut
 
-    def outlined(a, mask):
+    def outlined(a, mask, hem=False):
         """The picture with an even line along its edge, also where the girl was cut away."""
         smooth = nd.gaussian_filter(mask.astype(float), 3.5 if mask.sum() > 30000 else 2) > 0.5
         near = nd.distance_transform_edt(~mask, return_distances=False, return_indices=True)
         art = np.where(mask[..., None], a, a[near[0], near[1]])
+        if hem:
+            return layer(Image.fromarray(a.astype("uint8")), mask)
         line = smooth & ~nd.binary_erosion(smooth, iterations=5)
         return layer(Image.fromarray(np.where(line[..., None], OUTLINE, art).astype("uint8")), smooth)
 
@@ -181,6 +185,7 @@ def cut(raw_folder):
             top = biggest(nd.binary_opening(top, iterations=2), 0.1)
             back = m & ~nd.binary_erosion(girl, iterations=5)
             back = layer(Image.fromarray(a.astype("uint8")), back)
+        if slot in ("body", "back"):
             alone = raw_folder / f"alone_{key}.png"
             if alone.exists():  # the same garment without her, for the tray
                 im = Image.open(alone).convert("RGB").resize((SIZE, SIZE), Image.LANCZOS)
@@ -189,12 +194,13 @@ def cut(raw_folder):
                 save(f"{id_}_tray", im.resize((im.width // 2, im.height // 2), Image.LANCZOS))
             else:
                 print("missing", alone.name)
-        pictures = {"top": None if key == "wings" else outlined(a, top), "back": back}  # the straps of the wings are too thin
+        if slot == "body":  # only the hem lies over her shoes, the rest is on the picture of the girl who wears it
+            top[:HEM] = False
+        pictures = {"top": None if key == "wings" or raw in TROUSERS else outlined(a, top, slot == "body"), "back": back}
         entry = [f'id: "{key}"', f"slot: .{slot}", f'title: "{title}"']
         for part, picture in pictures.items():
             entry.append(f"{part}: {cropped(f'{id_}_{part}', picture) if picture else 'nil'}")
         entry.append(f"girl: {girl_box or 'nil'}")
-        entry.append(f"trousers: {str(raw in TROUSERS).lower()}")
         lines.append(f"        DressGarment({', '.join(entry)}),")
         print(key, "ok")
     lines.append("    ]")
@@ -209,14 +215,12 @@ struct DressGarment: Identifiable {
     let id: String
     let slot: Slot
     let title: String
-    /// `dress_<id>_top` over the girl, `_back` behind her. The tray shows `_top`, for a garment with a back
-    /// `dress_<id>_tray`.
+    /// `dress_<id>_top` over the girl and her shoes (of a skirt or a coat only the hem, of trousers nothing), `_back`
+    /// behind her. The tray shows `_top`; for a garment for the body or the back it shows `_tray`.
     let top: CGRect?
     let back: CGRect?
-    /// `dress_girl_<id>` in place of the girl: she already wears it. Then the shoes; the hem of a skirt or a coat goes over
-    /// their shafts, trousers go into them.
+    /// `dress_girl_<id>` in place of the girl: she already wears it. Then the shoes, then `top`.
     let girl: CGRect?
-    let trousers: Bool
 }
 
 enum DressClothes {
@@ -326,7 +330,7 @@ def outside(weather):
     if i == 2:  # a snowman
         s += at(880, 850, 1, f'<circle cy="14" r="62" fill="#fff" stroke="{INK}" stroke-width="3.5"/><circle cy="-78" r="44" fill="#fff" stroke="{INK}" stroke-width="3.5"/>'
                 + f'<circle cx="-15" cy="-86" r="5" fill="{INK}"/><circle cx="15" cy="-86" r="5" fill="{INK}"/>' + P("M0 -76L30 -68L0 -64Z", "#F9AE62", 3)
-                + L("M-14 -56Q0 -46 14 -56") + L("M-34 -44Q0 -24 34 -44", INK, 17) + L("M-34 -44Q0 -24 34 -44", "#EF7C78", 10)
+                + L("M-22 -62Q0 -44 22 -62") + L("M-60 0L-96 -34M-84 -24L-100 -20M60 0L96 -34M84 -24L100 -20", INK, 6) + L("M-34 -44Q0 -24 34 -44", INK, 17) + L("M-34 -44Q0 -24 34 -44", "#EF7C78", 10)
                 + "".join(f'<circle cy="{y}" r="5" fill="{INK}"/>' for y in (-6, 16, 38)))
     return s
 
@@ -335,8 +339,8 @@ def icon(weather):
     if weather == "rain":
         return cloud(104, 76, 1, "#DDE4EC").replace('stroke-width="3.5"', 'stroke-width="7"') + "".join(L(f"M{x} {y}l-10 28", INK, 17) + L(f"M{x} {y}l-10 28", "#7DB4E8", 9) for x, y in ((62, 134), (106, 142), (150, 134)))
     return (f'<circle cx="100" cy="134" r="54" fill="#fff" stroke="{INK}" stroke-width="7"/><circle cx="100" cy="58" r="40" fill="#fff" stroke="{INK}" stroke-width="7"/>'
-            f'<circle cx="86" cy="50" r="6" fill="{INK}"/><circle cx="114" cy="50" r="6" fill="{INK}"/>' + P("M100 60L128 68L100 74Z", "#F9AE62", 4)
-            + L("M70 92Q100 110 130 92", INK, 21) + L("M70 92Q100 110 130 92", "#EF7C78", 11) + "".join(f'<circle cx="100" cy="{y}" r="6" fill="{INK}"/>' for y in (126, 150)))
+            f'<circle cx="86" cy="50" r="6" fill="{INK}"/><circle cx="114" cy="50" r="6" fill="{INK}"/>' + P("M100 56L126 62L100 68Z", "#F9AE62", 4) + L("M82 76Q100 88 118 76", INK, 5)
+            + L("M70 98Q100 114 130 98", INK, 21) + L("M70 98Q100 114 130 98", "#EF7C78", 11) + L("M50 118L14 90M150 118L186 90", INK, 8) + "".join(f'<circle cx="100" cy="{y}" r="6" fill="{INK}"/>' for y in (126, 150)))
 
 
 def scenes(out):

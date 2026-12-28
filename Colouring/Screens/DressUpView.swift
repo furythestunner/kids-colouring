@@ -171,9 +171,7 @@ struct DressUpView: View {
     // MARK: The girl
 
     /// What lies over her and her shoes, from the bottom to the top.
-    private static let over: [DressGarment.Slot] = [.back, .neck, .face, .hat]
-    /// Above this line (on the 1024 x 1024 girl) a skirt or a coat never meets the shoes.
-    private static let hem: CGFloat = 800
+    private static let over: [DressGarment.Slot] = [.feet, .body, .back, .neck, .face, .hat]
     /// What a finger on her takes off first.
     private static let touch: [DressGarment.Slot] = [.hat, .face, .neck, .feet, .body, .back]
 
@@ -189,11 +187,6 @@ struct DressUpView: View {
                 part("dress_girl_\(dress.id)", box, k)
             } else {
                 part("dress_girl", DressClothes.girl, k)
-            }
-            tops(clothes, .feet, k)
-            if let dress, !dress.trousers, let box = dress.top {
-                part("dress_\(dress.id)_top", box, k)
-                    .mask(alignment: .topLeading) { Rectangle().padding(.top, Self.hem * k) }
             }
             ForEach(Self.over, id: \.self) { tops(clothes, $0, k) }
         }
@@ -227,11 +220,14 @@ struct DressUpView: View {
             .offset(x: box.minX * k, y: box.minY * k)
     }
 
+    /// Where a tap takes off a dress, a coat or trousers.
+    private static let torso = CGRect(x: 280, y: 520, width: 430, height: 340)
+
     private func touched(_ p: CGPoint) {
         let clothes = worn
         for slot in Self.touch {
             guard let g = clothes.first(where: { $0.slot == slot }) else { continue }
-            if [g.top, g.back].compactMap({ $0 }).contains(where: { $0.contains(p) }) { return takeOff(g) }
+            if (g.slot == .body ? [Self.torso] : [g.top, g.back].compactMap { $0 }).contains(where: { $0.contains(p) }) { return takeOff(g) }
         }
         if DressClothes.girl.contains(p) {
             Sound.giggle.play()
@@ -242,8 +238,8 @@ struct DressUpView: View {
     // MARK: Tray
 
     private static func trayPicture(_ id: String) -> String {
-        let hasBack = DressClothes.all.first { $0.id == id }?.back != nil
-        return "dress_\(id)_\(hasBack ? "tray" : "top")"
+        let slot = DressClothes.all.first { $0.id == id }?.slot
+        return "dress_\(id)_\(slot == .body || slot == .back ? "tray" : "top")"
     }
 
     private func tray(_ layout: Layout) -> some View {

@@ -35,6 +35,2522 @@
   "script": [],
   "state": "baseline"
  },
+ "dress_ballet_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ke3b7",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left shoe ankle opening at the top",
+     "left shoe ribbons",
+     "left shoe toe",
+     "right shoe ankle opening at the top",
+     "right shoe ribbons",
+     "right shoe toe"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pair of pink ballet shoes with crossed ribbons",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the skin of the foot and ankle stays inside each shoe, and the edge is slightly jagged",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc69ad1",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "e12221a66c83f6a251099e2b1d47eb1beaf75d432624a14ace05fa437cbd6325",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "shoes:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_boots_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k1dc0",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left boot fur cuff",
+     "left boot toe",
+     "left boot sole",
+     "right boot fur cuff",
+     "right boot sole",
+     "right boot toe"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pair of brown winter boots with cream fur cuffs",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the top of each fur cuff is a flat straight cut, unlike its wavy lower edge",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc69ad1",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "e19d0e4c16edc6c458cbbb1724f3ff7732b7b872c95c46f27584e813d039de7c",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "boots:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_bunny_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k33fc",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left ear",
+     "headband middle",
+     "right ear",
+     "right pointed band end",
+     "left pointed band end"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a white headband with two bunny ears, pink inside",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the inner edge of the band is stair-stepped and the band ends thin out into sharp points",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc69ad1",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "488e1fa479abe38af1384a772e753c6cc9f676084d840f250cbec2525f7e6f0b",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "headband:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_cape_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k85f9",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left blunt stub at the top",
+     "right blunt stub at the top",
+     "right side flap",
+     "right hanging end",
+     "left hanging end",
+     "left side flap",
+     "knot in the middle"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pink neckerchief tied with a knot, two long side flaps and two short hanging ends",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two top ends of the neck band stop in small square stubs, and the outline is stair-stepped when large",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc69ad1",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "44bfa449de7c4673e29f10513f5dc72c531b5b7a1e5233f96f745636c83b8d74",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "bow:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_coat_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k6463",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [
+     "ragged dark scraps outside the upper left sleeve",
+     "thin dark and skin-coloured slivers under the fur cuffs"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "right collar half",
+     "right sleeve",
+     "right fur cuff",
+     "right side of the coat",
+     "fur hem",
+     "left side of the coat",
+     "left fur cuff",
+     "left sleeve",
+     "left collar half"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a red coat with a fur collar, fur cuffs, a fur hem and four white buttons",
+    "strange": [
+     "small dark scraps stick out along the upper edge of the sleeves near the shoulders"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "leftover scraps of the cut-out at the shoulders and under the cuffs",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc69ad1",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "20046cb0b1a4953a18ed621f77fdb285acf3510515e50a8b4b759cf9a88cf95e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "coat:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_dresssummer_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k7ad4",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [
+     "dark lumpy leftovers beside both straps and bodice sides"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "right strap top",
+     "right bodice side",
+     "right skirt side",
+     "wavy hem bottom",
+     "left skirt side",
+     "left bodice side",
+     "left strap top"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "a yellow sleeveless dress with white flowers",
+    "strange": [
+     "thick ragged dark blobs along both sides of the bodice and straps"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the edge of the bodice and straps is a thick, jagged dark cut-out unlike the smooth skirt hem",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7b717a",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "aa763eae33b9e686c1c485daddb56e350db77340eb86cf4a0dc2a2ab648c0bc0",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "dress:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_dresswinter_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ka933",
+    "cut_off": [
+     "flowers at the far left and far right of the skirt are pale and partly cut away"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [
+     "leftover white and dark scraps outside both upper sleeves",
+     "leftover skin scraps below both cuffs"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "collar and neckline top",
+     "right sleeve upper right",
+     "white scrap with dark edge behind right sleeve",
+     "white cuff right",
+     "skin scrap under right cuff",
+     "skirt hem bottom",
+     "skin scrap under left cuff",
+     "white cuff left",
+     "left sleeve",
+     "white scrap with dark edge behind left sleeve"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "a teal girl's dress with white collar, sash, apron and flowers",
+    "strange": [
+     "white scraps with dark edges stick out behind both upper sleeves",
+     "skin-coloured scraps under both cuffs at the skirt sides"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "leftover scraps of the removed body stick out at both sleeves and under the cuffs",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7b717a",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "f0ca6f550c7f7e76b7426dfca8d505a7d4f7d780364c725bad55f646a3bf1564",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "dress:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_dungarees_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kb536",
+    "cut_off": [
+     "left shirt sleeve has a piece missing (white notch)"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [
+     "dark leftover pieces below both trouser cuffs"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "neckline top",
+     "right strap",
+     "right shirt sleeve",
+     "right waist side",
+     "right leg with turned-up cuff",
+     "dark scrap under right cuff",
+     "dark scrap under left cuff",
+     "left leg with turned-up cuff",
+     "left waist side",
+     "left shirt sleeve with a notch",
+     "left strap"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "blue dungarees over a pink and white striped shirt",
+    "strange": [
+     "a deep notch is cut into the left shirt sleeve",
+     "small dark scraps hang under both trouser cuffs",
+     "small pink scraps at the waist sides"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "a notch is cut out of the left sleeve",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7b717a",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "50e3fd55b1af0964dc7927b8bd0fab98fe273ed120349ea2ca4414e29674e5ca",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "dungarees:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k241d",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "D5"
+      ],
+      "ears": [
+       "B3",
+       "D3"
+      ],
+      "eyes": [
+       "B3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "E6"
+      ],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top B1",
+     "right ear D3",
+     "right braid D4",
+     "right sleeve D5",
+     "right hand E6",
+     "right leg and sock D7",
+     "left leg and sock B7",
+     "left hand A6",
+     "left sleeve B5",
+     "left braid B4",
+     "left ear B3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a red-haired girl with two braids in a white shirt, shorts and socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the small hands have crowded, uneven fingers",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7b717a",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "820468c9f4d68b0f6d8fa5391f165c5dc2352e450ee15e20d3de3e4fd8c72037",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_coat": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kccc5",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "D5"
+      ],
+      "ears": [
+       "B3",
+       "D3"
+      ],
+      "eyes": [
+       "B3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "E6"
+      ],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top B1",
+     "right ear D3",
+     "right braid D4",
+     "right sleeve with fur cuff D5",
+     "right hand E6",
+     "fur hem D7",
+     "right leg and sock D8",
+     "left leg and sock B8",
+     "fur hem B7",
+     "left hand A6",
+     "left sleeve with fur cuff B5",
+     "left braid B4",
+     "left ear B3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a red-haired girl with braids in a red coat with white fur trim",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the braid ends are squeezed behind the sleeves and barely readable",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7b717a",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "9add92c0c8d8e71456b2d153970e4f38187cd97aa993e2a7d681b6898c2c4b3a",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_dresssummer": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k6a1c",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "F5"
+      ],
+      "ears": [
+       "A3",
+       "F3"
+      ],
+      "eyes": [
+       "B3",
+       "E3"
+      ],
+      "fingers_per_hand": [
+       5,
+       5
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top C1-D1",
+     "right-side ear F3",
+     "right-side braid E4-F5",
+     "right-side arm F5",
+     "right-side hand F6",
+     "right-side white sleeve E5",
+     "yellow skirt B6-E7",
+     "legs with socks C7-D7",
+     "right-side foot D8",
+     "left-side foot C8",
+     "left-side hand A6",
+     "left-side arm A5",
+     "left-side braid A4-B5",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A smiling girl with red braids in a yellow flowered pinafore dress and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The chest flower at the left is cut in half by the waist seam",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b9f3ec7",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "90375da14151b58e44db7fc80d67c62607157604f2e29ceff07f9a59ba482a61",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_dresswinter": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8e75",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "F5"
+      ],
+      "ears": [
+       "A3",
+       "F3"
+      ],
+      "eyes": [
+       "B3",
+       "E3"
+      ],
+      "fingers_per_hand": [
+       5,
+       5
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top C1-D1",
+     "right-side ear F3",
+     "right-side braid E4-F5",
+     "right-side arm F5",
+     "right-side hand F6",
+     "right-side long sleeve E5",
+     "wide skirt with flowers A7-F7",
+     "legs with socks C7-D7",
+     "right-side foot D8",
+     "left-side foot C8",
+     "left-side hand A6",
+     "left-side arm A5",
+     "left-side braid A4-B5",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A smiling girl with red braids in a green folk dress with a white apron and flowers",
+    "strange": [],
+    "unsure": [
+     "pale flower pieces at the skirt edges over the hands (A6, F6)"
+    ],
+    "white_painted": [],
+    "worst": "Partial pale flowers at the skirt sides spill over the edge onto the hands and look like patches on the fingers",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b9f3ec7",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "6bff6017d6bb1eb338f9757a95257b87bad5f1c291e871a776b2353969a31f14",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_dungarees": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kb70f",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "F5"
+      ],
+      "ears": [
+       "A3",
+       "F3"
+      ],
+      "eyes": [
+       "B3",
+       "E3"
+      ],
+      "fingers_per_hand": [
+       5,
+       5
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top C1-D1",
+     "right-side ear F3",
+     "right-side braid E4-F5",
+     "right-side arm F5",
+     "right-side hand F6",
+     "right-side shirt sleeve E5",
+     "dungaree legs with turn-ups C7-E7",
+     "right-side foot D8",
+     "left-side foot C8",
+     "left-side hand A6",
+     "left-side arm A5",
+     "left-side braid A4-B5",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A smiling girl with red braids in blue dungarees and a pink striped shirt",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The small strap buckles on the dungarees are fiddly and hard to read",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b9f3ec7",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "4aa53516437334faba78b96a33a761fac00ee366ccb4f6f5473d194297057df2",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_gown": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kd9cf",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "F5"
+      ],
+      "ears": [
+       "A3",
+       "F3"
+      ],
+      "eyes": [
+       "B3",
+       "E3"
+      ],
+      "fingers_per_hand": [
+       5,
+       5
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top C1-D1",
+     "right-side ear F3",
+     "right-side braid E4-F5",
+     "right-side arm F5",
+     "right-side hand F6",
+     "right-side puff sleeve E5",
+     "wide pink skirt A7-F7",
+     "right-side foot D8",
+     "left-side foot C8",
+     "left-side hand A6",
+     "left-side arm A5",
+     "left-side braid A4-B5",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A smiling girl with red braids in a long pink dress with puff sleeves",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The long hem hides the legs, so only small stubby feet show under the dress",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b9f3ec7",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "07bbc5d456c4c9cec736e55d11c1b3af4d93b82f74428f48b647ceff9dc6bae5",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_pyjamas": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k44bf",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "F5"
+      ],
+      "ears": [
+       "A3",
+       "F3"
+      ],
+      "eyes": [
+       "B3",
+       "E3"
+      ],
+      "fingers_per_hand": [
+       5,
+       5
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top C1-D1",
+     "right-side ear F3",
+     "right-side braid E4-F5",
+     "right-side arm F5",
+     "right-side hand F6",
+     "right-side pyjama sleeve with cuff E5-F6",
+     "pyjama trouser legs C7-E7",
+     "right-side foot D8",
+     "left-side foot C8",
+     "left-side hand A6",
+     "left-side arm A5",
+     "left-side braid A4-B5",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A smiling girl with red braids in blue pyjamas with yellow stars",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "Several stars are sliced in half at the seams and edges of the pyjamas",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b9f3ec7",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "9a9ed7e7a6144a080971766471f8d83d5e5b81ec7a42f5853f8849f1372ddc89",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_rain": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kf2f7",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "C5"
+      ],
+      "ears": [
+       "A3",
+       "C3"
+      ],
+      "eyes": [
+       "B3",
+       "C3"
+      ],
+      "fingers_per_hand": [
+       5,
+       5
+      ],
+      "hands": [
+       "A6",
+       "C6"
+      ],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "C7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top B1",
+     "right ear C3",
+     "right braid C4",
+     "right arm C5",
+     "right hand C6",
+     "coat hem C6",
+     "right leg C7",
+     "left leg B7",
+     "left hand A6",
+     "left arm A5",
+     "left braid A4",
+     "left ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a red-haired girl with two braids in a blue hooded coat and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the small hands have cramped, uneven fingers",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6ef8c9",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "98c02d95ef3c0c648a3d18df0bcecf1e174552fa00ce045bf0bec098ca0f1024",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_tutu": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k402c",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "C5"
+      ],
+      "ears": [
+       "A3",
+       "C3"
+      ],
+      "eyes": [
+       "B3",
+       "C3"
+      ],
+      "fingers_per_hand": [
+       5,
+       5
+      ],
+      "hands": [
+       "A6",
+       "C6"
+      ],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "C7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top B1",
+     "right ear C3",
+     "right braid C4",
+     "right arm C5",
+     "right hand C6",
+     "tutu C6",
+     "right leg C7",
+     "left leg B7",
+     "left hand A6",
+     "left arm A5",
+     "left braid A4",
+     "left ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a red-haired girl with two braids in a lilac ballet dress with a tutu and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the see-through lower frill of the tutu makes a faint doubled hem over the legs",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6ef8c9",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "831c92750a35f300ae8f15d3f3cbc876fd95c6ce35513e769de0f22c70c2a7bc",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_gown_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k1fd0",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "neckline C1",
+     "right shoulder D1",
+     "right puff sleeve E2",
+     "bodice waist D3",
+     "skirt right side E5",
+     "skirt hem C7",
+     "skirt left side A5",
+     "left puff sleeve A2",
+     "left shoulder B1"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pink dress with puffed short sleeves and a wide skirt",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [
+     "small gaps under the sleeves beside the bodice (B3, D3)"
+    ],
+    "worst": "small white slivers are left in the gaps between the sleeves and the bodice",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6ef8c9",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "b62903666d923b6a7488bb383bce4496ffe812c20c286b4d9bd32fa559d21e27",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "dress:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hatknit_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k155b",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "pompom C1",
+     "crown C2",
+     "right side of brim E4",
+     "right tip F6",
+     "brim lower arch C5",
+     "left tip A6",
+     "left side of brim B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a knitted winter hat with a pompom, zigzag band and ribbed brim",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the outline is thick and slightly ragged along the inner arch of the brim",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6ef8c9",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "f7c1f0953b25adfc212a443242897d7659ac48e573c83e9b80e81b52773dd967",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hat:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hatstraw_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k0b1a",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown B2",
+     "ribbon bow E2",
+     "right brim F3",
+     "right brim flap underside E4",
+     "inner brim edge C3",
+     "left brim flap underside A4",
+     "left brim A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a straw hat with a pink ribbon and bow, open underneath for a face",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the lower edge of the brim under the crown is bumpy and uneven",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6ef8c9",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "255e544249ebcdc83499801a5bf5877885b640960a0e70e5b39d3527e9a014fa",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hat:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_icon_rain": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kddc5",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "cloud top B3",
+     "right cloud bump D3",
+     "right end E4",
+     "flat bottom C4",
+     "right drop D6",
+     "middle drop C6",
+     "left drop B6",
+     "left end A4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A grey rain cloud with three blue drops.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The drops are stiff, identical capsule bars rather than drop shapes.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bbf23b6",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "2e98729fe9ecefc73315d935aa66a82177605a9eed614ffd6b066342a4f73100",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "cloud:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_icon_snow": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k1460",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "arms": "none are drawn",
+       "legs": "a snowman has none"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "snowman",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C2",
+     "scarf right end D5",
+     "body D6",
+     "body bottom C7",
+     "body left B6",
+     "scarf left end B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A snowman with two eyes, a carrot nose, a red scarf and two buttons.",
+    "strange": [],
+    "unsure": [
+     "missing mouth and arms may be a simplification"
+    ],
+    "white_painted": [],
+    "worst": "The snowman has no mouth, so the face looks blank.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bbf23b6",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "7b009f2c9712765d78c2393c002407881d2ce72e565868ef2c5abada40e58e13",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "snowman:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_out_rain": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "rainy-day meadow with hills, trees, clouds and puddles",
+    "card": "ka992",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "cloud C1",
+     "cloud D3",
+     "right tree crown E4",
+     "right tree trunk E5",
+     "far hill line F4",
+     "near hill line F5",
+     "right puddle E6",
+     "left puddle B6",
+     "left tree trunk B5",
+     "left tree crown B4",
+     "cloud B2"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "A cloudy landscape with three clouds, two hills, two trees and two puddles.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The puddles are plain flat ovals that could be read as blue discs or holes.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bbf23b6",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "ec8970fb7aaf6a3cf306738b24cf961e7739a1c7ba5995ad0da199c59d3c7fd6",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "picture:scene",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_out_snow": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "snowy hills with trees and clouds",
+    "card": "k790f",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D5",
+       "D5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "arms": "none are drawn",
+       "legs": "a snowman has none"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "snowman",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "cloud C1",
+     "cloud D3",
+     "right tree snow cap E4",
+     "right tree crown E4",
+     "far hill line F4",
+     "near hill line F5",
+     "right tree trunk E5",
+     "snowman head D5",
+     "snowman scarf D6",
+     "snowman body D6",
+     "left tree trunk B5",
+     "left tree crown B4",
+     "left tree snow cap B4",
+     "cloud B2"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "A winter landscape: three clouds, two snow-capped trees, snowy hills and a small snowman.",
+    "strange": [],
+    "unsure": [
+     "the snowman has no arms"
+    ],
+    "white_painted": [],
+    "worst": "The snowman overlaps the right tree trunk and near hill line, so it looks crowded and lost there.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bbf23b6",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "90389233734e6252a67383da582afe3878db30ba9088cc0478c351b057be06a1",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "picture:scene",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_out_sun": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "meadow with hills, trees, sun and clouds",
+    "card": "ked24",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "cloud C1",
+     "cloud D3",
+     "sun B2",
+     "right tree crown E4",
+     "right tree trunk E5",
+     "far hill line F4",
+     "near hill line F5",
+     "flower E6",
+     "flower D6",
+     "flower C6",
+     "flower B6",
+     "left tree trunk B5",
+     "left tree crown B4"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "A landscape: blue sky, sun, two clouds, two hills, two trees and four small flowers.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The flowers are tiny, with hair-thin stems that almost vanish at real size.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bbf23b6",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "9f450bcb3fe9042c84e999e37ed535b57eecf1d5de87c269d57b6cb94e402582",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "picture:scene",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_pyjamas_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kcc7a",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "pyjamas",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "dark bumpy scraps on the outer outline of both shoulders B2-A3 and E2-E3"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "neckline C1-D1",
+     "right shoulder E2",
+     "small bumpy scrap on the right shoulder E3",
+     "right sleeve and cuff F3-F4",
+     "right side of top E4",
+     "right trouser leg E5-E7",
+     "right ankle cuff E8",
+     "gap between the legs C6-D8",
+     "left ankle cuff B8",
+     "left trouser leg B5-B7",
+     "left side of top B4",
+     "left sleeve and cuff A3-A4",
+     "small bumpy scrap on the left shoulder A3-B2",
+     "left shoulder B2"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "Light blue pyjamas with yellow stars: a long-sleeved top and trousers.",
+    "strange": [
+     "jagged dark bumps with small slits stick out of both shoulders (B2-A3 and E2-E3); a pyjama top has smooth shoulders, they look like cut-out leftovers"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "Ragged dark lumps and slits on both shoulders break the smooth outline of the top.",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b929296",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "dfe25cf3943126694e401581455967d7a1e7aea0762689cba7272e23caa8dc4a",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "pyjamas:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_rain_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k75b2",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "coat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "dark bumpy scraps on the shoulder outline A3-B3 and E3"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left half of hood B1-C2",
+     "V-shaped neck gap C1-D2",
+     "right half of hood D1-E2",
+     "small bumpy scrap on the right shoulder E3",
+     "right sleeve and cuff E3-F5",
+     "right side of coat E6-E7",
+     "bottom hem B8-E8",
+     "left side of coat B6-B7",
+     "left sleeve and cuff A3-A5",
+     "small bumpy scrap on the left shoulder A3-B3"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "A blue hooded coat with four buttons and two pockets.",
+    "strange": [
+     "jagged dark bumps stick out of both shoulders (A3-B3 and E3); a coat has smooth shoulders"
+    ],
+    "unsure": [
+     "The hood is two separate peaks with a deep open V between them; it may be meant to leave room for the head."
+    ],
+    "white_painted": [],
+    "worst": "Ragged cut-out lumps with slits sit on both shoulders.",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b929296",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "05b84099d374486d801eb2a253fb7a7b726179555b61001ed02b083488828503",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "coat:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_rainhat_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k293f",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "rain hat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "dark lumps under the brim at B5 and D4"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "rounded crown C1-D2",
+     "right side of crown with seam E2-E3",
+     "right end of brim F5",
+     "right side flap F6-E8",
+     "inner edge of right flap E5-E7",
+     "underside of front brim B4-E4",
+     "inner edge of left flap B5-B7",
+     "left side flap A6-B8",
+     "left end of brim A5",
+     "left side of crown with seam B2-B3"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "A yellow rain hat with a wide brim and two side flaps.",
+    "strange": [
+     "small dark lumps hang under the inner edge of the front brim (B5, D4) and the edge there is uneven; they look like leftovers of the cut-out"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The lower edge of the front brim has uneven dark knobs instead of one clean curve.",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b929296",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "5ddcd768413c356888353b4665e52b0c6cd66f11af68105da576d32d8a5e43c8",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hat:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_room_rain": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "indoor room",
+    "card": "k0429",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "room",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "curtain rod B3",
+     "left curtain B3-B4",
+     "window with clouds and rain B3-B4",
+     "right curtain C3-C4",
+     "wardrobe top E3",
+     "wardrobe doors with hearts and knobs E3-E5",
+     "wardrobe drawer E5",
+     "oval rug B5-E6",
+     "skirting board A5-F5",
+     "floor A5-F8"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A child's room: striped wall, a window with pink curtains showing clouds and rain, a wooden wardrobe, an oval rug.",
+    "strange": [],
+    "unsure": [
+     "The room has much thinner lines and flatter shading than the clothing neighbours; this may be intended for a background."
+    ],
+    "white_painted": [],
+    "worst": "The raindrops are a few identical short blue dashes, only in the two lower panes.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b929296",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "86b17a6cccb20f388bc9741273e6cc9f3e33ffdd6ee5026160bf583b2af32da3",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "picture:scene",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_room_snow": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "indoor room",
+    "card": "k4924",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "room",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "curtain rod B3",
+     "left curtain B3-B4",
+     "window with four panes and snow B3-B4",
+     "right curtain C3-C4",
+     "wardrobe top E3",
+     "wardrobe doors with hearts and knobs E3-E5",
+     "wardrobe drawer E5",
+     "oval rug B5-E6",
+     "skirting board A5-F5",
+     "floor A5-F8"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A child's room: striped wall, a window with pink curtains and snow, a wooden wardrobe, an oval rug on a wooden floor.",
+    "strange": [],
+    "unsure": [
+     "The room has much thinner lines and flatter shading than the clothing neighbours; this may be intended for a background."
+    ],
+    "white_painted": [],
+    "worst": "The floor board joints are drawn only in the strip behind the rug; the lower floor is a plain flat area.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b929296",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "80dd84ec51e61c03ccaac81eb0b0e8e82dc4cc125f6388b7c2cc138f87a0fd6e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "picture:scene",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_room_sun": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "room indoors",
+    "card": "ka7c3",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "room",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "curtain rod B3",
+     "window with curtains B3-C4",
+     "wardrobe E3-E5",
+     "rug B5-D5",
+     "skirting board A5-F5",
+     "floor A6-F6"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "a room with a window with pink curtains, a wardrobe and an oval rug",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "drawn with thin flat lines, unlike the thick-outlined painted neighbours; the rug also touches the foot of the wardrobe",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b21d246",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "89388fd2e16b02044aa122df6f48e924c69a06f8a588d5a64c88e76f7910ebaf",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "picture:scene",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_scarf_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kf79a",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "scarf",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "upper edge of neck loop B2-E2",
+     "right tip of loop F2",
+     "hanging end E4-E5",
+     "fringe E6",
+     "left tip of loop A2"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a striped pastel scarf with a fringed end",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the edge of the outline is stair-stepped along the top of the loop",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b21d246",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "d8bce6038bc55275328362071dbcde3205b4b0de0aacb8455e1647904957add9",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "scarf:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_sunglasses_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k34ba",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "sunglasses",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left heart rim top B2",
+     "bridge C3-D3",
+     "right heart rim top E2",
+     "right hinge stub F3",
+     "right heart point E5",
+     "left heart point B5",
+     "left hinge stub A3"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "pink heart-shaped sunglasses",
+    "strange": [
+     "irregular dark bumps on the outer edge of both hearts A4 and F4"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "ragged lumpy black edge around the lower outer sides of the frame and under the bridge",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b21d246",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "c0fc3cbb7a234dfaf7fd08ee2f86ca600762a7169916c02391fd9a171faed7cf",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "sunglasses:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_tutu_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8483",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "tutu dress",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left shoulder tip B2",
+     "right shoulder tip E2",
+     "right bodice side E3",
+     "right skirt frill F5",
+     "bottom frill C6-D6",
+     "left skirt frill A5",
+     "left bodice side B3"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "a lilac ballet tutu dress",
+    "strange": [
+     "dark irregular bumps on the left bodice side B3",
+     "dark irregular bumps on the right bodice side E3"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "uneven thick black lumps along both sides of the bodice, a ragged cut-out edge",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b21d246",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "0a73c5a82e88486dc06cf0210af51d62862ca192351c1f955b4b8fee48ede338",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "dress:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_wellies_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k7996",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "pair of boots",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left boot opening B2",
+     "left boot toe A4",
+     "left boot sole B5",
+     "right boot opening E2",
+     "right boot toe F4",
+     "right boot sole E5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pair of red rain boots",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the dark outline is slightly stair-stepped when enlarged",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b21d246",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "8b2e03314cb03ac50fb044be910d0ec736802d28b50e6aab08e32d8e687397ac",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "boots:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_wreath_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kb71d",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "flower crown",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "leaf at left end",
+     "yellow flower (left)",
+     "pink flower",
+     "white flower",
+     "pink flower (top middle)",
+     "leaf (top)",
+     "white flower",
+     "pink flower",
+     "light pink flower (right)",
+     "leaf at right end"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a flower crown: an arch of pink, white and yellow flowers with green leaves",
+    "strange": [],
+    "unsure": [
+     "reddish-brown patches behind the two left flowers, which are not clearly petals or leaves"
+    ],
+    "white_painted": [],
+    "worst": "the outer edge is slightly stair-stepped, and reddish-brown patches sit between the left flowers",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b729d63",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "4467910b81be6b4fd357971f324400a9c375b187dc51b6f4bb8557774d05c952",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "flower crown:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "fn_again": {
   "hash": "f4e1872cd1659765eb2f8f379afcfb80082599563536fb412b48e51f090af94c",
   "note": "looked at 2026-12-23, no record kept; not passed by this gate",
@@ -322,6 +2838,73 @@
   "note": "looked at 2026-12-23, no record kept; not passed by this gate",
   "script": [],
   "state": "baseline"
+ },
+ "menu_dress": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kd666",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "dress on hanger",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hanger hook (top middle)",
+     "hanger shoulders (upper middle)",
+     "left sleeve (left)",
+     "right sleeve (right)",
+     "belt (middle)",
+     "skirt (bottom)"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pink child's dress with a yellow belt and star on a hanger, with two sparkles",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the small notches where the sleeves and bodice meet the belt look a bit jagged",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b729d63",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "82e2512b134ee894e26690b296c5cbc1069e7483eb5c4af11c5a01fa3782ed06",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "dress:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
  },
  "menu_fill": {
   "hash": "dfd5fdad72c939a573aea89e912d69523586e45f7f60b81a56b2599ec041c236",
