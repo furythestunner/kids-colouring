@@ -3,8 +3,8 @@
   "answers": [
    {
     "background": true,
-    "bg_kind": "meadow, night branch and plain cream pages",
-    "card": "kec7c",
+    "bg_kind": "meadow with sky, plain cream pages and a night sky",
+    "card": "k1429",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -14,231 +14,101 @@
     "features": [],
     "figures": [
      {
-      "arms": [],
-      "ears": [],
-      "eyes": [
-       "head left",
-       "head right"
-      ],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {
-       "legs": "none are drawn"
-      },
-      "legs": [],
-      "tails": [],
-      "who": "butterfly (p6)",
-      "wings": [
-       "upper left",
-       "upper right",
-       "lower left",
-       "lower right"
-      ]
-     },
-     {
-      "arms": [],
-      "ears": [],
-      "eyes": [
-       "head left",
-       "head right"
-      ],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [
-       "foot 1",
-       "foot 2",
-       "foot 3",
-       "foot 4",
-       "foot 5",
-       "foot 6",
-       "foot 7",
-       "foot 8"
-      ],
-      "tails": [],
-      "who": "caterpillar (p4)",
-      "wings": []
-     },
-     {
       "arms": [
-       "left side",
-       "right side"
+       "p7 left side",
+       "p7 right side with brush"
       ],
       "ears": [],
       "eyes": [
-       "face left",
-       "face right"
+       "p7 face left",
+       "p7 face right"
       ],
       "fingers_per_hand": [],
       "hands": [
-       "left side",
-       "right side"
-      ],
-      "hidden": {
-       "ears": "covered by the hat and hair"
-      },
-      "legs": [
-       "bottom left",
-       "bottom right"
-      ],
-      "tails": [],
-      "who": "girl",
-      "wings": []
-     },
-     {
-      "arms": [],
-      "ears": [
-       "head left",
-       "head right"
-      ],
-      "eyes": [
-       "face left",
-       "face right"
-      ],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [
-       "front left",
-       "front right",
-       "back left",
-       "back right"
-      ],
-      "tails": [
-       "right side"
-      ],
-      "who": "cat",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "butterfly antennae p7 top",
-     "butterfly upper wings p7 top",
-     "butterfly lower wings p7 middle",
-     "butterfly abdomen p7 middle",
-     "flower petals p7 right",
-     "flower stem and two leaves p7 bottom right",
-     "cat crown, ears, brush, cape, legs and tail p7 bottom middle",
-     "girl hat, braids, brush, cape and feet p7 bottom left",
-     "caterpillar antennae and feet p4",
-     "chrysalis hanging stalk p5 top"
-    ],
-    "questions": {},
-    "seen": "A seven-page story: a girl with a brush and a crowned cat with a flower, a caterpillar, a chrysalis and a butterfly.",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "p3: the flower stem and leaves are crammed behind the caterpillar's last segment, so the shapes are busy there",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": true,
-    "bg_kind": "hills, sky, sun and clouds",
-    "card": "k4c55",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [],
-      "ears": [],
-      "eyes": [
-       "C3",
-       "C3"
-      ],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {
-       "legs": "not drawn, simple cartoon style"
-      },
-      "legs": [],
-      "tails": [],
-      "who": "butterfly",
-      "wings": [
-       "B2",
-       "D2",
-       "C4",
-       "D4"
-      ]
-     },
-     {
-      "arms": [
-       "B7",
-       "B6"
-      ],
-      "ears": [],
-      "eyes": [
-       "B6",
-       "B6"
-      ],
-      "fingers_per_hand": [],
-      "hands": [
-       "B7",
-       "B6"
+       "p7 left side",
+       "p7 right side"
       ],
       "hidden": {
        "ears": "covered by hat and hair"
       },
       "legs": [
-       "B8",
-       "B8"
+       "p7 bottom left",
+       "p7 bottom right"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "girl (p7)",
       "wings": []
      },
      {
       "arms": [
-       "C6",
-       "D7"
+       "p7 left with brush",
+       "p7 right side"
       ],
       "ears": [
-       "C6",
-       "D6"
+       "p7 head left",
+       "p7 head right"
       ],
       "eyes": [
-       "C7",
-       "C7"
+       "p7 face left",
+       "p7 face right"
       ],
       "fingers_per_hand": [],
-      "hands": [
-       "C6",
-       "D7"
-      ],
+      "hands": [],
       "hidden": {
-       "tails": "behind the cape"
+       "tails": "behind the body and cape"
       },
       "legs": [
-       "C8",
-       "D8"
+       "p7 bottom left",
+       "p7 bottom right"
       ],
       "tails": [],
-      "who": "cat",
+      "who": "cat (p7)",
       "wings": []
      },
      {
       "arms": [],
       "ears": [],
       "eyes": [
-       "E6",
-       "E6"
+       "p6 head left",
+       "p6 head right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "not drawn, front view of a simple butterfly"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "butterfly (p6)",
+      "wings": [
+       "p6 upper left",
+       "p6 upper right",
+       "p6 lower left",
+       "p6 lower right"
+      ]
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "p4 head left",
+       "p4 head right"
       ],
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {},
-      "legs": [],
+      "legs": [
+       "p4 foot pad 1",
+       "p4 foot pad 2",
+       "p4 foot pad 3",
+       "p4 foot pad 4",
+       "p4 foot pad 5",
+       "p4 foot pad 6",
+       "p4 foot pad 7",
+       "p4 foot pad 8"
+      ],
       "tails": [],
-      "who": "flower",
+      "who": "caterpillar (p4)",
       "wings": []
      }
     ],
@@ -248,33 +118,34 @@
     "objects": 4,
     "off_model": [],
     "outline": [
-     "antennae C2 (page 7)",
-     "upper right wing D1-D2",
-     "cloud E3",
-     "flower E5-E7",
-     "cat C6-C8",
-     "girl B6-B8",
-     "lower left wing C4",
-     "upper left wing B2",
-     "sun A2"
+     "butterfly antennae (p7, top)",
+     "butterfly upper right wing (p7)",
+     "butterfly lower right wing (p7)",
+     "butterfly body tip (p7)",
+     "butterfly lower left wing (p7)",
+     "butterfly upper left wing (p7)",
+     "butterfly head (p7)",
+     "flower petals, stem and two leaves (p2, p7)",
+     "caterpillar antennae, head, four body rings, foot pads (p4)",
+     "cocoon with stem under the branch (p5)"
     ],
     "questions": {},
-    "seen": "A story of a caterpillar that becomes a butterfly, with a girl, a crowned cat and a smiling flower.",
+    "seen": "A story of seven pages: a girl and a crowned cat with paintbrushes, a caterpillar that becomes a cocoon and then a butterfly, and a flower with a face",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "page 7: the butterfly's lower wing, the flower and the cat crowd into each other",
+    "worst": "on pages 3 and 7 the characters overlap the flower, so its leaves and petals look crowded",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b326ea7",
+  "batch": "b8806c6",
   "canary": "found",
-  "date": "2026-12-24",
+  "date": "2026-12-28",
   "gate": 1,
-  "hash": "ab4e6d5b9255d4d14c447daa83686ee77e34baed9d7a096b5d894f235c5b0ec0",
+  "hash": "866bbeda7896a728a530c7f4f9d066de03d139bdba98394259f5216b3ca4fd8e",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 1,
   "script": [],
   "state": "looked",
   "subject": "story:story",
@@ -285,8 +156,8 @@
   "answers": [
    {
     "background": true,
-    "bg_kind": "palm trees, hills, sky",
-    "card": "k456e",
+    "bg_kind": "palms, hills, sky",
+    "card": "k6123",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -299,160 +170,50 @@
       "arms": [],
       "ears": [],
       "eyes": [
-       "C5"
-      ],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {
-       "eyes": "the other eye is on the far side",
-       "legs": "two are behind the near ones"
-      },
-      "legs": [
-       "C6",
-       "D6"
-      ],
-      "tails": [
-       "D5"
-      ],
-      "who": "chameleon",
-      "wings": []
-     },
-     {
-      "arms": [],
-      "ears": [],
-      "eyes": [
-       "D2"
+       "p1 head"
       ],
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {
        "eyes": "side view",
-       "legs": "tucked in while flying",
-       "wings": "far wing behind the body"
+       "legs": "one may be behind another"
+      },
+      "legs": [
+       "p1 front leg left",
+       "p1 front leg right",
+       "p1 hind leg"
+      ],
+      "tails": [
+       "p1 curl right"
+      ],
+      "who": "chameleon (page 1)",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "p1 bird head"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "tucked while flying",
+       "wings": "far wing behind body"
       },
       "legs": [],
       "tails": [
-       "E3"
+       "p1 bird right"
       ],
-      "who": "bird",
+      "who": "bird (page 1)",
       "wings": [
-       "E2"
+       "p1 raised wing"
       ]
      },
      {
       "arms": [
-       "A7",
-       "B7"
-      ],
-      "ears": [],
-      "eyes": [
-       "B7",
-       "B7"
-      ],
-      "fingers_per_hand": [],
-      "hands": [
-       "A7",
-       "B7"
-      ],
-      "hidden": {
-       "ears": "covered by hat and hair"
-      },
-      "legs": [
-       "B8",
-       "B8"
-      ],
-      "tails": [],
-      "who": "girl",
-      "wings": []
-     },
-     {
-      "arms": [
-       "D7",
-       "E7"
-      ],
-      "ears": [
-       "D7",
-       "E7"
-      ],
-      "eyes": [
-       "E7",
-       "E7"
-      ],
-      "fingers_per_hand": [],
-      "hands": [
-       "D7",
-       "E7"
-      ],
-      "hidden": {
-       "tails": "behind the cape"
-      },
-      "legs": [
-       "E8",
-       "E8"
-      ],
-      "tails": [],
-      "who": "cat",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 4,
-    "off_model": [],
-    "outline": [
-     "back spikes C4 (page 7)",
-     "curled tail D5",
-     "flower E4-E6",
-     "cat E7-E8",
-     "rock C7-D8",
-     "girl B7-B8",
-     "head B5",
-     "leaf A5-B6",
-     "bird D2",
-     "sun C2"
-    ],
-    "questions": {},
-    "seen": "A story of a chameleon that changes colour on a leaf, a flower and a rock, with a bird, a girl and a crowned cat.",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "pages 3 and 5: the chameleon stands in mid-air in front of the leaf and the flower, its feet on nothing",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "b326ea7",
-  "canary": "found",
-  "date": "2026-12-24",
-  "gate": 1,
-  "hash": "bb56160224967f0aa4edf80ab99cebc084f16a47d091ec0932fa97ca6a0d87ee",
-  "looker": "claude-sonnet-5-6",
-  "round": 1,
-  "script": [],
-  "state": "looked",
-  "subject": "story:story",
-  "warn": [],
-  "white": []
- },
- "story-door": {
-  "answers": [
-   {
-    "background": true,
-    "bg_kind": "story scenes: meadow, snow, night",
-    "card": "k7d4f",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [
-       "p1 left side",
-       "p1 right side"
+       "p1 left",
+       "p1 right"
       ],
       "ears": [],
       "eyes": [
@@ -461,8 +222,8 @@
       ],
       "fingers_per_hand": [],
       "hands": [
-       "p1 left side",
-       "p1 right side"
+       "p1 left",
+       "p1 right at brush"
       ],
       "hidden": {
        "ears": "under the hat and hair"
@@ -472,14 +233,11 @@
        "p1 bottom right"
       ],
       "tails": [],
-      "who": "girl with braids and a brush",
+      "who": "girl (page 1)",
       "wings": []
      },
      {
-      "arms": [
-       "p1 left side",
-       "p1 right side"
-      ],
+      "arms": [],
       "ears": [
        "p1 head left",
        "p1 head right"
@@ -489,87 +247,54 @@
        "p1 face right"
       ],
       "fingers_per_hand": [],
-      "hands": [
-       "p1 left side",
-       "p1 right side"
-      ],
+      "hands": [],
       "hidden": {},
       "legs": [
-       "p1 bottom left",
-       "p1 bottom right"
+       "p1 front left at brush",
+       "p1 front right",
+       "p1 back left",
+       "p1 back right"
       ],
       "tails": [
-       "p1 lower right"
+       "p1 right"
       ],
-      "who": "white cat with crown and cape",
-      "wings": []
-     },
-     {
-      "arms": [
-       "p5 left side",
-       "p5 right side"
-      ],
-      "ears": [],
-      "eyes": [
-       "p5 face left",
-       "p5 face right"
-      ],
-      "fingers_per_hand": [],
-      "hands": [
-       "p5 left mitten",
-       "p5 right mitten"
-      ],
-      "hidden": {},
-      "legs": [],
-      "tails": [],
-      "who": "snowman",
+      "who": "cat (page 1)",
       "wings": []
      }
     ],
     "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 3,
+    "objects": 8,
     "off_model": [],
     "outline": [
-     "closed door p1",
-     "coloured door p2",
-     "open doorway with snowman p3",
-     "striped ball p4",
-     "snowman with ball above p5",
-     "doorway at night p6"
+     "back spikes page 7 top",
+     "curled tail right",
+     "hind legs",
+     "front legs",
+     "mouth and head left",
+     "eye"
     ],
     "questions": {},
-    "seen": "a six-page story: a girl and a cat go through a magic door to a snowman and a ball",
+    "seen": "a story picture: a chameleon on a spotted rock, a blue bird, a flower, a leaf, palms, a girl and a cat",
     "strange": [
-     "p3: the open door leaf stands apart from the frame with a gap, not hinged to it"
+     "pages 3 and 5: the chameleon is laid over the big leaf or flower with its feet standing on nothing",
+     "page 3: the leaf stalk is a long bent line hanging to the ground, apart from the leaf shape",
+     "page 7: the leaf and the flower hang in the air, barely or not joined to anything",
+     "the chameleon's legs are thin frame-like sticks and the head is cut off from the body by a straight edge"
     ],
-    "unsure": [],
+    "unsure": [
+     "white chameleon on page 1 may be meant for colouring"
+    ],
     "white_painted": [],
-    "worst": "on p3 the open door is not joined to the door frame",
+    "worst": "pages 3 and 5: the chameleon floats pasted over the leaf and flower",
     "worst_is_mistake": true,
     "wrong_colours": []
-   }
-  ],
-  "batch": "b830915",
-  "canary": "found",
-  "date": "2026-12-24",
-  "gate": 1,
-  "hash": "a7859d745edf44c106ac3acf3a570bca13c764458e2b0e01006d2a99abfb420b",
-  "looker": "claude-sonnet-5-6",
-  "round": 2,
-  "script": [],
-  "state": "looked",
-  "subject": "story:story",
-  "warn": [],
-  "white": []
- },
- "story-dragon": {
-  "answers": [
+   },
    {
     "background": true,
-    "bg_kind": "mountains, meadow and plain cream pages",
-    "card": "k25cd",
+    "bg_kind": "outdoor scene",
+    "card": "k850b",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -579,80 +304,94 @@
     "features": [],
     "figures": [
      {
-      "arms": [
-       "left side",
-       "right side"
-      ],
+      "arms": [],
       "ears": [],
       "eyes": [
-       "head left",
-       "head right"
+       "B4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C5",
+       "C5",
+       "D5",
+       "D5"
+      ],
+      "tails": [
+       "D4"
+      ],
+      "who": "chameleon",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D1"
       ],
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {
-       "ears": "none are drawn"
+       "legs": "tucked up in flight"
       },
-      "legs": [
-       "bottom left",
-       "bottom right"
-      ],
+      "legs": [],
       "tails": [
-       "right side"
+       "E2"
       ],
-      "who": "dragon (p2)",
+      "who": "bird",
       "wings": [
-       "left",
-       "right"
+       "E1"
       ]
      },
      {
       "arms": [
-       "left side",
-       "right side"
+       "B6",
+       "C6"
       ],
       "ears": [],
       "eyes": [
-       "face left",
-       "face right"
+       "B6",
+       "B6"
       ],
       "fingers_per_hand": [],
       "hands": [
-       "left side",
-       "right side"
+       "B6",
+       "C6"
       ],
       "hidden": {
-       "ears": "covered by the hat and hair"
+       "ears": "under the hat and hair"
       },
       "legs": [
-       "bottom left",
-       "bottom right"
+       "B7",
+       "B7"
       ],
       "tails": [],
       "who": "girl",
       "wings": []
      },
      {
-      "arms": [],
+      "arms": [
+       "E7",
+       "F7"
+      ],
       "ears": [
-       "head left",
-       "head right"
+       "E6",
+       "F6"
       ],
       "eyes": [
-       "face left",
-       "face right"
+       "E6",
+       "E6"
       ],
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {},
       "legs": [
-       "front left",
-       "front right",
-       "back left",
-       "back right"
+       "E8",
+       "F8"
       ],
       "tails": [
-       "right side"
+       "F7"
       ],
       "who": "cat",
       "wings": []
@@ -664,33 +403,42 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "dragon horns p2 top",
-     "dragon wings p2 left and right",
-     "dragon arms p2 middle",
-     "dragon tail with flame tip p2 right",
-     "dragon feet p2 bottom",
-     "cake candles p4 top",
-     "cake plate p4 bottom",
-     "balloons and strings p6",
-     "bunting p7 top",
-     "table p7 right",
-     "girl and cat p7 bottom"
+     "back spikes C3",
+     "striped body C4",
+     "curled tail D4",
+     "back legs D5",
+     "front legs C5",
+     "head with eye B4"
     ],
     "questions": {},
-    "seen": "A seven-page story: a girl, a crowned cat and a green baby dragon get ready for a party with a cake and balloons.",
+    "seen": "A chameleon on a purple rock with a blue bird, a leaf, a flower, palms, a girl and a crowned cat.",
     "strange": [],
-    "unsure": [
-     "p7: the cat hides most of the dragon's tail, so the flame tip looks almost separate"
-    ],
+    "unsure": [],
     "white_painted": [],
-    "worst": "p3: the girl and the cat are drawn across the empty table, so they seem to stand inside it",
-    "worst_is_mistake": true,
+    "worst": "The chameleon's legs are thin straight posts with flat feet, standing above the rock like table legs.",
+    "worst_is_mistake": false,
     "wrong_colours": []
-   },
+   }
+  ],
+  "batch": "baf9bd9",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "56a740dd3103be13caf2d414d87918be1a6fac878f674915d7ad88474f41d52d",
+  "looker": "claude-sonnet-5-6",
+  "round": 2,
+  "script": [],
+  "state": "looked",
+  "subject": "story:story",
+  "warn": [],
+  "white": []
+ },
+ "story-door": {
+  "answers": [
    {
     "background": true,
-    "bg_kind": "mountains, meadow, sky and bunting",
-    "card": "k41e9",
+    "bg_kind": "meadow, snow and night sky",
+    "card": "ke168",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -701,33 +449,162 @@
     "figures": [
      {
       "arms": [
-       "C6",
-       "D6"
+       "p1 left of body",
+       "p1 right, holding brush"
       ],
       "ears": [],
       "eyes": [
-       "C5",
-       "D5"
+       "p1 left",
+       "p1 left"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "p1 left",
+       "p1 right"
+      ],
+      "hidden": {
+       "ears": "covered by hat and hair"
+      },
+      "legs": [
+       "p1 lower left",
+       "p1 lower right"
+      ],
+      "tails": [],
+      "who": "girl (p1)",
+      "wings": []
+     },
+     {
+      "arms": [
+       "p1 left, holding brush",
+       "p1 right"
+      ],
+      "ears": [
+       "p1 head left",
+       "p1 head right"
+      ],
+      "eyes": [
+       "p1 right",
+       "p1 right"
       ],
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {},
       "legs": [
-       "C8",
-       "D8"
+       "p1 lower left",
+       "p1 lower right"
       ],
       "tails": [
-       "D6"
+       "p1 lower right"
+      ],
+      "who": "cat (p1)",
+      "wings": []
+     },
+     {
+      "arms": [
+       "p5 left",
+       "p5 right"
+      ],
+      "ears": [],
+      "eyes": [
+       "p5 head left",
+       "p5 head right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "p5 left mitten",
+       "p5 right mitten"
+      ],
+      "hidden": {
+       "legs": "a snowman has none"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "snowman (p5)",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 4,
+    "off_model": [],
+    "outline": [
+     "door arch p6 centre",
+     "open door leaf p6 left of arch",
+     "door step p6 bottom",
+     "snowman with hat, scarf and mitten arms p6 inside arch",
+     "girl with brush p6 lower left",
+     "cat with brush, crown and cape p6 lower right",
+     "ball with heart p6 bottom right"
+    ],
+    "questions": {},
+    "seen": "A night scene: a girl, an open arched door with a snowman behind it, a white cat and a small ball. The big picture is 6 story pages.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "p5: the ball hovers above the snowman's hat pompom and does not clearly rest on it",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bd61257",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "e5f705d9c673dd3fbb0fe1c572a783ce64dece649f95b7c1104a6c798ae36264",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "story:story",
+  "warn": [],
+  "white": []
+ },
+ "story-dragon": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "outdoor scene",
+    "card": "k2b77",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "C5",
+       "D5"
+      ],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "ears": "none drawn"
+      },
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [
+       "E5"
       ],
       "who": "dragon",
       "wings": [
-       "B5",
-       "D5"
+       "B4",
+       "D4"
       ]
      },
      {
       "arms": [
-       "A7",
+       "B6",
        "B6"
       ],
       "ears": [],
@@ -737,15 +614,15 @@
       ],
       "fingers_per_hand": [],
       "hands": [
-       "A7",
+       "B6",
        "B6"
       ],
       "hidden": {
-       "ears": "covered by hat and hair"
+       "ears": "under the hat and hair"
       },
       "legs": [
-       "B8",
-       "B8"
+       "B7",
+       "B7"
       ],
       "tails": [],
       "who": "girl",
@@ -753,30 +630,27 @@
      },
      {
       "arms": [
-       "C7",
+       "C6",
        "D7"
       ],
       "ears": [
        "D6",
-       "D7"
+       "D6"
       ],
       "eyes": [
-       "D7",
-       "D7"
+       "D6",
+       "D6"
       ],
       "fingers_per_hand": [],
-      "hands": [
-       "C7",
-       "D7"
-      ],
-      "hidden": {
-       "tails": "behind the cape"
-      },
+      "hands": [],
+      "hidden": {},
       "legs": [
-       "D8",
+       "D7",
        "D8"
       ],
-      "tails": [],
+      "tails": [
+       "D7"
+      ],
       "who": "cat",
       "wings": []
      }
@@ -787,31 +661,29 @@
     "objects": 3,
     "off_model": [],
     "outline": [
-     "horns/spikes C4 (page 7)",
-     "right wing D5",
-     "tail tip D6",
-     "cat D7",
-     "dragon feet C8",
-     "girl B7",
-     "left wing B5",
-     "balloons A4-B5",
-     "cake on table E6-F8"
+     "head spikes and horns C2",
+     "right cheek D3",
+     "right wing D4",
+     "tail with flame tip E5",
+     "right foot D7",
+     "left foot C7",
+     "left wing B4"
     ],
     "questions": {},
-    "seen": "A birthday party story: a green dragon with purple wings, a girl with a brush, a crowned cat, a cake on a table and balloons.",
+    "seen": "A baby dragon with balloons, a birthday cake on a table, bunting, mountains, a girl and a crowned cat.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "page 6: the balloon strings end in a bare point on the ground, with no knot, weight or hand",
+    "worst": "The balloon strings run down behind the girl and end nowhere visible.",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b326ea7",
+  "batch": "baf9bd9",
   "canary": "found",
-  "date": "2026-12-24",
+  "date": "2026-12-28",
   "gate": 1,
-  "hash": "605a7ed19c5abdb5a38b3722deb4fa3311b7b14c65c81d9e99e6ba60f0916857",
+  "hash": "ca481906d9301a07c73978c0876b4884ddf4f574c10a812e6cc89ebfebfa6eaf",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -824,8 +696,8 @@
   "answers": [
    {
     "background": true,
-    "bg_kind": "story scenes: meadow, night",
-    "card": "k82b7",
+    "bg_kind": "meadow, sky, night",
+    "card": "k40bd",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -836,57 +708,54 @@
     "figures": [
      {
       "arms": [
-       "p1 left side",
-       "p1 right side"
+       "p1 left of body",
+       "p1 right, holding brush"
       ],
       "ears": [],
       "eyes": [
-       "p1 face left",
-       "p1 face right"
+       "p1 left",
+       "p1 left"
       ],
       "fingers_per_hand": [],
       "hands": [
-       "p1 left side",
-       "p1 right side"
+       "p1 left",
+       "p1 right"
       ],
       "hidden": {
-       "ears": "under the hat and hair"
+       "ears": "covered by hat and hair"
       },
       "legs": [
-       "p1 bottom left",
-       "p1 bottom right"
+       "p1 lower left",
+       "p1 lower right"
       ],
       "tails": [],
-      "who": "girl with braids and a brush",
+      "who": "girl (p1)",
       "wings": []
      },
      {
       "arms": [
-       "p1 left side",
-       "p1 right side"
+       "p1 left, holding brush",
+       "p1 right"
       ],
       "ears": [
        "p1 head left",
        "p1 head right"
       ],
       "eyes": [
-       "p1 face left",
-       "p1 face right"
+       "p1 right",
+       "p1 right"
       ],
       "fingers_per_hand": [],
-      "hands": [
-       "p1 left side",
-       "p1 right side"
-      ],
+      "hands": [],
       "hidden": {},
       "legs": [
-       "p1 bottom left",
-       "p1 bottom right"
+       "p1 lower left",
+       "p1 lower right"
       ],
       "tails": [
        "p1 lower right"
       ],
-      "who": "white cat with crown and cape",
+      "who": "cat (p1)",
       "wings": []
      },
      {
@@ -898,66 +767,76 @@
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {
-       "eyes": "the other is on the far side"
+       "eyes": "side view",
+       "legs": "two are on the far side"
       },
       "legs": [
-       "p7 front left",
-       "p7 front right",
-       "p7 behind left",
-       "p7 behind right"
+       "p7 under front of belly",
+       "p7 under rear of belly"
       ],
       "tails": [
-       "p7 right end"
+       "p7 right"
       ],
-      "who": "big dinosaur",
+      "who": "big dinosaur (p7)",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "p7 small head"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "side view",
+       "legs": "two are on the far side"
+      },
+      "legs": [
+       "p7 small front",
+       "p7 small rear"
+      ],
+      "tails": [
+       "p7 small right"
+      ],
+      "who": "baby dinosaur (p7)",
       "wings": []
      }
     ],
     "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 3,
+    "objects": 4,
     "off_model": [],
     "outline": [
-     "egg and tent-like mountain p1",
-     "painted egg p2",
-     "egg in wind p3",
-     "basket nest p4",
-     "baby dinosaur in the nest p5",
-     "fruit bowl p6",
-     "big and small dinosaur at night p7"
+     "egg shell cap p5 on dinosaur head",
+     "dinosaur head p5 centre",
+     "back plates p5 right of neck",
+     "broken egg shell p5 centre",
+     "nest bowl with white lumps p5 bottom",
+     "girl with brush p5 left",
+     "cat with brush, crown and cape p5 right",
+     "big dinosaur with long neck, plates, tail and legs p7 centre",
+     "baby dinosaur p7 left of big one",
+     "fruit bowl p7 bottom right"
     ],
     "questions": {},
-    "seen": "a seven-page story: an egg hatches into a pink dinosaur, with a girl and a cat",
+    "seen": "A meadow scene: a girl, a pink baby dinosaur hatching in a nest, and a white cat. The big picture is 7 story pages.",
     "strange": [
-     "p1: the mountain behind the cat looks like a tent or a cut cone and appears on no other page"
+     "p4: the nest looks like a boat or dish with white lumps, not like a nest"
     ],
-    "unsure": [],
+    "unsure": [
+     "whether the nest shape on p4 is meant to look like that"
+    ],
     "white_painted": [],
-    "worst": "the odd pink-topped mountain half hidden behind the cat on p1",
+    "worst": "p4 and p5: the nest reads as a boat or dish with white bumps rather than a nest",
     "worst_is_mistake": false,
     "wrong_colours": []
-   }
-  ],
-  "batch": "b830915",
-  "canary": "found",
-  "date": "2026-12-24",
-  "gate": 1,
-  "hash": "7948043411459bdcc9f629997d55d805f96cb5e63a93d7937c3d7e119b128a87",
-  "looker": "claude-sonnet-5-6",
-  "round": 2,
-  "script": [],
-  "state": "looked",
-  "subject": "story:story",
-  "warn": [],
-  "white": []
- },
- "story-rain": {
-  "answers": [
+   },
    {
     "background": true,
-    "bg_kind": "story scenes: meadow, river, night",
-    "card": "keb20",
+    "bg_kind": "meadow with sky and volcano, plain cream pages and a night sky",
+    "card": "kcb42",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -968,129 +847,147 @@
     "figures": [
      {
       "arms": [
-       "p1 left side",
-       "p1 right side"
+       "p5 left side",
+       "p5 right side with brush"
       ],
       "ears": [],
       "eyes": [
-       "p1 face left",
-       "p1 face right"
+       "p5 face left",
+       "p5 face right"
       ],
       "fingers_per_hand": [],
       "hands": [
-       "p1 left side",
-       "p1 right side"
+       "p5 left side",
+       "p5 right side"
       ],
       "hidden": {
-       "ears": "under the hat and hair"
+       "ears": "covered by hat and hair"
       },
       "legs": [
-       "p1 bottom left",
-       "p1 bottom right"
+       "p5 bottom left",
+       "p5 bottom right"
       ],
       "tails": [],
-      "who": "girl with braids and a brush",
+      "who": "girl (p5)",
       "wings": []
      },
      {
       "arms": [
-       "p1 left side",
-       "p1 right side"
+       "p5 left with brush",
+       "p5 right side"
       ],
       "ears": [
-       "p1 head left",
-       "p1 head right"
+       "p5 head left",
+       "p5 head right"
       ],
       "eyes": [
-       "p1 face left",
-       "p1 face right"
+       "p5 face left",
+       "p5 face right"
       ],
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {
-       "tail": "behind the body"
+       "tails": "behind the body and cape"
       },
       "legs": [
-       "p1 bottom left",
-       "p1 bottom right"
+       "p5 bottom left",
+       "p5 bottom right"
       ],
       "tails": [],
-      "who": "rabbit",
+      "who": "cat (p5)",
       "wings": []
      },
      {
-      "arms": [
-       "p1 left side",
-       "p1 right side"
-      ],
-      "ears": [
-       "p1 head left",
-       "p1 head right"
-      ],
+      "arms": [],
+      "ears": [],
       "eyes": [
-       "p1 face left",
-       "p1 face right"
+       "p7 head"
       ],
       "fingers_per_hand": [],
-      "hands": [
-       "p1 left side",
-       "p1 right side"
-      ],
-      "hidden": {},
+      "hands": [],
+      "hidden": {
+       "eyes": "side view shows one",
+       "legs": "the two far legs are behind the near ones"
+      },
       "legs": [
-       "p1 bottom left",
-       "p1 bottom right"
+       "p7 front bottom",
+       "p7 back bottom"
       ],
       "tails": [
-       "p1 lower right"
+       "p7 right"
       ],
-      "who": "white cat with crown and cape",
+      "who": "big dinosaur (p7)",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "p7 small head"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "side view shows one",
+       "legs": "the far legs are behind the near ones"
+      },
+      "legs": [
+       "p7 small front",
+       "p7 small back"
+      ],
+      "tails": [
+       "p7 small right"
+      ],
+      "who": "baby dinosaur (p7)",
       "wings": []
      }
     ],
     "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 3,
+    "objects": 5,
     "off_model": [],
     "outline": [
-     "rain, tree and three friends p1",
-     "umbrella p2",
-     "umbrella by the river p3",
-     "sailing boat p4",
-     "friends in the boat p5",
-     "mushroom house p6",
-     "night scene with house, boat and umbrella p7"
+     "big dinosaur head (p7, top left)",
+     "neck with purple back plates (p7)",
+     "back with spots (p7)",
+     "tail (p7, right)",
+     "two big legs (p7, bottom)",
+     "yellow belly and throat (p7)",
+     "baby dinosaur with eggshell hat, tail and legs (p7)",
+     "egg (p1-p3)",
+     "nest bowl with white lining (p4, p5)",
+     "fruit bowl with pear, apple and grapes (p6, p7)"
     ],
     "questions": {},
-    "seen": "a seven-page story: a girl, a rabbit and a cat with an umbrella, a sailing boat and a mushroom house",
+    "seen": "A story of seven pages: an egg that gets decorated, a nest bowl, a baby dinosaur hatching, a fruit bowl and a big dinosaur at night",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "on p7 the umbrella lies squeezed behind the cat and is hard to read",
+    "worst": "the apple on pages 6 and 7 has a straight band across it and an orange lower half, which looks a little unlike an apple",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b830915",
+  "batch": "b8806c6",
   "canary": "found",
-  "date": "2026-12-24",
+  "date": "2026-12-28",
   "gate": 1,
-  "hash": "f3b1a6a4596600fb17508a41a71deebeca0f73d36d36fba1bfb34b6210643cf7",
+  "hash": "ca37702ebb730f26d566cec4c84189e69c3696e8835ca057da84e325a8baac3d",
   "looker": "claude-sonnet-5-6",
-  "round": 1,
+  "round": 0,
   "script": [],
   "state": "looked",
   "subject": "story:story",
   "warn": [],
   "white": []
  },
- "story-snow": {
+ "story-rain": {
   "answers": [
    {
     "background": true,
-    "bg_kind": "snowy hill with trees and sky",
-    "card": "k3d6f",
+    "bg_kind": "outdoor scenes and plain cream pages",
+    "card": "k8952",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -1112,17 +1009,43 @@
       "fingers_per_hand": [],
       "hands": [
        "page 1 left",
-       "page 1 right"
+       "page 1 by brush"
       ],
       "hidden": {
-       "ears": "under the hat and hair"
+       "ears": "covered by hair and hat"
       },
       "legs": [
-       "page 1 left boot",
-       "page 1 right boot"
+       "page 1 bottom left",
+       "page 1 bottom right"
       ],
       "tails": [],
-      "who": "girl (page 1)",
+      "who": "girl",
+      "wings": []
+     },
+     {
+      "arms": [
+       "page 1 left side",
+       "page 1 right side"
+      ],
+      "ears": [
+       "page 1 head left",
+       "page 1 head right"
+      ],
+      "eyes": [
+       "page 1 face left",
+       "page 1 face right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "tails": "behind the body"
+      },
+      "legs": [
+       "page 1 bottom left",
+       "page 1 bottom right"
+      ],
+      "tails": [],
+      "who": "rabbit",
       "wings": []
      },
      {
@@ -1139,70 +1062,60 @@
       "hands": [],
       "hidden": {},
       "legs": [
-       "page 1 front left",
-       "page 1 front right",
-       "page 1 hind left",
-       "page 1 hind right"
+       "page 1 by brush",
+       "page 1 right",
+       "page 1 bottom left",
+       "page 1 bottom right"
       ],
       "tails": [
-       "page 1 by the cape, right"
+       "page 1 right, by cape"
       ],
-      "who": "cat (page 1)",
-      "wings": []
-     },
-     {
-      "arms": [
-       "page 2 left stick",
-       "page 2 right stick"
-      ],
-      "ears": [],
-      "eyes": [
-       "page 2 face left",
-       "page 2 face right"
-      ],
-      "fingers_per_hand": [],
-      "hands": [
-       "page 2 left mitten",
-       "page 2 right mitten"
-      ],
-      "hidden": {},
-      "legs": [],
-      "tails": [],
-      "who": "snowman (page 2)",
+      "who": "cat",
       "wings": []
      }
     ],
     "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 4,
+    "objects": 7,
     "off_model": [],
     "outline": [
-     "snowman hat (page 5, top middle)",
-     "snowman right mitten",
-     "cat crown",
-     "cat brush",
-     "sled runner curl (right)",
-     "sled backrest (left)",
-     "girl hat"
+     "flag on mast (page 5, top)",
+     "blue and white sail (page 5, right of mast)",
+     "pink sail (page 5, left of mast)",
+     "girl, rabbit and cat heads (page 5, centre)",
+     "yellow deck rail (page 5)",
+     "red hull with portholes (page 5)"
     ],
     "questions": {},
-    "seen": "A girl and a white cat on a sled in a snowy scene, with a snowman, fir trees and a sun.",
-    "strange": [
-     "page 5: the girl and the cat are behind the sled, not sitting on it",
-     "page 5: the snowman stands in the same spot behind the riders and looks as if it is on the sled",
-     "page 5: the right fir tree covers part of the sun"
-    ],
+    "seen": "A girl, a rabbit and a cat in a small sailing boat on water with trees, sun and reeds. The big picture is a seven-page story sheet.",
+    "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "On page 5 the riders sit behind the sled rather than on it.",
-    "worst_is_mistake": true,
+    "worst": "On page 7 the little boat and the folded-down umbrella look squeezed at the edges, the boat half on grass",
+    "worst_is_mistake": false,
     "wrong_colours": []
-   },
+   }
+  ],
+  "batch": "b72c0aa",
+  "canary": "found",
+  "date": "2026-12-28",
+  "gate": 1,
+  "hash": "0d0752dce858807dcd902f208676abe9f8ad6b94599ff9faac6392a8b769b9f9",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "story:story",
+  "warn": [],
+  "white": []
+ },
+ "story-snow": {
+  "answers": [
    {
     "background": true,
-    "bg_kind": "scene",
-    "card": "kdbc2",
+    "bg_kind": "snowy scenes and plain cream pages",
+    "card": "ka4ab",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -1224,24 +1137,21 @@
       "fingers_per_hand": [],
       "hands": [
        "page 1 left",
-       "page 1 right"
+       "page 1 by brush"
       ],
       "hidden": {
-       "ears": "under hat and hair"
+       "ears": "covered by hair and hat"
       },
       "legs": [
-       "page 1 left",
-       "page 1 right"
+       "page 1 bottom left",
+       "page 1 bottom right"
       ],
       "tails": [],
-      "who": "girl (page 1)",
+      "who": "girl",
       "wings": []
      },
      {
-      "arms": [
-       "page 1 left",
-       "page 1 right"
-      ],
+      "arms": [],
       "ears": [
        "page 1 head left",
        "page 1 head right"
@@ -1251,19 +1161,18 @@
        "page 1 face right"
       ],
       "fingers_per_hand": [],
-      "hands": [
-       "page 1 left",
-       "page 1 right"
-      ],
+      "hands": [],
       "hidden": {},
       "legs": [
-       "page 1 left",
-       "page 1 right"
+       "page 1 by brush",
+       "page 1 right",
+       "page 1 bottom left",
+       "page 1 bottom right"
       ],
       "tails": [
-       "page 1 behind, in cape"
+       "page 1 right, by cape"
       ],
-      "who": "cat (page 1)",
+      "who": "cat",
       "wings": []
      },
      {
@@ -1281,45 +1190,41 @@
        "page 2 left mitten",
        "page 2 right mitten"
       ],
-      "hidden": {
-       "legs": "a snowman has none"
-      },
+      "hidden": {},
       "legs": [],
       "tails": [],
-      "who": "snowman (page 2)",
+      "who": "snowman",
       "wings": []
      }
     ],
     "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 3,
+    "objects": 7,
     "off_model": [],
     "outline": [
-     "page 5: snowman hat",
-     "snowman mittens",
-     "girl",
-     "cat and brush",
-     "sled backrest",
-     "sled seat",
-     "sled runner with curled front",
-     "fir trees and sun"
+     "snowman hat with pompom (page 5, top)",
+     "snowman mitten on stick arm (page 5, right)",
+     "girl and cat heads (page 5, centre)",
+     "sled backrest (page 5, left)",
+     "sled seat rails and legs (page 5, centre)",
+     "curled sled runner (page 5, right)"
     ],
     "questions": {},
-    "seen": "Girl and cat on a sled with a snowman behind, on a snowy slope (seven-page story)",
+    "seen": "A girl, a cat and a snowman on a sled on a snowy slope with fir trees and a low sun. The big picture is a seven-page story sheet.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "page 5: the sled hangs level above the slope and the riders sit hidden behind the seat rail, so it does not look like sliding",
+    "worst": "On page 5 the girl, cat and snowman are crowded behind the sled rails and do not clearly sit on it",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b2eaa6d",
+  "batch": "b72c0aa",
   "canary": "found",
-  "date": "2026-12-24",
+  "date": "2026-12-28",
   "gate": 1,
-  "hash": "f32434d0c46a41029f13715baebae39302127e19bf637e1a4c877a8888d3b117",
+  "hash": "580c1dceafb759349a1c48228af73d9c03b1396d13c560a2b770a7f84d0dd4dd",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -1472,8 +1377,115 @@
   "answers": [
    {
     "background": true,
-    "bg_kind": "story scenes: meadow, river, beach",
-    "card": "k3222",
+    "bg_kind": "meadow, river, beach",
+    "card": "kfd98",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "p2 boiler",
+       "p2 boiler"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "train engine (p2)",
+      "wings": []
+     },
+     {
+      "arms": [
+       "p1 left",
+       "p1 right with brush"
+      ],
+      "ears": [],
+      "eyes": [
+       "p1 head",
+       "p1 head"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "p1 left",
+       "p1 right"
+      ],
+      "hidden": {
+       "ears": "under the hat"
+      },
+      "legs": [
+       "p1 bottom left",
+       "p1 bottom right"
+      ],
+      "tails": [],
+      "who": "girl (p1)",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [
+       "p1 head left",
+       "p1 head right"
+      ],
+      "eyes": [
+       "p1 head",
+       "p1 head"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "p1 front with brush",
+       "p1 front raised",
+       "p1 bottom left",
+       "p1 bottom right"
+      ],
+      "tails": [
+       "p1 right"
+      ],
+      "who": "cat (p1)",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "smoke puffs p5",
+     "engine chimney p5",
+     "engine dome p5",
+     "engine cab roof p5",
+     "front cow-catcher p5",
+     "engine wheels p5",
+     "rainbow arch p5",
+     "wagon with wheels p5",
+     "girl and cat heads p5"
+    ],
+    "questions": {},
+    "seen": "A toy train with a wagon carrying the girl and the cat crosses a rainbow bridge over a river, with sun and clouds. The big picture is a 7-page story without a grid.",
+    "strange": [],
+    "unsure": [
+     "pages 4, 5 and 7: slanted lines cross the rainbow bands near both ends and look like stray lines or cracks",
+     "page 7: the engine stands on the beach without rails"
+    ],
+    "white_painted": [],
+    "worst": "page 7: the sea band, half sun, rainbow and castle pile up behind the figures and the rainbow ends in the water",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": true,
+    "bg_kind": "outdoor scenes and plain cream pages",
+    "card": "ke1c3",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -1484,109 +1496,109 @@
     "figures": [
      {
       "arms": [
-       "p1 left side",
-       "p1 right side"
+       "page 1 left of body",
+       "page 1 right of body"
       ],
       "ears": [],
       "eyes": [
-       "p1 face left",
-       "p1 face right"
+       "page 1 left",
+       "page 1 left"
       ],
       "fingers_per_hand": [],
       "hands": [
-       "p1 left side",
-       "p1 right side"
+       "page 1 left",
+       "page 1 by brush"
       ],
       "hidden": {
-       "ears": "under the hat and hair"
+       "ears": "covered by hair and hat"
       },
       "legs": [
-       "p1 bottom left",
-       "p1 bottom right"
+       "page 1 bottom left",
+       "page 1 bottom right"
       ],
       "tails": [],
-      "who": "girl with braids and a brush",
+      "who": "girl",
       "wings": []
      },
      {
-      "arms": [
-       "p1 left side",
-       "p1 right side"
-      ],
+      "arms": [],
       "ears": [
-       "p1 head left",
-       "p1 head right"
+       "page 1 head left",
+       "page 1 head right"
       ],
       "eyes": [
-       "p1 face left",
-       "p1 face right"
+       "page 1 head left",
+       "page 1 head right"
       ],
       "fingers_per_hand": [],
-      "hands": [
-       "p1 left side",
-       "p1 right side"
-      ],
+      "hands": [],
       "hidden": {},
       "legs": [
-       "p1 bottom left",
-       "p1 bottom right"
+       "page 1 by brush",
+       "page 1 right, raised",
+       "page 1 bottom left",
+       "page 1 bottom right"
       ],
       "tails": [
-       "p1 lower right"
+       "page 1 right, by cape"
       ],
-      "who": "white cat with crown and cape",
+      "who": "cat",
       "wings": []
      },
      {
       "arms": [],
       "ears": [],
       "eyes": [
-       "p2 front left",
-       "p2 front right"
+       "page 2 face left",
+       "page 2 face right"
       ],
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {},
       "legs": [],
       "tails": [],
-      "who": "train engine with a face",
+      "who": "engine",
       "wings": []
      }
     ],
-    "loose_lines": [],
+    "loose_lines": [
+     "dark bank lines drawn over the rainbow on page 5",
+     "diagonal strokes across the rainbow on pages 4 and 7"
+    ],
     "marks": [],
     "merged_areas": [],
-    "objects": 3,
+    "objects": 7,
     "off_model": [],
     "outline": [
-     "train on the track p1",
-     "engine p2",
-     "train at a gap in the track p3",
-     "rainbow p4",
-     "train on the rainbow bridge p5",
-     "sand castle p6",
-     "beach scene p7"
+     "sun (page 5, top right)",
+     "cloud and smoke puffs (page 5, top)",
+     "engine with chimney, dome, cab roof and cowcatcher (page 5, centre)",
+     "wagon with girl and cat, two wheels (page 5, left of engine)",
+     "rainbow arch bridge (page 5, centre)",
+     "river and two banks (page 5, bottom)"
     ],
     "questions": {},
-    "seen": "a seven-page story: a little train crosses a gap on a rainbow bridge and reaches a sand castle",
+    "seen": "A toy train with a girl and a cat in its wagon crossing a rainbow bridge over a river, with a sun and clouds. The big picture is a seven-page story sheet, without grid or painted pair.",
     "strange": [
-     "p4, p5, p7: a straight diagonal line cuts across the rainbow stripes on each side; a real rainbow has none",
-     "p7: the engine stands on the water and sand with no track"
+     "Pages 5: the edges of the river banks run as dark lines across the lower rainbow bands",
+     "Pages 4 and 7: a diagonal line crosses the rainbow bands on each side and cannot be explained"
     ],
-    "unsure": [],
+    "unsure": [
+     "on page 7 the sand castle and figures seem to stand partly on the sea"
+    ],
     "white_painted": [],
-    "worst": "the straight lines cutting across the rainbow on p4, p5 and p7",
+    "worst": "Lines cut across the rainbow where it meets the river banks, so the bridge looks see-through",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b830915",
+  "batch": "b72c0aa",
   "canary": "found",
-  "date": "2026-12-24",
+  "date": "2026-12-28",
   "gate": 1,
-  "hash": "746a7e8370137907577331ed075f2e73fad02f2cb453152df7a2370f6cf29847",
+  "hash": "c192c7c1b2d43e879709b008eee36075c548f05e4d347c4db81993bc84231e4b",
   "looker": "claude-sonnet-5-6",
-  "round": 1,
+  "round": 2,
   "script": [],
   "state": "looked",
   "subject": "story:story",
