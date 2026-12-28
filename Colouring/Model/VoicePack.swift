@@ -66,6 +66,18 @@ struct VoicePack: Codable {
         return nil
     }
 
+    /// Number of clips on disk for each downloaded voice id (e.g. ["female": 675, "male": 675]).
+    static func downloadedCounts() -> [String: Int] {
+        lock.lock()
+        defer { lock.unlock() }
+        if !loaded { loadUnlocked() }
+        return cache.mapValues(\.count)
+    }
+
+    static var hasAnyVoice: Bool {
+        downloadedCounts().values.contains { $0 > 0 }
+    }
+
     private func isComplete(id: String) -> Bool {
         let dir = Self.root.appendingPathComponent(id, isDirectory: true)
         guard let data = try? Data(contentsOf: dir.appendingPathComponent("index.json")),
@@ -74,41 +86,55 @@ struct VoicePack: Codable {
         return Set(map.values).allSatisfy { FileManager.default.fileExists(atPath: dir.appendingPathComponent($0).path) }
     }
 
-    /// Fetches updated voice packs when there is a new version. true: at least one voice pack updated.
-    static func sync(with downloader: ThemeDownloader) async throws -> Bool {
+    /// Fetches updated voice packs when there is a new version (selected voice first).
+    /// Reloads and saves progress after each voice unpacks so one interrupted download never loses the other.
+    static func sync(with downloader: ThemeDownloader) async throws -> (Bool, Error?) {
         let data: Data
         do {
             data = try await downloader.fetch(manifestName)
         } catch SyncError.http(404) {
-            return false // no voice packs published yet
+            return (false, nil) // no voice packs published yet
         }
         let remote = try JSONDecoder().decode(VoicePack.self, from: data)
         let localURL = root.appendingPathComponent(manifestName)
         let local = (try? Data(contentsOf: localURL)).flatMap { try? JSONDecoder().decode(VoicePack.self, from: $0) }
-        let localHashes = Dictionary((local?.voices ?? []).map { ($0.id, $0.sha256) }, uniquingKeysWith: { _, last in last })
+        var saved = Dictionary((local?.voices ?? []).map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
+
+        let preferred = selectedVoice
+        let ordered = remote.voices.sorted { ($0.id == preferred ? 0 : 1) < ($1.id == preferred ? 0 : 1) }
 
         var changed = false
+        var firstError: Error?
         let fm = FileManager.default
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
 
-        for entry in remote.voices {
+        for entry in ordered {
             try Task.checkCancellation()
-            guard ThemeDownloader.isValidThemeID(entry.id) else { throw SyncError.badFileName(entry.id) }
-            if localHashes[entry.id] == entry.sha256, remote.isComplete(id: entry.id) { continue }
-            let packData = try await downloader.fetch("voices/\(entry.id).pack")
-            let digest = SHA256.hash(data: packData).map { String(format: "%02x", $0) }.joined()
-            guard digest == entry.sha256 else { throw SyncError.unchecked("Mesélő hang") }
-            try unpack(packData, id: entry.id)
-            changed = true
+            guard ThemeDownloader.isValidThemeID(entry.id) else {
+                firstError = firstError ?? SyncError.badFileName(entry.id)
+                continue
+            }
+            if saved[entry.id]?.sha256 == entry.sha256, remote.isComplete(id: entry.id) { continue }
+            do {
+                let packData = try await downloader.fetch("voices/\(entry.id).pack")
+                let digest = SHA256.hash(data: packData).map { String(format: "%02x", $0) }.joined()
+                guard digest == entry.sha256 else { throw SyncError.unchecked("Mesélő hang") }
+                try unpack(packData, id: entry.id)
+                saved[entry.id] = entry
+                let snapshot = VoicePack(version: remote.version, voices: Array(saved.values))
+                try JSONEncoder().encode(snapshot).write(to: localURL, options: .atomic)
+                await MainActor.run { VoicePack.reload() }
+                changed = true
+            } catch let error where !ThemeDownloader.stopsWholeSync(error) {
+                firstError = firstError ?? error
+            }
         }
 
-        if changed || local?.version != remote.version {
-            try JSONEncoder().encode(remote).write(to: localURL, options: .atomic)
+        if !changed && local?.version != remote.version && firstError == nil {
+            let snapshot = VoicePack(version: remote.version, voices: Array(saved.values))
+            try JSONEncoder().encode(snapshot).write(to: localURL, options: .atomic)
         }
-        if changed {
-            await MainActor.run { VoicePack.reload() }
-        }
-        return changed
+        return (changed, firstError)
     }
 
     private static func unpack(_ data: Data, id: String) throws {

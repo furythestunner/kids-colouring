@@ -146,7 +146,7 @@ final class ThemeSync: ObservableObject {
             if force { status = "Nincs kulcs. Előbb illeszd be a kulcsot." }
             return
         }
-        if !force, let last = lastSync, Date().timeIntervalSince(last) < 600 { return }
+        if !force, VoicePack.hasAnyVoice, let last = lastSync, Date().timeIntervalSince(last) < 600 { return }
         running = true
         status = "Témák ellenőrzése…"
         syncTask = Task {
@@ -182,7 +182,7 @@ struct ThemeDownloader {
         let config = URLSessionConfiguration.ephemeral
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.timeoutIntervalForRequest = 30
-        config.timeoutIntervalForResource = 120
+        config.timeoutIntervalForResource = 300
         return URLSession(configuration: config)
     }()
 
@@ -232,22 +232,39 @@ struct ThemeDownloader {
                     firstError = firstError ?? error
                 }
             }
-            let (books, bookError) = try await AudioBook.sync(with: self)
-            changed += books
-            firstError = firstError ?? bookError
+            // Sync voice packs first (before large audiobooks and 100+ sound files) so storyteller voices arrive right away.
             do {
-                if try await SoundPack.sync(with: self) { changed.append("Hangok") }
-            } catch let error where Self.affectsOneThemeOnly(error) {
+                let (voiceChanged, voiceError) = try await VoicePack.sync(with: self)
+                if voiceChanged { changed.append("Mesélő hang") }
+                firstError = firstError ?? voiceError
+            } catch let error where !Self.stopsWholeSync(error) {
                 firstError = firstError ?? error
             }
             do {
-                if try await VoicePack.sync(with: self) { changed.append("Mesélő hang") }
-            } catch let error where Self.affectsOneThemeOnly(error) {
+                let (books, bookError) = try await AudioBook.sync(with: self)
+                changed += books
+                firstError = firstError ?? bookError
+            } catch let error where !Self.stopsWholeSync(error) {
+                firstError = firstError ?? error
+            }
+            do {
+                if try await SoundPack.sync(with: self) { changed.append("Hangok") }
+            } catch let error where !Self.stopsWholeSync(error) {
                 firstError = firstError ?? error
             }
             return (changed, firstError)
         } catch {
             return (changed, error)
+        }
+    }
+
+    /// Auth failure, rate limit, offline or cancellation stops the whole sync; a single file timeout or bad pack does not block the rest.
+    static func stopsWholeSync(_ error: Error) -> Bool {
+        if error is CancellationError { return true }
+        if let url = error as? URLError, url.code == .cancelled || url.code == .notConnectedToInternet { return true }
+        switch error {
+        case SyncError.http(401), SyncError.http(403), SyncError.http(429): return true
+        default: return false
         }
     }
 
