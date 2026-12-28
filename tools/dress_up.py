@@ -9,7 +9,7 @@ The raw folder holds base_girl.png (1024 x 1024, white background) and one pictu
 by Nano Banana with "add this garment, keep everything else exactly the same". The pose does not move, so what differs
 from the base picture is the garment. The raw pictures are not in the repo (project files, dressup/raw/).
 
-One garment has up to four pictures: _top (over the girl), _under (bare legs below a hem, under the shoes), _back (behind
+One garment has up to four pictures: _top (over the girl; the wings have none), _under (bare legs below a hem, under the shoes), _back (behind
 the girl: cape, wings) and _thumb (in the tray). They are cropped; the table says where they lie on the 1024 x 1024 girl.
 A new garment: one raw picture, one line in GARMENTS, run `cut`, then the skill picture-gate.
 """
@@ -38,6 +38,8 @@ GARMENTS = [
 BARE = {"girl_tutu"}  # leaves the shoulders bare: that skin belongs to the girl, not into the tray picture
 SIZE = 1024
 HAIR_SHADE = (196, 88, 68)
+LINING = (210, 93, 112)  # the inside of the cape
+BUTTERFLY = (150, 96, 72)
 OUTLINE = (44, 27, 46)  # the line colour of the Nano Banana girl
 
 
@@ -49,7 +51,7 @@ def key_of(raw):
 
 def cut(raw_folder):
     import numpy as np
-    from PIL import Image, ImageFilter
+    from PIL import Image, ImageDraw, ImageFilter
     from scipy import ndimage as nd
 
     raw_folder = Path(raw_folder)
@@ -120,7 +122,47 @@ def cut(raw_folder):
                 under[top[near] - 2:, x] = True
         return under
 
-    def save(name, image, scales=None):
+    def filled(mask):
+        """Every row closed from its first to its last point."""
+        out = mask.copy()
+        for y in range(SIZE):
+            xs = np.where(mask[y])[0]
+            if len(xs):
+                out[y, xs[0]:xs[-1] + 1] = True
+        return out
+
+    def closed_cape(a, back, top):
+        """The lining goes on behind her, from side to side; the collar with its bow lies on it."""
+        clear = back & ~nd.binary_dilation(girl, iterations=9)
+        shape = Image.new("1", (SIZE, SIZE))
+        ImageDraw.Draw(shape).polygon([(392, 530), (602, 530), (690, 630), (735, 740), (640, 855), (500, 880), (355, 855), (260, 740), (304, 630)], fill=1)
+        hidden = np.asarray(shape) & (girl | nd.binary_dilation(girl, iterations=9) | (np.indices(girl.shape)[0] < 640))
+        show = clear | top | hidden
+        art = np.where(((clear | top) & show)[..., None], a, LINING)
+        return art, show
+
+    def closed_wings(a, back):
+        """Both wings move to the middle, with the body of a butterfly between them; the nearest colour fills what she hid."""
+        clear = back & ~nd.binary_dilation(girl, iterations=9)
+        near = nd.distance_transform_edt(~(clear & (a.max(2) > 130)), return_distances=False, return_indices=True)
+        full = np.where(clear[..., None], a, a[near[0], near[1]])
+        y, x = np.indices(clear.shape)
+        mid = SIZE // 2 - 16
+        side = np.abs(x - mid)  # the upper and the lower edge of the wings go on to the middle
+        show = clear | (filled(clear) & (y > 500 - 0.5 * side) & (y < np.minimum(720 + 0.55 * side, 792)))
+        step = 120
+        art = np.concatenate([np.roll(full[:, :mid], step, 1), np.roll(full[:, mid:], -step, 1)], 1)
+        left, right = np.roll(show[:, :mid], step, 1), np.roll(show[:, mid:], -step, 1)
+        left[:, :step] = False
+        right[:, -step:] = False
+        show = biggest(np.concatenate([left, right], 1), 0.2)
+        for grow, colour in ((8, OUTLINE), (0, BUTTERFLY)):
+            body = (side / (26 + grow)) ** 2 + ((y - 590) / (170 + grow)) ** 2 < 1
+            art[body] = colour
+            show = show | body
+        return art, show
+
+    def save(name, image):
         folder = CATALOGUE / f"{name}.imageset"
         folder.mkdir(exist_ok=True)
         image.save(folder / f"{name}@2x.png", optimize=True)
@@ -156,7 +198,11 @@ def cut(raw_folder):
             if low.any():
                 under = m & nd.binary_dilation(low, iterations=5)
         elif slot == "back":
-            top = biggest(m & nd.binary_erosion(girl, iterations=2), 0.1)
+            cream = (a.max(2) > 185) & (a.max(2) - a.min(2) < 60)  # her shirt around the bow and the straps
+            top = m & nd.binary_erosion(girl, iterations=2) & ~nd.binary_dilation(cream, iterations=2)
+            top = biggest(nd.binary_opening(top, iterations=2), 0.1)
+            if key == "wings":  # thin straps do not cut out well: the wings only stand behind her
+                top = np.zeros_like(m)
             back = m & ~nd.binary_erosion(girl, iterations=5)
         elif slot == "hat":  # no hair on a cut-out hat
             r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -190,18 +236,19 @@ def cut(raw_folder):
             if gap is not None:
                 show &= ~nd.binary_dilation(gap, iterations=3)
             show = biggest(show, 0.2 if slot == "feet" else 0.05)
-        if slot == "back":
-            show = m
+        art = a
+        if slot == "back":  # what she hides is not in the picture: close it for the tray
+            art, show = closed_cape(a, back, top) if key == "cape" else closed_wings(a, back)
         # Where the girl was cut away the garment has no outline: every tray picture gets a thin one all round.
         smooth = nd.gaussian_filter(show.astype(float), 2) > 0.5
         round_ = nd.binary_dilation(smooth, iterations=4)
-        inked = np.where((smooth & show)[..., None], a, OUTLINE).astype("uint8")
+        inked = np.where((smooth & show)[..., None], art, OUTLINE).astype("uint8")
         thumb = layer(Image.fromarray(inked), round_)
         thumb = thumb.crop(thumb.getbbox())
         thumb.thumbnail((200, 200), Image.LANCZOS)
         save(f"{id_}_thumb", thumb)
-        entry = [f'id: "{key}"', f"slot: .{slot}", f'title: "{title}"', f"top: {cropped(id_ + '_top', layer(im, top))}"]
-        for part, mask in (("under", under), ("back", back)):
+        entry = [f'id: "{key}"', f"slot: .{slot}", f'title: "{title}"']
+        for part, mask in (("top", top if top.any() else None), ("under", under), ("back", back)):
             entry.append(f"{part}: {cropped(f'{id_}_{part}', layer(im, mask)) if mask is not None else 'nil'}")
         lines.append(f"        DressGarment({', '.join(entry)}),")
         print(key, "ok")
@@ -218,7 +265,7 @@ struct DressGarment: Identifiable {
     let slot: Slot
     let title: String
     /// `dress_<id>_top` over the girl, `_under` the bare legs under the shoes, `_back` behind the girl.
-    let top: CGRect
+    let top: CGRect?
     let under: CGRect?
     let back: CGRect?
 }

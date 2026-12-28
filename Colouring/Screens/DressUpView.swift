@@ -47,13 +47,13 @@ struct DressUpView: View {
     private struct Layout {
         let size: CGSize
         let girl: CGPoint, girlSize: CGFloat
-        let tray: CGRect, columns: Int
+        let tray: CGRect, rows: Int
         let done: CGPoint
 
         static let lying = Layout(size: CGSize(width: 1080, height: 810), girl: CGPoint(x: 540, y: 300), girlSize: 620,
-                                  tray: CGRect(x: 24, y: 600, width: 936, height: 192), columns: 11, done: CGPoint(x: 1018, y: 696))
+                                  tray: CGRect(x: 24, y: 600, width: 936, height: 192), rows: 2, done: CGPoint(x: 1018, y: 696))
         static let standing = Layout(size: CGSize(width: 810, height: 1080), girl: CGPoint(x: 405, y: 400), girlSize: 760,
-                                     tray: CGRect(x: 24, y: 772, width: 660, height: 290), columns: 8, done: CGPoint(x: 746, y: 917))
+                                     tray: CGRect(x: 24, y: 772, width: 660, height: 290), rows: 3, done: CGPoint(x: 746, y: 917))
 
         /// The part of the screen where a dropped garment lands on her.
         var dropZone: CGRect {
@@ -187,7 +187,9 @@ struct DressUpView: View {
                 if let box = g.under { part("dress_\(g.id)_under", box, k) }
             }
             ForEach(Self.over, id: \.self) { slot in
-                ForEach(clothes.filter { $0.slot == slot }) { g in part("dress_\(g.id)_top", g.top, k) }
+                ForEach(clothes.filter { $0.slot == slot }) { g in
+                    if let box = g.top { part("dress_\(g.id)_top", box, k) }
+                }
             }
         }
         .frame(width: layout.girlSize, height: layout.girlSize, alignment: .topLeading)
@@ -229,8 +231,8 @@ struct DressUpView: View {
     // MARK: Tray
 
     private func tray(_ layout: Layout) -> some View {
-        let rows = (DressClothes.all.count + layout.columns - 1) / layout.columns
-        let cell = CGSize(width: (layout.tray.width - 12) / CGFloat(layout.columns), height: (layout.tray.height - 12) / CGFloat(max(rows, 1)))
+        let columns = (DressClothes.all.count + layout.rows - 1) / layout.rows
+        let cell = CGSize(width: (layout.tray.width - 12) / CGFloat(columns), height: (layout.tray.height - 12) / CGFloat(layout.rows))
         let ids = Set(worn.map(\.id))
         return ZStack {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
@@ -240,8 +242,8 @@ struct DressUpView: View {
                 .position(x: layout.tray.midX, y: layout.tray.midY)
             ForEach(Array(DressClothes.all.enumerated()), id: \.element.id) { i, g in
                 trayCell(g, on: ids.contains(g.id), size: cell, layout: layout)
-                    .position(x: layout.tray.minX + 6 + (CGFloat(i % layout.columns) + 0.5) * cell.width,
-                              y: layout.tray.minY + 6 + (CGFloat(i / layout.columns) + 0.5) * cell.height)
+                    .position(x: layout.tray.minX + 6 + (CGFloat(i % columns) + 0.5) * cell.width,
+                              y: layout.tray.minY + 6 + (CGFloat(i / columns) + 0.5) * cell.height)
             }
         }
     }
