@@ -54,7 +54,7 @@ DATA = REPO / "tools" / "gate"
 RUN = "uv run --with pillow --with numpy --with scipy --with pymupdf --with scikit-image python -I tools/picture_gate.py"
 JOBS = min(4, os.cpu_count() or 1)
 GATE = 1
-LOOKERS = ("sonnet", "opus", "fable")      # models that passed the exam (tools/gate/exam.json) or are stronger
+LOOKERS = ("sonnet", "opus", "fable", "gemini-neon")      # models that passed the exam (tools/gate/exam.json) or are stronger
 BATCH = 5                  # real cards per batch; one hidden bad card comes on top
 
 # Pixel limits are for a sheet of 2048 px on its long side.

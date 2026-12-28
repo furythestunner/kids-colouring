@@ -17,6 +17,14 @@
    "allowed": false,
    "one_look": {"good_flagged": 7},
    "why": "7 of 12 good cards flagged in one look, mostly for wrong reasons"
+  },
+  "gemini-neon-high": {
+   "date": "2026-12-28",
+   "allowed": true,
+   "one_look": {"round_1": {"bad_caught": 10, "good_flagged": 6}, "round_2": {"bad_caught": 11, "good_flagged": 6}},
+   "two_rounds_fail_in_both": {"bad_caught": 10, "good_flagged": 5,
+    "flagged": "train rear cowcatcher + blue track, cat dark cheek wedges, elephant dark tusk, seagull orange tail tip, and songbird wording on kert-14-madar"},
+   "missed": ["kabala-04 odd table leg (caught in round 2 only)", "kabala-11"]
   }
  },
  "note": "The questions were tuned on the same 24 cards, so expect somewhat worse on new ones. Repeat the exam when the looker model or the card changes."
