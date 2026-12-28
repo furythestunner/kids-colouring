@@ -1332,8 +1332,8 @@
   "answers": [
    {
     "background": true,
-    "bg_kind": "story scenes: meadow, sea, night",
-    "card": "k32e7",
+    "bg_kind": "illustrated storybook scenes across seven pages (meadow, sky, sea, sunset, clouds, night sky)",
+    "card": "k2d78",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -1344,125 +1344,123 @@
     "figures": [
      {
       "arms": [
-       "p1 left side",
-       "p1 right side"
+       "top-left panel left arm",
+       "top-left panel right arm"
       ],
       "ears": [],
       "eyes": [
-       "p1 face left",
-       "p1 face right"
+       "top-left panel left eye",
+       "top-left panel right eye"
       ],
       "fingers_per_hand": [],
       "hands": [
-       "p1 left side",
-       "p1 right side"
+       "top-left panel left hand",
+       "top-left panel right hand"
       ],
       "hidden": {
-       "ears": "under the hat and hair"
+       "ears": "covered by hat and braided hair"
       },
       "legs": [
-       "p1 bottom left",
-       "p1 bottom right"
+       "top-left panel left leg",
+       "top-left panel right leg"
       ],
       "tails": [],
-      "who": "girl with braids and a brush",
+      "who": "girl in winter hat and cape",
       "wings": []
      },
      {
       "arms": [
-       "p1 left side",
-       "p1 right side"
+       "top-left panel left arm",
+       "top-left panel right arm"
       ],
       "ears": [
-       "p1 head left",
-       "p1 head right"
+       "top-left panel left ear",
+       "top-left panel right ear"
       ],
       "eyes": [
-       "p1 face left",
-       "p1 face right"
+       "top-left panel left eye",
+       "top-left panel right eye"
       ],
       "fingers_per_hand": [],
       "hands": [
-       "p1 left side",
-       "p1 right side"
+       "top-left panel left paw",
+       "top-left panel right paw"
       ],
       "hidden": {},
       "legs": [
-       "p1 bottom left",
-       "p1 bottom right"
+       "top-left panel left leg",
+       "top-left panel right leg"
       ],
       "tails": [
-       "p1 lower right"
+       "top-left panel right tail"
       ],
-      "who": "white cat with crown and cape",
+      "who": "crowned white cat in blue cape",
       "wings": []
      },
      {
       "arms": [],
       "ears": [],
       "eyes": [
-       "p6 face left",
-       "p6 face right"
+       "middle-right panel left eye",
+       "middle-right panel right eye"
       ],
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {},
       "legs": [],
       "tails": [],
-      "who": "star",
+      "who": "five-pointed star",
       "wings": []
      },
      {
       "arms": [],
       "ears": [],
       "eyes": [
-       "p4 head"
+       "middle-left panel left eye"
       ],
       "fingers_per_hand": [],
       "hands": [],
       "hidden": {
-       "eyes": "the other is on the far side"
+       "eyes": "other eye is on the far side of the head"
       },
       "legs": [],
       "tails": [
-       "p4 upper right"
+       "middle-left panel right tail"
       ],
-      "who": "whale",
+      "who": "purple whale",
       "wings": []
      }
     ],
     "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 3,
+    "objects": 5,
     "off_model": [],
     "outline": [
-     "sad star on the meadow p1",
-     "balloon p2",
-     "balloon over the sea p3",
-     "whale p4",
-     "balloon on the whale spout p5",
-     "coloured star p6",
-     "night sea with balloon, star and whale p7"
+     "Note: k2d78-2.png is a 7-page coloured storybook contact sheet with no A-F grid; tracing main subjects on page 7 (matching k2d78-1.png) clockwise from top",
+     "crescent moon top-center",
+     "smiling five-pointed colourful star top-right",
+     "sleeping purple whale with three pink spots and blue tail fin bottom-right",
+     "wavy blue sea bottom",
+     "woven hot-air balloon basket holding girl and crowned white cat bottom-left",
+     "striped pink-yellow-teal hot-air balloon with heart left"
     ],
     "questions": {},
-    "seen": "a seven-page story: a fallen star goes home by hot air balloon, helped by a whale",
-    "strange": [
-     "p1: the uncoloured star has about six uneven points and reads as a folded paper shape; on p6 it has five points"
-    ],
+    "seen": "A night-sky storybook scene showing a pink, yellow, and teal hot-air balloon with a red heart carrying a girl in a winter hat and a crowned white cat with a paintbrush in the basket, a yellow crescent moon, a smiling five-pointed rainbow-striped star in the sky, and a sleeping purple whale with pink spots and a blue tail fin in a wavy dark-blue sea.",
+    "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the star on p1 does not have the same shape as the star on p6",
-    "worst_is_mistake": true,
+    "worst": "The cat's purple ear patch flips sides between pages (viewer's right on pages 1 and 6, viewer's left on pages 2, 3, 5, and 7) and the painted star on pages 6 and 7 has a noticeably thicker dark outline than the other characters.",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b830915",
+  "batch": "bd0a806",
   "canary": "found",
-  "date": "2026-12-24",
+  "date": "2026-12-28",
   "gate": 1,
-  "hash": "4dca34f18aaabb5bb4c4819cb7cd5d49b4cfffffb044a89d9e170fa23b84670e",
-  "looker": "claude-sonnet-5-6",
+  "hash": "5cf2b169f8053fd618fae730933682ad47cbfd4694ee1bfe733a0e83dfeb8547",
+  "looker": "gemini-neon-high",
   "round": 2,
   "script": [],
   "state": "looked",
