@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The mascots as drawn moves: every cell of a sheet is one whole picture of the mascot, so it can turn around and
-/// lift its arms, which the sliced puppet (`MascotPuppetView`) cannot. Sheets: `Assets.xcassets/mascot_*_dance`, `_jump`
+/// lift its arms. Sheets: `Assets.xcassets/mascot_*_dance`, `_jump`
 /// (8 drawings with 3 computed pictures after each, 32 cells) and `_turn` (16 drawings). `_toss` throws the brush up: the brush in the air is a picture of its own (`_brush`). `tools/mascot_moves/` makes them.
 enum MascotMove: String, CaseIterable {
     case dance, jump, turn, toss
@@ -138,7 +138,7 @@ private struct LooseBrush {
 
 struct MascotDancerView: View {
     let mascot: Mascot
-    /// The height of the mascot on the screen, as with `MascotPuppetView`.
+    /// The height of the mascot on the screen, as with the still picture `mascot_*`.
     let size: CGFloat
     let step: MascotStep
     var tilt: Double = 0
