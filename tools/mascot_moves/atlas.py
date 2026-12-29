@@ -5,7 +5,8 @@ I, M, A = sys.argv[1:4]; K = 440 / 620
 def seq(w, s): return [f'{I}/{w}_{s}{i}.png' if q == 0 else f'{M}/{w}_{s}{i}_{(i + 1) % 8}_{q}.png' for i in range(8) for q in (range(4) if s != 'turn' else (0,))]
 F = {(w, s): seq(w, s) for w in ('cat', 'girl') for s in ('dance', 'jump', 'turn')}
 B = [np.array(Image.open(f).getchannel('A').point(lambda v: 255 * (v > 8)).getbbox()) for fs in F.values() for f in fs]
-half = max(max(400 - b[0], b[2] - 400) for b in B) + 6; top = min(b[1] for b in B) - 6; foot = max(b[3] for b in B) + 6
+half, top, foot = 346, 96, 752      # the box all moves share, so the feet stay in place from sheet to sheet
+assert all(b[0] >= 400 - half and b[2] <= 400 + half and b[1] >= top and b[3] <= foot for b in B)
 c = round(2 * half * K), round((foot - top) * K); print('cell', c, 'feet at', (746 - top) * K / c[1], 'box', half, top, foot)
 for (w, s), fs in F.items():
     sheet = Image.new('RGBA', (8 * c[0], len(fs) // 8 * c[1]))

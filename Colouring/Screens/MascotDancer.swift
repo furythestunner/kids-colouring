@@ -52,7 +52,7 @@ struct MascotStep {
     /// The free hand goes up and down beside the head: hello.
     static func wave(_ t: Double) -> MascotStep {
         let up = 0.5 - 0.5 * cos(max(0, t) * 2 * .pi * 1.4)
-        return MascotStep(move: .dance, cell: 17 + Int((up * 7).rounded()))
+        return MascotStep(move: .dance, cell: 16 + Int((up * 8).rounded()))
     }
 }
 
