@@ -3,15 +3,17 @@ import UIKit
 
 /// "Labirintus": the cat has to reach the winter princess. The child draws the way with a finger and the cat
 /// follows, but never through a wall. A coloured trail shows the way; going back takes it up again. There: a party,
-/// then a new maze. Four sizes (small grid buttons, remembered). No score, no timer, no way to lose.
+/// then a new maze in another world (`MazeScenery`). Four sizes (small grid buttons, remembered). No score, no timer, no way to lose.
 struct MazeView: View {
     @EnvironmentObject private var router: Router
-    @AppStorage("maze.level") private var level = 0
+    /// Not "maze.level": that one held the old sizes, from 4 x 3.
+    @AppStorage("maze.size") private var level = 0
 
-    /// Cells along the long and the short side per level.
-    static let levels: [(long: Int, short: Int)] = [(4, 3), (5, 4), (7, 5), (9, 6)]
+    /// Cells along the long and the short side per level. The easiest is the old third one (Balázs, 2026-12-29).
+    static let levels: [(long: Int, short: Int)] = [(7, 5), (9, 6), (11, 8), (13, 9)]
 
     @State private var maze: Maze?
+    @State private var world = MazeWorld.next(after: nil)
     /// The cells the cat walked, from the start to where it stands.
     @State private var trail: [Maze.Cell] = []
     @State private var wide = true
@@ -85,31 +87,30 @@ struct MazeView: View {
     // MARK: Views
 
     private func board(_ maze: Maze, _ size: CGSize) -> some View {
-        let cell = max(1, min((size.width - 12) / CGFloat(maze.cols), (size.height - 16) / CGFloat(maze.rows)))
+        // The outer walls stick out by a part of a cell.
+        let cell = max(1, min(size.width / (CGFloat(maze.cols) + 0.4), size.height / (CGFloat(maze.rows) + 0.4)))
         let width = cell * CGFloat(maze.cols), height = cell * CGFloat(maze.rows)
         func centre(_ c: Maze.Cell) -> CGPoint {
             CGPoint(x: (CGFloat(c.col) + 0.5) * cell, y: (CGFloat(c.row) + 0.5) * cell)
         }
         let cat = trail.last ?? maze.start
         return ZStack {
-            RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white)
+            MazeScenery(maze: maze, world: world, cell: cell).equatable()
             Path { p in
                 guard let first = trail.first else { return }
                 p.move(to: centre(first))
                 for c in trail.dropFirst() { p.addLine(to: centre(c)) }
             }
-            .stroke(Cartoon.selected, style: StrokeStyle(lineWidth: cell * 0.34, lineCap: .round, lineJoin: .round))
+            .stroke(world.trail, style: StrokeStyle(lineWidth: cell * 0.3, lineCap: .round, lineJoin: .round))
             ForEach(hint, id: \.self) { c in
                 IconGlyph(symbol: "star.fill", size: cell * 0.46)
                     .position(centre(c))
                     .transition(.scale.combined(with: .opacity))
             }
-            walls(maze, cell)
-                .stroke(Cartoon.ink, style: StrokeStyle(lineWidth: max(6, cell * 0.07), lineCap: .round, lineJoin: .round))
             Image(Mascot.princess.rawValue)
                 .resizable()
                 .scaledToFit()
-                .frame(width: cell * 0.86, height: cell * 0.86)
+                .frame(width: cell * 0.76, height: cell * 0.76)
                 .scaleEffect(arrived ? 0.62 : 1)
                 .offset(x: arrived ? cell * 0.23 : 0)
                 .position(centre(maze.goal))
@@ -118,7 +119,7 @@ struct MazeView: View {
             Image(Mascot.cat.rawValue)
                 .resizable()
                 .scaledToFit()
-                .frame(width: cell * 0.8, height: cell * 0.8)
+                .frame(width: cell * 0.72, height: cell * 0.72)
                 // At the goal the two stand side by side.
                 .scaleEffect(arrived ? 0.62 : 1)
                 .offset(x: arrived ? -cell * 0.23 : 0)
@@ -156,33 +157,13 @@ struct MazeView: View {
         }
     }
 
-    private func walls(_ maze: Maze, _ cell: CGFloat) -> Path {
-        Path { p in
-            p.addRoundedRect(in: CGRect(x: 0, y: 0, width: cell * CGFloat(maze.cols), height: cell * CGFloat(maze.rows)),
-                             cornerSize: CGSize(width: 14, height: 14))
-            for row in 0..<maze.rows {
-                for col in 0..<maze.cols {
-                    let c = Maze.Cell(col: col, row: row)
-                    let x = CGFloat(col + 1) * cell, y = CGFloat(row + 1) * cell
-                    if col < maze.cols - 1, !maze.isOpenRight(c) {
-                        p.move(to: CGPoint(x: x, y: y - cell))
-                        p.addLine(to: CGPoint(x: x, y: y))
-                    }
-                    if row < maze.rows - 1, !maze.isOpenDown(c) {
-                        p.move(to: CGPoint(x: x - cell, y: y))
-                        p.addLine(to: CGPoint(x: x, y: y))
-                    }
-                }
-            }
-        }
-    }
-
     // MARK: Game
 
     private func begin() {
         finishing?.cancel()
         let size = Self.levels[min(max(level, 0), Self.levels.count - 1)]
         let new = Maze(cols: wide ? size.long : size.short, rows: wide ? size.short : size.long)
+        world = MazeWorld.next(after: maze == nil ? nil : world)
         maze = new
         trail = [new.start]
         arrived = false

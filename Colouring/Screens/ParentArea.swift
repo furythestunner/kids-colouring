@@ -164,7 +164,7 @@ struct ParentSettings: View {
                         }
                         .accessibilityIdentifier("music-on")
                     if musicOn && Sound.musicMuted {
-                        Text("A rajzolás Hang panelján jelenleg némítva van.")
+                        Text("Jelenleg némítva van (a főmenü hangjegyével vagy a rajzolás Hang panelján).")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }

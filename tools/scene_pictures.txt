@@ -1,0 +1,46 @@
+Pictures of the kids' puzzle (Colouring/Assets.xcassets/scene_*), made 2026-12-29.
+Model: Cloudflare Workers AI @cf/black-forest-labs/flux-2-klein-4b, 1344 x 1008. Free: 106 pictures, then the daily allowance was out.
+What goes wrong: whales, elephants, sea horses, two people side by side, things that hang or float. 'steam train' and 'toy train on a railway' are refused.
+Small faults were painted over: turtle, balloon, bunny, treehouse, dragon, boat, kitchen, fair, sea, christmas, garden; toys is a cut-out.
+
+Before each prompt: Cheerful modern children's picture book illustration for a 4 year old, clean dark brown outlines, bright flat colours with soft shading, cute friendly simple characters with correct anatomy. The scene fills the whole frame from edge to edge with a complete colourful background, every part of the frame has something in it, no large empty areas. No text, no letters, no signature, no watermark, no border. Scene:
+
+name (seed): prompt
+bunny (21): One big white bunny sitting among orange carrots and lettuce in a garden, a wooden fence, a small house and a blue sky behind it.
+lion (7): One big smiling lion sitting in the savanna, big orange mane, green hills, two round trees, a yellow sun and pink clouds behind it.
+cat (21): One big orange cat sitting on a purple cushion in a cosy room, a window with a view of trees, a lamp, a plant and a colourful rug.
+dino (7): One big friendly green long neck dinosaur in side view, a volcano, palm trees, ferns and an orange sky behind it.
+duck (7): One big yellow duckling swimming on a blue lake, green reeds, pink water lilies, hills and a sunny sky behind it.
+snowman (7): One big snowman with a red scarf, a carrot nose and a hat, snowy fir trees, a cosy little house and falling snow behind it.
+turtle (7): One big green sea turtle swimming under water in side view, colourful corals and seaweed around it.
+tractor (7): One big red tractor on a farm field, a red barn, yellow haystacks, green hills and a sunny sky behind it.
+balloon (21): One big hot air balloon with rainbow stripes flying over green hills, a small village, a river and white clouds.
+hedgehog (7): One big cute hedgehog in side view in an autumn forest, red mushrooms, orange leaves and trees around it.
+boat (21): One big sailing boat with a red and yellow striped sail on a blue sea, an island with a palm tree, a lighthouse and clouds behind it.
+owl (21): One big brown owl sitting on a tree branch at night, a big yellow moon, stars, dark blue hills and green leaves around it.
+beach (21): A sunny beach with a big sand castle, a striped umbrella, a bucket and a spade, a beach ball, starfish, the sea with a sailing boat.
+princess (21): A smiling princess in a pink ball gown with a small golden crown in a rose garden, a white castle, a fountain, a white bunny, butterflies and trees.
+unicorn (21): A white unicorn with a rainbow mane standing in a flower meadow in side view, a waterfall, a rainbow, mushrooms and trees behind it.
+castle (7): A pink and purple fairy tale castle with blue roofs on a hill, a rainbow, a winding path, flowers, trees and a small lake.
+fairy (7): A little fairy with purple wings in front of a red mushroom house with a round door, flowers, ferns and fireflies.
+dragon (21): A small friendly green dragon with two wings sitting beside a castle tower, mountains, flowers and clouds.
+farm (21): A sunny farm with a red barn, one cow, one pig and three hens, a pond, an apple tree, a fence and green hills.
+treehouse (21): A big tree house in an old oak tree with a rope ladder, a swing, lanterns, flowers, mushrooms and a fox sitting below.
+firetruck (21): A big red fire engine on a street in a colourful town, houses, trees, a traffic light and clouds.
+digger (7): A big yellow excavator with a long arm and a large bucket digging in a pile of sand, a blue dump truck, orange cones, a brick house being built, trees and clouds.
+pond (7): A frog on a lily pad in a pond, dragonflies, reeds, pink water lilies, a snail, ladybirds and green hills.
+picnic (7): A picnic in a park, a checked blanket with a basket, watermelon, sandwiches and juice, a kite in the sky, trees, a pond with two ducks.
+bakery (7): A colourful bakery shop window with cakes, cupcakes, bread and pretzels, a striped awning, flower pots and a street lamp.
+fair (21): A busy amusement park with a big wheel, a carousel, balloons, tents with coloured stripes, an ice cream cart, trees and flags.
+forest (21): An enchanted forest with mushroom houses, lanterns, a stream with a little bridge, flowers, butterflies, an owl, a squirrel and a deer.
+sea (21): A busy coral reef with a purple octopus, many colourful tropical fish, a yellow submarine with a round window, an open treasure chest with gold coins, shells, starfish and corals.
+jungle (21): A lush jungle with a cute monkey sitting on a branch, one red parrot on another branch, a small tiger cub sitting on the grass, a waterfall and many big flowers and leaves.
+candy (7): A candy land with lollipop trees, a gingerbread house, a chocolate river, cupcake hills, candy canes and ice cream mountains.
+christmas (21): A cosy living room with a big decorated Christmas tree, many presents, a fireplace with stockings, a cat on a rug, a toy train and a window with snow.
+toys (7): A toy shop full of shelves with teddy bears, dolls, a rocking horse, toy trains, building blocks, balls, kites and a robot.
+city (7): A cheerful city street with tall coloured houses with flower boxes, a red bus, a small yellow car, green trees, striped shop awnings without signs, a fountain and pigeons.
+harbour (21): A colourful harbour with many boats, a red and white lighthouse, coloured houses, seagulls, crates, a fishing net, and clouds.
+kitchen (7): A cheerful kitchen with shelves of colourful pots, plates and jars, a table with a cake, fruit, eggs and flour, a window with flowers.
+room (7): A cosy children's room with a bed with a patchwork blanket, a bookshelf full of colourful books, a doll house, a teddy bear, building blocks, a round rug, bunting, a plant and a window with the moon.
+market (21): A fruit and vegetable market with crates of apples, oranges, grapes, bananas, pumpkins and tomatoes under striped umbrellas, flowers and old houses.
+garden (21): A vegetable garden with a scarecrow, pumpkins, sunflowers, tomatoes, carrots, a watering can, a wheelbarrow and a green house.

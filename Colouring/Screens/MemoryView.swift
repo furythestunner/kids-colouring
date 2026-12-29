@@ -3,15 +3,16 @@ import UIKit
 
 /// "Memória": cards lie face down; the child turns two at a time and looks for the same picture. A pair stays up;
 /// two different cards turn back by themselves (or at once when the next card is tapped, so a tap always works).
-/// All pairs found: a party, then new pictures. 2, 3, 4 or 6 pairs (small grid buttons, remembered).
+/// All pairs found: a party, then new pictures. 8, 12, 16 or 20 cards (small grid buttons, remembered).
 /// No score, no timer. The pictures are random sheets in their real colours.
 struct MemoryView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
-    @AppStorage("memory.level") private var level = 0
+    /// A new key since the levels went up from 4-12 to 8-20 cards: everybody starts at the easiest one again.
+    @AppStorage("memory.level2") private var level = 0
 
     /// Columns and rows per level (for a wide space).
-    static let levels: [(cols: Int, rows: Int)] = [(2, 2), (3, 2), (4, 2), (4, 3)]
+    static let levels: [(cols: Int, rows: Int)] = [(4, 2), (4, 3), (4, 4), (5, 4)]
 
     private struct Job: Hashable {
         var level: Int
@@ -112,7 +113,7 @@ struct MemoryView: View {
         let isUp = isDone || open.contains(i)
         return Button { tap(i) } label: {
             Color.clear.frame(width: side, height: side)
-                .modifier(TurnCard(angle: isUp ? 180 : 0, side: side, done: isDone, front: { front(picture) }))
+                .modifier(TurnCard(angle: isUp ? 180 : 0, side: side, done: isDone, paper: paper(picture), front: { front(picture) }))
         }
         .buttonStyle(PressableStyle())
         .animation(.easeInOut(duration: 0.35), value: isUp)
@@ -125,12 +126,18 @@ struct MemoryView: View {
         .accessibilityValue(isDone ? "done" : (isUp ? "open" : "closed"))
     }
 
+    /// The colour around the drawing: it fills the whole open card, so the picture has no visible frame.
+    private func paper(_ picture: Int) -> Color {
+        guard pictures.indices.contains(picture) else { return .white }
+        return Color(rgb: ColouredSheet.paper(for: pictures[picture].sheet.id))
+    }
+
     @ViewBuilder
     private func front(_ picture: Int) -> some View {
         if let image = coloured[picture] {
             Image(uiImage: image).resizable().scaledToFit()
         } else if pictures.indices.contains(picture) {
-            ThumbView(url: pictures[picture].theme.url(for: pictures[picture].sheet.thumb))
+            ThumbView(url: pictures[picture].theme.url(for: pictures[picture].sheet.thumb), onColour: true)
         }
     }
 
@@ -208,6 +215,7 @@ private struct TurnCard<Front: View>: ViewModifier, Animatable {
     var angle: Double
     let side: CGFloat
     let done: Bool
+    let paper: Color
     @ViewBuilder let front: () -> Front
 
     var animatableData: Double {
@@ -221,10 +229,9 @@ private struct TurnCard<Front: View>: ViewModifier, Animatable {
         return content
             .overlay {
                 ZStack {
-                    shape.fill(up ? (done ? Cartoon.done : Color.white) : Cartoon.sound)
+                    shape.fill(up ? paper : Cartoon.sound)
                     if up {
                         front()
-                            .clipShape(RoundedRectangle(cornerRadius: side * 0.06, style: .continuous))
                             .padding(side * 0.06)
                             .scaleEffect(x: -1) // the card is turned over: undo the mirror
                     } else {
@@ -232,8 +239,11 @@ private struct TurnCard<Front: View>: ViewModifier, Animatable {
                             .font(.system(size: side * 0.4, weight: .bold))
                             .foregroundStyle(.white)
                     }
-                    shape.strokeBorder(Cartoon.ink, lineWidth: 4)
+                    // A found pair has a green edge; its face stays the picture's own colour.
+                    shape.strokeBorder(up && done ? Color(rgb: 0x3FA66B) : Cartoon.ink, lineWidth: up && done ? 6 : 4)
                 }
+                .clipShape(shape)
+                .compositingGroup() // the line drawing multiplies with the card only
             }
             .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
             .background(shape.fill(Cartoon.ink).offset(y: 7).opacity(abs(angle - 90) > 60 ? 1 : 0))
