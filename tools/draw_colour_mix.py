@@ -41,7 +41,7 @@ def sky(col):
 
 def farm(f):
     out = sky(f['sky']) + sun(30, 22) + s('M-10 300Q200 215 610 290V430H-10Z', f['hill'])
-    out += line('M418 168L432 205M482 168L468 205', w=3) + s('M428 205H472L466 238H434Z', '#D9A877')
+    out += line('M433 170L437 206M467 170L463 206', w=3) + s('M428 205H472L466 238H434Z', '#D9A877')
     out += (s('M450 25C512 25 530 78 512 115C500 142 480 158 470 172H430C420 158 400 142 388 115C370 78 388 25 450 25Z', f['balloon'])
             + line('M450 25C420 60 420 130 438 172M450 25C480 60 480 130 462 172', w=2.5))
     out += s('M130 215H290V350H130Z', CREAM) + s('M108 222L160 125H260L312 222Z', f['roof'])
@@ -65,7 +65,7 @@ def sea(f):
     # whale, half out of the water
     w = f['whale']
     out += line('M452 176Q452 150 430 146M452 176Q452 150 474 146', '#8CC3EE', 6)
-    out += s('M546 300Q572 268 566 236Q546 234 530 210Q552 200 572 218Q588 198 598 204Q596 228 582 238Q592 276 574 300Z', w)
+    out += s('M546 300Q572 268 566 236Q546 234 530 210Q552 200 572 218Q580 200 588 206Q587 228 578 238Q590 276 574 300Z', w)
     out += s('M352 300C342 222 392 184 452 184C506 184 530 226 540 262L550 330H352Z', w)
     out += dot(388, 246, 5.5) + line('M366 270Q384 284 406 272', w=3.5)
     out += s('M-10 276Q20 258 50 274T110 274T170 274T230 274T290 274T350 274T410 274T470 274T530 274T590 274T650 274V430H-10Z', f['sea'])
@@ -116,9 +116,12 @@ POTS = {'red': '#EF7C78', 'yellow': '#FBD562', 'blue': '#79B4EC', 'white': '#FFF
 def pot(col):
     inner = '#E9E4DE' if col == '#FFFFFF' else ('#463B43' if col == POTS['black'] else INK)
     op = '1' if col in ('#FFFFFF', POTS['black']) else '.13'
-    return (s('M-58 -48L-50 56Q-49 66 -38 66H38Q49 66 50 56L58 -48Z', '#F6E3CB') + s('M-55 -14Q-28 6 0 -8T55 -14L58 -48H-58Z', col, 3.5)
-            + f'<ellipse cy="-48" rx="58" ry="17" fill="{col}" stroke="{INK}" stroke-width="4"/>'
-            + f'<ellipse cy="-46" rx="42" ry="9" fill="{inner}" opacity="{op}"/>')
+    return (line('M-52 -34C-50 -80 50 -80 52 -34', w=4.5)                                                      # the wire handle
+            + s('M-54 -34V52Q-54 67 0 67T54 52V-34Z', '#E3DEEA') + line('M-49.5 44Q-42 54 0 54T49.5 44', '#C3BBD0', 4)    # the tin
+            + s('M-54 -34V2Q-54 12 -45 12T-36 2V-8Q-36 -14 -30 -14T-24 -8V22Q-24 33 -13 33T-2 22V-2Q-2 -8 4 -8T10 -2V8Q10 16 18 16T26 8V-8Q26 -14 32 -14'
+                  'T38 -8V-4Q38 4 46 4T54 -4V-34Z', col, 3.5)                                                   # paint running down
+            + f'<ellipse cy="-34" rx="54" ry="16" fill="{col}" stroke="{INK}" stroke-width="4"/>'
+            + f'<ellipse cy="-32" rx="39" ry="8.5" fill="{inner}" opacity="{op}"/>' + line('M-44 -14V0', '#FFFFFF', 4).replace('/>', ' opacity=".6"/>'))
 
 
 BOWL = (s('M-135 0C-130 70 -80 108 0 108S130 70 135 0Z', PAPER)

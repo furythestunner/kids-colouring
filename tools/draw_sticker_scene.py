@@ -58,7 +58,7 @@ def weed(x, y, s, c):
 def forest(sky, low, dx):
     return (bg('#CFE8FB') + sky(1, cloud(520, 170, .85) + cloud(760, 235, .6))
             + low(1, P('M-210 440Q60 300 240 336Q400 330 540 385T1040 350L1240 380V790H-210Z', '#D3EEC6'))
-            + low(0, pine(262, 250, .62) + pine(352, 285, .45)) + low(2, pine(716, 262, .55))
+            + low(0, pine(262, 250, .62) + pine(352, 285, .45)) + low(2, pine(716, 300, .55))
             + low(1, P('M-210 540Q300 400 620 440T1240 500V790H-210Z', '#B4E0AE'))
             + low(0, tree(60, 300, 1.05, '#9AD493', '#7DBE7E') + grass(250, 580)) + low(2, tree(975, 290, .95, '#A8DCA0', '#86C488') + grass(800, 590))
             + low(1, grass(440, 540) + grass(610, 600)))
@@ -78,7 +78,7 @@ def sea(sky, low, dx):
 
 def room(sky, low, dx):
     stripes = ''.join(f'<rect x="{x}" width="52" height="1024" fill="#F8DBC5"/>' for x in range(94, 1024, 150))
-    window = (P('M400 130H630V350H400Z', '#BFE1F8', 4) + cloud(478, 215, .42) + L('M515 130V350M400 240H630', '#FFFDF8', 12)
+    window = (P('M400 130H630V350H400Z', '#BFE1F8', 4) + cloud(454, 215, .36) + L('M515 130V350M400 240H630', '#FFFDF8', 12)
               + L('M394 130H636V350H394Z', '#FFFDF8', 14) + L('M386 122H644V358H386Z')
               + L('M401 137H508V233H401ZM522 137H629V233H522ZM401 247H508V343H401ZM522 247H629V343H522Z', INK, 3)
               + P('M364 108C396 210 392 300 350 372H318V108Z', '#F9B9CB') + P('M666 108C634 210 638 300 680 372H712V108Z', '#F9B9CB')
@@ -104,7 +104,7 @@ def big_tree():
 def house():
     pane = lambda x, y: (P(f'M{x} {y}h64v64h-64Z', '#BFE1F8', 6) + L(f'M{x + 32} {y + 3}v58M{x + 3} {y + 32}h58', '#FFFDF8', 7)
                          + L(f'M{x} {y}h64v64h-64Z', INK, 6) + P(f'M{x - 8} {y + 64}h80v14h-80Z', '#FFFDF8', 5))
-    return (P('M70 -150V-222H116V-110Z', '#E58B7B', 6) + P('M62 -240H124V-218H62Z', '#FFFDF8', 6)
+    return (P('M70 -120V-222H116V-80Z', '#E58B7B', 6) + P('M62 -240H124V-218H62Z', '#FFFDF8', 6)
             + P('M-140 -50V190H140V-50L0 -170Z', '#FFE9B8', 6)
             + P('M0 -206L-184 -40Q-190 -22 -170 -18Q-158 -18 -150 -26L0 -158L150 -26Q158 -18 170 -18Q190 -22 184 -40Z', '#F2756B', 6)
             + P('M0 -112a28 28 0 1 0 .1 0Z', '#BFE1F8', 6) + L('M0 -109v50M-25 -84h50', '#FFFDF8', 6) + L('M0 -112a28 28 0 1 0 .1 0Z', INK, 6)
@@ -118,8 +118,7 @@ def flower():
     petals = ''.join(f'<g transform="rotate({a})">{P("M0 -34C-46 -56 -44 -122 0 -124C44 -122 46 -56 0 -34Z", "#F9A3C0", 6)}</g>' for a in range(0, 360, 60))
     return (L('M0 60C6 130 -6 200 0 262', INK, 24) + L('M0 60C6 130 -6 200 0 262', '#7CC47C', 13)
             + P('M0 224C-20 160 -84 150 -112 164C-100 214 -50 240 0 224Z', '#8FD08A', 6) + P('M0 196C16 136 74 122 104 132C96 184 50 212 0 196Z', '#8FD08A', 6)
-            + petals + P('M0 -44a44 44 0 1 0 .1 0Z', '#FBD562', 6)
-            + f'<circle cx="-15" cy="-6" r="5.5" fill="{INK}"/><circle cx="15" cy="-6" r="5.5" fill="{INK}"/>' + L('M-14 10Q0 24 14 10', INK, 5))
+            + petals + P('M0 -44a44 44 0 1 0 .1 0Z', '#FBD562', 6))
 
 
 # Name: the drawing and its box (left, top, right, bottom) without the rim.

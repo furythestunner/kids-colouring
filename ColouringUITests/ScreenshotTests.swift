@@ -731,25 +731,35 @@ final class ScreenshotTests: XCTestCase {
         shot("95-puzzle-start")
         func piece(_ i: Int) -> XCUIElement { app.descendants(matching: .any)["puzzle-piece-\(i)"].firstMatch }
         func drag(_ i: Int, to place: Int) {
-            let to = board.coordinate(withNormalizedOffset: CGVector(dx: place % 2 == 0 ? 0.25 : 0.75, dy: place < 2 ? 0.25 : 0.75))
+            let to = board.coordinate(withNormalizedOffset: CGVector(dx: (Double(place % 3) + 0.5) / 3, dy: (Double(place / 3) + 0.5) / 3))
             piece(i).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: to)
             pause(0.6)
         }
-        drag(0, to: 3)
+        // The helper picture goes away and comes back at a tap.
+        let helper = app.buttons["puzzle-helper"]
+        let before = helper.value as? String
+        helper.tap()
+        pause(0.4)
+        XCTAssertNotEqual(helper.value as? String, before, "the helper button must switch the pale picture")
+        shot("95b-puzzle-helper-off")
+        helper.tap()
+        pause(0.4)
+        XCTAssertEqual(helper.value as? String, before, "the pale picture must come back")
+        drag(0, to: 4)
         XCTAssertEqual(piece(0).value as? String, "open", "a wrong place must not keep the piece")
         drag(0, to: 0)
         XCTAssertEqual(piece(0).value as? String, "done", "the right place must keep the piece")
         shot("96-puzzle-one-in")
-        for i in 1..<4 { drag(i, to: i) }
+        for i in 1..<9 { drag(i, to: i) }
         sleep(1)
         shot("97-puzzle-party")
         let next = app.buttons["puzzle-next"]
         XCTAssertTrue(next.waitForExistence(timeout: 10), "no next button after the party")
         shot("98-puzzle-done")
-        app.buttons["puzzle-level-3"].tap()
-        XCTAssertTrue(piece(11).waitForExistence(timeout: 40), "no 12 pieces on the hardest level")
+        app.buttons["puzzle-level-4"].tap()
+        XCTAssertTrue(piece(23).waitForExistence(timeout: 40), "no 24 pieces on the hardest level")
         pause(0.5)
-        shot("99-puzzle-12")
+        shot("99-puzzle-24")
         app.buttons["puzzle-level-0"].tap()
     }
 
@@ -958,12 +968,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(level.waitForExistence(timeout: 5), "no level buttons")
         level.tap()
         func card(_ i: Int) -> XCUIElement { app.descendants(matching: .any)["memory-card-\(i)"].firstMatch }
-        XCTAssertTrue(card(3).waitForExistence(timeout: 10), "no four cards")
+        XCTAssertTrue(card(7).waitForExistence(timeout: 10), "no eight cards")
         pause(0.5)
         shot("100-memory-start")
         let first = card(0).label
-        guard let pair = (1..<4).first(where: { card($0).label == first }),
-              let other = (1..<4).first(where: { $0 != pair }) else { return XCTFail("no pair on the board") }
+        guard let pair = (1..<8).first(where: { card($0).label == first }),
+              let other = (1..<8).first(where: { $0 != pair }) else { return XCTFail("no pair on the board") }
         card(0).tap()
         card(other).tap()
         shot("101-memory-two-different")
@@ -975,16 +985,18 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(card(0).value as? String, "done", "a pair must stay up")
         XCTAssertEqual(card(pair).value as? String, "done", "a pair must stay up")
         shot("102-memory-pair")
-        for i in 1..<4 where i != pair { card(i).tap() }
+        var rest: [String: [Int]] = [:]
+        for i in 1..<8 where i != pair { rest[card(i).label, default: []].append(i) }
+        for i in rest.values.flatMap({ $0 }) { card(i).tap() }
         sleep(2)
         shot("103-memory-party")
         let closed = NSPredicate(format: "value == 'closed'")
         expectation(for: closed, evaluatedWith: card(0))
         waitForExpectations(timeout: 15)
         app.buttons["memory-level-3"].tap()
-        XCTAssertTrue(card(11).waitForExistence(timeout: 5), "no 12 cards on the hardest level")
+        XCTAssertTrue(card(19).waitForExistence(timeout: 5), "no 20 cards on the hardest level")
         pause(0.5)
-        shot("104-memory-12")
+        shot("104-memory-20")
         app.buttons["memory-level-0"].tap()
     }
 
@@ -1086,8 +1098,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(isNew(), "no new maze after the party")
         app.buttons["maze-level-3"].tap()
         pause(0.5)
-        XCTAssertEqual(board.value as? String, "9x6", "the hardest maze is 9 by 6")
-        shot("108-maze-9x6")
+        XCTAssertEqual(board.value as? String, "13x9", "the hardest maze is 13 by 9")
+        shot("108-maze-13x9")
         app.buttons["maze-level-0"].tap()
     }
 
@@ -2438,16 +2450,16 @@ final class ScreenshotTests: XCTestCase {
     func testScreensPuzzle() {
         openMenu("memory-game")
         app.buttons["memory-level-3"].tap()
-        _ = app.descendants(matching: .any)["memory-card-11"].waitForExistence(timeout: 40)
-        both("s50-memory-12")
+        _ = app.descendants(matching: .any)["memory-card-19"].waitForExistence(timeout: 40)
+        both("s50-memory-20")
         app.buttons["memory-level-0"].tap()
         goHome()
         openMenu("puzzle-game")
         both("s51-puzzle-pick")
         app.buttons["puzzle-surprise"].tap()
-        app.buttons["puzzle-level-3"].tap()
-        _ = app.descendants(matching: .any)["puzzle-piece-11"].waitForExistence(timeout: 40)
-        both("s52-puzzle-12")
+        app.buttons["puzzle-level-4"].tap()
+        _ = app.descendants(matching: .any)["puzzle-piece-23"].waitForExistence(timeout: 40)
+        both("s52-puzzle-24")
         app.buttons["puzzle-level-0"].tap()
         goHome()
         app.buttons["parent"].tap()

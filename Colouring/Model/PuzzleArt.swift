@@ -4,9 +4,11 @@ import UIKit
 struct PuzzleArt {
     let cols: Int
     let rows: Int
-    /// The whole picture, its pale copy with the cut lines (the guide on the board), and the pieces, row by row.
+    /// The whole picture, its pale copy with the cut lines (the guide on the board), the cut lines alone (the
+    /// helper is off), and the pieces, row by row.
     let full: UIImage
     let guide: UIImage
+    let blank: UIImage
     let pieces: [UIImage]
     /// Room around a piece's cell for its knobs, as a share of the picture's width.
     let margin: CGFloat
@@ -14,8 +16,8 @@ struct PuzzleArt {
     /// Width over height of the picture.
     var aspect: CGFloat { full.size.width / max(full.size.height, 1) }
 
-    /// Pieces along the short and the long side, one entry per level.
-    static let levels: [(short: Int, long: Int)] = [(2, 2), (2, 3), (3, 3), (3, 4)]
+    /// Pieces along the short and the long side, one entry per level: 9 to 24 pieces (Balázs, 2026-12-29).
+    static let levels: [(short: Int, long: Int)] = [(3, 3), (3, 4), (4, 4), (4, 5), (4, 6)]
 
     static func make(_ picture: UIImage, level: Int) async -> PuzzleArt {
         await Task.detached(priority: .userInitiated) { cut(picture, level: level) }.value
@@ -68,20 +70,23 @@ struct PuzzleArt {
                 })
             }
         }
-        let guide = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
-            UIColor.white.setFill()
-            ctx.fill(whole)
-            picture.draw(in: whole, blendMode: .normal, alpha: 0.25)
-            ink.withAlphaComponent(0.3).setStroke()
-            for r in 0..<rows {
-                for c in 0..<cols {
-                    let path = outline(c, r)
-                    path.lineWidth = line * 0.7
-                    path.stroke()
+        func board(showing alpha: CGFloat) -> UIImage {
+            UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+                UIColor.white.setFill()
+                ctx.fill(whole)
+                if alpha > 0 { picture.draw(in: whole, blendMode: .normal, alpha: alpha) }
+                ink.withAlphaComponent(0.3).setStroke()
+                for r in 0..<rows {
+                    for c in 0..<cols {
+                        let path = outline(c, r)
+                        path.lineWidth = line * 0.7
+                        path.stroke()
+                    }
                 }
             }
         }
-        return PuzzleArt(cols: cols, rows: rows, full: picture, guide: guide, pieces: pieces, margin: knob / size.width)
+        return PuzzleArt(cols: cols, rows: rows, full: picture, guide: board(showing: 0.25), blank: board(showing: 0), pieces: pieces,
+                         margin: knob / size.width)
     }
 
     /// One side of a piece from the path's current point to `end`. `side` 0: straight (the picture's rim);
