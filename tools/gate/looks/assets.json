@@ -7008,7 +7008,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k29a0",
+    "card": "kd477",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -7031,7 +7031,10 @@
        "D3"
       ],
       "fingers_per_hand": [],
-      "hands": [],
+      "hands": [
+       "B5",
+       "E5"
+      ],
       "hidden": {},
       "legs": [
        "C7",
@@ -7040,50 +7043,124 @@
       "tails": [
        "B7"
       ],
-      "who": "crowned cat with a paintbrush (same cat in all 32 frames; places are within one frame)",
+      "who": "cat",
       "wings": []
      }
     ],
     "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 32,
+    "objects": 1,
     "off_model": [],
     "outline": [
      "crown C1",
-     "right-hand ear E2",
-     "paintbrush tip with rainbow bristles F2",
-     "paintbrush handle and holding paw E5",
-     "cape edge E6",
-     "right-hand foot D8",
-     "left-hand foot C8",
-     "cape or tail B7",
-     "outstretched or raised paw A5",
-     "left-hand ear B2"
+     "right-side ear E2",
+     "head C3",
+     "paintbrush F3",
+     "arm holding brush E5",
+     "cape E6",
+     "leg D7",
+     "leg C7",
+     "cape B6",
+     "free arm B5",
+     "left-side ear B2",
+     "tail B7"
     ],
     "questions": {
      "crown": "no",
      "puppet": "no"
     },
-    "seen": "A sheet of 32 small animation frames of one white cat with lilac patches, a gold crown, a blue cape, a snowflake clasp and a rainbow paintbrush, stepping and waving.",
+    "seen": "sprite sheet: 64 frames of the crowned cat with blue cape and paintbrush, hopping and waving",
+    "strange": [],
+    "unsure": [
+     "tail appears only in some frames"
+    ],
+    "white_painted": [],
+    "worst": "the purple tail shows in some rows and is not seen in others",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8958",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A2",
+       "A2"
+      ],
+      "ears": [
+       "A2",
+       "A2"
+      ],
+      "eyes": [
+       "A2",
+       "A2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "A2",
+       "A2"
+      ],
+      "hidden": {
+       "tails": "behind the body and cape in this pose"
+      },
+      "legs": [
+       "A3",
+       "A3"
+      ],
+      "tails": [],
+      "who": "cat (front pose, top left)",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown",
+     "right ear",
+     "paintbrush",
+     "arm holding brush",
+     "cape end",
+     "feet",
+     "tail low on the left in some poses",
+     "outstretched paw",
+     "left ear"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "a sheet of many small front poses of a white and purple cat with a crown, a blue cape and a paintbrush, blinking and moving",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the small purple tail at the lower left looks like a loose patch next to the foot in some poses",
+    "worst": "the snowflake clasp and face details are tiny and blur at real size",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b0062ce",
+  "batch": "b0315d2",
   "canary": "found",
   "date": "2026-12-29",
   "gate": 1,
-  "hash": "ff43376a49f6928e1e4f540d02dcf06029c3ca8aa6d62924f665f5de1eb1fa7d",
+  "hash": "af6a280f5c3a882043f6f80201c53432a3f2e0d85e8f370d785b45274e6c81e4",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "cat:scene",
+  "subject": "cat:upright animal",
   "warn": [
    "crown",
    "puppet"
@@ -7095,7 +7172,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k6906",
+    "card": "kc870",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -7118,59 +7195,63 @@
        "D3"
       ],
       "fingers_per_hand": [],
-      "hands": [],
+      "hands": [
+       "B5",
+       "E5"
+      ],
       "hidden": {
-       "tails": "mostly behind the body and cape"
+       "tails": "behind the body and cape"
       },
       "legs": [
        "C7",
        "D7"
       ],
       "tails": [],
-      "who": "crowned cat with a paintbrush (same cat in all 32 frames; places are within one frame)",
+      "who": "cat",
       "wings": []
      }
     ],
     "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 32,
+    "objects": 1,
     "off_model": [],
     "outline": [
      "crown C1",
-     "right-hand ear E2",
-     "paintbrush tip with rainbow bristles F2",
-     "paintbrush handle and holding paw E5",
-     "cape edge E6",
-     "right-hand foot D8",
-     "left-hand foot C8",
-     "cape or tail B7",
-     "outstretched or raised paw A5",
-     "left-hand ear B2"
+     "right-side ear E2",
+     "head C3",
+     "paintbrush F3",
+     "arm holding brush E5",
+     "cape E6",
+     "leg D7",
+     "leg C7",
+     "cape B6",
+     "free arm B5",
+     "left-side ear B2"
     ],
     "questions": {
      "crown": "no",
      "puppet": "no"
     },
-    "seen": "A sheet of 32 small animation frames of the crowned white cat with a blue cape and a rainbow paintbrush, mostly smiling with closed eyes and waving.",
+    "seen": "sprite sheet: many frames of a white cat with a crown, blue cape and rainbow paintbrush, waving",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the snowflake clasp on the chest is so busy that it turns into a grey smudge at real size",
+    "worst": "the tail does not show in the frames, only cape and legs",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b0062ce",
+  "batch": "be91098",
   "canary": "found",
   "date": "2026-12-29",
   "gate": 1,
-  "hash": "7fc741af4ecb3b366e4269d9610311f360f85ba1a732d351ab60f76b4fc5b1aa",
+  "hash": "9536881ad1aa564c1418643cc4db5bf520f6285480676a6bc24c7b56da058799",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "cat:scene",
+  "subject": "cat:upright animal",
   "warn": [
    "crown",
    "puppet"
@@ -7269,7 +7350,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k9151",
+    "card": "k5ed6",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -7280,103 +7361,31 @@
     "figures": [
      {
       "arms": [
-       "r1c1 left",
-       "r1c1 right"
+       "B5",
+       "E5"
       ],
       "ears": [
-       "r1c1 top left",
-       "r1c1 top right"
+       "B2",
+       "E2"
       ],
       "eyes": [
-       "r1c1 left",
-       "r1c1 right"
+       "C3",
+       "D3"
       ],
       "fingers_per_hand": [],
       "hands": [
-       "r1c1 left",
-       "r1c1 right"
+       "B5",
+       "E5"
       ],
-      "hidden": {},
+      "hidden": {
+       "tails": "not seen, even from behind the cape covers it"
+      },
       "legs": [
-       "r1c1 bottom left",
-       "r1c1 bottom right"
+       "C7",
+       "D7"
       ],
-      "tails": [
-       "r1c1 lower left"
-      ],
-      "who": "cat (first pose, row 1 column 1)",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 16,
-    "off_model": [],
-    "outline": [
-     "(first pose, row 1 column 1) crown top",
-     "right-side ear",
-     "raised paintbrush, right",
-     "arm holding the brush, right",
-     "cape, right",
-     "leg, bottom right",
-     "leg, bottom left",
-     "tail, lower left",
-     "cape, left",
-     "arm, left",
-     "head patch and ear, top left"
-    ],
-    "questions": {
-     "crown": "no",
-     "puppet": "no"
-    },
-    "seen": "A sheet of 16 turning poses of a white cat with lilac patches, a gold crown, a blue cape and a rainbow paintbrush.",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "In the side poses of row 2 the upright brush crowds the face and is hard to tell apart from it at real size.",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k3dc1",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [
-       "left side",
-       "right side"
-      ],
-      "ears": [
-       "top left of head",
-       "top right of head"
-      ],
-      "eyes": [
-       "left of face",
-       "right of face"
-      ],
-      "fingers_per_hand": [],
-      "hands": [
-       "left side",
-       "right side"
-      ],
-      "hidden": {},
-      "legs": [
-       "bottom left",
-       "bottom right"
-      ],
-      "tails": [
-       "behind the body"
-      ],
-      "who": "cat (same cat in every view; grid not given, places from the front view)",
+      "tails": [],
+      "who": "cat",
       "wings": []
      }
     ],
@@ -7386,37 +7395,112 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "crown (top of head)",
-     "ears (front and side views)",
-     "head",
-     "paintbrush (in one paw)",
-     "arms",
-     "cape",
-     "legs and feet",
-     "tail (some views)"
+     "crown C1",
+     "right-side ear E2",
+     "head C3",
+     "paintbrush F3",
+     "arm holding brush E5",
+     "cape E6",
+     "leg D7",
+     "leg C7",
+     "cape B6",
+     "free arm B5",
+     "left-side ear B2"
     ],
     "questions": {
      "crown": "no",
      "puppet": "no"
     },
-    "seen": "a turnaround sheet of a white cat with purple patches, a crown, a blue cape with a snowflake clasp and a rainbow-tipped paintbrush, in sixteen views",
-    "strange": [
-     "in the back views the head is a smooth round shape with a crown and no ears showing"
-    ],
+    "seen": "sprite sheet: the crowned cat with cape and brush turning all the way round",
+    "strange": [],
     "unsure": [
-     "the views are very small, so fine gaps or the ears behind the crown are hard to judge"
+     "brush crossing the face in the last frames of row 3 and first frames of row 4",
+     "no tail visible in the back views"
     ],
     "white_painted": [],
-    "worst": "the back views of the head show no ears, so the cat looks like a different, earless figure when it turns",
+    "worst": "in the side-turning frames the paintbrush stands right across the face and covers an eye",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8fac",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A2",
+       "A2"
+      ],
+      "ears": [
+       "A2",
+       "A2"
+      ],
+      "eyes": [
+       "A2",
+       "A2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "A2",
+       "A2"
+      ],
+      "hidden": {
+       "tails": "not seen, maybe behind the cape"
+      },
+      "legs": [
+       "A3",
+       "A3"
+      ],
+      "tails": [],
+      "who": "cat (front pose, top left)",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown",
+     "ears",
+     "head",
+     "arm with paintbrush",
+     "blue cape",
+     "two feet",
+     "other outstretched paw"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "a sheet of turning poses of a white and purple cat with a crown, a blue cape and a rainbow paintbrush",
+    "strange": [
+     "in the back views (rows 2 and 3) the cape starts at the middle of the back and hangs like a skirt, not from the shoulders",
+     "no tail is visible in the back views"
+    ],
+    "unsure": [
+     "the cat has no visible tail in the back poses"
+    ],
+    "white_painted": [],
+    "worst": "from behind the cape turns into a skirt that starts at the waist and leaves the shoulders bare",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "bb5c173",
+  "batch": "b0315d2",
   "canary": "found",
   "date": "2026-12-29",
   "gate": 1,
-  "hash": "daeaa4be2bcdcf4ccc05508f04295a67ec235d7cc486af8b4f03ad4587359f22",
+  "hash": "3d13dae671044ee50df4ab5c67fe2171a065cefba09962ddcb4f3170517f67b4",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -7634,7 +7718,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k043f",
+    "card": "k119d",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -7655,102 +7739,15 @@
       ],
       "fingers_per_hand": [],
       "hands": [
-       "A5",
+       "B5",
        "E4"
-      ],
-      "hidden": {
-       "ears": "covered by the hat and braids"
-      },
-      "legs": [
-       "C7",
-       "D7"
-      ],
-      "tails": [],
-      "who": "girl with a paintbrush (same girl in all 32 frames; places are within one frame)",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 32,
-    "off_model": [],
-    "outline": [
-     "hat pompom C1",
-     "knitted hat C2",
-     "paintbrush tip E2",
-     "paintbrush handle and holding hand E4",
-     "cape right edge E6",
-     "right-hand shoe D8",
-     "left-hand shoe C8",
-     "cape left edge B7",
-     "outstretched hand A5",
-     "left braid B4"
-    ],
-    "questions": {
-     "crown": "no",
-     "puppet": "no"
-    },
-    "seen": "A sheet of 32 small animation frames of one girl with braids, a knitted bobble hat, a cape, a dress and a paintbrush, waving and swaying.",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the thin paintbrush handle runs close to the braid and is hard to read at real size",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "b0062ce",
-  "canary": "found",
-  "date": "2026-12-29",
-  "gate": 1,
-  "hash": "6c14cf71d0087eed3fc2ccd630571fe7dc27aceabd432646750064508915b417",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
-  "state": "looked",
-  "subject": "girl:scene",
-  "warn": [
-   "crown",
-   "puppet"
-  ],
-  "white": []
- },
- "mascot_princess_jump": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k75f9",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [
-       "first pose left side",
-       "first pose right side, holding brush"
-      ],
-      "ears": [],
-      "eyes": [
-       "first pose face left",
-       "first pose face right"
-      ],
-      "fingers_per_hand": [],
-      "hands": [
-       "first pose left hand",
-       "first pose brush hand"
       ],
       "hidden": {
        "ears": "covered by hat and hair"
       },
       "legs": [
-       "first pose bottom left",
-       "first pose bottom right"
+       "C7",
+       "D7"
       ],
       "tails": [],
       "who": "girl",
@@ -7763,39 +7760,127 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "bobble on top of hat",
-     "knitted hat",
-     "paintbrush with red tip on one side",
-     "hand holding brush",
-     "two long braids",
-     "red-pink cape",
-     "dress with apron",
-     "free hand on other side",
-     "two boots at bottom"
+     "hat pompom C1",
+     "knitted hat C2",
+     "paintbrush F3",
+     "arm holding brush E4",
+     "cape E6",
+     "boot D8",
+     "boot C8",
+     "cape B6",
+     "braids C5",
+     "free arm B4"
     ],
     "questions": {
      "crown": "no",
      "puppet": "no"
     },
-    "seen": "sheet of 32 poses of a girl with braids, bobble hat, red cape and brush, waving and dancing",
+    "seen": "sprite sheet: 64 smaller frames of the braided girl with hat, red cape and paintbrush",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the waving hand is tiny and its fingers blur into a blob at real size",
+    "worst": "apron flowers and braid strands turn into busy specks at this frame size",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b956ff5",
+  "batch": "be91098",
   "canary": "found",
   "date": "2026-12-29",
   "gate": 1,
-  "hash": "69ee7dcf5b35a1c8fd7bb1c610a8d31eeb7ef13fa53cce19368f413033c18dc1",
+  "hash": "0a542fba296bd5ae03315e62e98eb6f7e9a3d5b3b5cfbfdaca807ef74e354d09",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:scene",
+  "subject": "girl:person",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
+ },
+ "mascot_princess_jump": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k4cd2",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "B4",
+       "E4"
+      ],
+      "hidden": {
+       "ears": "under the hat and braids"
+      },
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hat pompom C1",
+     "knitted hat C2",
+     "paintbrush F3",
+     "arm holding brush E4",
+     "cape E6",
+     "boot D8",
+     "boot C8",
+     "cape B6",
+     "braids C5",
+     "free arm B4"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "sprite sheet: frames of a girl with braids, bobble hat, dress and red cape holding a paintbrush, waving",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the free hand is tiny and its fingers blur together at real size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "be91098",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "9af2cc702ef278c045d031ae62781040c98ba453fbd92594423f43b8d96a5f76",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
   "warn": [
    "crown",
    "puppet"
@@ -7892,7 +7977,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k7ba6",
+    "card": "k5745",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -7903,68 +7988,69 @@
     "figures": [
      {
       "arms": [
-       "r1c1 left",
-       "r1c1 right"
+       "A3",
+       "C2"
       ],
       "ears": [],
       "eyes": [
-       "r1c1 left",
-       "r1c1 right"
+       "A2",
+       "B2"
       ],
       "fingers_per_hand": [],
       "hands": [
-       "r1c1 left",
-       "r1c1 right"
+       "A3",
+       "C2"
       ],
       "hidden": {
        "ears": "covered by the hat and hair"
       },
       "legs": [
-       "r1c1 bottom left",
-       "r1c1 bottom right"
+       "A3",
+       "B3"
       ],
       "tails": [],
-      "who": "girl (first pose, row 1 column 1)",
+      "who": "girl (first front pose)",
       "wings": []
      }
     ],
     "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 16,
+    "objects": 1,
     "off_model": [],
     "outline": [
-     "(first pose, row 1 column 1) hat pompom top",
-     "hat",
-     "raised paintbrush, right",
-     "raised arm, right",
-     "cape, right",
-     "boot, bottom right",
-     "boot, bottom left",
-     "cape, left",
-     "arm, left",
-     "braids at both sides"
+     "pompom B2",
+     "knit hat B2",
+     "paintbrush C2",
+     "raised arm with hand C2",
+     "cape B3",
+     "dress B3",
+     "boot B3",
+     "boot A3",
+     "cape A3",
+     "outstretched arm with hand A3",
+     "braid A2"
     ],
     "questions": {
      "crown": "no",
      "puppet": "no"
     },
-    "seen": "A sheet of 16 turning poses of a girl with red braids, a bobble hat, a pink cape, a teal dress with apron, boots and a paintbrush.",
+    "seen": "a sprite sheet of 32 poses: a girl with red braids, a knit hat with a pompom, a pink cape, a teal dress with apron and boots, holding a paintbrush, turning all the way round",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "The dress, apron and braids have very fine detail that turns into a blur at real size.",
+    "worst": "in the side and back-turned poses the face, hands and brush are very tiny and busy",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b63832f",
+  "batch": "bb2618f",
   "canary": "found",
   "date": "2026-12-29",
   "gate": 1,
-  "hash": "5cfcb2be67ec9edce1a129cae5885f5d3b4d2f642de098472a50a5f89e3ae2bd",
+  "hash": "9ba269fdf91455296156e937e51da3183012409e406d5e19769d36ba4335b724",
   "looker": "claude-sonnet-5-6",
-  "round": 0,
+  "round": 2,
   "script": [],
   "state": "looked",
   "subject": "girl:person",
