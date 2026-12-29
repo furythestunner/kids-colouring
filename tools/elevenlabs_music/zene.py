@@ -26,6 +26,21 @@ TRACKS = [
                "felt piano notes. Sleepy, safe, starry night."),
     ("5-vizi", "Floating, dreamy piece at 80 BPM in 6/8, E flat major. Vibraphone with slow soft tremolo carries the melody over "
                "flowing harp waves and warm nylon guitar. Little fish gliding in clear blue water."),
+    # Second round, 2026-12-29: in place of older app tracks (the number is the old one).
+    ("uj1-alom", "Dreamy piece at 66 BPM in 3/4, A flat major. Solo felt piano, a tender singable melody over slow broken chords, a "
+                 "little hush between the phrases. Afternoon nap by the window."),
+    ("uj4-felho", "Airy piece at 76 BPM in 4/4, B flat major. Solo harp, light rising arpeggios and a clear little melody on top. "
+                  "White clouds drifting over a meadow."),
+    ("uj8-patak", "Flowing piece at 92 BPM in 6/8, D major. Soft round kalimba plays a rippling little melody, quiet harp answers. A "
+                  "small brook running over pebbles."),
+    ("uj13-hold", "Quiet night piece at 64 BPM in 4/4, F major. Soft round kalimba with a slow, simple melody, quiet felt piano chords "
+                  "underneath. The moon looks into the nursery."),
+    ("uj5-szello", "Gentle piece at 84 BPM in 3/4, G major. Soft breathy wooden flute sings a simple folk-like melody, quiet harp "
+                   "accompanies. A warm breeze in the garden."),
+    ("uj11-liget", "Friendly walking piece at 96 BPM in 4/4, C major. Soft wooden flute with a cheerful, simple tune, fingerpicked nylon "
+                   "guitar walks along. A stroll under green trees."),
+    ("uj14-madar", "Light, curious piece at 100 BPM in 2/4, E flat major. Soft wooden flute plays short bird-like phrases, never shrill, "
+                   "felt piano answers softly. A small bird hops on the branch."),
 ]
 
 
