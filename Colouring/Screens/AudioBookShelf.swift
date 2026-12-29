@@ -56,14 +56,15 @@ struct AudioBookGrid: View {
                 let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
                 ZStack {
                     ForEach(Array(covers.enumerated()), id: \.offset) { n, book in
+                        let side = Double(n) - Double(covers.count - 1) / 2 // the pile stays in the middle
                         Image(uiImage: book.picture(0) ?? UIImage())
                             .resizable()
                             .aspectRatio(4 / 3, contentMode: .fit)
                             .clipShape(shape)
                             .overlay(shape.strokeBorder(Cartoon.ink, lineWidth: 3))
                             .frame(height: geo.size.height * 0.72)
-                            .rotationEffect(.degrees(covers.count == 1 ? -3 : Double(n) * 7 - 7))
-                            .offset(x: covers.count == 1 ? 0 : (CGFloat(n) - 1) * geo.size.width * 0.17)
+                            .rotationEffect(.degrees(covers.count == 1 ? -3 : side * 7))
+                            .offset(x: side * geo.size.width * 0.17)
                             .zIndex(Double(-n)) // the first book lies on top
                     }
                 }
