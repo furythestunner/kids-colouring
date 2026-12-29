@@ -1409,11 +1409,26 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(targets.count, 60, "areas without a digit give the figure away")
         XCTAssertTrue(canvas.label.hasPrefix("hidden "), "the veil shows the figure: \(canvas.label)")
         shot("hidden-3-start")
+        var filled = 0
+        var missed: [String] = []
         for (i, number) in Array(Set(targets.map(\.number))).sorted().enumerated() {
+            pause(0.6) // the used-up number leaves the column: its neighbours move
             app.buttons["number-\(number)"].tap()
-            for t in targets where t.number == number { canvas.coordinate(withNormalizedOffset: t.at).tap() }
+            for t in targets where t.number == number {
+                canvas.coordinate(withNormalizedOffset: t.at).tap()
+                filled += 1
+                // The label counts the done areas; after the last one it stays as it is.
+                if filled < targets.count, !canvas.label.hasSuffix("done=\(filled)") {
+                    pause(0.5)
+                    if !canvas.label.hasSuffix("done=\(filled)") {
+                        missed.append("\(filled): \(t.number)@\(t.at.dx),\(t.at.dy) [\(canvas.label)]")
+                        filled -= 1
+                    }
+                }
+            }
             if i == 0 { shot("hidden-4-first-colour") }
         }
+        XCTAssertEqual(missed, [], "areas that took no colour, of \(targets.count)")
         let deadline = Date().addingTimeInterval(15)
         while Date() < deadline, canvas.exists, !app.buttons["word-letter-0"].exists { pause(0.5) }
         shot("hidden-5-done")
