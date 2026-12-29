@@ -180,10 +180,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   A tap on the lantern in the crate that comes next sends it to its place; a wrong one only wiggles. String full: it gets dark, the lanterns light up, party, then a
   new pattern. Three levels (buttons with the pattern in dots, remembered): red-blue, red-red-blue, three different shapes; colours and shapes change every round.
   Idle for 10 s: the right lantern hops. The voice speaks only at the start and at the end. No score, no timer.
-- Balloon game "Lufipukkasztó" (home card, 2026-12-22, `Screens/BalloonGameView.swift`): nine chicks fly on balloons and the hen wants them home. She asks for one
+- Balloon game "Lufipukkasztó" (home card, 2026-12-22, `Screens/BalloonGameView.swift`): twelve chicks fly on balloons and the hen wants them home. She asks for one
   letter ("Pukkaszd ki az ef betűs lufikat!"; a tap on her bubble says it again). The first touch on an asked balloon pops it and its chick flutters down to her. 3 balloons, then the
-  next letter, 3 letters in a game; the colours of the balloons say nothing about the letter (Balázs, 2026-12-22: letters instead of colours). The balloons drift up slowly and sway; one that leaves at the top comes up again from behind the hill. A wrong balloon only wobbles, without a
-  sound. Second button: digits on purple balloons instead of letters (remembered). Third button: speed, snail, cat or bunny (slow, medium, fast; remembered). All 9 home: party, then new balloons. No right tap for 10 s: the asked balloons swell. No score, no timer.
+  next letter, 3 letters in a game; the colours of the balloons say nothing about the letter (Balázs, 2026-12-22: letters instead of colours). Three of the twelve balloons carry signs she never asks for (Balázs, 2026-12-29: harder); they pop by themselves at the end. The balloons fly up and sway; one that leaves at the top comes up again from behind the hill. A wrong balloon only wobbles, without a
+  sound. Second button: digits on purple balloons instead of letters (remembered). Third button: speed, bunny, car or rocket (the old fast is now the slowest and the default, then 1.6 and 2.4 times that; remembered). All home: party, then new balloons. No right tap for 10 s: the asked balloons swell. No score, no timer.
 - Sticker scene "Matricás jelenet" (home card, 2026-12-23, `Screens/StickerScene*.swift`, `Screens/StickerBoard.swift`, `Model/FigureCut.swift`, pictures:
   `tools/draw_sticker_scene.py`): three empty backgrounds (forest, sea, room; small picture buttons), each keeps its own figures. The tray holds her finished
   drawings, cut out by the app: the paper, the ground lines and far small things (sun, clouds) go, a white rim comes. She pulls a figure up or taps it, moves it
