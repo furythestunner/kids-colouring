@@ -1,20 +1,20 @@
 import SwiftUI
 import UIKit
 
-/// The picture of a puzzle: a sheet in its real colours.
+/// The picture of a puzzle: a sheet in its real colours, or an own scene (`PuzzlePicks.sceneTheme`).
 struct PuzzleSource: Hashable {
     let themeID: String
     let sheetID: String
 }
 
-/// "Kirakó", first screen: pick the picture. The best sheets of every theme (`PuzzlePicks`) in their real colours,
+/// "Kirakó", first screen: pick the picture. The 15 best per group (`PuzzlePicks`),
 /// in three groups: easy, medium, hard (one, two, three stars on top; the choice is remembered). The dice (a surprise
 /// from the open group) is top left, beside it the way to the grown-up puzzle (`JigsawPickerView`), behind the parents' sum.
 struct PuzzlePickerView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
     @AppStorage("puzzle.group") private var group = 0
-    @State private var sheets: [(theme: Theme, sheet: SheetInfo)] = []
+    @State private var sources: [PuzzleSource] = []
     @State private var askSum = false
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 18), count: 5)
@@ -43,11 +43,9 @@ struct PuzzlePickerView: View {
 
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 22) {
-                    ForEach(Array(sheets.enumerated()), id: \.element.sheet.id) { index, item in
-                        PuzzleTile(theme: item.theme, sheet: item.sheet) {
-                            router.go(.puzzle(PuzzleSource(themeID: item.theme.id, sheetID: item.sheet.id)))
-                        }
-                        .accessibilityLabel(item.sheet.id)
+                    ForEach(Array(sources.enumerated()), id: \.element) { index, source in
+                        PuzzleTile(source: source) { router.go(.puzzle(source)) }
+                        .accessibilityLabel(source.sheetID)
                         .accessibilityIdentifier("puzzle-sheet-\(index)")
                     }
                 }
@@ -57,8 +55,8 @@ struct PuzzlePickerView: View {
         }
         .background(AppBackground())
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { if sheets.isEmpty { sheets = PuzzlePicks.sheets(level, library: library) } }
-        .onChange(of: group) { sheets = PuzzlePicks.sheets(level, library: library) }
+        .onAppear { if sources.isEmpty { sources = PuzzlePicks.sources(level, library: library) } }
+        .onChange(of: group) { sources = PuzzlePicks.sources(level, library: library) }
         .fullScreenCover(isPresented: $askSum) {
             ParentGate(onClose: { askSum = false }, onUnlock: {
                 askSum = false
@@ -105,19 +103,24 @@ struct PuzzlePickerView: View {
 
 /// One picture in the picker. The first time a sheet needs a moment to get its colours; until then its lines show.
 struct PuzzleTile: View {
-    let theme: Theme
-    let sheet: SheetInfo
+    let source: PuzzleSource
+    @EnvironmentObject private var library: ThemeLibrary
     let action: () -> Void
     @State private var picture: UIImage?
 
+    private var item: (theme: Theme, sheet: SheetInfo)? {
+        guard let theme = library.theme(id: source.themeID), let sheet = theme.sheet(id: source.sheetID) else { return nil }
+        return (theme, sheet)
+    }
+
     var body: some View {
         Button { Sound.tap.play(); action() } label: {
-            Color(rgb: ColouredSheet.paper(for: sheet.id))
+            Color(rgb: ColouredSheet.paper(for: source.sheetID))
                 .overlay {
                     if let picture {
                         Image(uiImage: picture).resizable().scaledToFit()
-                    } else {
-                        ThumbView(url: theme.url(for: sheet.thumb))
+                    } else if let item {
+                        ThumbView(url: item.theme.url(for: item.sheet.thumb))
                     }
                 }
                 .aspectRatio(1, contentMode: .fit)
@@ -125,9 +128,16 @@ struct PuzzleTile: View {
         }
         .buttonStyle(.tile)
         .accessibilityValue(picture == nil ? "lines" : "coloured")
-        .task(id: sheet) {
+        .task(id: source) {
             picture = nil
-            let small = await ColouredSheet.small(theme: theme, sheet: sheet)
+            let small: UIImage?
+            if source.themeID == PuzzlePicks.sceneTheme {
+                small = await PuzzlePicks.sceneTile(source.sheetID)
+            } else if let item {
+                small = await ColouredSheet.small(theme: item.theme, sheet: item.sheet)
+            } else {
+                small = nil
+            }
             guard !Task.isCancelled else { return }
             picture = small
         }
@@ -136,12 +146,15 @@ struct PuzzleTile: View {
 
 /// The puzzle: a pale copy of the picture with the cut lines, and the pieces beside it. The child drags a piece to
 /// its place; near enough, it snaps in. A piece dropped elsewhere glides back. All in: a party, then again or
-/// the next picture. Four levels (4, 6, 9, 12 pieces) as small grid buttons; the choice is remembered.
+/// the next picture. Five levels (9, 12, 16, 20, 24 pieces) as small grid buttons; the choice is remembered. The button
+/// with the small picture hides the pale copy, and shows it again at any time (Balázs, 2026-12-29); remembered too.
 struct PuzzleBoardView: View {
     let source: PuzzleSource
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
-    @AppStorage("puzzle.level") private var level = 0
+    /// Not "puzzle.level": that one held the old levels, from 4 pieces.
+    @AppStorage("puzzle.size") private var level = 0
+    @AppStorage("puzzle.helper") private var helper = true
 
     /// What is on the board. A new value cuts a new puzzle.
     private struct Job: Hashable {
@@ -178,9 +191,11 @@ struct PuzzleBoardView: View {
         ZStack {
             AppBackground()
             VStack(spacing: 14) {
-                HStack(spacing: 12) {
+                // Close together: five levels and four buttons must fit on a standing iPad mini.
+                HStack(spacing: 8) {
                     ForEach(PuzzleArt.levels.indices, id: \.self) { levelButton($0) }
                     Spacer(minLength: 0)
+                    if let art, !finished { helperButton(art) }
                     if finished && party == nil {
                         RoundIconButton(symbol: "arrow.counterclockwise", fill: Cartoon.mirror, label: "Újra") { round += 1 }
                             .accessibilityIdentifier("puzzle-again")
@@ -284,7 +299,7 @@ struct PuzzleBoardView: View {
 
     private func board(_ art: PuzzleArt, _ layout: Layout) -> some View {
         ZStack {
-            Image(uiImage: finished ? art.full : art.guide)
+            Image(uiImage: finished ? art.full : (helper ? art.guide : art.blank))
                 .resizable()
                 .frame(width: layout.board.width, height: layout.board.height)
                 .overlay(Rectangle().strokeBorder(Cartoon.ink, lineWidth: 3))
@@ -350,19 +365,37 @@ struct PuzzleBoardView: View {
             .accessibilityIdentifier("puzzle-level-\(i)")
     }
 
+    /// The small picture: yellow while the pale copy helps on the board, crossed out while it is hidden.
+    private func helperButton(_ art: PuzzleArt) -> some View {
+        Button { Sound.tap.play(); helper.toggle() } label: {
+            Image(uiImage: art.full)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 44, height: 40)
+                .opacity(helper ? 1 : 0.4)
+                .overlay {
+                    if !helper {
+                        Capsule().fill(Cartoon.ink).frame(width: 54, height: 5).rotationEffect(.degrees(-40))
+                    }
+                }
+                .frame(width: 60, height: 60)
+        }
+        .buttonStyle(CartoonButtonStyle(fill: helper ? Cartoon.selected : .white, radius: 20))
+        .accessibilityLabel("Segítő kép")
+        .accessibilityValue(helper ? "on" : "off")
+        .accessibilityIdentifier("puzzle-helper")
+    }
+
     // MARK: Game
 
     static func randomSource(_ level: PuzzlePicks.Level, library: ThemeLibrary, not last: PuzzleSource?) -> PuzzleSource? {
-        PuzzlePicks.sheets(level, library: library)
-            .map { PuzzleSource(themeID: $0.theme.id, sheetID: $0.sheet.id) }
-            .filter { $0 != last }
-            .randomElement()
+        PuzzlePicks.sources(level, library: library).filter { $0 != last }.randomElement()
     }
 
     private func next() {
         // The next picture is as hard as this one.
         let now = current ?? source
-        let level = library.theme(id: now.themeID)?.sheet(id: now.sheetID).map { PuzzlePicks.Level($0) } ?? .easy
+        let level = PuzzlePicks.level(of: now)
         if let source = Self.randomSource(level, library: library, not: now) { current = source } else { round += 1 }
     }
 
@@ -392,6 +425,7 @@ struct PuzzleBoardView: View {
     }
 
     private func load(_ source: PuzzleSource) async -> UIImage? {
+        if source.themeID == PuzzlePicks.sceneTheme { return await PuzzlePicks.scene(source.sheetID) }
         guard let theme = library.theme(id: source.themeID), let sheet = theme.sheet(id: source.sheetID) else { return nil }
         return await ColouredSheet.picture(theme: theme, sheet: sheet, maxSide: 1400)
     }

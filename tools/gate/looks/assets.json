@@ -5674,11 +5674,1631 @@
   "script": [],
   "state": "baseline"
  },
+ "scene_bakery": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "street with houses, cobbles, sky",
+    "card": "kebef",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "bakery shop front",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "awning B2-F3",
+     "shop window C4-D7",
+     "wooden door E4-E7",
+     "street lamp A1-B8",
+     "left flower pots A6-B8",
+     "right flower pot F6-F8",
+     "shelves with cakes and bread C4-D7"
+    ],
+    "questions": {},
+    "seen": "a bakery shop window with a striped awning, a street lamp and flower pots",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "a small round bun at C5 is squeezed half hidden between the two cakes on the middle shelf",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b2827c1",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "34f24c4fdc9a385ce0a19f31774007e8dc5b00ae7c48b8c02548ccb9cb89a5cd",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "bakery_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_balloon": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky with clouds, hills, river, houses, trees and flowers",
+    "card": "k2c7b",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "C5"
+      ],
+      "ears": [
+       "C5"
+      ],
+      "eyes": [
+       "C5",
+       "D5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "C5"
+      ],
+      "hidden": {
+       "arms": "one is low behind the basket rim",
+       "legs": "inside the basket"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "child in basket",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "balloon top C1-D1",
+     "balloon right side D3",
+     "ropes on the right D5",
+     "basket C5-D6",
+     "ropes on the left C5",
+     "balloon left side C3"
+    ],
+    "questions": {},
+    "seen": "A hot air balloon with a child in the basket over hills, a river and houses",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the child in the basket is very tiny and hard to see",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bdb3fc0",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "7a0523e2cff7efde028ec3d1b69bc32b7655e58d4cac74a90d854c5e6ff6c761",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "balloon_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_beach": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "beach, sea and sky",
+    "card": "kecab",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": null,
+     "match": null,
+     "round": null
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "sandcastle",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "flag C2",
+     "middle tower C3",
+     "right tower D4",
+     "right wall D6",
+     "base and door C7",
+     "left wall C6",
+     "left tower C4"
+    ],
+    "questions": {},
+    "seen": "A beach with a sandcastle, a red and white umbrella, a yellow bucket, a ball, starfish and a sailing boat.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The footprints and pebbles in the sand look like small brown scribbles",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb81592",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "d4a801344cc3046f70fdfdc8e1ce60043df5373411b1d284f0ff203c68f589ed",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "beach_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_boat": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sea, sky with clouds, horizon",
+    "card": "ka772",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "sailing boat",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "island with palm and lighthouse",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E8"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [
+       "E8"
+      ],
+      "who": "fish",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "mast top B2",
+     "right sail B4",
+     "boom end right C5",
+     "hull C6",
+     "hull bottom B7",
+     "boom end left A5",
+     "left sail B3",
+     "palm crown E2",
+     "palm trunk F4",
+     "lighthouse E4",
+     "island with flowers E6",
+     "fish E8"
+    ],
+    "questions": {},
+    "seen": "A sailing boat on the sea beside a small island with a palm tree, a lighthouse, flowers and fish.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the fish under the island are tiny and busy, and look as if they float on the picture instead of swimming under the water",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba87fc6",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "b1aa266044dfef3a535e260af359f9a7c96e994a14a5ae221ce202f78ada7102",
+  "looker": "claude-sonnet-5-6",
+  "round": 2,
+  "script": [],
+  "state": "looked",
+  "subject": "boat_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_bunny": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "garden with carrots, cabbages, fence, house and sky",
+    "card": "k2ee6",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "C3",
+       "D3"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "hind legs are folded into the body",
+       "tails": "behind the body"
+      },
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "rabbit",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "right ear D3",
+     "head right cheek D4",
+     "right side of body D6",
+     "right front paw D7",
+     "left front paw C7",
+     "left side of body C6",
+     "head left cheek C4",
+     "left ear C3"
+    ],
+    "questions": {},
+    "seen": "A white rabbit sitting in a vegetable garden with a fence and a house",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the left eye has lashes and the right eye has none",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bdb3fc0",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "a584ab6e1a3eb628eccd125e962bb18db2bbc86372fe1bffdc05b478f70f9118",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "bunny_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_candy": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "candy landscape with sky and clouds",
+    "card": "k8ca8",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "gingerbread house roof and chimney C3-C4",
+     "lollipops A2-B4",
+     "left cupcake A6-B7",
+     "candy canes B6 and E6",
+     "right cupcake F5-F7",
+     "candy mountains D3-F5",
+     "chocolate river B8-E6",
+     "loose sweets A7-F8"
+    ],
+    "questions": {},
+    "seen": "a candy land with a gingerbread house, lollipops, cupcakes, candy canes, a chocolate river and candy mountains",
+    "strange": [],
+    "unsure": [
+     "the beige squiggle near E6 has no clear meaning",
+     "a cupcake-shaped mountain stands among the candy mountains, D4-E5"
+    ],
+    "white_painted": [],
+    "worst": "a small shapeless beige squiggle on the ground right of the river, near E6",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb8aea5",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "451b7f01f756e0d32c5717353c0273322a9c837844fff59113962d306a351f87",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "candy_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_castle": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "rainbow, sky, meadow, trees, pond, path and flowers",
+    "card": "k1d2c",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "tall middle tower with flag C1-D3",
+     "right tower with flag D3",
+     "right wing of castle D4",
+     "bush at the door D5",
+     "door C5",
+     "left wing of castle C5",
+     "left tower with spire C3"
+    ],
+    "questions": {},
+    "seen": "A pink castle with a rainbow, a stone path, trees and a pond",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the left spire has a bare thin pole with no flag, unlike the other towers",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bdb3fc0",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "d79368d9dc5c7ee56f338b9982bb430a6497f6f7d4a4cb5e41e3629f958704ad",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "castle_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_cat": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "living room with window, lamp, picture, plant and striped rug",
+    "card": "k3144",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "C4",
+       "D4"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "the hind legs are folded behind the front legs",
+       "tails": "behind the body"
+      },
+      "legs": [
+       "C6",
+       "D6"
+      ],
+      "tails": [],
+      "who": "cat",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [
+       "B7"
+      ],
+      "eyes": [
+       "B8"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "too small and side view",
+       "tails": "not clear at this size"
+      },
+      "legs": [
+       "B8"
+      ],
+      "tails": [],
+      "who": "mouse",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "right-hand ear D4",
+     "head D4",
+     "chest and side D5",
+     "front paws C6 and D6",
+     "side C5",
+     "left-hand ear C4"
+    ],
+    "questions": {},
+    "seen": "An orange cat sitting on a purple cushion in a room with a lamp, window, plant and a small mouse",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the mouse on the rug is tiny and hard to read",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb7357d",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "43b2b6cee4e94756f62fee55d3000e70ee76d1551a9d1d2f3ee85fdc9c0cb728",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "cat_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_christmas": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "room interior",
+    "card": "kc7cf",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "C7",
+       "C7"
+      ],
+      "eyes": [
+       "C7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "curled under the body",
+       "tails": "curled under or behind the body"
+      },
+      "legs": [
+       "C7"
+      ],
+      "tails": [],
+      "who": "sleeping cat",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "Christmas tree",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "star C1",
+     "tree C4",
+     "presents D6",
+     "sleeping cat B7",
+     "toy train C7",
+     "rug C8",
+     "fireplace A6",
+     "stockings A4",
+     "window E3",
+     "curtain F3"
+    ],
+    "questions": {},
+    "seen": "A living room with a decorated Christmas tree, a fireplace with three stockings, presents, a sleeping cat and a toy train, a snowy window.",
+    "strange": [],
+    "unsure": [
+     "the small brick block on top of the mantelpiece (A3)"
+    ],
+    "white_painted": [],
+    "worst": "the brick stack standing on the mantelpiece at the far left looks like a stray little chimney",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba87fc6",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "b0b04d402c9898d6c9c72d4d017c8c15ab4680da58349d97b99a596f2d23da17",
+  "looker": "claude-sonnet-5-6",
+  "round": 2,
+  "script": [],
+  "state": "looked",
+  "subject": "christmas_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_city": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "street",
+    "card": "kd66e",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B7",
+       "B7",
+       "C7",
+       "D7",
+       "E7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "some are behind other birds or the fountain",
+       "wings": "folded on the body"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "pigeons",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "houses A1-F5",
+     "trees B3 and E3",
+     "awnings A5 and F5",
+     "red bus C5",
+     "yellow car E6",
+     "fountain D5-D7",
+     "pigeons B7-E8"
+    ],
+    "questions": {},
+    "seen": "a town street with a red bus, a yellow car, a fountain and pigeons",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the pigeons behind the fountain rim are only cut-off grey bits that are hard to read as birds",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b93eac5",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "21cae69327e38e90a9c1ead6a49bf087071efc04015e179773285bf6b2894a1e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "city_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_digger": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "building site with unfinished house, trees, sky",
+    "card": "k1a11",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "excavator",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "dump truck",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "excavator boom C3-D5",
+     "bucket C6-D6",
+     "cab B4-C5",
+     "engine body A5-B5",
+     "track A6-B6",
+     "dump truck body E5-F6",
+     "dump truck wheels E7-F6",
+     "sand pile B6-D7"
+    ],
+    "questions": {},
+    "seen": "a yellow excavator and a blue dump truck at a building site",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the excavator cab is squeezed behind the boom and hard to read as a cab",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b2827c1",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "70e11c85e4cd47ad77e2f190ff038f96f8f2799093edde19fc2e77730bcf91ce",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "digger_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_dino": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "volcano, palm trees, ferns, flowers and sky",
+    "card": "ke80f",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "side view, the other eye is turned away"
+      },
+      "legs": [
+       "C7",
+       "C7",
+       "D7",
+       "D7"
+      ],
+      "tails": [
+       "B6"
+      ],
+      "who": "dinosaur",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head E3",
+     "neck D4",
+     "back C5",
+     "tail B6",
+     "hind legs C7",
+     "front legs D7",
+     "belly C6"
+    ],
+    "questions": {},
+    "seen": "A green long-necked dinosaur on a meadow with a volcano and two palm trees",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "some tiny flowers and stems in the grass are very small and busy",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb7357d",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "0c797fb268593fbed1f92ee36bde92ad870b9eae9757d6adc503402bb02744be",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "dino_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_dragon": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "hill, mountains, sky, flowers, stone path",
+    "card": "kc025",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B5",
+       "C4"
+      ],
+      "eyes": [
+       "C5",
+       "C5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "one hind leg is behind the body",
+       "wings": "the far one is behind the head"
+      },
+      "legs": [
+       "C6",
+       "C6",
+       "B6"
+      ],
+      "tails": [
+       "B6"
+      ],
+      "who": "dragon",
+      "wings": [
+       "B5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 3,
+    "off_model": [],
+    "outline": [
+     "horns C4",
+     "ear right C4",
+     "snout C5",
+     "chest C6",
+     "front legs C6",
+     "hind foot B6-C6",
+     "curled tail B6",
+     "wing B4-B5",
+     "ear left B5"
+    ],
+    "questions": {},
+    "seen": "A green baby dragon sitting on a hill in front of a tower, with mountains and flowers",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the far wing hardly shows: only a small pink tip beside the head",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7a0401",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "dde7cc9a2cc396b7d5c8f3226f1b594591ac3dc6330f25c41b512c3806c0a763",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "dragon_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_duck": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "pond with reeds, water lilies, hills, sun and clouds",
+    "card": "k51d6",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "side view",
+       "legs": "under water",
+       "wings": "the other wing is on the far side"
+      },
+      "legs": [],
+      "tails": [
+       "C5"
+      ],
+      "who": "duckling",
+      "wings": [
+       "C6"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head tuft D4",
+     "head D4",
+     "beak D5",
+     "breast D6",
+     "belly C6",
+     "tail C5",
+     "wing C6"
+    ],
+    "questions": {},
+    "seen": "A yellow duckling swimming on a pond with water lilies, reeds, hills and sun",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the thin reed leaves cross each other and the lily pads, which makes many small slivers",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb7357d",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "7bfea4590a85d81c9f372abe42579bba7350bdf92209b908dfedc379db72ea18",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "duck_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_fair": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "fairground, sky with clouds, grass and paths",
+    "card": "k95c1",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "ferris wheel",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "carousel with horses",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "too small to place one by one",
+       "legs": "some are behind other people or the stall"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "crowd of small people",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 12,
+    "off_model": [],
+    "outline": [
+     "bunting A1-F1",
+     "balloons A1, B1, F1-F2",
+     "ferris wheel B2-C5",
+     "carousel D2-F6",
+     "tree right F4-F7",
+     "ice cream cart E6-E8",
+     "striped stall A6-D7",
+     "tree left A4-A8"
+    ],
+    "questions": {},
+    "seen": "A fairground with a ferris wheel, a carousel, stalls, an ice cream cart and many people",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the carousel horses and the tiny people are crowded into a busy mass with very small faces",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7a0401",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "4f634e76eaf33a540e7774286c426622483e67eef4d019c806f7b67f130177a6",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "fair_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_fairy": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "mushroom house, ferns, flowers and evening sky",
+    "card": "k9155",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B6",
+       "C5"
+      ],
+      "ears": [],
+      "eyes": [
+       "C5",
+       "C5"
+      ],
+      "fingers_per_hand": [
+       5,
+       5
+      ],
+      "hands": [
+       "B6",
+       "D5"
+      ],
+      "hidden": {
+       "ears": "covered by hair",
+       "wings": "the lower right one is behind the body"
+      },
+      "legs": [
+       "C7",
+       "C7"
+      ],
+      "tails": [],
+      "who": "fairy",
+      "wings": [
+       "B4",
+       "C4",
+       "B6"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair C4",
+     "right wing C4",
+     "raised right hand D5",
+     "dress C6",
+     "legs and shoes C7",
+     "left hand B6",
+     "lower left wing B6",
+     "upper left wing B4"
+    ],
+    "questions": {},
+    "seen": "A small fairy with blond curls and a green dress in front of a mushroom house, with ferns and flowers.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The two fireflies look like small floating seeds, not insects",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb81592",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "12e3e714d42f527f4ed8b9dbbb9dc9bf7e45b7829054c6bb0d188d660372ade2",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "fairy_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_farm": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "farm field, fence, hills, sky",
+    "card": "k7432",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B4",
+       "B4"
+      ],
+      "eyes": [
+       "B5",
+       "B5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "A6",
+       "A6",
+       "B6",
+       "B6"
+      ],
+      "tails": [
+       "A5"
+      ],
+      "who": "cow",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [
+       "C6"
+      ],
+      "eyes": [
+       "C6",
+       "C6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "ears": "one is behind the head",
+       "legs": "hind ones are in the mud"
+      },
+      "legs": [
+       "B6",
+       "C6"
+      ],
+      "tails": [
+       "B6"
+      ],
+      "who": "pig",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "A7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "other side"
+      },
+      "legs": [
+       "A8",
+       "A8"
+      ],
+      "tails": [
+       "A7"
+      ],
+      "who": "white hen",
+      "wings": [
+       "A7"
+      ]
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "other side"
+      },
+      "legs": [
+       "B8",
+       "B8"
+      ],
+      "tails": [
+       "B7"
+      ],
+      "who": "yellow hen",
+      "wings": [
+       "B7"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 4,
+    "off_model": [],
+    "outline": [
+     "cow head B4",
+     "cow ears B4",
+     "cow legs A6-B6",
+     "cow tail A4-A5",
+     "pig snout C6",
+     "pig tail B6",
+     "hens A7-B7"
+    ],
+    "questions": {},
+    "seen": "a farm with a cow, a pig, two hens, a barn, an apple tree and a pond",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the barn door is a flat black hole",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b0a4fca",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "8a55d84e43d51b3e1fef127eeb2a16ccf874ef544c6ecd6e0946bd59a657e46a",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "farm_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_firetruck": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "street with houses, trees, sky",
+    "card": "k91bc",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "D5"
+      ],
+      "ears": [
+       "D5",
+       "D5"
+      ],
+      "eyes": [
+       "D5",
+       "D5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "D5"
+      ],
+      "hidden": {
+       "legs": "inside the truck"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "dog driver",
+      "wings": []
+     },
+     {
+      "arms": [
+       "D5"
+      ],
+      "ears": [],
+      "eyes": [
+       "D5",
+       "D5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "D5"
+      ],
+      "hidden": {
+       "ears": "under the helmet or behind the mirror",
+       "legs": "inside the truck"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "second dog firefighter",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "coiled hoses on the roof C3-D4",
+     "pipe roll at the back of the roof E4",
+     "warning lamps on the roof C4-D4",
+     "rear body with roller shutter E5",
+     "rear wheel E6",
+     "front wheel D7",
+     "far front wheel C7",
+     "bumper B6-C6",
+     "headlights B6 C6",
+     "side mirror D5",
+     "orange side lamp B4",
+     "grille C5-C6"
+    ],
+    "questions": {},
+    "seen": "a red fire engine with two dog firefighters driving down a cobbled street with houses and trees",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the second dog is small and crowded behind the side mirror and window frame",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb8aea5",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "d1375d5a213a32fad3dcea32caf431da4fba009453d8da466185a53dcce3b0e9",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "firetruck_scene:scene",
+  "warn": [],
+  "white": []
+ },
  "scene_flower": {
   "hash": "c3b2ffa06a430e5e44118a4796356c2bef5651b17a261cf2f459af22c8bae41e",
   "note": "looked at 2026-12-23, no record kept; not passed by this gate",
   "script": [],
   "state": "baseline"
+ },
+ "scene_forest": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "forest with stream, bridge, trees and flowers",
+    "card": "kd99c",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "B2"
+      ],
+      "eyes": [
+       "B2",
+       "B2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B3",
+       "B3"
+      ],
+      "tails": [],
+      "who": "owl",
+      "wings": [
+       "A3",
+       "B3"
+      ]
+     },
+     {
+      "arms": [],
+      "ears": [
+       "E5",
+       "F5"
+      ],
+      "eyes": [
+       "E5",
+       "F5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "one is behind another"
+      },
+      "legs": [
+       "E7",
+       "F7",
+       "F7"
+      ],
+      "tails": [
+       "F7"
+      ],
+      "who": "fawn",
+      "wings": []
+     },
+     {
+      "arms": [
+       "C4"
+      ],
+      "ears": [
+       "C4"
+      ],
+      "eyes": [
+       "C4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "arms": "other side turned away"
+      },
+      "legs": [
+       "C4"
+      ],
+      "tails": [
+       "C4"
+      ],
+      "who": "squirrel",
+      "wings": []
+     },
+     {
+      "arms": [
+       "E2"
+      ],
+      "ears": [
+       "E2",
+       "E2"
+      ],
+      "eyes": [
+       "E2",
+       "E2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "behind the lantern top"
+      },
+      "legs": [],
+      "tails": [
+       "E2"
+      ],
+      "who": "fox on lantern",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 8,
+    "off_model": [],
+    "outline": [
+     "owl B3",
+     "lanterns E3 and F3",
+     "small fox on lantern E2-E3",
+     "squirrel C4",
+     "bridge C4-E5",
+     "fawn E5-F8",
+     "mushroom houses A5-C8"
+    ],
+    "questions": {},
+    "seen": "A forest with an owl, mushroom houses, a wooden bridge over a stream, a fawn, a squirrel and lanterns",
+    "strange": [
+     "small fox perched in mid air on the lantern E2-E3"
+    ],
+    "unsure": [
+     "whether the fox on the lantern was meant to be there"
+    ],
+    "white_painted": [],
+    "worst": "a tiny fox sits on top of a hanging lantern, tangled with the cord, so it is unclear what holds what",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b989dc7",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "de8ad67601b32acf971eb5f226a7c47d427e0e892d19204f8922f164cbf73dfd",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "forest_scene:scene",
+  "warn": [],
+  "white": []
  },
  "scene_forest_land": {
   "hash": "2bfb7d50b2719d9162e4b78a87aa10ef2b06555f299e43ebf2933984bd3f37f2",
@@ -5698,11 +7318,1097 @@
   "script": [],
   "state": "baseline"
  },
+ "scene_garden": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "garden, sky, hills",
+    "card": "kb21f",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "C5",
+       "D5"
+      ],
+      "ears": [
+       "D4"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "C5",
+       "D5"
+      ],
+      "hidden": {
+       "ears": "one is covered by the hat brim and the head angle"
+      },
+      "legs": [
+       "C6",
+       "D6"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hat C3",
+     "right arm C5",
+     "right leg C6",
+     "left leg C6",
+     "left arm C5",
+     "sunflowers B2",
+     "pumpkin box B7",
+     "wheelbarrow E6",
+     "greenhouse E3",
+     "butterflies C1 D2"
+    ],
+    "questions": {},
+    "seen": "A child gardener in a straw hat and red coat between sunflowers, pumpkins, a wheelbarrow of vegetables and a greenhouse.",
+    "strange": [],
+    "unsure": [
+     "the second ear is missing on a face that looks straight ahead (C4)"
+    ],
+    "white_painted": [],
+    "worst": "only one ear shows on a front-facing face",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba87fc6",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "da9a131a0ad732c10467dc4abdc34762eff161d1ac0c30dddb2c642276fce352",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "garden_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_harbour": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "harbour",
+    "card": "ka861",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "five seagulls",
+      "wings": [
+       "B3",
+       "B3",
+       "C3",
+       "C3",
+       "D1",
+       "D1",
+       "D2",
+       "D2",
+       "D3",
+       "D3"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "lighthouse E1-E6",
+     "gulls B3-D3",
+     "houses A4-D5",
+     "boats A6-D7",
+     "quay with crates, nets and floats D6-F8"
+    ],
+    "questions": {},
+    "seen": "a harbour with coloured houses, boats, seagulls and a red and white lighthouse",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the loose rope hanging off the bow of the front boat and ending over the water (C6-C7)",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b93eac5",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "7feab2e65ecdf2847c1b2b3569b2487bae40ec14650418bc91dfb776e1615027",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "harbour_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_hedgehog": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "autumn forest path with mushrooms and leaves",
+    "card": "kfc76",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "D5"
+      ],
+      "eyes": [
+       "E5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "ears": "the other ear is on the far side",
+       "eyes": "the other eye is on the far side",
+       "legs": "one back leg is behind the body",
+       "tails": "hidden under the spines"
+      },
+      "legs": [
+       "C7",
+       "D7",
+       "E7"
+      ],
+      "tails": [],
+      "who": "hedgehog",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "spiny back C4-D4",
+     "ear D5",
+     "nose E5",
+     "chin E6",
+     "front feet D7-E7",
+     "belly C7",
+     "back foot C7",
+     "spiny rear B6"
+    ],
+    "questions": {},
+    "seen": "a hedgehog walking on a leafy path in an autumn forest",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the small feet are pale and partly blend into the belly",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b92a54b",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "72184be459d054119fed413072d4d8383f2c9f8ec1b7ee58964bfa8419ef5120",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hedgehog_scene:scene",
+  "warn": [],
+  "white": []
+ },
  "scene_house": {
   "hash": "d77351656b02448f3ebd6fe1796ec4178b94df55cdf7621c57aff8b7668321c1",
   "note": "looked at 2026-12-23, no record kept; not passed by this gate",
   "script": [],
   "state": "baseline"
+ },
+ "scene_jungle": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "jungle with waterfall, rocks and leaves",
+    "card": "k2c96",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "C4",
+       "C4"
+      ],
+      "ears": [
+       "B3"
+      ],
+      "eyes": [
+       "C3",
+       "C3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "C5",
+       "C5"
+      ],
+      "hidden": {
+       "ears": "the other is turned away"
+      },
+      "legs": [
+       "B5",
+       "C5"
+      ],
+      "tails": [
+       "B4"
+      ],
+      "who": "monkey",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "wings": "the other is behind the body"
+      },
+      "legs": [
+       "E3"
+      ],
+      "tails": [
+       "E4"
+      ],
+      "who": "parrot",
+      "wings": [
+       "E3"
+      ]
+     },
+     {
+      "arms": [],
+      "ears": [
+       "C6",
+       "D6"
+      ],
+      "eyes": [
+       "D7",
+       "D7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "one hind leg is behind the body"
+      },
+      "legs": [
+       "D8",
+       "D8",
+       "C8"
+      ],
+      "tails": [
+       "C8"
+      ],
+      "who": "tiger cub",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 4,
+    "off_model": [],
+    "outline": [
+     "monkey head B3-C3",
+     "monkey tail B3-B4",
+     "branch A5-F3",
+     "parrot E2-E4",
+     "tiger C7-D8",
+     "flowers A3, A6, F5"
+    ],
+    "questions": {},
+    "seen": "A jungle with a monkey on a branch, a red parrot, a tiger cub, a waterfall and flowers",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the tiger's tail and hind leg run together in a busy striped mass at the bottom left of its body",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b989dc7",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "038293c3cbf1bcc165f99feb8b230f6b4d9a5a314eeb91a558ae8f4900f333ef",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "jungle_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_kitchen": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "indoor kitchen",
+    "card": "k76a1",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top shelf with pots A2 to C2",
+     "middle shelf B3",
+     "hanging spoons A3",
+     "counter with jars A4 to C4",
+     "cake with candles C5",
+     "apples B6",
+     "bananas D5",
+     "flour bag D5",
+     "table B6 to E8",
+     "chair back E6",
+     "window E2 to F5"
+    ],
+    "questions": {},
+    "seen": "a kitchen with shelves of pots and jars, a table with a cake, fruit and a flour bag, and a window with flowers",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the candles are crowded and some seem to stand on the side of the cake",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bebf6a4",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "fb37cfcca92ca1e930647d82d37769441921039f747bfeb37a130dc35ffebec7",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "kitchen_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_lion": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "meadow with trees, flowers, sun and clouds",
+    "card": "k2245",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "C4",
+       "D4"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "C7",
+       "D7",
+       "D7"
+      ],
+      "tails": [
+       "E6"
+      ],
+      "who": "lion",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "mane top C3",
+     "right side of mane D4",
+     "tail with tuft E6",
+     "right hind paw D7",
+     "right front leg D7",
+     "left front leg C7",
+     "left hind paw C7",
+     "left side of mane C4",
+     "ears C4 and D4"
+    ],
+    "questions": {},
+    "seen": "a smiling lion sitting in a meadow between two trees with the sun behind",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the sun sits directly on top of the mane and crowds the head",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b92a54b",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "db231ab5659ec5a83123506651bb5654f81fbbc814486b9a535c3f4945f653ee",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "lion_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_market": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "outdoor market street",
+    "card": "k96c1",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "D5",
+       "E5"
+      ],
+      "ears": [
+       "D4",
+       "E4"
+      ],
+      "eyes": [
+       "D4",
+       "E4"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "D5",
+       "E5"
+      ],
+      "hidden": {
+       "legs": "behind the stall"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "child seller",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "red and white umbrella A1 to C3",
+     "green and yellow umbrella E2 to F3",
+     "houses B1 to F5",
+     "child in a grey cap D4 to D5",
+     "fruit crates A5 to C8",
+     "pumpkins D6 to E8",
+     "banana stall E5",
+     "paper box F6"
+    ],
+    "questions": {},
+    "seen": "a street market with fruit and vegetable stalls, striped umbrellas, a child seller and old houses",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the picture is very busy and the child is small among the fruit",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bebf6a4",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "57425d5b15b272a210e53f30cc35d6b320aee08a9e740c95cce18aa01f89b639",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "market_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_owl": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "night sky, moon, hills, leaves",
+    "card": "k4275",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "C3",
+       "D3"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "tails": "behind the branch"
+      },
+      "legs": [
+       "C6",
+       "D6"
+      ],
+      "tails": [],
+      "who": "owl",
+      "wings": [
+       "C5",
+       "D5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left ear tuft C3",
+     "right ear tuft D3",
+     "right wing D4-D5",
+     "feet C6-D6",
+     "left wing C4-C5"
+    ],
+    "questions": {},
+    "seen": "an owl on a branch at night with a full moon",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two eyes differ a little: the left one has a different pupil and highlight shape",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b0a4fca",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "4ade3136c12306cbf7d6e145f8aa104df4ca4246a4d76379cfb05bb6d7ed9c40",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "owl_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_picnic": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "park with trees, sky, clouds, grass and pond",
+    "card": "kf59b",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "under water",
+       "wings": "not drawn apart from the body outline"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "duck back",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "F6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "under water"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "duck front",
+      "wings": [
+       "F6"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 6,
+    "off_model": [],
+    "outline": [
+     "kite C1-D2",
+     "kite strings D2",
+     "basket B5-C6",
+     "glass C6",
+     "watermelon C6",
+     "sandwiches C6-D7",
+     "blanket A6-D8",
+     "pond D5-F7"
+    ],
+    "questions": {},
+    "seen": "A picnic on a red checked blanket beside a duck pond, with trees and a kite",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two kite strings trail loosely, one ending in a small red tick, with no bows and nobody holding them",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b989dc7",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "aa7a53507e262c6c47da8a38fe08634cd4e3225625b5380be635f25897706e09",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "picnic_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_pond": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "pond with hills and sky",
+    "card": "k8634",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C6",
+       "C6",
+       "D6",
+       "D6"
+      ],
+      "tails": [],
+      "who": "frog",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "too small to draw"
+      },
+      "legs": [],
+      "tails": [
+       "B3"
+      ],
+      "who": "left dragonfly",
+      "wings": [
+       "B3",
+       "B3",
+       "C3",
+       "C3"
+      ]
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "too small to draw"
+      },
+      "legs": [],
+      "tails": [
+       "D3"
+      ],
+      "who": "right dragonfly",
+      "wings": [
+       "D2",
+       "D2",
+       "E2",
+       "E2"
+      ]
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B7",
+       "B7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "snail",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "too small to see",
+       "legs": "under the body"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "left ladybird",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "too small to see",
+       "legs": "under the body"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "front ladybird",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "frog eyes C4 D4",
+     "frog head C4-D4",
+     "front and hind feet C6-D6",
+     "lily pad B6-E7",
+     "dragonflies B3 and D2-E2",
+     "snail B7",
+     "ladybirds E7",
+     "reeds A3-B8 and E3-F8",
+     "water lilies B6 and F5"
+    ],
+    "questions": {},
+    "seen": "a frog sitting on a lily pad in a pond with two dragonflies, a snail, ladybirds, reeds and hills",
+    "strange": [
+     "a tan round creature without spots or a clear head is mixed in with the two ladybirds, E7"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "an unclear tan blob creature behind the ladybirds on the right lily pad, E7",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb8aea5",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "12de61beb2ff77a282ff37f2a48f8decd268c2a186b9ea59c0d6983c534e123b",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "pond_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_princess": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "garden, castle, trees, roses",
+    "card": "k4690",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "D5"
+      ],
+      "ears": [],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "B5",
+       "D6"
+      ],
+      "hidden": {
+       "ears": "under the hair",
+       "legs": "under the dress"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "princess",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [
+       "D5",
+       "D6"
+      ],
+      "eyes": [
+       "D6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "other side",
+       "tails": "behind the body"
+      },
+      "legs": [
+       "D7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "rabbit",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "crown C3",
+     "head C3-C4",
+     "arm to the left B5",
+     "arm to the right C5-D6",
+     "dress B6-D7"
+    ],
+    "questions": {},
+    "seen": "a princess by a fountain with a white rabbit, a castle behind",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the rabbit sits half on the fountain rim and half over the water, so its seat is unclear",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b0a4fca",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "4e56a7066598d333c5959c96e9afa6dae697e77e095ec51f4b517c0975c92d6a",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "princess_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_room": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "bedroom interior at night",
+    "card": "k6bed",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "B5"
+      ],
+      "ears": [
+       "B4",
+       "B4"
+      ],
+      "eyes": [
+       "B4",
+       "B4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B5",
+       "B5"
+      ],
+      "tails": [],
+      "who": "teddy bear",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 9,
+    "off_model": [],
+    "outline": [
+     "bunting A1-C1",
+     "tall bookshelf C2-D5",
+     "window with moon and two plants D1-F3",
+     "low bookshelf E4-F5",
+     "doll house F4-F6",
+     "round rug with blocks D5-F8",
+     "bed A4-D7",
+     "teddy bear B4-B5",
+     "pillow A5-B5"
+    ],
+    "questions": {},
+    "seen": "a child's bedroom at night: bed with teddy bear and patchwork blanket, bookshelves, doll house, round rug with blocks, window with moon and two plants, bunting",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the doll house furniture and the small books are very tiny and busy",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b28ad7c",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "0e95d1408128bd609f532dddde10e80f9f52450eeeb4d7fc7640caa07300951e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "room_scene:scene",
+  "warn": [],
+  "white": []
  },
  "scene_room_land": {
   "hash": "ca5fc2bffbc7e2ab1f59f8c2a00d5c3c1cb8ed5a4a87222db767f15a5a3fa225",
@@ -5722,6 +8428,103 @@
   "script": [],
   "state": "baseline"
  },
+ "scene_sea": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "seabed, water with light rays",
+    "card": "k0d74",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "B6",
+       "B6",
+       "C6",
+       "C6",
+       "D5"
+      ],
+      "ears": [],
+      "eyes": [
+       "B4",
+       "C4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "arms": "some are behind the body and the others"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "octopus",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "submarine",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "octopus head C4",
+     "right curled arm D5",
+     "lower right arm C6",
+     "bottom arm C6",
+     "lower left arm B6",
+     "left curled arm B5",
+     "submarine E2",
+     "treasure chest E6",
+     "corals A3",
+     "shells B8"
+    ],
+    "questions": {},
+    "seen": "An octopus under the sea with small fish, a yellow submarine, corals, shells and a treasure chest.",
+    "strange": [
+     "the submarine has a black eye-like dot on its nose (D2)"
+    ],
+    "unsure": [
+     "octopus shows about six arms, the rest may be hidden"
+    ],
+    "white_painted": [],
+    "worst": "the lone black dot at the submarine's nose reads like an eye on a machine",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba87fc6",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "e5d515a39d699cdc1256c9560a34a3e4aaa539cc0d0cf79606c14998e00b0590",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "sea_scene:scene",
+  "warn": [],
+  "white": []
+ },
  "scene_sea_land": {
   "hash": "74ea7a96843ac7e6c8465067b77c1afa42121969b1793b8e582aca308165b03d",
   "note": "looked at 2026-12-23, no record kept; not passed by this gate",
@@ -5740,11 +8543,592 @@
   "script": [],
   "state": "baseline"
  },
+ "scene_snowman": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "snowy yard with house and fir trees",
+    "card": "k04f2",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B6",
+       "E6"
+      ],
+      "ears": [],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "snowman",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top hat C2-D3",
+     "head C4-D4",
+     "right twig arm E6",
+     "bottom snowball C7-D7",
+     "left twig arm B6",
+     "scarf end C6"
+    ],
+    "questions": {},
+    "seen": "a snowman with a top hat and red scarf in front of a house and snowy fir trees",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the twig arms are very short and thin and get lost against the house",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b92a54b",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "3001a130c412736688416d59735a75a44bd82e1f7c0b540c40056ec52997340f",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "snowman_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_toys": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "shop interior",
+    "card": "kdd9a",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "C4"
+      ],
+      "eyes": [
+       "C4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "the far legs are behind the near ones and the train"
+      },
+      "legs": [
+       "C5",
+       "D5"
+      ],
+      "tails": [
+       "D5"
+      ],
+      "who": "rocking horse",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "toy train",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "teddy bears and dolls on shelves",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "shelves with bears and dolls B1",
+     "window shelves with balls and blocks E3",
+     "rocking horse C5",
+     "toy locomotive C6",
+     "wagon on track E6",
+     "cart with balls A6",
+     "floor tiles D8"
+    ],
+    "questions": {},
+    "seen": "A toy shop with shelves of teddy bears and dolls, a rocking horse, a toy train on a track, blocks and balls.",
+    "strange": [],
+    "unsure": [
+     "the blue-white item behind the green locomotive top is hard to identify (D5)"
+    ],
+    "white_painted": [],
+    "worst": "the rocking horse, the locomotive and a small blue item overlap, so the horse's lower part is hard to read",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba87fc6",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "469725309a0eaca26c3c62aea5c2bb55b137b7eb4bec4a4a771b066c7fef9a4b",
+  "looker": "claude-sonnet-5-6",
+  "round": 2,
+  "script": [],
+  "state": "looked",
+  "subject": "toys_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_tractor": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "farm fields with barn and sky",
+    "card": "k97f8",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "tractor",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "cab roof C4",
+     "exhaust pipe C4",
+     "hood D5",
+     "headlight D5",
+     "front wheel D6",
+     "chassis C6",
+     "big rear wheel B6",
+     "cab back B5"
+    ],
+    "questions": {},
+    "seen": "a red tractor on a farm with a red barn, hay bales and wheat",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the small wheelbarrow by the barn door sits half against the fence and reads poorly",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b92a54b",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "4af7ea0452185f92391ce63368e692c1c732ff471ffaa738be3c01cc013c694e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "tractor_scene:scene",
+  "warn": [],
+  "white": []
+ },
  "scene_tree": {
   "hash": "092cbf971121fa6709c2e3f41e87f99fc23ab2c887685d6f68f2f1bb19ddfb19",
   "note": "looked at 2026-12-23, no record kept; not passed by this gate",
   "script": [],
   "state": "baseline"
+ },
+ "scene_treehouse": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "big tree with tree house, ladder, lanterns, hills, sky and flowers",
+    "card": "ka2c9",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B6",
+       "C6"
+      ],
+      "eyes": [
+       "C6",
+       "C6"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "one hind leg is behind the body"
+      },
+      "legs": [
+       "C7",
+       "C7",
+       "B7"
+      ],
+      "tails": [
+       "B7"
+      ],
+      "who": "fox",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "right ear C6",
+     "head and muzzle C6",
+     "chest C7",
+     "front legs C7-D7",
+     "hind leg B7",
+     "tail B6-B7",
+     "left ear B6"
+    ],
+    "questions": {},
+    "seen": "A fox sitting under a big tree with a tree house",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the hanging crate on ropes at the right of the tree house is hard to understand",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bdb3fc0",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "643d5eb637ca74506c8dfed2f00cd9657b47010265bcdbc562750a3506ba5076",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "treehouse_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_turtle": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "underwater with corals, seaweed, fish, sand and pebbles",
+    "card": "k5139",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "side view",
+       "legs": "one rear flipper is behind the body",
+       "tails": "small and behind the rear flipper"
+      },
+      "legs": [
+       "B5",
+       "D6",
+       "E5"
+      ],
+      "tails": [],
+      "who": "turtle",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "shell top C3-D3",
+     "head E3",
+     "far front flipper E5",
+     "near front flipper D6",
+     "belly C5",
+     "rear flipper B5-C5",
+     "rear flipper tip B4"
+    ],
+    "questions": {},
+    "seen": "A sea turtle swimming among corals, seaweed and small fish",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the rear flipper on the left is a two-part shape that is hard to read",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bdb3fc0",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "16d9acaa06779e4730b23a02c00e25cdc3ce01d3bfedacc237337e015a08fcd3",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "turtle_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_unicorn": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "meadow, trees, waterfall, rainbow",
+    "card": "k1f23",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "D3"
+      ],
+      "eyes": [
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "ears": "one is covered by the mane",
+       "eyes": "other side of the head"
+      },
+      "legs": [
+       "C7",
+       "C7",
+       "D7",
+       "D7"
+      ],
+      "tails": [
+       "B5"
+      ],
+      "who": "unicorn",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "horn D3",
+     "ear D3",
+     "head D4",
+     "chest D5",
+     "front legs D6-D7",
+     "hind legs C6-C7",
+     "tail B5-B6",
+     "mane C3-D4"
+    ],
+    "questions": {},
+    "seen": "a unicorn with a rainbow mane in a meadow with a waterfall",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the horn is small and grey and nearly lost in the mane",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b0a4fca",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "f7a33deef7f1f5e37cde0af96bf00cc6c07ff463b13927694ec6f4a519078a82",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "unicorn_scene:scene",
+  "warn": [],
+  "white": []
+ },
+ "scene_village": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "village landscape with hills and sky",
+    "card": "k088b",
+    "cut_off": [
+     "river below the stone bridge D6"
+    ],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "under water"
+      },
+      "legs": [],
+      "tails": [
+       "C7"
+      ],
+      "who": "small duck",
+      "wings": [
+       "C7"
+      ]
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "under water"
+      },
+      "legs": [],
+      "tails": [
+       "C7"
+      ],
+      "who": "middle duck",
+      "wings": [
+       "C7"
+      ]
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D7"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "under water"
+      },
+      "legs": [],
+      "tails": [
+       "C7"
+      ],
+      "who": "right duck",
+      "wings": [
+       "C7"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 9,
+    "off_model": [],
+    "outline": [
+     "windmill E1-E2",
+     "houses A3-F5",
+     "apple tree on the left A4-B6",
+     "apple tree on the right F4-F6",
+     "stone bridge C5-D6",
+     "road A6-F7",
+     "river B3-D5",
+     "pond with three ducks B7-E8",
+     "flowers along the bottom A7-F8"
+    ],
+    "questions": {},
+    "seen": "a village landscape: windmill on a hill, many small houses, river, stone bridge, road with cars, apple trees, pond with three ducks, flowers",
+    "strange": [
+     "the river flows under the bridge arch D6 and then stops at the road and grass; it does not continue",
+     "the road passes in front of the bridge and does not clearly go over it C5-E6"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the river under the stone bridge ends at the road, so the bridge and road do not fit together",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b28ad7c",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "efe30aef38605f65f658c78541a385e7d444691eb38118bef746bdc4b16a818e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "village_scene:scene",
+  "warn": [],
+  "white": []
  },
  "tool_brush": {
   "hash": "5f4c0f7b0124358adad217ffa29010aa49132606f630e35851e233969679392b",
