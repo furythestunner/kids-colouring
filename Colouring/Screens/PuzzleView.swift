@@ -212,6 +212,7 @@ struct PuzzleBoardView: View {
                 GeometryReader { geo in
                     if let art {
                         board(art, Layout(art: art, size: geo.size))
+                            .onChange(of: geo.size) { wrong = nil } // turned: its place on the screen is another one
                     } else {
                         ProgressView().scaleEffect(1.6)
                             .frame(width: geo.size.width, height: geo.size.height)
@@ -480,9 +481,11 @@ struct PuzzleBoardView: View {
     /// The wrong piece glides back to the tray, but never out of the child's finger.
     private func sendBack(_ i: Int) {
         goingBack?.cancel()
+        // The screen test needs more time to see it.
+        let stay: UInt64 = UserDefaults.standard.bool(forKey: "test.wrongStays") ? 5_000_000_000 : 1_300_000_000
         goingBack = Task {
             repeat {
-                do { try await Task.sleep(nanoseconds: 1_300_000_000) } catch { return }
+                do { try await Task.sleep(nanoseconds: stay) } catch { return }
             } while held == i
             guard !Task.isCancelled, wrong?.piece == i else { return }
             wrong = nil
