@@ -86,8 +86,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   knitted hat. Dancing, turning around, jumping and waving are drawn picture by picture (2026-12-29, Balázs: Nano Banana drawings with
   computed pictures between them; `MascotDancer.swift`, sheets `mascot_*_dance|jump|turn`, made with `tools/mascot_moves/`); in "show" the
   two dance together. A full turn has 16 drawings. In "toss" the mascot throws its brush up, catches it and spins it on its paw (Balázs, 2026-12-29). Since 2026-12-29 the balloons, rainbow and peekaboo parties
-  and the welcome screen use them too. The old puppet (sliced `mascot_*` layers, `tools/slice_mascot.py`)
-  only stands still in the maze and in the test preview. Around the mascots: pastel cartoon confetti, stars,
+  and the welcome screen use them too. In the maze the two stand still (`mascot_cat`, `mascot_princess`).
+  Around the mascots: pastel cartoon confetti, stars,
   hearts, snowflakes and balloons (`Celebration.swift`). After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
@@ -125,11 +125,14 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   that starts with it (A, alma). A wrong pair only shakes; a right pair keeps a coloured line and the voice says the number or the letter and word.
   All three joined: fanfare, then a new round (the two kinds alternate). Stuck for 10 s: one card hops. No score, no timer, no penalty. Back button top right.
 - No sticker book (removed 2026-12-14: no unlock progress). Finished digits and letters keep a tick in their list.
-- Blank paper: white, black, blue, pink or yellow paper for free drawing. Scratch picture: rub off a night
-  sky with a thin scratch (it takes a while) to find a character sheet (Disney, Bluey etc.; simple sheets
+- Blank paper: white, black, blue, pink or yellow paper for free drawing. Scratch picture ("Kaparós kép", `Screens/ScratchView.swift`,
+  `Screens/ScratchSurface.swift`): rub off a cover to find a character sheet (Disney, Bluey etc.; simple sheets
   only when no character theme is downloaded) in the character's real colours (from the sheet's colour map;
-  rainbow bands when a sheet has none). It counts as found when 75% of the sky is
-  gone; the next sheet appears already covered. The board keeps the sheet's own proportions (no stretching), is centred
+  rainbow bands when a sheet has none). Five tools (2026-12-29), each with its own cover, mark and sound: scraper (night sky,
+  thin line), brush (sand, streaks), shovel (snow, flat blade), sponge (mud, smears), vacuum cleaner (fog, soft edge). Another tool
+  changes the cover at once; what is gone stays gone. Three mark sizes (dots, top left): the small one keeps the picture
+  a secret for longer. Tool and size are remembered. It counts as found when 75% of the cover is gone; the parent area
+  sets 50, 75, 90 or 97%. The next sheet appears already covered. The board keeps the sheet's own proportions (no stretching), is centred
   and has no white panel behind it; the back and next buttons sit in a row above it. Pixel and tracing games also keep
   the back button (and tracing its again/next buttons) in a row above the board.
 - Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
