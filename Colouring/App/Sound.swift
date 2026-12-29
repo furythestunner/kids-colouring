@@ -51,8 +51,10 @@ enum Sound: String {
         }
     }
 
-    /// The scratch picture: like a drawing tool. false: the sound is not on the iPad.
-    static func scratch() -> Bool { SoundBank.shared.moving("scratch", PackSound.scratch.url) }
+    /// The scratch picture: like a drawing tool, each tool has its own. false: the sound is not on the iPad.
+    static func rub(_ tool: ScratchTool, hold: Double = 0.15) -> Bool {
+        SoundBank.shared.moving("rub_\(tool.rawValue)", tool.sound.url, hold: hold)
+    }
 
     /// The sound of a drawing tool: plays only while the finger moves on the screen, stops at once when it lifts.
     /// false: this tool has no such sound.
