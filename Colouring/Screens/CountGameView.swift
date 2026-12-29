@@ -11,6 +11,8 @@ struct CountGameView: View {
 
     /// The most things per level.
     private static let levels = [3, 5, 10]
+    private static let captions = levels.map { "\($0)-ig" }
+    @State private var levelsOpen = false
     private var most: Int { Self.levels[min(max(level, 0), Self.levels.count - 1)] }
 
     @State private var total = 3
@@ -33,7 +35,7 @@ struct CountGameView: View {
             AppBackground()
             VStack(spacing: 16) {
                 HStack(spacing: 20) {
-                    ForEach(Self.levels.indices, id: \.self) { i in levelButton(i) }
+                    LevelButton(id: "count-level", level: level, captions: Self.captions, open: $levelsOpen)
                     Spacer()
                     RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
@@ -64,35 +66,12 @@ struct CountGameView: View {
                 .id(party.id)
             }
         }
+        .levelPanel(id: "count-level", level: level, captions: Self.captions, open: $levelsOpen, pick: { level = $0; if party == nil { nextRound() } }) { i in
+            LevelArt.things(Self.levels[i])
+        }
         .toolbar(.hidden, for: .navigationBar)
         .animation(.spring(response: 0.45, dampingFraction: 0.75), value: allCounted)
         .onAppear { if things.isEmpty { nextRound() } }
-    }
-
-    /// As many dots as there can be things.
-    private func levelButton(_ i: Int) -> some View {
-        let n = Self.levels[i], perRow = n > 5 ? 5 : 3
-        let picked = most == n
-        return Button {
-            Sound.tap.play()
-            guard !picked, party == nil else { return }
-            level = i
-            nextRound()
-        } label: {
-            VStack(spacing: 5) {
-                ForEach(0..<((n + perRow - 1) / perRow), id: \.self) { row in
-                    HStack(spacing: 5) {
-                        ForEach(0..<min(perRow, n - row * perRow), id: \.self) { _ in
-                            Circle().fill(Cartoon.ink).frame(width: 9, height: 9)
-                        }
-                    }
-                }
-            }
-            .frame(width: 80, height: 60)
-        }
-        .buttonStyle(CartoonButtonStyle(fill: picked ? Cartoon.selected : .white, radius: 20, selected: picked))
-        .accessibilityLabel("\(n)-ig")
-        .accessibilityIdentifier("count-level-\(i)")
     }
 
     private func things(in size: CGSize) -> some View {

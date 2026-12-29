@@ -96,10 +96,8 @@ struct SheetGridView: View {
     /// The folder's pictures, theme after theme in library order.
     private var allItems: [(theme: Theme, sheet: SheetInfo, key: String)] {
         if easy { return EasyNumbers.sheets(library: library).map { ($0.theme, $0.sheet, $0.theme.id + "/" + $0.sheet.id) } }
-        return library.themes.filter { theme -> Bool in
-            if let themeID { return theme.id == themeID }
-            return theme.group == group
-        }
+        let shown = themeID.map { id in library.theme(id: id).map { [$0] } ?? [] } ?? library.themes.filter { $0.group == group }
+        return shown
             .flatMap { theme in theme.sheets.map { (theme, $0, theme.id + "/" + $0.id) } }
     }
 

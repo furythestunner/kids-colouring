@@ -10,6 +10,7 @@ struct TreasureView: View {
     @AppStorage(ScratchSettings.growthKey) private var growth = 0
     @State private var hunt: Hunt?
     @State private var round = 0
+    @State private var levelsOpen = false
     @State private var onShelf: Set<Int> = []
     @State private var flights: [Flight] = []
     @State private var frames: [String: CGRect] = [:]
@@ -51,6 +52,7 @@ struct TreasureView: View {
             screen(wide: space.size.width > space.size.height)
                 .frame(width: space.size.width, height: space.size.height)
         }
+        .scratchLevels(open: $levelsOpen, growth: $growth)
         .toolbar(.hidden, for: .navigationBar)
         .animation(.spring(response: 0.35), value: finished)
         .onAppear { if hunt == nil { next() } }
@@ -62,7 +64,7 @@ struct TreasureView: View {
             AppBackground()
             VStack(spacing: 14) {
                 HStack(spacing: 14) {
-                    ScratchChoices()
+                    ScratchChoices(levelsOpen: $levelsOpen)
                     Spacer()
                     if finished {
                         RoundIconButton(symbol: "arrow.right", size: 90, fill: Cartoon.done, label: "Következő") { next() }

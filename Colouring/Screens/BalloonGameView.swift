@@ -100,6 +100,7 @@ struct BalloonGameView: View {
         var flown: Double
     }
 
+    @State private var levelsOpen = false
     @State private var start = Date()
     /// The flight until the last change of speed, and when that was: a new speed must not make the balloons jump.
     @State private var flownBefore = 0.0
@@ -132,18 +133,12 @@ struct BalloonGameView: View {
             scene
             VStack {
                 HStack(alignment: .top, spacing: 16) {
-                    levelButton(0, label: "Betűk", sign: "AB")
-                    levelButton(1, label: "Számok", sign: "12")
-                    Button(action: nextSpeed) {
-                        Image(pace.picture).resizable().scaledToFit().frame(width: 54, height: 54).frame(width: 72, height: 72)
-                    }
-                    .buttonStyle(CartoonButtonStyle(fill: .white, radius: 24))
-                    .accessibilityElement()
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityLabel("Sebesség")
-                    .accessibilityValue(pace.label)
-                    .accessibilityIdentifier("balloon-speed")
-                    .padding(.leading, 16)
+                    LevelButton(id: "balloon-speed", level: speed, captions: Self.speeds.map { $0.label }, open: $levelsOpen)
+                        .padding(.top, 6)
+                        .padding(.trailing, 20)
+                    // What the hen asks for is not a level, so it stays a switch of its own.
+                    signButton(0, label: "Betűk", sign: "AB")
+                    signButton(1, label: "Számok", sign: "12")
                     Spacer()
                     RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { Speech.stop(); router.tapBack() }
                         .accessibilityIdentifier("back")
@@ -159,6 +154,9 @@ struct BalloonGameView: View {
                 }
                 .id(party.id)
             }
+        }
+        .levelPanel(id: "balloon-speed", level: speed, captions: Self.speeds.map { $0.label }, open: $levelsOpen, pick: fly) { i in
+            LevelArt.balloons(level: i, picture: Self.speeds[i].picture, signs: level == 0 ? ["A", "K", "A", "M"] : ["3", "7", "3", "5"])
         }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { begin() }
@@ -176,7 +174,7 @@ struct BalloonGameView: View {
         }
     }
 
-    private func levelButton(_ n: Int, label: String, sign: String) -> some View {
+    private func signButton(_ n: Int, label: String, sign: String) -> some View {
         Button {
             Sound.tap.play()
             guard level != n else { return }
@@ -186,6 +184,9 @@ struct BalloonGameView: View {
             Text(sign).font(.fredoka(36, .bold)).foregroundStyle(Cartoon.ink).frame(width: 72, height: 72)
         }
         .buttonStyle(CartoonButtonStyle(fill: level == n ? Cartoon.selected : .white, radius: 24, selected: level == n))
+        .captionBelow(label)
+        .accessibilityElement()
+        .accessibilityAddTraits(.isButton)
         .accessibilityLabel(label)
         .accessibilityIdentifier("balloon-level-\(n)")
     }
@@ -394,12 +395,11 @@ struct BalloonGameView: View {
     }
 
     /// Fast, faster, fastest, fast ... The balloons go on from where they are.
-    private func nextSpeed() {
-        Sound.tap.play()
+    private func fly(at new: Int) {
         let now = Date()
         flownBefore = flown(now)
         paceSince = now
-        speed = (min(max(speed, 0), Self.speeds.count - 1) + 1) % Self.speeds.count
+        speed = new
     }
 
     private func ask(after delay: Double) {

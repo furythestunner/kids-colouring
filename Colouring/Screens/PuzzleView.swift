@@ -8,14 +8,19 @@ struct PuzzleSource: Hashable {
 }
 
 /// "Kirakó", first screen: pick the picture. The 15 best per group (`PuzzlePicks`),
-/// in three groups: easy, medium, hard (one, two, three stars on top; the choice is remembered). The dice (a surprise
-/// from the open group) is top left, beside it the way to the grown-up puzzle (`JigsawPickerView`), behind the parents' sum.
+/// in three groups: easy, medium, hard (the level button top left; the choice is remembered). Beside it the dice (a
+/// surprise from the open group) and the way to the grown-up puzzle (`JigsawPickerView`), behind the parents' sum.
 struct PuzzlePickerView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var library: ThemeLibrary
     @AppStorage("puzzle.group") private var group = 0
     @State private var sources: [PuzzleSource] = []
     @State private var askSum = false
+    @State private var levelsOpen = false
+
+    private static let captions = ["Könnyű", "Közepes", "Nehéz"]
+    /// A typical picture of each group.
+    private static let samples = ["scene_bunny", "scene_castle", "scene_fair"]
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 18), count: 5)
     private var level: PuzzlePicks.Level { PuzzlePicks.Level(rawValue: group) ?? .easy }
@@ -23,13 +28,11 @@ struct PuzzlePickerView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
+                LevelButton(id: "puzzle-group", level: level.rawValue, captions: Self.captions, open: $levelsOpen)
+                    .padding(.trailing, 14)
                 RoundIconButton(symbol: "dice.fill", fill: Cartoon.selected, label: "Meglepetés") { surprise() }
                     .accessibilityIdentifier("puzzle-surprise")
                 grownUpButton.padding(.leading, 6)
-                Spacer()
-                HStack(spacing: 14) {
-                    ForEach(PuzzlePicks.Level.allCases, id: \.rawValue) { groupButton($0) }
-                }
                 Spacer()
                 // The Home button (RootView) sits here.
                 Color.clear.frame(width: 76, height: 1)
@@ -54,6 +57,9 @@ struct PuzzlePickerView: View {
             .scrollClipDisabled()
         }
         .background(AppBackground())
+        .levelPanel(id: "puzzle-group", level: level.rawValue, captions: Self.captions, open: $levelsOpen, pick: { group = $0 }) { i in
+            LevelArt.photo(Image(Self.samples[i]))
+        }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { if sources.isEmpty { sources = PuzzlePicks.sources(level, library: library) } }
         .onChange(of: group) { sources = PuzzlePicks.sources(level, library: library) }
@@ -81,19 +87,6 @@ struct PuzzlePickerView: View {
         .buttonStyle(CartoonButtonStyle(fill: .white, radius: 20))
         .accessibilityLabel("Felnőtt kirakó")
         .accessibilityIdentifier("puzzle-grown-up")
-    }
-
-    /// One, two or three stars: easy, medium, hard.
-    private func groupButton(_ item: PuzzlePicks.Level) -> some View {
-        Button { Sound.tap.play(); group = item.rawValue } label: {
-            HStack(spacing: 2) {
-                ForEach(0...item.rawValue, id: \.self) { _ in IconGlyph(symbol: "star.fill", size: 30) }
-            }
-            .frame(width: 108, height: 72)
-        }
-        .buttonStyle(CartoonButtonStyle(fill: level == item ? Cartoon.selected : .white, radius: 24, selected: level == item))
-        .accessibilityLabel(["Könnyű", "Közepes", "Nehéz"][item.rawValue])
-        .accessibilityIdentifier("puzzle-group-\(item.rawValue)")
     }
 
     private func surprise() {
@@ -146,7 +139,7 @@ struct PuzzleTile: View {
 
 /// The puzzle: a pale copy of the picture with the cut lines, and the pieces beside it. The child drags a piece to
 /// its place; near enough, it snaps in. A piece dropped elsewhere glides back. All in: a party, then again or
-/// the next picture. Five levels (9, 12, 16, 20, 24 pieces) as small grid buttons; the choice is remembered. The button
+/// the next picture. Five levels (9, 12, 16, 20, 24 pieces) behind the level button; the choice is remembered. The button
 /// with the small picture hides the pale copy, and shows it again at any time (Balázs, 2026-12-29); remembered too.
 struct PuzzleBoardView: View {
     let source: PuzzleSource
@@ -155,6 +148,8 @@ struct PuzzleBoardView: View {
     /// Not "puzzle.level": that one held the old levels, from 4 pieces.
     @AppStorage("puzzle.size") private var level = 0
     @AppStorage("puzzle.helper") private var helper = true
+    @State private var levelsOpen = false
+    private static let captions = PuzzleArt.levels.map { "\($0.short * $0.long) darab" }
 
     /// What is on the board. A new value cuts a new puzzle.
     private struct Job: Hashable {
@@ -191,9 +186,8 @@ struct PuzzleBoardView: View {
         ZStack {
             AppBackground()
             VStack(spacing: 14) {
-                // Close together: five levels and four buttons must fit on a standing iPad mini.
                 HStack(spacing: 8) {
-                    ForEach(PuzzleArt.levels.indices, id: \.self) { levelButton($0) }
+                    LevelButton(id: "puzzle-level", level: level, captions: Self.captions, open: $levelsOpen)
                     Spacer(minLength: 0)
                     if let art, !finished { helperButton(art) }
                     if finished && party == nil {
@@ -225,6 +219,10 @@ struct PuzzleBoardView: View {
                 CelebrationOverlay(party: party) { if self.party?.id == party.id { self.party = nil } }
                     .id(party.id)
             }
+        }
+        .levelPanel(id: "puzzle-level", level: level, captions: Self.captions, open: $levelsOpen, pick: { level = $0 }) { i in
+            LevelArt.pieces(art.map { Image(uiImage: $0.full) } ?? Image("scene_princess"),
+                            cols: PuzzleArt.levels[i].long, rows: PuzzleArt.levels[i].short, line: 4)
         }
         .toolbar(.hidden, for: .navigationBar)
         .animation(.spring(response: 0.35), value: finished)
@@ -356,13 +354,6 @@ struct PuzzleBoardView: View {
             .accessibilityValue(isPlaced ? "done" : "open")
             .position(x: base.x + move.width, y: base.y + move.height)
             .zIndex(isHeld ? 2 : (isPlaced ? 0 : 1))
-    }
-
-    private func levelButton(_ i: Int) -> some View {
-        let grid = PuzzleArt.levels[i]
-        return GridLevelButton(cols: grid.long, rows: grid.short, selected: level == i,
-                               label: "\(grid.short * grid.long) darab") { level = i }
-            .accessibilityIdentifier("puzzle-level-\(i)")
     }
 
     /// The small picture: yellow while the pale copy helps on the board, crossed out while it is hidden.

@@ -142,7 +142,7 @@ def sheet_items(folder: Path) -> list[Item]:
     data = read_json(folder / "theme.json")
     out = []
     for sh in data.get("sheets", []):
-        files = [sh[k] for k in ("image", "thumb", "vector", "barrier") if sh.get(k)]
+        files = [sh[k] for k in ("image", "thumb", "vector", "barrier", "reveal") if sh.get(k)]
         out.append(Item("sheet", sh["id"], folder, files, sh, data.get("id", folder.name), data.get("group", "")))
     return out
 
@@ -278,7 +278,7 @@ class Base:
             entry = self.entries(item.folder).get(item.id)
             if not entry:
                 return None
-            files = [entry[k] for k in ("image", "thumb", "vector", "barrier") if entry.get(k)]
+            files = [entry[k] for k in ("image", "thumb", "vector", "barrier", "reveal") if entry.get(k)]
             return Item("sheet", item.id, item.folder, files, entry, item.theme, item.group)
         if item.kind == "asset":
             at = self.where(item.folder)
@@ -523,6 +523,26 @@ def check_colours(item: Item, art: Image.Image, barrier, add):
         add("character", "BLOCK", "no colour rule for this sheet. Add one to tools/colour-maps/characters.json.")
 
 
+def check_hidden(folder: Path, sheet: dict, art: Image.Image, add):
+    """A hidden picture (tools/hidden_mosaic.py): every area has one colour of its own, none is white, and the lines are even."""
+    with Image.open(folder / sheet["reveal"]) as t:
+        if t.size != art.size:
+            add("reveal", "BLOCK", f"the finished picture is {t.size}, the sheet {art.size}. Make both again.")
+    r = cm.compute(art)
+    w, h = art.size
+    points = [int(r["labels"][y, x]) for x, y in (point_px(c, w, h) for c in sheet.get("colours") or [])]
+    bare = len(set(r["areas"]) - set(points))
+    if bare or 0 in points or len(points) != len(set(points)):
+        add("unnamed", "BLOCK", f"{bare} area(s) have no colour point, or two points share one area: the gap shows the figure.")
+    if any(min(int(c["hex"][k:k + 2], 16) for k in (0, 2, 4)) >= 0xE0 for c in sheet.get("colours") or []):
+        add("unnamed", "BLOCK", "a hidden picture has a white area: it gets no number and shows the figure.")
+    ink = np.asarray(art)[..., 3] > 127
+    thick = ndimage.distance_transform_edt(np.pad(ink, 1, mode="edge"))
+    ridge = thick[(thick == ndimage.maximum_filter(thick, 3)) & (thick > 1)]
+    if np.percentile(ridge, 90) > 1.6 * np.median(ridge):
+        add("line_width", "BLOCK", "the lines do not have one width: thick lines show the figure.")
+
+
 def check_repair(item: Item, art: Image.Image, barrier, old: dict, add):
     """A repair must not damage the face or change the line width. old: {"image": bytes, "barrier": bytes or None}."""
     before = Image.open(io.BytesIO(old["image"])).convert("RGBA")
@@ -547,7 +567,7 @@ def check_sheet(folder: Path, sheet: dict, theme_stats: dict) -> list[tuple[str,
     add.found = out
 
     item = Item("sheet", sheet["id"], folder, [], sheet, theme_stats.get("theme", ""), theme_stats.get("group", ""))
-    suffix = {"image": ".png", "thumb": "-thumb.png", "vector": ".pdf", "barrier": "-barrier.png"}
+    suffix = {"image": ".png", "thumb": "-thumb.png", "vector": ".pdf", "barrier": "-barrier.png", "reveal": "-reveal.png"}
     for key, end in suffix.items():
         name = sheet.get(key)
         if key in ("image", "thumb") and not name:
@@ -576,6 +596,9 @@ def check_sheet(folder: Path, sheet: dict, theme_stats: dict) -> list[tuple[str,
     if barrier is not None and barrier.size != art.size:
         add("barrier", "BLOCK", f"the barrier is {barrier.size}, the sheet {art.size}. Make the barrier at the sheet's size.")
         return out
+
+    if sheet.get("reveal"):
+        check_hidden(folder, sheet, art, add)
 
     res = fc.check_sheet(art, barrier)
     if res["status"] != "ok":
@@ -1199,6 +1222,9 @@ def paint(folder: Path, sheet: dict) -> tuple[Image.Image, list]:
     rgb = np.array(cm.lut(r["labels"], {i: tuple(int(v[k:k + 2], 16) for k in (0, 2, 4)) for i, v in full.items()}))
     cm.paint_irises(rgb, r, colours)
     img = Image.fromarray(rgb, "RGB").convert("RGBA")
+    if sheet.get("reveal"):  # a hidden picture: the drawing that shows at the end
+        with Image.open(folder / sheet["reveal"]) as done:
+            img = done.convert("RGBA")
     img.alpha_composite(art)
     eyes = {int(r["labels"][y, x]) for x, y in (point_px(c, *art.size) for c in colours or [] if c.get("eye"))}
     eyes |= sc.find_eyes(art, r, ink_of(art))

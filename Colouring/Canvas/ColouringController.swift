@@ -102,6 +102,7 @@ final class ColouringController: ObservableObject {
         var colourMap: [MapColour]?
         var barrier: CGImage?
         var vector: URL?
+        var reveal: URL?
         let lineImage: CGImage?
         if let blank = BlankPaper.paper(themeID: meta.themeID, sheetID: meta.sheetID) {
             // Blank paper: no line art, the paper has a colour.
@@ -112,6 +113,7 @@ final class ColouringController: ObservableObject {
             lineImage = UIImage(contentsOfFile: theme.url(for: sheet.image).path)?.cgImage
             colourMap = sheet.colours?.filter { $0.iris == nil } // numbers game and the hair join (RegionMap.sameColourShare)
             vector = sheet.vector.map { theme.url(for: $0) }
+            reveal = sheet.reveal.map { theme.url(for: $0) }
             barrier = sheet.barrier.flatMap { UIImage(contentsOfFile: theme.url(for: $0).path)?.cgImage }
 #if DEBUG
             if barrier == nil, UserDefaults.standard.bool(forKey: "test.barrier"), let line = lineImage {
@@ -125,7 +127,7 @@ final class ColouringController: ObservableObject {
               let canvas = CanvasView(lineArt: line, paint: paint, glitter: meta.glitter, stickers: meta.stickers,
                                       mode: meta.mode, dotCount: dotCount, partsGame: partsGame,
                                       numbersGame: numbersGame, easyNumbers: meta.easy == true, paper: paper, colourMap: colourMap,
-                                      barrier: barrier, vector: vector, figureOnly: fromAquarium)
+                                      barrier: barrier, vector: vector, reveal: reveal, figureOnly: fromAquarium)
         else { return nil }
 
         self.meta = meta

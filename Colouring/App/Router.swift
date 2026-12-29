@@ -74,6 +74,8 @@ enum Route: Hashable {
 
 final class Router: ObservableObject {
     @Published var path: [Route] = []
+    /// The panel of a level button is open: the Home button goes, so nothing shines through (`LevelPicker.swift`).
+    @Published var levelsOpen = false
 
     /// While a screen still slides in or out, a second tap (two fingers, a quick double tap) must not open a second
     /// screen or step back twice.

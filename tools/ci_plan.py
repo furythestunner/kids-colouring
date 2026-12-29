@@ -29,7 +29,8 @@ RULES = [
     (r"^Colouring/Screens/Maze(View|Scenery)\.swift$|^Colouring/Model/Maze\.swift$", ["testMaze"]),
     (r"^Colouring/Screens/MemoryView\.swift$", ["testMemory"]),
     (r"^Colouring/Screens/WhatNextView\.swift$", ["testWhatNext"]),
-    (r"^Colouring/Screens/GridLevelButton\.swift$|^Colouring/Model/ColouredSheet\.swift$", ["testPuzzle", "testMemory", "testMaze"]),
+    (r"^Colouring/Model/ColouredSheet\.swift$", ["testPuzzle", "testMemory", "testMaze"]),
+    (r"^Colouring/Screens/LevelPicker\.swift$", ["testPuzzle", "testMemory", "testMaze", "testCountGame", "testWhatNext", "testBalloons", "testColourMix", "testPaperAndScratch", "testJigsawCorner"]),
     (r"^Colouring/Screens/PuzzleView\.swift$|^Colouring/Model/(PuzzleArt|PuzzlePicks)\.swift$", ["testPuzzle", "testJigsaw"]),
     (r"^Colouring/Screens/Jigsaw(View|Board)\.swift$|^Colouring/Model/JigsawGame\.swift$", ["testJigsaw", "testJigsawCorner"]),
     (r"^Colouring/Screens/LetterHuntView\.swift$", ["testLetterHunt"]),
@@ -61,7 +62,7 @@ RULES = [
     (r"^Colouring/Assets\.xcassets/mascot_|^Colouring/Screens/(MascotDancer|Celebration)\.swift$", ["testMascots", "testMascotParty"]),
     (r"^Colouring/Screens/(MascotDancer|MenuGreeting)\.swift$", ["testMenuGreeting"]),
     (r"^Colouring/Screens/(MascotDancer|WelcomeView)\.swift$", ["testWelcome"]),
-    (r"^Colouring/Screens/ThemeFoldersView\.swift$", ["testMascotSheets", "testModes", "testParts", "testFavourites"]),
+    (r"^Colouring/Screens/ThemeFoldersView\.swift$", ["testMascotSheets", "testModes", "testParts", "testFavourites", "testHiddenPictures"]),
 ]
 
 # No test needed: art, sounds, fonts, strings, theme data.

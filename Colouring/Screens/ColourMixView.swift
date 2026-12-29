@@ -4,7 +4,7 @@ import SwiftUI
 /// paints (three on the harder levels), they pour into the bowl, swirl, and become a new colour. A colour the painting still needs flows to its place;
 /// any other one shows itself and the bowl empties. Five colours: the painting is done, the mascots celebrate, and the next
 /// painting comes. No score, no penalty, no timer.
-/// Three levels (buttons that show the doses, remembered; Balázs, 2026-12-29): two paints; three different paints; two doses
+/// Three levels (`LevelButton`, remembered; Balázs, 2026-12-29): two paints; three different paints; two doses
 /// of one paint and one of another, which gives the shades between the easy colours.
 struct ColourMixView: View {
     @EnvironmentObject private var router: Router
@@ -189,6 +189,7 @@ struct ColourMixView: View {
     ]
 
     @AppStorage("mix.level") private var storedLevel = 0
+    @State private var levelsOpen = false
     @State private var sceneNo = Int.random(in: 0..<ColourMixView.scenes.count)
     /// The asked parts, first the one the cat asks for now.
     @State private var wanted: [Int] = []
@@ -220,11 +221,11 @@ struct ColourMixView: View {
     /// The colour of the bowl when every dose is in.
     private var result: UInt32 { Mix.of(picks)?.colour ?? picks.first?.colour ?? 0xFFFFFF }
 
-    /// The level buttons show how many doses go into the bowl, and which are the same.
+    /// How many doses go into the bowl, and which are the same: the example on the level card.
     static let levels: [(dots: [Paint], label: String)] = [
-        ([.red, .yellow], "Két festék"),
-        ([.red, .yellow, .blue], "Három festék"),
-        ([.red, .red, .yellow], "Egy festékből két adag"),
+        ([.red, .yellow], "2 festék"),
+        ([.red, .yellow, .blue], "3 festék"),
+        ([.red, .red, .yellow], "Dupla adag"),
     ]
 
     /// Where things stand on a lying (1080 x 810) and on a standing iPad (810 x 1080).
@@ -262,6 +263,9 @@ struct ColourMixView: View {
                 .id(party.id)
             }
         }
+        .levelPanel(id: "mix-level", level: level, captions: Self.levels.map { $0.label }, open: $levelsOpen, pick: { storedLevel = $0; begin() }) { i in
+            LevelArt.mix(Self.levels[i].dots)
+        }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { if wanted.isEmpty { begin() } }
         .onDisappear {
@@ -291,11 +295,12 @@ struct ColourMixView: View {
 
     // MARK: Buttons
 
-    /// Speaker, levels and Back. Lying, the levels stand under Back, beside the painting; standing, they are in the top row.
+    /// Level, speaker and Back.
     private var controls: some View {
-        GeometryReader { geo in
-            let lying = geo.size.width >= geo.size.height
-            HStack(alignment: .top, spacing: 12) {
+        VStack {
+            HStack(alignment: .top, spacing: 20) {
+                LevelButton(id: "mix-level", level: level, captions: Self.levels.map { $0.label }, open: $levelsOpen)
+                    .padding(.top, 6)
                 Button(action: askAgain) {
                     IconGlyph(symbol: "speaker.wave.2.fill", size: 52)
                         .frame(width: 72, height: 72)
@@ -304,45 +309,13 @@ struct ColourMixView: View {
                 .accessibilityLabel("Hallgasd újra")
                 .accessibilityIdentifier("mix-say")
                 Spacer()
-                if !lying {
-                    ForEach(Self.levels.indices, id: \.self) { levelButton($0) }
-                    Spacer()
-                }
-                VStack(alignment: .trailing, spacing: 14) {
-                    RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { Speech.stop(); router.tapBack() }
-                        .accessibilityIdentifier("back")
-                    if lying {
-                        ForEach(Self.levels.indices, id: \.self) { levelButton($0) }
-                    }
-                }
+                RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { Speech.stop(); router.tapBack() }
+                    .accessibilityIdentifier("back")
             }
             .padding(.horizontal, 28)
             .padding(.top, 20)
+            Spacer()
         }
-    }
-
-    /// A level choice for a child who cannot read: the doses in dots.
-    private func levelButton(_ i: Int) -> some View {
-        let on = level == i
-        return Button {
-            guard level != i else { return }
-            Sound.tap.play()
-            storedLevel = i
-            begin()
-        } label: {
-            HStack(spacing: 3) {
-                ForEach(Self.levels[i].dots.indices, id: \.self) { d in
-                    Circle()
-                        .fill(Color(rgb: Self.levels[i].dots[d].colour))
-                        .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 2.5))
-                        .frame(width: 19, height: 19)
-                }
-            }
-            .frame(width: 78, height: 60)
-        }
-        .buttonStyle(CartoonButtonStyle(fill: on ? Cartoon.selected : .white, radius: 20, selected: on))
-        .accessibilityLabel(Self.levels[i].label)
-        .accessibilityIdentifier("mix-level-\(i)")
     }
 
     // MARK: Picture
