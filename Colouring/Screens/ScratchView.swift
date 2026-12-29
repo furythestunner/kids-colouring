@@ -7,6 +7,7 @@ struct ScratchView: View {
     @EnvironmentObject private var library: ThemeLibrary
     @AppStorage(ScratchSettings.toolKey) private var toolName = ScratchTool.night.rawValue
     @AppStorage(ScratchSettings.sizeKey) private var size = 1
+    @AppStorage(ScratchSettings.growthKey) private var growth = 0
     @AppStorage(ScratchSettings.shareKey) private var share = ScratchSettings.defaultShare
     @State private var pick: (theme: Theme, sheet: SheetInfo)?
     @State private var round = 0
@@ -35,13 +36,12 @@ struct ScratchView: View {
     /// turning the iPad keeps the scratched picture.
     private func screen(wide: Bool) -> some View {
         let around = wide ? AnyLayout(HStackLayout(spacing: 20)) : AnyLayout(VStackLayout(spacing: 16))
-        let tools = wide ? AnyLayout(VStackLayout(spacing: 16)) : AnyLayout(HStackLayout(spacing: 16))
         return ZStack {
             AppBackground()
             VStack(spacing: 16) {
                 // Header row above the board so scrubbing the top-right corner never taps Back.
                 HStack(spacing: 14) {
-                    ForEach(ScratchSettings.radii.indices, id: \.self, content: sizeButton)
+                    ScratchChoices()
                     Spacer()
                     if revealed {
                         RoundIconButton(symbol: "arrow.right", size: 90, fill: Cartoon.done, label: "Következő") {
@@ -56,12 +56,10 @@ struct ScratchView: View {
                 .frame(height: 90)
 
                 around {
-                    tools {
-                        ForEach(ScratchTool.allCases, content: toolButton)
-                    }
+                    ScratchTools(wide: wide)
                     Group {
                         if let pick, ready, let line = lineArt {
-                            ScratchHost(lineArt: line, picture: coloured, tool: tool, radius: radius, doneShare: share) {
+                            ScratchHost(lineArt: line, picture: coloured, tool: tool, radius: radius, doneShare: share, growth: growth) {
                                 revealed = true
                                 StickerBook.add("scratch:\(pick.sheet.id)")
                                 Sound.fanfare.play()
@@ -95,38 +93,6 @@ struct ScratchView: View {
                     .id(party.id)
             }
         }
-    }
-
-    private func toolButton(_ t: ScratchTool) -> some View {
-        Button {
-            guard t != tool else { return }
-            toolName = t.rawValue
-            if !Sound.rub(t, hold: 0.6) { Sound.tap.play() }
-        } label: {
-            Image(t.icon)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 58, height: 58)
-                .frame(width: 74, height: 74)
-        }
-        .buttonStyle(CartoonButtonStyle(fill: tool == t ? Cartoon.selected : .white, radius: 24, selected: tool == t))
-        .accessibilityLabel(t.label)
-        .accessibilityIdentifier("scratch-tool-\(t.rawValue)")
-    }
-
-    private func sizeButton(_ i: Int) -> some View {
-        Button {
-            Sound.tap.play()
-            size = i
-        } label: {
-            Circle()
-                .fill(Cartoon.ink)
-                .frame(width: [12, 22, 36][i], height: [12, 22, 36][i])
-                .frame(width: 60, height: 60)
-        }
-        .buttonStyle(CartoonButtonStyle(fill: size == i ? Cartoon.selected : .white, radius: 20, selected: size == i))
-        .accessibilityLabel(["Kicsi", "Közepes", "Nagy"][i])
-        .accessibilityIdentifier("scratch-size-\(i)")
     }
 
     /// Paints the picture in the character's real colours (off the main thread). Sheets without a colour map

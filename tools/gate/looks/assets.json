@@ -9771,6 +9771,71 @@
   ],
   "white": []
  },
+ "menu_treasure": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kfccf",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "sand pile with beach toys",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "blue sparkle C2",
+     "yellow sparkle A3",
+     "yellow star B4-B5",
+     "red heart D4",
+     "shovel handle grip F3",
+     "shovel shaft E4",
+     "shovel blade E5",
+     "sand pile A6-F7"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a sand pile with a yellow star, a red heart, a blue toy shovel and two sparkles",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the shovel blade lies flat in front of the sand instead of being stuck into it",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba2f5f2",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "99b0e9f11ec50998ea3863963602a928267e569d1a0b510cd32fb36165b9a13b",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "shovel:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "mix_bowl": {
   "answers": [
    {
@@ -15002,6 +15067,569 @@
   ],
   "white": []
  },
+ "rub_fog": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k93ff",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hose C1-E4",
+     "red body D4-E6",
+     "pink base D6-E7",
+     "two wheels D7-E7",
+     "grey nozzle A4-B6",
+     "white pile A6-B7"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a red vacuum cleaner on two wheels with a purple hose and grey nozzle over a white pile",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the nozzle is a plain flat triangle that reads a little like a funnel or megaphone",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kf2f5",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "vacuum cleaner",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "purple hose top",
+     "red body right",
+     "pink base right",
+     "two wheels bottom right",
+     "white dust pile bottom left",
+     "grey nozzle left"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a red vacuum cleaner with a purple hose and a grey nozzle over a white dust pile",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the white dust pile under the nozzle reads more like a cloud or cream than dirt",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bebe97e",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "7778ffd44e2b19853e508596a0ed5e2575707d165899a9a472bdd1ce895e0167",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "vacuum cleaner:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "rub_mud": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kd9a5",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "small bubble C2",
+     "large bubble D2-D3",
+     "left bubble A3",
+     "sponge A3-D6",
+     "dirt mound A6-D7"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a yellow sponge with bubbles on a brown mound of dirt",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the large bubble overlaps the sponge corner and crowds it",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8cf5",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "sponge",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "small bubble top",
+     "large bubble top right",
+     "sponge right side",
+     "brown mud pile bottom",
+     "bubble top left"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a yellow sponge with bubbles wiping a brown pile of mud",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the smooth brown mud pile could be taken for poop by a child",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bebe97e",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "076c470abb3602187aea2c32b62983bd858748c8ca420b0d93ee4361ec01ec8e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "sponge:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "rub_night": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kefa3",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "pencil D2-E5",
+     "rounded square A3-C7"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a dark rounded square with a rainbow line and dots, and a pencil drawing on it",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the pencil tip sits beside the rainbow line's upper end, so the line runs on past the tip",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kf19b",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "magic drawing pad with pencil",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "pencil top right",
+     "dark rounded square",
+     "pencil tip over the rainbow stroke"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a dark starry square with a rainbow stroke and a pencil drawing it",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the pencil tip sits beside the end of the rainbow stroke instead of exactly at its end",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bebe97e",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "7d21530a27579013b5352049c9443ca83d1f5ae6eee68094958ca5ee1e6af4a5",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "pencil:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "rub_pen": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k78ee",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "rounded end C2-D3",
+     "body B3-C5",
+     "pointed tip A6-B6"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pencil-like crayon lying diagonally, tip to the lower left",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the tool is very plain and has no end band, so it could be a pencil or a crayon",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k4f99",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "pencil",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "rounded end top right",
+     "barrel middle",
+     "pointed grey tip bottom left"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a slanted tan pencil or crayon with a grey tip",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the whole tip is pale grey with no separate wood and lead, so it looks a bit like a pen",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bebe97e",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "a3d3b3fff79f64a6b783daa7359b5edfec1c0d1c34c1f52f2064103fc9e4cdec",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "pencil:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "rub_sand": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kbb87",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "red handle C2-D4",
+     "grey ferrule C4-C5",
+     "bristles B5-C7",
+     "sand heap A6-D7"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a brush with a red handle sweeping a heap of sand",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the lower bristle edge merges with the wavy sand outline and is a bit hard to read",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kf12a",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "brush",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "red handle top",
+     "grey metal band",
+     "white bristles",
+     "sand pile bottom"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a brush with a red handle sweeping a pile of sand",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "one brown pebble sits right on the bristle corner and sand edge, looking like a blob on the line",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bebe97e",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "85d9dac808de7185102df561b8fdb0d7f7a6ac9fd2263d966035d15e96c452df",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "brush:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "rub_snow": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2b1f",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "shovel",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "red crossbar grip C2-D3",
+     "wooden shaft C3-C4",
+     "blue blade B4-C6",
+     "white heap right of blade C5-D6",
+     "flat base line A6-D6",
+     "white heap left of blade A5-B6"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a small shovel with a blue blade and red handle stuck in a white heap (snow or sand)",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the pale blue dashes on the white heap look like stuck-on bars",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k51bd",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "shovel",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "red grip D2",
+     "wooden shaft C3",
+     "blue blade C4",
+     "snow pile right D5",
+     "snow pile left A5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a blue shovel with a wooden shaft and red grip stuck in a small pile of snow",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two pale blue dashes on the snow look like stuck-on bars more than snow shading",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b07ca71",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "5363eafba076c3bac873682204f6fd69df9ee30209c34cdb453deadcbb21d404",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "shovel:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "scene_bakery": {
   "answers": [
    {
@@ -16466,569 +17094,6 @@
   "state": "looked",
   "subject": "firetruck_scene:scene",
   "warn": [],
-  "white": []
- },
- "rub_fog": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k93ff",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "hose C1-E4",
-     "red body D4-E6",
-     "pink base D6-E7",
-     "two wheels D7-E7",
-     "grey nozzle A4-B6",
-     "white pile A6-B7"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a red vacuum cleaner on two wheels with a purple hose and grey nozzle over a white pile",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the nozzle is a plain flat triangle that reads a little like a funnel or megaphone",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "kf2f5",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [
-     {
-      "arms": [],
-      "ears": [],
-      "eyes": [],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [],
-      "tails": [],
-      "who": "vacuum cleaner",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "purple hose top",
-     "red body right",
-     "pink base right",
-     "two wheels bottom right",
-     "white dust pile bottom left",
-     "grey nozzle left"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a red vacuum cleaner with a purple hose and a grey nozzle over a white dust pile",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the white dust pile under the nozzle reads more like a cloud or cream than dirt",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "bebe97e",
-  "canary": "found",
-  "date": "2026-12-29",
-  "gate": 1,
-  "hash": "7778ffd44e2b19853e508596a0ed5e2575707d165899a9a472bdd1ce895e0167",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
-  "state": "looked",
-  "subject": "vacuum cleaner:icon",
-  "warn": [
-   "asset"
-  ],
-  "white": []
- },
- "rub_mud": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "kd9a5",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "small bubble C2",
-     "large bubble D2-D3",
-     "left bubble A3",
-     "sponge A3-D6",
-     "dirt mound A6-D7"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a yellow sponge with bubbles on a brown mound of dirt",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the large bubble overlaps the sponge corner and crowds it",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k8cf5",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [
-     {
-      "arms": [],
-      "ears": [],
-      "eyes": [],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [],
-      "tails": [],
-      "who": "sponge",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "small bubble top",
-     "large bubble top right",
-     "sponge right side",
-     "brown mud pile bottom",
-     "bubble top left"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a yellow sponge with bubbles wiping a brown pile of mud",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the smooth brown mud pile could be taken for poop by a child",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "bebe97e",
-  "canary": "found",
-  "date": "2026-12-29",
-  "gate": 1,
-  "hash": "076c470abb3602187aea2c32b62983bd858748c8ca420b0d93ee4361ec01ec8e",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
-  "state": "looked",
-  "subject": "sponge:icon",
-  "warn": [
-   "asset"
-  ],
-  "white": []
- },
- "rub_night": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "kefa3",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "pencil D2-E5",
-     "rounded square A3-C7"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a dark rounded square with a rainbow line and dots, and a pencil drawing on it",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the pencil tip sits beside the rainbow line's upper end, so the line runs on past the tip",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "kf19b",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [
-     {
-      "arms": [],
-      "ears": [],
-      "eyes": [],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [],
-      "tails": [],
-      "who": "magic drawing pad with pencil",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "pencil top right",
-     "dark rounded square",
-     "pencil tip over the rainbow stroke"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a dark starry square with a rainbow stroke and a pencil drawing it",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the pencil tip sits beside the end of the rainbow stroke instead of exactly at its end",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "bebe97e",
-  "canary": "found",
-  "date": "2026-12-29",
-  "gate": 1,
-  "hash": "7d21530a27579013b5352049c9443ca83d1f5ae6eee68094958ca5ee1e6af4a5",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
-  "state": "looked",
-  "subject": "pencil:icon",
-  "warn": [
-   "asset"
-  ],
-  "white": []
- },
- "rub_pen": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k78ee",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "rounded end C2-D3",
-     "body B3-C5",
-     "pointed tip A6-B6"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a pencil-like crayon lying diagonally, tip to the lower left",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the tool is very plain and has no end band, so it could be a pencil or a crayon",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k4f99",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [
-     {
-      "arms": [],
-      "ears": [],
-      "eyes": [],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [],
-      "tails": [],
-      "who": "pencil",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "rounded end top right",
-     "barrel middle",
-     "pointed grey tip bottom left"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a slanted tan pencil or crayon with a grey tip",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the whole tip is pale grey with no separate wood and lead, so it looks a bit like a pen",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "bebe97e",
-  "canary": "found",
-  "date": "2026-12-29",
-  "gate": 1,
-  "hash": "a3d3b3fff79f64a6b783daa7359b5edfec1c0d1c34c1f52f2064103fc9e4cdec",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
-  "state": "looked",
-  "subject": "pencil:icon",
-  "warn": [
-   "asset"
-  ],
-  "white": []
- },
- "rub_sand": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "kbb87",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "red handle C2-D4",
-     "grey ferrule C4-C5",
-     "bristles B5-C7",
-     "sand heap A6-D7"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a brush with a red handle sweeping a heap of sand",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the lower bristle edge merges with the wavy sand outline and is a bit hard to read",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "kf12a",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [
-     {
-      "arms": [],
-      "ears": [],
-      "eyes": [],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [],
-      "tails": [],
-      "who": "brush",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "red handle top",
-     "grey metal band",
-     "white bristles",
-     "sand pile bottom"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a brush with a red handle sweeping a pile of sand",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "one brown pebble sits right on the bristle corner and sand edge, looking like a blob on the line",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "bebe97e",
-  "canary": "found",
-  "date": "2026-12-29",
-  "gate": 1,
-  "hash": "85d9dac808de7185102df561b8fdb0d7f7a6ac9fd2263d966035d15e96c452df",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
-  "state": "looked",
-  "subject": "brush:icon",
-  "warn": [
-   "asset"
-  ],
-  "white": []
- },
- "rub_snow": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k2b1f",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [
-     {
-      "arms": [],
-      "ears": [],
-      "eyes": [],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [],
-      "tails": [],
-      "who": "shovel",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "red crossbar grip C2-D3",
-     "wooden shaft C3-C4",
-     "blue blade B4-C6",
-     "white heap right of blade C5-D6",
-     "flat base line A6-D6",
-     "white heap left of blade A5-B6"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a small shovel with a blue blade and red handle stuck in a white heap (snow or sand)",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the pale blue dashes on the white heap look like stuck-on bars",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k51bd",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [
-     {
-      "arms": [],
-      "ears": [],
-      "eyes": [],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [],
-      "tails": [],
-      "who": "shovel",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "red grip D2",
-     "wooden shaft C3",
-     "blue blade C4",
-     "snow pile right D5",
-     "snow pile left A5"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a blue shovel with a wooden shaft and red grip stuck in a small pile of snow",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the two pale blue dashes on the snow look like stuck-on bars more than snow shading",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "b07ca71",
-  "canary": "found",
-  "date": "2026-12-29",
-  "gate": 1,
-  "hash": "5363eafba076c3bac873682204f6fd69df9ee30209c34cdb453deadcbb21d404",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
-  "state": "looked",
-  "subject": "shovel:icon",
-  "warn": [
-   "asset"
-  ],
   "white": []
  },
  "scene_flower": {
