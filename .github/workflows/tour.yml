@@ -2,6 +2,7 @@ name: Screen tests
 
 # The screen tests (simulator tour). They do not hold the release: build.yml (build + smoke test) does that.
 # - Pull request: only the tests that match the changed files (tools/ci_plan.py). Label "screens": the full tour.
+#   A change to the test file runs only the tests whose code changed.
 # - Main: starts when "Build iPad app" ends on main, so the build and smoke test get the Mac runners first
 #   (the free plan runs only a few macOS jobs at once). It runs the matching tests for the files changed since
 #   the last green run of this workflow. A failure opens an issue (Type: Bug, Status: Backlog).
@@ -83,7 +84,15 @@ jobs:
           elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             FILES=$(gh api "repos/$GITHUB_REPOSITORY/compare/$PR_BASE...$PR_HEAD" --paginate --jq '.files[].filename')
             echo "$FILES" | head -n 40
-            P=$(echo "$FILES" | python3 -I tools/ci_plan.py)
+            # The test file before and after, so that only the tests with changed code run. No copy: the full tour.
+            T=ColouringUITests/ScreenshotTests.swift
+            ARGS=()
+            if MB=$(gh api "repos/$GITHUB_REPOSITORY/compare/$PR_BASE...$PR_HEAD" --jq .merge_base_commit.sha) \
+              && gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/$T?ref=$MB" > "$RUNNER_TEMP/old.swift" \
+              && gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/$T?ref=$PR_HEAD" > "$RUNNER_TEMP/new.swift"; then
+              ARGS=(--old-tests "$RUNNER_TEMP/old.swift" --new-tests "$RUNNER_TEMP/new.swift")
+            fi
+            P=$(echo "$FILES" | python3 -I tools/ci_plan.py "${ARGS[@]}")
           else
             # Main (after the build): every file changed since the last green run of this workflow (push or nightly).
             # A cancelled or failed run is no base, so its changes count again.
