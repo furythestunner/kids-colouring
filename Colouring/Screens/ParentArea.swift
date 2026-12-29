@@ -132,7 +132,7 @@ struct ParentSettings: View {
                             if on { Sound.setEffectsMuted(false) } else { SoundBank.shared.refreshBackground() }
                         }
                     if soundOn && Sound.effectsMuted {
-                        Text("Jelenleg némítva van (a főmenü hangjegyével vagy a rajzolás Hang panelján).")
+                        Text("A rajzolás Hang panelján jelenleg némítva van.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }

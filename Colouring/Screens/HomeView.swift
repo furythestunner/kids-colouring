@@ -84,7 +84,7 @@ struct HomeView: View {
     @AppStorage(HiddenCards.key) private var hidden = ""
     @State private var drag = CardDrag()
     @AppStorage("music.on") private var musicOn = true // the parents' switch
-    @AppStorage("audio.musicMuted") private var musicMuted = false
+    @State private var musicMuted = Sound.musicMuted
 
     var body: some View {
         GeometryReader { geo in
@@ -112,7 +112,11 @@ struct HomeView: View {
                 .environmentObject(sync)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { store.emptyBin(library: library) }
+        .onAppear {
+            store.emptyBin(library: library)
+            musicMuted = Sound.musicMuted // the Hang panel of a drawing may have changed it
+        }
+        .onChange(of: showParent) { _, _ in musicMuted = Sound.musicMuted } // the parents' switch too
         // At the start, and when the sync brought something: it reloads the library then.
         .onReceive(library.$themes) { _ in
             books = AudioBook.all()
@@ -187,7 +191,8 @@ struct HomeView: View {
     /// Background music on or off: the same switch as in the Hang panel of the drawing screen. A line crosses the note when it is off.
     private var musicButton: some View {
         Button {
-            Sound.setMusicMuted(!Sound.musicMuted)
+            musicMuted.toggle()
+            Sound.setMusicMuted(musicMuted)
             Music.settingsChanged()
             Sound.tap.play()
         } label: {
