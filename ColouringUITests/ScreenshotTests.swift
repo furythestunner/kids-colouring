@@ -958,12 +958,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(level.waitForExistence(timeout: 5), "no level buttons")
         level.tap()
         func card(_ i: Int) -> XCUIElement { app.descendants(matching: .any)["memory-card-\(i)"].firstMatch }
-        XCTAssertTrue(card(3).waitForExistence(timeout: 10), "no four cards")
+        XCTAssertTrue(card(7).waitForExistence(timeout: 10), "no eight cards")
         pause(0.5)
         shot("100-memory-start")
         let first = card(0).label
-        guard let pair = (1..<4).first(where: { card($0).label == first }),
-              let other = (1..<4).first(where: { $0 != pair }) else { return XCTFail("no pair on the board") }
+        guard let pair = (1..<8).first(where: { card($0).label == first }),
+              let other = (1..<8).first(where: { $0 != pair }) else { return XCTFail("no pair on the board") }
         card(0).tap()
         card(other).tap()
         shot("101-memory-two-different")
@@ -975,16 +975,18 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(card(0).value as? String, "done", "a pair must stay up")
         XCTAssertEqual(card(pair).value as? String, "done", "a pair must stay up")
         shot("102-memory-pair")
-        for i in 1..<4 where i != pair { card(i).tap() }
+        var rest: [String: [Int]] = [:]
+        for i in 1..<8 where i != pair { rest[card(i).label, default: []].append(i) }
+        for i in rest.values.flatMap({ $0 }) { card(i).tap() }
         sleep(2)
         shot("103-memory-party")
         let closed = NSPredicate(format: "value == 'closed'")
         expectation(for: closed, evaluatedWith: card(0))
         waitForExpectations(timeout: 15)
         app.buttons["memory-level-3"].tap()
-        XCTAssertTrue(card(11).waitForExistence(timeout: 5), "no 12 cards on the hardest level")
+        XCTAssertTrue(card(19).waitForExistence(timeout: 5), "no 20 cards on the hardest level")
         pause(0.5)
-        shot("104-memory-12")
+        shot("104-memory-20")
         app.buttons["memory-level-0"].tap()
     }
 
@@ -2438,8 +2440,8 @@ final class ScreenshotTests: XCTestCase {
     func testScreensPuzzle() {
         openMenu("memory-game")
         app.buttons["memory-level-3"].tap()
-        _ = app.descendants(matching: .any)["memory-card-11"].waitForExistence(timeout: 40)
-        both("s50-memory-12")
+        _ = app.descendants(matching: .any)["memory-card-19"].waitForExistence(timeout: 40)
+        both("s50-memory-20")
         app.buttons["memory-level-0"].tap()
         goHome()
         openMenu("puzzle-game")
