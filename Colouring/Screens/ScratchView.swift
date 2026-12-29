@@ -40,7 +40,8 @@ struct ScratchView: View {
         let around = wide ? AnyLayout(HStackLayout(spacing: 20)) : AnyLayout(VStackLayout(spacing: 16))
         return ZStack {
             AppBackground()
-            VStack(spacing: 16) {
+            // Standing: room for the caption under the level button, above the tools.
+            VStack(spacing: wide ? 16 : 24) {
                 // Header row above the board so scrubbing the top-right corner never taps Back.
                 HStack(spacing: 14) {
                     ScratchChoices(levelsOpen: $levelsOpen)

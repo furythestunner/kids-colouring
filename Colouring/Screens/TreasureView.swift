@@ -70,7 +70,7 @@ struct TreasureView: View {
         let around = wide ? AnyLayout(HStackLayout(spacing: 20)) : AnyLayout(VStackLayout(spacing: 16))
         return ZStack {
             AppBackground()
-            VStack(spacing: 14) {
+            VStack(spacing: wide ? 14 : 24) {
                 HStack(spacing: 14) {
                     ScratchChoices(levelsOpen: $levelsOpen)
                     Spacer(minLength: 0)
