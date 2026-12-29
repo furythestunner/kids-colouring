@@ -44,6 +44,8 @@ TROUSERS = {"girl_dungarees", "girl_pyjamas"}  # boots go over them; a skirt or 
 FOOT = {"girl_ballet", "girl_sandals"}  # shoes that show the bare foot
 SIZE = 1024
 HEM = 800  # above this line a skirt or a coat never meets the shoes
+EDGE_FLOWERS = ((315, 360), (636, 682))  # columns of the half flowers of the green dress
+WREATH_HAIR = ((341, 218), (357, 247), (361, 255), (413, 229), (539, 218), (636, 245))  # her hair between the flowers
 OUTLINE = (44, 27, 46)  # the line colour of the Nano Banana girl
 
 
@@ -98,9 +100,33 @@ def cut(raw_folder):
     base_a = np.asarray(base).astype(int)
     girl = figure(base)
 
+    def repaired(name, im):
+        """Two mistakes of the raw pictures: her hair between the flowers of the wreath becomes a leaf, and the half
+        flowers at the edge of the green dress, which look like patches on her hands, get the colour of the skirt."""
+        a = np.asarray(im).copy()
+        r, g, b = (a[..., i].astype(int) for i in range(3))
+        row, col = np.indices(r.shape)
+        if name == "girl_wreath":
+            for x, y in WREATH_HAIR:
+                near = (row - y) ** 2 + (col - x) ** 2 < 170
+                a[near & (r > 95) & (r - g > 28) & (b < 155) & (b < g + 25)] = (143, 184, 125)
+        elif name == "girl_dress_winter":
+            lab, _ = nd.label((r > g - 12) & (a.max(2) > 150))
+            for (x0, x1), light in zip(EDGE_FLOWERS, (col > 0, col < 643 + (row - 743) * 0.446)):  # the shade on the right
+                spots = np.zeros(r.shape, bool)
+                for i, box in enumerate(nd.find_objects(lab), 1):
+                    if box[0].start > 700 and box[0].stop < 830 and box[1].start >= x0 and box[1].stop <= x1:
+                        spots[box] |= lab[box] == i
+                spots = nd.binary_dilation(spots, iterations=4) & (a.max(2) > 105)
+                ring = nd.binary_dilation(spots, iterations=10) & ~nd.binary_dilation(spots, iterations=2) & (g > r + 20) & (g > 130)
+                for part in (light, ~light):
+                    if (spots & part).any():
+                        a[spots & part] = np.median(a[ring & part], axis=0)
+        return Image.fromarray(a)
+
     def garment(name, slot):
         """The mask of what differs from the base picture, without the rim of hair, skin, sock and shadow around it."""
-        im = load(name)
+        im = repaired(name, load(name))
         a = np.asarray(im).astype(int)
         raw = np.abs(a - base_a).max(2)
         if (raw[330:440, 440:560] > 60).mean() > 0.03 and slot != "face":
@@ -177,7 +203,7 @@ def cut(raw_folder):
         back = girl_box = None
         top = m
         if slot == "body":
-            im = load(raw)
+            im = repaired(raw, load(raw))
             girl_box = cropped(f"dress_girl_{key}", layer(im, figure(im)))
         if slot == "back":
             cream = (a.max(2) > 185) & (a.max(2) - a.min(2) < 60)  # her shirt around the bow
@@ -195,6 +221,8 @@ def cut(raw_folder):
             else:
                 print("missing", alone.name)
         if slot == "body":  # only the hem lies over her shoes, the rest is on the picture of the girl who wears it
+            y, x = np.ogrid[-12:13, -12:13]
+            top = nd.binary_opening(m, x * x + y * y <= 150)  # no stubs of her legs under the hem
             top[:HEM] = False
         pictures = {"top": None if key == "wings" or raw in TROUSERS else outlined(a, top, slot == "body"), "back": back}
         entry = [f'id: "{key}"', f"slot: .{slot}", f'title: "{title}"']
