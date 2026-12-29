@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          run-id: 52537550467
+          run-id: 52539852232
           github-token: ${{ github.token }}
           path: got
       - run: |
@@ -36,7 +36,7 @@ jobs:
               a = np.frombuffer(b, np.uint8).reshape(H, W, 3).astype(int)
               s = []
               for k, c in C.items():
-                  m = (np.abs(a - np.array(c)).sum(2) < 75)
+                  m = (np.abs(a - np.array(c)).sum(2) < 130)
                   if m.sum() > 150:
                       ys, xs = np.nonzero(m)
                       s.append(f"{k}x{np.percentile(xs,.5):.0f}-{np.percentile(xs,99.5):.0f}y{np.percentile(ys,.5):.0f}-{np.percentile(ys,99.5):.0f}n{m.sum()}")
