@@ -231,39 +231,42 @@ final class Speech: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
     }
 }
 
-/// Quiet background music: 18 soft tracks (40 to 90 seconds, piano, harp, guitar, kalimba, flute) made with
-/// Stable Audio 3 Medium (see tools/music-sources.md). They play in random order: every song plays once before any repeats, and the same tune (Boci boci, Twinkle) never
-/// plays twice in a row, even on another instrument.
+/// Quiet background music: the downloaded ElevenLabs tracks (Model/MusicPack.swift) and the 12 older soft tracks in the app, made
+/// with Stable Audio 3 Medium (tools/music-sources.md). They play in random order: every song plays once before any repeats.
+/// Every tune exists once, on one set of instruments (Balázs, 2026-12-29).
 /// The parent turns it on or off and sets the volume ("music.on", "music.volume"); the speaker button on the
 /// drawing screen has its own music switch ("audio.musicMuted").
 /// It goes quieter while the voice speaks, and stops when the app goes to the background.
 enum Music {
     private static var player: AVAudioPlayer?
-    private static let tracks = (1...18).map { "music\($0)" }
-    /// Tunes that exist on several instruments (track numbers). They must not follow each other.
-    private static let families: [Set<Int>] = [[3, 9, 15, 16], [6, 12, 17, 18]]
-    private static var last = UserDefaults.standard.integer(forKey: "music.last") // 0 = none
-    private static var bag: [Int] = []
+    /// Numbers of the older tracks in the app. The missing ones were the same tunes on other instruments.
+    private static let bundled = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 13, 14]
+    private static var last = UserDefaults.standard.string(forKey: "music.lastTrack") ?? ""
+    private static var bag: [URL] = []
     private static var failedStreak = 0
 
-    private static func sameTune(_ a: Int, _ b: Int) -> Bool {
-        a == b || families.contains { $0.contains(a) && $0.contains(b) }
+    /// Every song that may play now.
+    private static func songs() -> [URL] {
+        let pack = MusicPack.installed()
+        let new = (pack?.files.keys.sorted() ?? []).map { MusicPack.folder.appendingPathComponent($0) }
+        let old = bundled.filter { !(pack?.replaces.contains($0) ?? false) }
+            .compactMap { Bundle.main.url(forResource: "music\($0)", withExtension: "m4a") }
+        return new + old
     }
 
-    /// Next track number (1 to 18): random from the songs not yet played in this round, never the same tune as the last.
-    private static func nextTrack() -> Int {
-        if bag.isEmpty { bag = Array(1...tracks.count) }
-        let ok = bag.filter { last == 0 || !sameTune($0, last) }
-        var pick = (ok.isEmpty ? bag : ok).randomElement() ?? 1
-        if ok.isEmpty { // only the same tune is left: start a new round without it
-            bag = Array(1...tracks.count)
-            pick = bag.filter { !sameTune($0, last) }.randomElement() ?? pick
-        }
+    /// Next song: random from the songs not yet played in this round, never the last one again.
+    private static func nextTrack() -> URL? {
+        if bag.isEmpty { bag = songs() }
+        guard let pick = bag.filter({ $0.lastPathComponent != last }).randomElement() ?? bag.first else { return nil }
         bag.removeAll { $0 == pick }
-        last = pick
-        UserDefaults.standard.set(last, forKey: "music.last")
+        last = pick.lastPathComponent
+        UserDefaults.standard.set(last, forKey: "music.lastTrack")
         return pick
     }
+
+    /// New music was downloaded: the song that plays now ends first, then a new round starts with it.
+    static func packChanged() { bag = [] }
+
     private static var loader = Loader()
 
     static var isOn: Bool {
@@ -287,16 +290,15 @@ enum Music {
         if let player, player.isPlaying { return }
         if player == nil {
             _ = SoundBank.shared
-            load(tracks[nextTrack() - 1])
+            if let url = nextTrack() { load(url) }
         }
         player?.volume = 0
         player?.play()
         player?.setVolume(targetVolume, fadeDuration: 2)
     }
 
-    private static func load(_ name: String) {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
-              let p = try? AVAudioPlayer(contentsOf: url) else { return }
+    private static func load(_ url: URL) {
+        guard let p = try? AVAudioPlayer(contentsOf: url) else { return }
         p.delegate = loader
         p.prepareToPlay()
         player = p
