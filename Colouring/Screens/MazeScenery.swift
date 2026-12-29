@@ -28,9 +28,9 @@ enum MazeWorld: CaseIterable {
     var things: [String] {
         switch self {
         case .garden: return ["mushroom", "tulip", "snail", "ladybug", "hedgehog", "daisy", "butterfly", "strawberry"]
-        case .sea: return ["fish", "ball"]
-        case .snow: return ["bunny", "deer", "fox", "jacket", "tree"]
-        case .candy: return ["cookie", "ice", "strawberry", "heart", "balloon", "bow"]
+        case .sea: return ["fish", "snail"]
+        case .snow: return ["bunny", "deer", "fox", "tree"]
+        case .candy: return ["cookie", "strawberry", "heart", "balloon", "bow"]
         case .space: return ["rocket", "moon", "sun"]
         }
     }
