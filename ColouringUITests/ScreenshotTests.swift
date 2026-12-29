@@ -2143,6 +2143,17 @@ final class ScreenshotTests: XCTestCase {
         shot("151-tab-stories-portrait")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
+        // The folder: its two books inside, not on the tab.
+        XCTAssertFalse(app.buttons["audio-book-sample-a"].exists, "a book of the folder lies on the tab too")
+        app.buttons["book-series-Próba kalandjai"].tap()
+        XCTAssertTrue(app.buttons["audio-book-sample-a"].waitForExistence(timeout: 5), "the folder is empty")
+        XCTAssertTrue(app.buttons["audio-book-sample-b"].exists, "the second book is not in the folder")
+        XCTAssertFalse(app.buttons["audio-book-sample"].exists, "a book without a folder is in the folder")
+        pause(0.8)
+        shot("150b-book-folder")
+        app.buttons["back"].tap()
+        XCTAssertTrue(book.waitForExistence(timeout: 5), "Back does not lead out of the folder")
+        pause(0.8)
         book.tap()
         let page = app.descendants(matching: .any)["audio-page"].firstMatch
         XCTAssertTrue(page.waitForExistence(timeout: 5), "the audio book did not open")

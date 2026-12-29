@@ -19,8 +19,8 @@ struct StoryView: View {
     @State private var paint = 0
     /// The page that is coming while a page turns.
     @State private var coming: Int?
-    /// How far the turning page is open: 0 lies flat, -90 stands on its edge.
-    @State private var angle = 0.0
+    /// How far the turning page is over: 0 lies flat, 1 is turned.
+    @State private var turned = 0.0
     @State private var turning: Task<Void, Never>?
     @State private var reading: Task<Void, Never>?
 
@@ -61,8 +61,7 @@ struct StoryView: View {
                     StoryPageView(page: page(n), colours: at.colours, done: isDone(n)) { fill($0) }
                         .clipShape(shape)
                         .overlay { if !lying { shape.strokeBorder(Cartoon.ink, lineWidth: 4) } }
-                        .rotation3DEffect(.degrees(coming != nil && n == shown.min() ? angle : 0), axis: (x: 0, y: 1, z: 0),
-                                          anchor: .leading, perspective: 0.4)
+                        .pageTurn(coming != nil && n == shown.min() ? turned : 0)
                         .zIndex(Double(-n))
                 }
             }
@@ -201,17 +200,17 @@ struct StoryView: View {
         let restart = n == 0 && at.page == pages.count - 1
         reading?.cancel()
         Speech.stop()
-        angle = back ? -90 : 0
+        turned = back ? 1 : 0
         coming = n
         turning = Task { @MainActor in
             do {
                 try await Task.sleep(nanoseconds: 50_000_000) // the new page is on the screen before anything moves
-                withAnimation(back ? .easeOut(duration: 0.6) : .easeIn(duration: 0.6)) { angle = back ? 0 : -90 }
+                withAnimation(back ? .easeOut(duration: 0.6) : .easeIn(duration: 0.6)) { turned = back ? 0 : 1 }
                 try await Task.sleep(nanoseconds: 620_000_000)
             } catch { return }
             at.page = n
             coming = nil
-            angle = 0
+            turned = 0
             if restart { at.colours = [:] }
             at.save(story)
             if n == pages.count - 1 { Sound.twinkle.play() }

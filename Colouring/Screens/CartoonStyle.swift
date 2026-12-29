@@ -233,6 +233,14 @@ struct HeartBadge: View {
 }
 
 extension View {
+    /// A page of a book on its way over the left edge: 0 lies flat, 1 is turned. Without perspective on purpose: with it the
+    /// free edge comes towards the child first, so the page grew by a tenth before it turned, a jump (Balázs, 2026-12-29).
+    /// The page gets a little darker instead. A hair less than 90 degrees: a view exactly on its edge has no valid transform.
+    func pageTurn(_ turned: Double) -> some View {
+        brightness(-0.18 * turned)
+            .rotation3DEffect(.degrees(-89.9 * turned), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0)
+    }
+
     /// A picture that fills a `.tile` button: round corners and the outline on top (the picture covers the tile's own).
     func tilePicture() -> some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)

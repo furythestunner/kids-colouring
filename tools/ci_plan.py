@@ -36,7 +36,7 @@ RULES = [
     (r"^Colouring/Screens/Sticker(Scene\w*|Board)\.swift$|^Colouring/Model/FigureCut\.swift$", ["testStickerScene"]),
     (r"^Colouring/Screens/Aquarium\w*\.swift$|^Colouring/Model/FigureCut\.swift$", ["testAquarium"]),
     (r"^Colouring/Screens/ScribblePet\w*\.swift$|^Colouring/Model/ScribblePet\.swift$", ["testScribblePet"]),
-    (r"^Colouring/Screens/AudioBookView\.swift$|^Colouring/Model/(AudioBook|ThemeSync)\.swift$", ["testAudioBook"]),
+    (r"^Colouring/Screens/AudioBook(View|Shelf)\.swift$|^Colouring/Model/(AudioBook|ThemeSync)\.swift$", ["testAudioBook"]),
     (r"^Colouring/Screens/Story(View|ShelfView)\.swift$|^Colouring/Model/Story\.swift$|^Colouring/Stories/", ["testStory", "testStoryShelf", "testStoryBooks", "testStoryDoor"]),
     (r"^Colouring/Model/Learning\.swift$", ["testLearning", "testNumbersAndWord", "testNumbersAllParts", "testNumbersVeilSwitch"]),
     (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),
