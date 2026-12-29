@@ -240,5 +240,7 @@
  {"id": "scene_pond", "rule": "worst", "hash": "12de61beb2ff77a282ff37f2a48f8decd268c2a186b9ea59c0d6983c534e123b", "reason": "Looked at in zoom: small flaw, left: a pale beetle without dots sits beside the two ladybirds, about 35 px of 1344."},
  {"id": "scene_sea", "rule": "strange", "hash": "e5d515a39d699cdc1256c9560a34a3e4aaa539cc0d0cf79606c14998e00b0590", "reason": "Looked at in zoom: the dot is a small second window of the submarine; some arms of the octopus are behind the others."},
  {"id": "scene_sea", "rule": "unsure", "hash": "e5d515a39d699cdc1256c9560a34a3e4aaa539cc0d0cf79606c14998e00b0590", "reason": "Looked at in zoom: the dot is a small second window of the submarine; some arms of the octopus are behind the others."},
- {"id": "scene_toys", "rule": "unsure", "hash": "469725309a0eaca26c3c62aea5c2bb55b137b7eb4bec4a4a771b066c7fef9a4b", "reason": "Looked at in zoom: a small building block lies behind the toy train."}
+ {"id": "scene_toys", "rule": "unsure", "hash": "469725309a0eaca26c3c62aea5c2bb55b137b7eb4bec4a4a771b066c7fef9a4b", "reason": "Looked at in zoom: a small building block lies behind the toy train."},
+ {"id": "hazi-rejtett-mozaik-hazi-07b-birka", "rule": "unsure", "hash": "a4b4a767bb36788e20c96eaa60209746d23f6eed31c4df409f044dc67327124b", "reason": "Looked at in zoom: four legs, the far hind legs stand behind the right front leg. It is the drawing of the sheet hazi-07b-birka, which is in the app already."},
+ {"id": "hazi-rejtett-mozaik-hazi-08-kecske", "rule": "unsure", "hash": "e9d9e7b70a11b364e15cbaa026091946335fc715ec238fd2f17d9420cadc5378", "reason": "Looked at in zoom: four legs with four hooves, the far one is partly behind. It is the drawing of the sheet hazi-08-kecske, which is in the app already."}
 ]

@@ -20,8 +20,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Flow: game first, then the picture (changed 2026-12-14, Balázs and his partner): the home screen shows one big card per game
   (fill, colour by number, inside the lines, dot connect, trace, free drawing, part game), each with its example picture;
   a card opens the picture folders for that game, then the sheets, and a tap on a sheet starts it (no second choice;
-  back goes up one level). Colour by number shows only sheets with a colour map (every theme has one now, built-in hazi, vad, jarmu, viz included; the mosaic sheets have none);
-  the part game shows only sheets simple enough for it (checked in the background, kept). A folder with no simple sheet (the Mozaik folder: over 100 areas per sheet) is hidden for this game; an empty folder goes back instead of showing a white page.
+  back goes up one level). Colour by number shows only sheets with a colour map (every theme has one now, built-in hazi, vad, jarmu, viz included; the old mosaic sheets have none);
+  the part game shows only sheets simple enough for it (checked in the background, kept). A folder with no simple sheet is hidden for this game; an empty folder goes back instead of showing a white page.
 - Game types: dot connect (dots made from each sheet's outline, default 1-10, parent can raise to 20),
   tap fill, colour by number, assisted colouring (paint stays in the area first touched), trace the picture
   (the lines show faint grey with darker dots; the child goes over them, the rainbow pen first), free colouring.
@@ -102,7 +102,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   goes on with its numbers (`startNumbers`). Szülői
   beállítások > Elrendezés > "Főmenü kártyái" has a switch per card (`HiddenCards`, nothing is deleted, the last card of a tab stays). The cards are listed in
   `MenuCards.swift`. Each card has a small title. A game card opens "Egyszerű rajzok"
-  (one folder per topic: Háziállatok, Vadállatok, Mozaik; a topic folder opens its own sheets) and "Mesehősök" (one folder per theme (Hercegnők, Jégvarázs, Bluey; no Disney folder since 2026-12-16); a theme folder opens its own sheets), and "Kabalák" (2026-12-22: the app's two mascots, the cat and the winter princess, in 12 activities; built-in theme `kabala`, group `mascots`; it opens the sheets at once). Folders with no sheet for the game are hidden. A brand folder appears only if theme.json has "family". Cover rule (Balázs, 2026-12-15): a folder shows its most
+  (one folder per topic: Háziállatok, Vadállatok; a topic folder opens its own sheets) and "Mesehősök" (one folder per theme (Hercegnők, Jégvarázs, Bluey; no Disney folder since 2026-12-16); a theme folder opens its own sheets), and "Kabalák" (2026-12-22: the app's two mascots, the cat and the winter princess, in 12 activities; built-in theme `kabala`, group `mascots`; it opens the sheets at once). Folders with no sheet for the game are hidden. A brand folder appears only if theme.json has "family". Cover rule (Balázs, 2026-12-15): a folder shows its most
   recognisable character. `Theme.coverSheets` names the cover sheet per theme (Jégvarázs: Elsa; Hercegnők: Belle; Bluey), `Theme.brandCoverTheme` the theme whose cover Mesehősök shows. Files: `HomeView`, `ModeFoldersView` (in `ThemeFoldersView.swift`),
   `SheetGridView`, `Router`.
 - Menu order (2026-12-22, Balázs): hold a card on the home screen and drag it, as on the iPad home screen; the others make room and the
@@ -227,8 +227,14 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   the fill like drawn lines, but the child never sees them (closes open outlines). Sheets without one work as before.
 - Hair in one tap: on character sheets, touching areas that the sheet's colour map gives the same colour (locks of
   hair, braid pieces) join into one area when each is under 3% of the sheet (`RegionMap.joinSameColour`). Lines stay drawn.
-- Mosaic sheets: tools/mosaic.py adds wavy lines across every sheet of a theme, so tap fill gets many small areas.
-  The built-in "Mozaik" theme (basic folder) is the first 12 Háziállatok sheets made this way. The same tool can make a pack from a downloaded theme.
+- Hidden pictures (Balázs, 2026-12-29): mosaics are only in Számos színező, in the folder "Rejtett képek" (built-in theme
+  `hazi-rejtett-mozaik`, theme.json `"only": "numbers"`, `ThemeLibrary.hiddenPictures`; no other menu or game sees it).
+  12 Háziállatok sheets, 68 to 92 areas, 3 to 6 colours. All lines have one width and the lines do not show the figure; every area
+  has a digit, also the sky and the grass; no grey veil and no coloured rings, because they would show it too. When 5 or fewer
+  areas of the picked number are left, the other digits fade to help her. After the last area the coloured drawing appears
+  with its eyes and details (theme.json `reveal`, `CanvasView.showHiddenPicture`). Made by `tools/hidden_mosaic.py`; the
+  picture gate checks the even lines and that every area has a colour (`check_hidden`).
+- The old "Mozaik" theme (`hazi-mozaik`, tools/mosaic.py) is in no menu any more (`"only": "saved"`); it stays in the app so her saved drawings open.
 
 ## Themes
 - About 20 sheets per theme. First: Elsa, Cars, Bluey, Paw Patrol, Winnie the Pooh, Mickey & Minnie,

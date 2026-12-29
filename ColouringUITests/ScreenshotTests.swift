@@ -1357,7 +1357,7 @@ final class ScreenshotTests: XCTestCase {
         shot("69-veil-second")
     }
 
-    /// Hearts on the sheet cards, the favourites row, and the mosaic sheets in the simple-pictures folder.
+    /// Hearts on the sheet cards, the favourites row, and no mosaic folder outside colour by number.
     func testFavourites() {
         openMenu("mode-free")
         let folder = app.buttons["folder-basic"]
@@ -1379,14 +1379,45 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["fav-heart-0"].tap() // empties the first favourite
         XCTAssertFalse(app.buttons["fav-sheet-1"].waitForExistence(timeout: 2), "heart did not empty")
         shot("70b-favourite-removed")
-        // A mosaic sheet: the Mozaik topic folder has its own list.
+        // Mosaics are only in colour by number (Balázs, 2026-12-29).
         app.buttons["back"].tap()
-        let mosaicFolder = app.buttons["theme-hazi-mozaik"]
-        XCTAssertTrue(mosaicFolder.waitForExistence(timeout: 10), "no Mozaik folder")
-        mosaicFolder.tap()
-        let mosaic = app.buttons["sheet-0"]
-        XCTAssertTrue(mosaic.waitForExistence(timeout: 10), "no mosaic sheet")
-        shot("70c-mosaic-sheets")
+        XCTAssertTrue(app.buttons["theme-hazi"].waitForExistence(timeout: 10), "no topic folders")
+        XCTAssertFalse(app.buttons["theme-hazi-mozaik"].exists, "a mosaic folder in free colouring")
+        XCTAssertFalse(app.buttons["theme-hazi-rejtett-mozaik"].exists, "the hidden pictures in free colouring")
+    }
+
+    /// Hidden pictures of colour by number: every area has a digit and no veil shows the figure; when all are done, the
+    /// drawing shows.
+    func testHiddenPictures() {
+        openMenu("mode-numbers")
+        let folder = app.buttons["folder-hidden"]
+        XCTAssertTrue(folder.waitForExistence(timeout: 10), "no Rejtett képek folder")
+        shot("hidden-1-folders")
+        folder.tap()
+        let sheet = app.buttons["sheet-4"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10), "no hidden pictures")
+        pause(0.8)
+        shot("hidden-2-sheets")
+        sheet.tap()
+        let canvas = app.descendants(matching: .any)["canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "no canvas")
+        let targets = waitForNumbers(canvas).split(separator: ";").compactMap { item -> (number: String, at: CGVector)? in
+            let parts = item.split(separator: "@")
+            let c = parts.last?.split(separator: ",").compactMap { Double($0) } ?? []
+            return parts.count == 2 && c.count == 2 ? (String(parts[0]), CGVector(dx: c[0], dy: c[1])) : nil
+        }
+        XCTAssertGreaterThanOrEqual(targets.count, 60, "areas without a digit give the figure away")
+        XCTAssertTrue(canvas.label.hasPrefix("hidden "), "the veil shows the figure: \(canvas.label)")
+        shot("hidden-3-start")
+        for (i, number) in Array(Set(targets.map(\.number))).sorted().enumerated() {
+            app.buttons["number-\(number)"].tap()
+            for t in targets where t.number == number { canvas.coordinate(withNormalizedOffset: t.at).tap() }
+            if i == 0 { shot("hidden-4-first-colour") }
+        }
+        let deadline = Date().addingTimeInterval(15)
+        while Date() < deadline, canvas.exists, !app.buttons["word-letter-0"].exists { pause(0.5) }
+        shot("hidden-5-done")
+        XCTAssertTrue(!canvas.exists || app.buttons["word-letter-0"].exists, "game did not finish")
     }
 
     /// Portrait iPad: the board is as wide as the screen, tools in one row at the bottom.

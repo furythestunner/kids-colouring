@@ -55,7 +55,7 @@ RULES = [
     (r"^Colouring/Assets\.xcassets/mascot_|^Colouring/Screens/(MascotDancer|Celebration)\.swift$", ["testMascots", "testMascotParty"]),
     (r"^Colouring/Screens/(MascotDancer|MenuGreeting)\.swift$", ["testMenuGreeting"]),
     (r"^Colouring/Screens/(MascotDancer|WelcomeView)\.swift$", ["testWelcome"]),
-    (r"^Colouring/Screens/ThemeFoldersView\.swift$", ["testMascotSheets", "testModes", "testParts", "testFavourites"]),
+    (r"^Colouring/Screens/ThemeFoldersView\.swift$", ["testMascotSheets", "testModes", "testParts", "testFavourites", "testHiddenPictures"]),
 ]
 
 # No test needed: art, sounds, fonts, strings, theme data.

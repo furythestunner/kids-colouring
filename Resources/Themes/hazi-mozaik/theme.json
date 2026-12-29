@@ -1,6 +1,7 @@
 {
   "id": "hazi-mozaik",
   "name": "Mozaik",
+  "only": "saved",
   "cover": "hazi-mozaik-hazi-01-kutya-thumb.png",
   "sheets": [
     {

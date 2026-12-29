@@ -1,0 +1,1534 @@
+{
+ "hazi-rejtett-mozaik-hazi-01-kutya": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky and grass",
+    "card": "k0ddb",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C2",
+       "D2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D8",
+       "E8"
+      ],
+      "tails": [
+       "A7"
+      ],
+      "who": "puppy",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head tuft D1",
+     "right-side ear E2",
+     "head E3",
+     "neck and chest D4",
+     "body side E5",
+     "hind leg E7",
+     "hind paw E8",
+     "front paw D8",
+     "front paw C8",
+     "hind paw B8",
+     "tail A7",
+     "hind leg B7",
+     "body side B5",
+     "head B3",
+     "left-side ear B2"
+    ],
+    "questions": {},
+    "seen": "a sitting puppy on grass under a sky",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the tail on the lower left is very jagged and looks like a leaf or a flame",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b18264b",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "6530887b69446d6374b41b95e27b404226d77c7aa5e9e307119d4b4a7db25776",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "dog:animal",
+  "warn": [],
+  "white": []
+ },
+ "hazi-rejtett-mozaik-hazi-02-cica": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky and grass",
+    "card": "kdbc8",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B1",
+       "D1"
+      ],
+      "eyes": [
+       "B2",
+       "D2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D8",
+       "E8"
+      ],
+      "tails": [
+       "F7"
+      ],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head top C2",
+     "ear D1",
+     "cheek with whiskers E3",
+     "body side E5",
+     "hind leg E7",
+     "tail F7",
+     "hind paw D8",
+     "front paw D8",
+     "front paw B8",
+     "hind paw B8",
+     "hind leg A7",
+     "body side B5",
+     "cheek with whiskers B3",
+     "ear B1"
+    ],
+    "questions": {},
+    "seen": "a sitting orange cat on grass under a sky",
+    "strange": [],
+    "unsure": [
+     "eyes B2 and D2: slanted half-closed black shapes that may look unfriendly to a small child"
+    ],
+    "white_painted": [],
+    "worst": "the eyes are flat black domes with a thin white wedge, so the cat looks sly or cross",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": true,
+    "bg_kind": "mosaic-cut sky and grass",
+    "card": "k304e",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "D2"
+      ],
+      "eyes": [
+       "B3",
+       "C3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "A8",
+       "B8",
+       "C8",
+       "D8"
+      ],
+      "tails": [
+       "F7"
+      ],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head top C1",
+     "right ear D2",
+     "right whiskers D3",
+     "right haunch E7",
+     "tail F7",
+     "right hind paw D8",
+     "front paws B8 and C8",
+     "left hind paw A8",
+     "left haunch A7",
+     "left whiskers A3",
+     "left ear B2"
+    ],
+    "questions": {},
+    "seen": "A sitting orange cat with whiskers and a curled tail",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The slanted half-moon eyes give the cat a sly, sleepy look",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b528933",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "0233214b370de681520eea69b97354118dd1007acb26e1c5cafdd62a1195cd14",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "cat:animal",
+  "warn": [],
+  "white": []
+ },
+ "hazi-rejtett-mozaik-hazi-03-nyuszi": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky and grass",
+    "card": "k95f0",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B1",
+       "E2"
+      ],
+      "eyes": [
+       "B4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D8",
+       "D8"
+      ],
+      "tails": [
+       "E7"
+      ],
+      "who": "rabbit",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "forehead tuft C3",
+     "long ear E2",
+     "head D4",
+     "back D6",
+     "fluffy tail F7",
+     "hind foot D8",
+     "front paw C8",
+     "front paw C8",
+     "hind foot B8",
+     "haunch B7",
+     "chest B6",
+     "cheek with whiskers B4",
+     "long ear B1"
+    ],
+    "questions": {},
+    "seen": "a sitting brown rabbit on grass under a sky",
+    "strange": [],
+    "unsure": [
+     "right hind foot D8: the toe strokes are untidy and the foot is hard to read"
+    ],
+    "white_painted": [],
+    "worst": "the short toe strokes on the right hind foot (D8) stick out across the leg lines and look muddled",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": true,
+    "bg_kind": "mosaic-cut sky and grass",
+    "card": "k3887",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "B4",
+       "C4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "C8",
+       "D8"
+      ],
+      "tails": [
+       "E7"
+      ],
+      "who": "rabbit",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head tuft C3",
+     "right ear E2",
+     "right whiskers E5",
+     "back E6",
+     "tail E7",
+     "right hind foot D8",
+     "front paws C8",
+     "left hind foot B8",
+     "left haunch B7",
+     "left whiskers A4",
+     "left ear B1"
+    ],
+    "questions": {},
+    "seen": "A sitting brown rabbit with long ears and a small round tail",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The long whiskers and the leg and paw lines cross each other and look busy",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b528933",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "10b219a1f973256e74bf444335268d55013526f335fd1e96a463c109c82e1551",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "rabbit:animal",
+  "warn": [],
+  "white": []
+ },
+ "hazi-rejtett-mozaik-hazi-04-malac": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky and grass",
+    "card": "k2a5d",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B1",
+       "D2"
+      ],
+      "eyes": [
+       "B3",
+       "B3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "C7",
+       "D7",
+       "D7"
+      ],
+      "tails": [
+       "F3"
+      ],
+      "who": "pig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "ear D2",
+     "back E3",
+     "curly tail F3",
+     "rump E5",
+     "hind legs D7",
+     "belly C6",
+     "front legs C7",
+     "chin B5",
+     "snout A4",
+     "ear B1"
+    ],
+    "questions": {},
+    "seen": "a standing pink pig on grass under a sky",
+    "strange": [],
+    "unsure": [
+     "the chin line ending in a hook at C4"
+    ],
+    "white_painted": [],
+    "worst": "the long chin line runs on into the body and ends in a hook near C4",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": true,
+    "bg_kind": "mosaic-cut sky and grass",
+    "card": "k7212",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B1",
+       "D2"
+      ],
+      "eyes": [
+       "B3",
+       "B3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "C8",
+       "D7",
+       "D8"
+      ],
+      "tails": [
+       "F3"
+      ],
+      "who": "pig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "right ear D2",
+     "back E2",
+     "curly tail F3",
+     "near hind leg D8",
+     "far hind leg D7",
+     "belly C6",
+     "near front leg C8",
+     "far front leg B8",
+     "snout A4",
+     "left ear B1"
+    ],
+    "questions": {},
+    "seen": "A pink pig standing side-on with a curly tail",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The long cheek and chin line runs far back into the body and ends in the middle of it",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b528933",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "9daccfd2712d6066f5fb52eb9825d7de77de6538111aa2f4c8b43ee09a204fe2",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "pig:animal",
+  "warn": [],
+  "white": []
+ },
+ "hazi-rejtett-mozaik-hazi-05-tehen": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky and grass",
+    "card": "k7ef3",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "D3",
+       "F2"
+      ],
+      "eyes": [
+       "E3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "B7",
+       "D7",
+       "D7"
+      ],
+      "tails": [
+       "A5"
+      ],
+      "who": "cow",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair tuft E2",
+     "horn E2",
+     "ear F2",
+     "muzzle E4",
+     "neck E5",
+     "front legs D7",
+     "belly C7",
+     "udder C7",
+     "hind legs B7",
+     "tail with tuft A6",
+     "rump B4",
+     "back C3",
+     "second ear D3",
+     "horn D2"
+    ],
+    "questions": {},
+    "seen": "a standing spotted cow on grass under a sky",
+    "strange": [],
+    "unsure": [
+     "curved strokes in the body at B3 and D5"
+    ],
+    "white_painted": [],
+    "worst": "two lone curved strokes inside the body (B3 and D5) read as stray lines more than as folds",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": true,
+    "bg_kind": "mosaic-cut sky and grass",
+    "card": "k8afc",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "D3",
+       "F2"
+      ],
+      "eyes": [
+       "E3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B8",
+       "B8",
+       "D8",
+       "D8"
+      ],
+      "tails": [
+       "A5"
+      ],
+      "who": "cow",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair tuft E1",
+     "right horn E1",
+     "right ear F2",
+     "muzzle E4",
+     "near front leg D8",
+     "far front leg D8",
+     "udder C7",
+     "far hind leg B8",
+     "near hind leg B8",
+     "tail A4 to A6",
+     "back C3",
+     "left ear D3",
+     "left horn D2"
+    ],
+    "questions": {},
+    "seen": "A cream cow with dark spots, horns and a pink muzzle, standing side-on",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The left ear is a flat cream flap with no pink inside, so it reads less clearly than the right ear",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b528933",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "70d94910517b5549c2adf440cf5c4ddf338d615b8adf0de9fd466be6e5ac5bb7",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "cow:animal",
+  "warn": [],
+  "white": []
+ },
+ "hazi-rejtett-mozaik-hazi-06-lo": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "mosaic-cut sky and grass",
+    "card": "k5fe8",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "A2",
+       "C2"
+      ],
+      "eyes": [
+       "A3",
+       "B3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "C8",
+       "C7",
+       "D8"
+      ],
+      "tails": [
+       "E5"
+      ],
+      "who": "pony",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "forelock B2",
+     "right ear C2",
+     "mane D3",
+     "back D4",
+     "tail E4 to F5",
+     "near hind leg D8",
+     "far hind leg C7",
+     "near front leg C8",
+     "far front leg B7",
+     "muzzle A4",
+     "left ear A2"
+    ],
+    "questions": {},
+    "seen": "A brown standing pony with a dark mane and tail on grass under a sky",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The hind legs and hooves crowd together and overlap, so the far hind leg is hard to read",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b528933",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "30ed7438b15ed60f9405ba7e9cf349dbfd34647c489a96e9952583940535bab2",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "pony:animal",
+  "warn": [],
+  "white": []
+ },
+ "hazi-rejtett-mozaik-hazi-07b-birka": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky and grass with grass tufts, mosaic pieces",
+    "card": "k31e7",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B3",
+       "E2"
+      ],
+      "eyes": [
+       "C3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "one is behind the body or another leg",
+       "tails": "behind the body"
+      },
+      "legs": [
+       "C7",
+       "E7",
+       "E7"
+      ],
+      "tails": [],
+      "who": "sheep",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "wool top of head D2",
+     "right-side ear E2",
+     "wool body F4",
+     "right legs E7",
+     "left leg C7",
+     "wool body A5",
+     "left-side ear B3"
+    ],
+    "questions": {},
+    "seen": "a woolly sheep facing front on grass",
+    "strange": [
+     "only three legs show: one on the left, two on the right"
+    ],
+    "unsure": [
+     "whether the leg arrangement (one left, two right) reads as a mistake"
+    ],
+    "white_painted": [],
+    "worst": "the legs are uneven: one single leg on the left and two crowded together on the right",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": true,
+    "bg_kind": "sky and grass split by mosaic lines",
+    "card": "k53ad",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B3",
+       "E2"
+      ],
+      "eyes": [
+       "C3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "one back leg is behind the body or the front leg",
+       "tails": "behind the body"
+      },
+      "legs": [
+       "C7",
+       "E7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "sheep",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "wool top of head D2",
+     "right ear E2",
+     "wool body right F4",
+     "dark back leg E7",
+     "front right leg and hoof E7",
+     "front left leg and hoof C7",
+     "wool body left A5",
+     "left ear B3"
+    ],
+    "questions": {},
+    "seen": "a woolly sheep standing on grass, colour-by-number style with mosaic lines",
+    "strange": [],
+    "unsure": [
+     "dark back leg behind the right front leg (D7-E7) may be drawn in a confusing place"
+    ],
+    "white_painted": [],
+    "worst": "the dark back leg shows on both sides of the right front leg, so it reads as a thick double leg",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b33f148",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "a4b4a767bb36788e20c96eaa60209746d23f6eed31c4df409f044dc67327124b",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [
+   [
+    "flood",
+    "WARN",
+    "the fill leaks through a gap (0.0% of the sheet, 1 inner area(s)). See tools/sheet_floodcheck.py --out, then close the gap with a barrier."
+   ]
+  ],
+  "state": "looked",
+  "subject": "sheep:animal",
+  "warn": [],
+  "white": []
+ },
+ "hazi-rejtett-mozaik-hazi-08-kecske": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky and grass, mosaic pieces",
+    "card": "kee58",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "C7",
+       "E7",
+       "E8"
+      ],
+      "tails": [
+       "B4"
+      ],
+      "who": "goat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "short stroke at the front leg near E7"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "tuft D1",
+     "right-side horn E1",
+     "right-side ear F2",
+     "head E3",
+     "chest E4",
+     "body E5",
+     "front leg E7",
+     "rear hoof E8",
+     "middle leg C7",
+     "left hind leg B7",
+     "tail B4",
+     "back C4",
+     "beard D4",
+     "left-side ear B2",
+     "left-side horn C1"
+    ],
+    "questions": {},
+    "seen": "a brown goat kid with horns, facing front, on grass",
+    "strange": [
+     "short stray stroke sticking out at the knee of the front leg E7"
+    ],
+    "unsure": [
+     "whether the fourth leg behind E7-E8 reads as a leg"
+    ],
+    "white_painted": [],
+    "worst": "the fourth leg is only a hoof squeezed behind the front leg, so the legs on that side are muddled",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": true,
+    "bg_kind": "sky and grass split by mosaic lines",
+    "card": "k5807",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "D7",
+       "E7",
+       "E8"
+      ],
+      "tails": [
+       "A5"
+      ],
+      "who": "goat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair tuft D1",
+     "right horn E1",
+     "right ear E2",
+     "right side of head E3",
+     "chest and belly right E5",
+     "right front leg and hoof E7",
+     "rear hoof behind it E8",
+     "middle leg and hoof D7",
+     "left leg and hoof B7",
+     "rump A6",
+     "tail A4",
+     "back B4",
+     "chin and beard D4",
+     "left ear B2",
+     "left horn C1"
+    ],
+    "questions": {},
+    "seen": "a young goat with horns and a beard standing on grass, with mosaic lines",
+    "strange": [],
+    "unsure": [
+     "rear leg and hoof behind the right front leg (E7-E8) is hard to read"
+    ],
+    "white_painted": [],
+    "worst": "the fourth leg is squeezed behind the right front leg, so its hoof looks like a double hoof",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b33f148",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "e9d9e7b70a11b364e15cbaa026091946335fc715ec238fd2f17d9420cadc5378",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "goat:animal",
+  "warn": [],
+  "white": []
+ },
+ "hazi-rejtett-mozaik-hazi-09-kacsa": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky and grass, mosaic pieces",
+    "card": "k2a45",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other is on the far side",
+       "wings": "the other is on the far side"
+      },
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [
+       "F4"
+      ],
+      "who": "duckling",
+      "wings": [
+       "D6"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head tuft C1",
+     "back of head D2",
+     "neck D4",
+     "back D4-E5",
+     "tail tip F4",
+     "belly E7",
+     "feet C7-D8",
+     "breast B5",
+     "neck front C4",
+     "beak A3",
+     "forehead B2"
+    ],
+    "questions": {},
+    "seen": "a yellow duckling in side view facing left",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two feet overlap under the belly and merge into one orange shape with no visible legs",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb38f58",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "2ffa517c131134a2cb0fedca4b64a4c3ee642d9d7af830ab73dcb4a15cd5f2b4",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "duck:bird",
+  "warn": [],
+  "white": []
+ },
+ "hazi-rejtett-mozaik-hazi-10-tyuk": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "sky and grass, mosaic pieces",
+    "card": "k335e",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the other is on the far side",
+       "wings": "the other is on the far side"
+      },
+      "legs": [
+       "C8",
+       "C8"
+      ],
+      "tails": [
+       "F4"
+      ],
+      "who": "hen",
+      "wings": [
+       "D5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "comb B1",
+     "head B2",
+     "neck C3",
+     "back D4",
+     "tail feathers F3-F5",
+     "belly E6",
+     "legs C8",
+     "breast A5",
+     "wattle B3",
+     "beak A2"
+    ],
+    "questions": {},
+    "seen": "a brown hen with a red comb in side view facing left",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two legs and feet are crowded together and hard to tell apart",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb38f58",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "201dca10cd73f57ee53e307d64244219d235d14f9b17304a27f79fb4e431ac3e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hen:bird",
+  "warn": [],
+  "white": []
+ },
+ "hazi-rejtett-mozaik-hazi-11-kakas": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "grass and sky split into mosaic pieces",
+    "card": "k1524",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "the far eye is on the other side",
+       "wings": "the far wing is behind the body"
+      },
+      "legs": [
+       "C7",
+       "D8"
+      ],
+      "tails": [
+       "E4"
+      ],
+      "who": "rooster",
+      "wings": [
+       "D5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "comb B1-C2",
+     "neck back C3-D4",
+     "tail feathers E3-F5",
+     "rear of body E6",
+     "right leg and foot D7-D8",
+     "dark shape under the belly B6-C7",
+     "left leg and foot B8-C7",
+     "breast B5",
+     "wattle B3",
+     "beak A3"
+    ],
+    "questions": {},
+    "seen": "a rooster standing on grass under a blue sky, facing left",
+    "strange": [],
+    "unsure": [
+     "dark brown shape under the belly B6-C7: probably the far thigh, but it looks a bit like a second wing"
+    ],
+    "white_painted": [],
+    "worst": "the dark shape under the belly behind the left leg (B6-C7) is hard to read",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": true,
+    "bg_kind": "sky and grass split by mosaic lines",
+    "card": "k9b75",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B2"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "wings": "the other wing is on the far side"
+      },
+      "legs": [
+       "C7",
+       "D8"
+      ],
+      "tails": [
+       "E4"
+      ],
+      "who": "rooster",
+      "wings": [
+       "D5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "comb B1",
+     "head and neck C3",
+     "back D4",
+     "tail feathers F4",
+     "rear body E6",
+     "right leg and foot D8",
+     "left leg and foot C7",
+     "thigh patch C7",
+     "breast B5",
+     "wattle B3",
+     "beak A3"
+    ],
+    "questions": {},
+    "seen": "a rooster standing on grass, with mosaic lines",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the feet are mostly thick black outline and the toes are a jumble with little orange left",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b33f148",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "340a49ad45a998824ff2cf9f14dbc814ab92f4b361d7f02387439fe2f5ed195d",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "rooster:bird",
+  "warn": [],
+  "white": []
+ },
+ "hazi-rejtett-mozaik-hazi-12-cica": {
+  "answers": [
+   {
+    "background": true,
+    "bg_kind": "grass and sky split into mosaic pieces",
+    "card": "kfa1c",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B3",
+       "E2"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C5",
+       "E5",
+       "B7",
+       "E7"
+      ],
+      "tails": [
+       "A7"
+      ],
+      "who": "kitten",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "head top C2-D2",
+     "right ear E2",
+     "right cheek and whiskers E4",
+     "right front paw D5-E5",
+     "right hind leg and foot E6-E7",
+     "loose yarn strand E7-F7",
+     "ball of yarn C5-D7",
+     "left hind foot B7",
+     "tail A7-B7",
+     "left side of body B6",
+     "left front paw B5-C5",
+     "left cheek and whiskers B4",
+     "left ear B2-B3"
+    ],
+    "questions": {},
+    "seen": "an orange striped kitten sitting and holding a blue ball of yarn on grass under a blue sky",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the mosaic lines run straight across the kitten's face and make it busy",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": true,
+    "bg_kind": "sky and grass split by mosaic lines",
+    "card": "k61bc",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B3",
+       "E2"
+      ],
+      "eyes": [
+       "C4",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "C5",
+       "E5",
+       "C7",
+       "E7"
+      ],
+      "tails": [
+       "A7"
+      ],
+      "who": "kitten",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head top D2",
+     "right ear E2",
+     "right whiskers E4",
+     "right front paw E5",
+     "right hind paw E7",
+     "yarn strand F7",
+     "yarn ball D6",
+     "left hind paw C7",
+     "tail A7",
+     "left hind leg B6",
+     "left front paw C5",
+     "left whiskers B4",
+     "left ear B3"
+    ],
+    "questions": {},
+    "seen": "an orange striped kitten holding a blue ball of yarn, with mosaic lines",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the loose end of yarn sticks up from the ball to under the chin and can look like a tongue or a straw",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b33f148",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "f200b3eeb0e160a4863cba3ad8643f912fca9feab5a13bd38534f117aef00bae",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "kitten:animal",
+  "warn": [],
+  "white": []
+ }
+}

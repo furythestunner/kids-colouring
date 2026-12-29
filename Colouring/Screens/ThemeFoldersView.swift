@@ -147,6 +147,7 @@ struct ModeFoldersView: View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 36) {
                 if mode == .numbers { easyFolder }
+                if mode == .numbers { hiddenFolder }
                 folder(.basic, title: "Egyszerű rajzok")
                 folder(.characters, title: "Mesehősök")
                 folder(.mascots, title: "Kabalák")
@@ -177,6 +178,17 @@ struct ModeFoldersView: View {
                        action: { router.go(.easyNumbers) }) {
                 ThumbView(url: first.theme.url(for: first.sheet.thumb))
                     .overlay(alignment: .topLeading) { IconGlyph(symbol: "star.fill", size: 48).padding(12) }
+            }
+        }
+    }
+
+    /// Colour by number, second folder: mosaics that show their picture only when they are coloured.
+    @ViewBuilder
+    private var hiddenFolder: some View {
+        if let theme = library.hiddenPictures.first {
+            FolderCard(title: theme.name, tint: Color(rgb: 0xFFE08A), id: "folder-hidden",
+                       action: { router.go(.theme(theme.id, .numbers)) }) {
+                ThumbView(url: theme.url(for: theme.coverFile))
             }
         }
     }

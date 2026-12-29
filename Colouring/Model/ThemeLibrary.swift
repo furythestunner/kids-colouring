@@ -25,6 +25,9 @@ struct SheetInfo: Codable, Hashable, Identifiable {
     /// Optional vector copy of the line art (a one-page PDF with the sheet's proportions), drawn
     /// instead of the picture so the lines stay sharp when zoomed. The picture still gives the areas.
     let vector: String?
+    /// Optional, hidden pictures of colour by number (`tools/hidden_mosaic.py`): the coloured drawing, the size of the
+    /// sheet. The lines of such a sheet do not show the figure; this picture takes the place of the paint at the end.
+    let reveal: String?
 }
 
 struct ThemeManifest: Codable {
@@ -36,6 +39,8 @@ struct ThemeManifest: Codable {
     let group: String?
     /// Optional brand folder name for character themes (e.g. "Disney"). Missing: a built-in map, else none.
     let family: String?
+    /// Optional: "numbers" is a theme for colour by number only; "saved" is in no menu and only opens her old drawings.
+    let only: String?
 }
 
 /// Where a theme sits on the home screen.
@@ -102,7 +107,12 @@ struct Theme: Identifiable, Hashable {
 /// Finds themes in two places: downloaded themes (Application Support/Themes) first,
 /// then the themes built into the app (Resources/Themes folder reference).
 final class ThemeLibrary: ObservableObject {
+    /// The themes every menu and game may use.
     @Published private(set) var themes: [Theme] = []
+    /// Hidden pictures: only colour by number shows them (Balázs, 2026-12-29).
+    @Published private(set) var hiddenPictures: [Theme] = []
+    /// In no menu any more; her saved drawings still open.
+    private var savedOnly: [Theme] = []
 
     init() { reload() }
 
@@ -136,6 +146,7 @@ final class ThemeLibrary: ObservableObject {
     func reload() {
         Self.removeRetired()
         var found: [Theme] = []
+        var use: [String: String] = [:]
         let decoder = JSONDecoder()
         for root in Self.roots() {
             let folders = (try? FileManager.default.contentsOfDirectory(
@@ -145,14 +156,17 @@ final class ThemeLibrary: ObservableObject {
                       let manifest = try? decoder.decode(ThemeManifest.self, from: data),
                       !manifest.sheets.isEmpty,
                       !found.contains(where: { $0.id == manifest.id }) else { continue }
+                use[manifest.id] = manifest.only
                 found.append(Theme(id: manifest.id, name: manifest.name, folder: folder,
                                    cover: manifest.cover, sheets: manifest.sheets,
                                    group: ThemeGroup(manifest: manifest),
                                    family: Theme.familyName(for: manifest)))
             }
         }
-        themes = found
+        themes = found.filter { use[$0.id] == nil }
+        hiddenPictures = found.filter { use[$0.id] == "numbers" }
+        savedOnly = found.filter { use[$0.id] != nil && use[$0.id] != "numbers" }
     }
 
-    func theme(id: String) -> Theme? { themes.first { $0.id == id } }
+    func theme(id: String) -> Theme? { (themes + hiddenPictures + savedOnly).first { $0.id == id } }
 }
