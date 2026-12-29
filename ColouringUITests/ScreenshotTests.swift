@@ -1590,7 +1590,7 @@ final class ScreenshotTests: XCTestCase {
             while filled() != value && Date() < deadline { pause(0.3) }
             XCTAssertEqual(filled(), value, why)
         }
-        app.buttons["mix-level-0"].tap()   // the level is remembered
+        pickLevel("mix-level-0")   // the level is remembered
         pause(0.5)
         shot("86-mix-start")
         // Red twice stays red: no painting needs it.
@@ -1618,7 +1618,7 @@ final class ScreenshotTests: XCTestCase {
         shot("90-mix-next")
         // The harder levels take three doses. Two colours each.
         for level in 1...2 {
-            app.buttons["mix-level-\(level)"].tap()
+            pickLevel("mix-level-\(level)")
             wait(for: "0", "level \(level) did not start a new painting")
             for n in 1...2 {
                 guard let pots = recipes[target.label], pots.count == 3 else { return XCTFail("level \(level): \(target.label)") }
@@ -1629,7 +1629,7 @@ final class ScreenshotTests: XCTestCase {
             }
             shot("92-mix-level\(level)")
         }
-        app.buttons["mix-level-0"].tap()
+        pickLevel("mix-level-0")
     }
 
     /// Sticker scene: a finished drawing is cut out, pulled onto the background, scaled, mirrored and pulled back;

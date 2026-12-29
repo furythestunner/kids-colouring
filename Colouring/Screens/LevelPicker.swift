@@ -293,6 +293,27 @@ enum LevelArt {
         .background(Color(rgb: 0xD3E3F8))
     }
 
+    /// Színkeverő: the doses that go into the bowl, and the colour they give.
+    static func mix(_ doses: [ColourMixView.Paint]) -> some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                ForEach(doses.indices, id: \.self) { i in
+                    if i > 0 { Text("+").font(.fredoka(40, .bold)).foregroundStyle(Cartoon.ink) }
+                    paint(doses[i].colour, size: 72)
+                }
+            }
+            Image(systemName: "arrow.down").font(.system(size: 30, weight: .heavy)).foregroundStyle(Cartoon.ink)
+            paint(ColourMixView.Mix.of(doses)?.colour ?? 0xFFFFFF, size: 96)
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    private static func paint(_ colour: UInt32, size: CGFloat) -> some View {
+        Circle().fill(Color(rgb: colour))
+            .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 4))
+            .frame(width: size, height: size)
+    }
+
     /// Mennyi van?: the most things there can be, and how far she counts.
     static func things(_ most: Int) -> some View {
         let perRow = most > 5 ? 5 : most

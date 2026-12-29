@@ -30,7 +30,7 @@ RULES = [
     (r"^Colouring/Screens/MemoryView\.swift$", ["testMemory"]),
     (r"^Colouring/Screens/WhatNextView\.swift$", ["testWhatNext"]),
     (r"^Colouring/Model/ColouredSheet\.swift$", ["testPuzzle", "testMemory", "testMaze"]),
-    (r"^Colouring/Screens/LevelPicker\.swift$", ["testPuzzle", "testMemory", "testMaze", "testCountGame", "testWhatNext", "testBalloons", "testPaperAndScratch", "testJigsawCorner"]),
+    (r"^Colouring/Screens/LevelPicker\.swift$", ["testPuzzle", "testMemory", "testMaze", "testCountGame", "testWhatNext", "testBalloons", "testColourMix", "testPaperAndScratch", "testJigsawCorner"]),
     (r"^Colouring/Screens/PuzzleView\.swift$|^Colouring/Model/(PuzzleArt|PuzzlePicks)\.swift$", ["testPuzzle", "testJigsaw"]),
     (r"^Colouring/Screens/Jigsaw(View|Board)\.swift$|^Colouring/Model/JigsawGame\.swift$", ["testJigsaw", "testJigsawCorner"]),
     (r"^Colouring/Screens/LetterHuntView\.swift$", ["testLetterHunt"]),
