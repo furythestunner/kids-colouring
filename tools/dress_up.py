@@ -44,7 +44,11 @@ TROUSERS = {"girl_dungarees", "girl_pyjamas"}  # boots go over them; a skirt or 
 FOOT = {"girl_ballet", "girl_sandals"}  # shoes that show the bare foot
 SIZE = 1024
 HEM = 800  # above this line a skirt or a coat never meets the shoes
-EDGE_FLOWERS = ((315, 360), (636, 682))  # columns of the half flowers of the green dress
+# Half flowers of the green dress: columns, rows, and a point on the line between light and shade (slope 0.45).
+EDGE_FLOWERS = {
+    "girl_dress_winter": (((315, 360), (636, 682)), (700, 830), (643, 743)),
+    "alone_dresswinter": (((215, 280), (745, 800)), (625, 710), (753, 657)),
+}
 WREATH_HAIR = ((341, 218), (357, 247), (361, 255), (413, 229), (539, 218), (636, 245))  # her hair between the flowers
 OUTLINE = (44, 27, 46)  # the line colour of the Nano Banana girl
 
@@ -110,12 +114,13 @@ def cut(raw_folder):
             for x, y in WREATH_HAIR:
                 near = (row - y) ** 2 + (col - x) ** 2 < 170
                 a[near & (r > 95) & (r - g > 28) & (b < 155) & (b < g + 25)] = (143, 184, 125)
-        elif name == "girl_dress_winter":
+        elif name in EDGE_FLOWERS:
+            columns, (y0, y1), (sx, sy) = EDGE_FLOWERS[name]
             lab, _ = nd.label((r > g - 12) & (a.max(2) > 150))
-            for (x0, x1), light in zip(EDGE_FLOWERS, (col > 0, col < 643 + (row - 743) * 0.446)):  # the shade on the right
+            for (x0, x1), light in zip(columns, (col > 0, col < sx + (row - sy) * 0.45)):  # the shade is on the right
                 spots = np.zeros(r.shape, bool)
                 for i, box in enumerate(nd.find_objects(lab), 1):
-                    if box[0].start > 700 and box[0].stop < 830 and box[1].start >= x0 and box[1].stop <= x1:
+                    if box[0].start > y0 and box[0].stop < y1 and box[1].start >= x0 and box[1].stop <= x1:
                         spots[box] |= lab[box] == i
                 spots = nd.binary_dilation(spots, iterations=4) & (a.max(2) > 105)
                 ring = nd.binary_dilation(spots, iterations=10) & ~nd.binary_dilation(spots, iterations=2) & (g > r + 20) & (g > 130)
@@ -169,13 +174,11 @@ def cut(raw_folder):
                 cut[: part[0].start + top, part[1]] = False
         return a, cut
 
-    def outlined(a, mask, hem=False):
+    def outlined(a, mask):
         """The picture with an even line along its edge, also where the girl was cut away."""
         smooth = nd.gaussian_filter(mask.astype(float), 3.5 if mask.sum() > 30000 else 2) > 0.5
         near = nd.distance_transform_edt(~mask, return_distances=False, return_indices=True)
         art = np.where(mask[..., None], a, a[near[0], near[1]])
-        if hem:
-            return layer(Image.fromarray(a.astype("uint8")), mask)
         line = smooth & ~nd.binary_erosion(smooth, iterations=5)
         return layer(Image.fromarray(np.where(line[..., None], OUTLINE, art).astype("uint8")), smooth)
 
@@ -212,19 +215,28 @@ def cut(raw_folder):
             back = m & ~nd.binary_erosion(girl, iterations=5)
             back = layer(Image.fromarray(a.astype("uint8")), back)
         if slot in ("body", "back"):
-            alone = raw_folder / f"alone_{key}.png"
-            if alone.exists():  # the same garment without her, for the tray
-                im = Image.open(alone).convert("RGB").resize((SIZE, SIZE), Image.LANCZOS)
-                im = layer(im, figure(im))
-                im = im.crop(im.getbbox())
-                save(f"{id_}_tray", im.resize((im.width // 2, im.height // 2), Image.LANCZOS))
+            alone = f"alone_{key}"
+            if (raw_folder / f"{alone}.png").exists():  # the same garment without her, for the tray
+                im = repaired(alone, load(alone))
+                whole = layer(im, figure(im))
+                small = whole.crop(whole.getbbox())
+                save(f"{id_}_tray", small.resize((small.width // 2, small.height // 2), Image.LANCZOS))
+                if key == "wings":  # drawn where she wears them, so they serve behind her too
+                    back = whole
             else:
-                print("missing", alone.name)
+                print("missing", alone)
         if slot == "body":  # only the hem lies over her shoes, the rest is on the picture of the girl who wears it
             y, x = np.ogrid[-12:13, -12:13]
             top = nd.binary_opening(m, x * x + y * y <= 150)  # no stubs of her legs under the hem
-            top[:HEM] = False
-        pictures = {"top": None if key == "wings" or raw in TROUSERS else outlined(a, top, slot == "body"), "back": back}
+        if key == "wings" or raw in TROUSERS:
+            front = None
+        elif raw in BARE:  # its own line is lilac
+            front = layer(Image.fromarray(a.astype("uint8")), top)
+        else:
+            front = outlined(a, top)
+        if slot == "body" and front:
+            front.paste((0, 0, 0, 0), (0, 0, SIZE, HEM))
+        pictures = {"top": front, "back": back}
         entry = [f'id: "{key}"', f"slot: .{slot}", f'title: "{title}"']
         for part, picture in pictures.items():
             entry.append(f"{part}: {cropped(f'{id_}_{part}', picture) if picture else 'nil'}")

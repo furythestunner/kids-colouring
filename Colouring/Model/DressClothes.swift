@@ -20,14 +20,14 @@ struct DressGarment: Identifiable {
 enum DressClothes {
     static let girl = CGRect(x: 269, y: 131, width: 453, height: 858)
     static let all: [DressGarment] = [
-        DressGarment(id: "dresswinter", slot: .body, title: "Zöld ruha", top: CGRect(x: 294, y: 798, width: 404, height: 86), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
-        DressGarment(id: "dresssummer", slot: .body, title: "Sárga ruha", top: CGRect(x: 334, y: 798, width: 324, height: 76), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
-        DressGarment(id: "gown", slot: .body, title: "Báli ruha", top: CGRect(x: 285, y: 798, width: 423, height: 129), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
-        DressGarment(id: "tutu", slot: .body, title: "Tütü", top: CGRect(x: 317, y: 798, width: 358, height: 52), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
+        DressGarment(id: "dresswinter", slot: .body, title: "Zöld ruha", top: CGRect(x: 294, y: 800, width: 404, height: 84), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
+        DressGarment(id: "dresssummer", slot: .body, title: "Sárga ruha", top: CGRect(x: 334, y: 800, width: 324, height: 74), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
+        DressGarment(id: "gown", slot: .body, title: "Báli ruha", top: CGRect(x: 285, y: 800, width: 422, height: 127), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
+        DressGarment(id: "tutu", slot: .body, title: "Tütü", top: CGRect(x: 316, y: 800, width: 360, height: 50), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
         DressGarment(id: "dungarees", slot: .body, title: "Kertésznadrág", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
         DressGarment(id: "pyjamas", slot: .body, title: "Pizsama", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
-        DressGarment(id: "rain", slot: .body, title: "Esőkabát", top: CGRect(x: 356, y: 798, width: 280, height: 70), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
-        DressGarment(id: "coat", slot: .body, title: "Télikabát", top: CGRect(x: 343, y: 798, width: 306, height: 79), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
+        DressGarment(id: "rain", slot: .body, title: "Esőkabát", top: CGRect(x: 356, y: 800, width: 280, height: 68), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
+        DressGarment(id: "coat", slot: .body, title: "Télikabát", top: CGRect(x: 343, y: 800, width: 306, height: 77), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
         DressGarment(id: "hatknit", slot: .hat, title: "Bojtos sapka", top: CGRect(x: 288, y: 34, width: 417, height: 317), back: nil, girl: nil),
         DressGarment(id: "hatstraw", slot: .hat, title: "Szalmakalap", top: CGRect(x: 185, y: 79, width: 622, height: 325), back: nil, girl: nil),
         DressGarment(id: "wreath", slot: .hat, title: "Virágkoszorú", top: CGRect(x: 274, y: 165, width: 439, height: 138), back: nil, girl: nil),
@@ -39,6 +39,8 @@ enum DressClothes {
         DressGarment(id: "wings", slot: .back, title: "Pillangószárny", top: nil, back: CGRect(x: 75, y: 322, width: 842, height: 533), girl: nil),
         DressGarment(id: "boots", slot: .feet, title: "Bundás csizma", top: CGRect(x: 356, y: 885, width: 280, height: 105), back: nil, girl: nil),
         DressGarment(id: "wellies", slot: .feet, title: "Gumicsizma", top: CGRect(x: 352, y: 854, width: 288, height: 139), back: nil, girl: nil),
+        DressGarment(id: "sneakers", slot: .feet, title: "Tornacipő", top: CGRect(x: 356, y: 926, width: 280, height: 67), back: nil, girl: nil),
         DressGarment(id: "ballet", slot: .feet, title: "Balettcipő", top: CGRect(x: 360, y: 902, width: 272, height: 86), back: nil, girl: nil),
+        DressGarment(id: "sandals", slot: .feet, title: "Szandál", top: CGRect(x: 352, y: 900, width: 287, height: 98), back: nil, girl: nil),
     ]
 }
