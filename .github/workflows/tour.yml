@@ -202,3 +202,45 @@ jobs:
           else
             gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="$TITLE" -f body="$BODY" -f "labels[]=Type: Bug" -f "labels[]=Status: Backlog"
           fi
+
+  measure:
+    needs: screens
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: got
+      - run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+          pip -q install numpy
+          V=$(find got -name turn.mp4)
+          cat > m.py <<'P'
+          import subprocess, sys, json, numpy as np
+          v = sys.argv[1]
+          i = json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height:frame=best_effort_timestamp_time","-of","json",v]))
+          w, h = i["streams"][0]["width"], i["streams"][0]["height"]
+          t = [float(f["best_effort_timestamp_time"]) for f in i["frames"]]
+          W = 400 if w >= h else 300; H = round(h * W / w)
+          p = subprocess.Popen(["ffmpeg","-v","error","-noautorotate","-i",v,"-fps_mode","passthrough","-vf",f"scale={W}:{H}","-f","rawvideo","-pix_fmt","rgb24","-"], stdout=subprocess.PIPE)
+          C = {"T": (48,176,199), "O": (255,149,0), "P": (175,82,222)}
+          out, last, n = [], None, 0
+          while True:
+              b = p.stdout.read(W*H*3)
+              if len(b) < W*H*3: break
+              a = np.frombuffer(b, np.uint8).reshape(H, W, 3).astype(int)
+              s = []
+              for k, c in C.items():
+                  m = (np.abs(a - np.array(c)).sum(2) < 130)
+                  if m.sum() > 150:
+                      ys, xs = np.nonzero(m)
+                      s.append(f"{k}x{np.percentile(xs,.5):.0f}-{np.percentile(xs,99.5):.0f}y{np.percentile(ys,.5):.0f}-{np.percentile(ys,99.5):.0f}n{m.sum()}")
+              s = " ".join(s)
+              if s != last: out.append(f"{t[n] if n < len(t) else -1:.3f} {s}"); last = s
+              n += 1
+          print(f"::notice title=info::{w}x{h} frames {n} scaled {W}x{H} lines {len(out)}")
+          keep = [o for o in out if o.count("x") >= 1]
+          for q in range(0, len(keep), 60):
+              print("\n".join("M " + k for k in keep[q:q+60]))
+          P
+          python3 m.py "$V"
