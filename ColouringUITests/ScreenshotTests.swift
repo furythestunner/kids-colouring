@@ -196,6 +196,18 @@ final class ScreenshotTests: XCTestCase {
         shot("mascots-poses")
     }
 
+    /// The parties with the drawn moves: dance, turn, jump, wave.
+    func testMascotParty() {
+        for kind in ["show", "dance", "spin", "jumper", "wave", "runner"] {
+            app.terminate()
+            app.launchArguments = ["-test.party", kind]
+            app.launch()
+            // No element query: the party animates all the time and a query waits for it to settle.
+            for i in 1...4 { shot("party-\(kind)-\(i)") }
+        }
+        XCTAssertEqual(app.state, .runningForeground, "the app stopped during a party")
+    }
+
     /// The welcome screen: the mascots greet, then the home opens out of the paint ring.
     func testWelcome() {
         app.terminate()

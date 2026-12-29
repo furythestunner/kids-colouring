@@ -2,11 +2,12 @@ import SwiftUI
 
 /// The party after a finished picture: the app's own mascots (Hóhercegnő cica and Téli hercegnő)
 /// run, parade, jump, float under balloons, cheer at fireworks, paint a rainbow, play peekaboo
-/// or spin in a pirouette with pastel cartoon confetti. Each mascot is rigged from sliced layers
-/// of the original illustration so head, arms, paintbrush and cape move independently.
+/// or spin in a pirouette with pastel cartoon confetti. Dancing, turning and jumping mascots are drawn picture by
+/// picture (`MascotDancerView`); under balloons, on the rainbow and in peekaboo they are puppets rigged from sliced
+/// layers of the original illustration.
 /// A tap or the end of the time closes it.
 enum CelebrationKind: CaseIterable {
-    case runner, parade, jumper, balloons, fireworks, rainbow, peekaboo, spin, wave, dance
+    case runner, parade, jumper, balloons, fireworks, rainbow, peekaboo, spin, wave, dance, show
 
     var duration: Double {
         switch self {
@@ -19,7 +20,21 @@ enum CelebrationKind: CaseIterable {
         case .peekaboo: return 4.2
         case .spin: return 4.0
         case .wave: return 4.4
-        case .dance: return 4.4
+        case .dance: return 4.6
+        case .show: return 7.0
+        }
+    }
+
+    /// The drawn moves this scene plays, to load them before they are needed.
+    var moves: [MascotMove] {
+        switch self {
+        case .balloons, .rainbow, .peekaboo: return []
+        case .parade, .wave: return [.dance]
+        case .runner: return [.dance, .jump]
+        case .fireworks: return [.jump]
+        case .jumper: return [.jump, .turn]
+        case .spin, .dance: return [.dance, .turn]
+        case .show: return MascotMove.allCases
         }
     }
 }
@@ -183,7 +198,7 @@ struct Celebration: Identifiable {
     init(kind: CelebrationKind) {
         self.kind = kind
         switch kind {
-        case .parade:
+        case .parade, .show:
             mascots = Mascot.allCases.shuffled()
         case .runner, .jumper, .balloons, .fireworks, .rainbow, .peekaboo, .spin, .wave, .dance:
             let pool = Mascot.allCases.filter { $0 != Self.lastMascot }
@@ -280,6 +295,8 @@ struct CelebrationOverlay: View {
             }
         }
         .ignoresSafeArea()
+        .onAppear { MascotSheets.preload(party.mascots, party.kind.moves) }
+        .onDisappear { MascotSheets.clear() }
         .contentShape(Rectangle())
         .onTapGesture {
             if Date().timeIntervalSince(party.start) > 0.7 { onDone() }
@@ -319,6 +336,7 @@ struct CelebrationOverlay: View {
         case .spin: spinScene(t: t, size: size)
         case .wave: waveScene(t: t, size: size)
         case .dance: danceScene(t: t, size: size)
+        case .show: showScene(t: t, size: size)
         }
     }
 
@@ -426,48 +444,34 @@ struct CelebrationOverlay: View {
         }
     }
 
-    // MARK: 1. Runner: hops in, jumps for joy twice, hops off
+    // MARK: 1. Runner: dances in, jumps for joy twice, dances off
 
     private func runner(t: Double, size: CGSize) -> some View {
         let ground = size.height * 0.68
         let centre = size.width / 2
         let enter = size.width + 200
         let x: CGFloat
-        let y: CGFloat
-        let squashX: CGFloat
-        let squashY: CGFloat
-        let lean: Double
-        if t < 1.2 {
-            x = enter + (centre - enter) * CGFloat(t / 1.2)
-            y = ground - CGFloat(abs(sin(t * 11))) * 38
-            squashX = 1
-            squashY = 1
-            lean = -7
-        } else if t < 2.4 {
-            let u = (t - 1.2) / 1.2
+        var step = MascotStep.dance(t * 1.6)
+        var lean: Double = -6
+        if t < 1.1 {
+            x = enter + (centre - enter) * CGFloat(t / 1.1)
+            step.lift = CGFloat(abs(sin(t * 10))) * 34
+        } else if t < 2.6 {
             x = centre
-            let hop = abs(sin(u * .pi * 2))
-            y = ground - CGFloat(hop) * 165
-            squashX = hop < 0.16 ? 1.07 : 0.97
-            squashY = hop < 0.16 ? 0.91 : 1.04
-            lean = sin(u * .pi * 4) * 5
+            step = .jump(((t - 1.1) / 0.75).truncatingRemainder(dividingBy: 1), height: 165)
+            lean = 0
         } else {
-            let u = (t - 2.4) / 1.1
-            x = centre + (-220 - centre) * CGFloat(u)
-            y = ground - CGFloat(abs(sin(t * 11))) * 38
-            squashX = 1
-            squashY = 1
-            lean = -7
+            x = centre + (-220 - centre) * CGFloat((t - 2.6) / 1.1)
+            step.lift = CGFloat(abs(sin(t * 10))) * 34
         }
-        let pose = livelyPose(t: t, bodyTilt: lean, scaleX: squashX, scaleY: squashY)
         return ZStack {
             sparksUp(t: t - 1.2, from: CGPoint(x: centre, y: ground - 60), until: 2.6)
-            MascotPuppetView(mascot: party.mascots[0], size: 245, pose: pose)
-                .position(x: x, y: y)
+            MascotDancerView(mascot: party.mascots[0], size: 245, step: step, tilt: lean)
+                .position(x: x, y: ground)
         }
     }
 
-    // MARK: 2. Parade: both mascots hop across together, waving
+    // MARK: 2. Parade: both mascots dance across together
 
     private func parade(t: Double, size: CGSize) -> some View {
         let ground = size.height * 0.68
@@ -478,50 +482,34 @@ struct CelebrationOverlay: View {
                 let span = size.width + 460
                 let x = size.width + 230 - span * CGFloat(max(0, local) / 3.0)
                 let hop = abs(sin(local * 9.0 + Double(i)))
-                let y = ground - CGFloat(hop) * 68
-                let pose = livelyPose(
-                    t: local,
-                    phase: Double(i) * 0.8,
-                    bodyTilt: -6 + sin(local * 9.0 + Double(i)) * 5,
-                    scaleX: hop < 0.15 ? 1.06 : 0.98,
-                    scaleY: hop < 0.15 ? 0.94 : 1.03
-                )
-                MascotPuppetView(mascot: party.mascots[i], size: 230, pose: pose)
+                let y = ground - CGFloat(hop) * 50
+                MascotDancerView(mascot: party.mascots[i], size: 230, step: .dance(local * 1.4, phase: Double(i) * 0.5), tilt: -4)
                     .position(x: x, y: y)
                     .opacity(local > 0 ? 1 : 0)
             }
         }
     }
 
-    // MARK: 3. Jumper: pops up in the middle, jumps three times, spins away
+    // MARK: 3. Jumper: pops up in the middle, jumps three times, turns away
 
     private func jumper(t: Double, size: CGSize) -> some View {
         let centre = CGPoint(x: size.width / 2, y: size.height * 0.60)
         var scale: CGFloat = 1
-        var lift: CGFloat = 0
-        var angle: Double = 0
-        var sqX: CGFloat = 1
-        var sqY: CGFloat = 1
+        let step: MascotStep
         if t < 0.5 {
-            let u = t / 0.5
-            scale = CGFloat(sin(u * Double.pi * 0.75) / sin(Double.pi * 0.75))
+            scale = CGFloat(sin(t / 0.5 * Double.pi * 0.75) / sin(Double.pi * 0.75))
+            step = .jump(0)
         } else if t < 2.9 {
-            let u = (t - 0.5) / 2.4
-            let hop = abs(sin(u * .pi * 3))
-            lift = CGFloat(hop) * 145
-            angle = sin(u * .pi * 6) * 8
-            sqX = hop < 0.16 ? 1.08 : 0.97
-            sqY = hop < 0.16 ? 0.92 : 1.04
+            step = .jump(((t - 0.5) / 0.8).truncatingRemainder(dividingBy: 1), height: 150)
         } else {
-            let u = min(1, (t - 2.9) / 0.6)
-            scale = CGFloat(1 - u)
-            angle = u * 360
+            let u = min(1, (t - 2.9) / 0.7)
+            scale = CGFloat(1 - u * u)
+            step = .turn(u, hop: 30)
         }
-        let pose = livelyPose(t: t, bodyTilt: angle, scaleX: sqX * scale, scaleY: sqY * scale)
         return ZStack {
             sparksUp(t: t - 0.5, from: centre, until: 2.6)
-            MascotPuppetView(mascot: party.mascots[0], size: 260, pose: pose)
-                .position(x: centre.x, y: centre.y - lift)
+            MascotDancerView(mascot: party.mascots[0], size: 260, step: step, scale: scale)
+                .position(centre)
         }
     }
 
@@ -575,20 +563,13 @@ struct CelebrationOverlay: View {
 
     private func fireworks(t: Double, size: CGSize) -> some View {
         let bottom = size.height * 0.77
-        let hop = abs(sin(t * 5.0))
-        let pose = livelyPose(
-            t: t,
-            bodyTilt: sin(t * 2.6) * 5,
-            scaleX: hop < 0.16 ? 1.06 : 0.98,
-            scaleY: hop < 0.16 ? 0.94 : 1.03,
-            energy: 1.1
-        )
+        let step = MascotStep.jump((t / 0.9).truncatingRemainder(dividingBy: 1), height: 70)
         return ZStack {
             ForEach(party.sparks.indices, id: \.self) { i in
                 burst(party.sparks[i], t: t, size: size)
             }
-            MascotPuppetView(mascot: party.mascots[0], size: 240, pose: pose)
-                .position(x: size.width / 2, y: bottom - CGFloat(hop) * 48)
+            MascotDancerView(mascot: party.mascots[0], size: 240, step: step)
+                .position(x: size.width / 2, y: bottom)
         }
     }
 
@@ -668,109 +649,103 @@ struct CelebrationOverlay: View {
         }
     }
 
-    // MARK: 8. Spin: leaps in, joyful pirouette with fluttering cape, bounces out
+    // MARK: 8. Spin: pops in, turns around twice in the air, dances, shrinks away
 
     private func spinScene(t: Double, size: CGSize) -> some View {
-        let centre = CGPoint(x: size.width / 2, y: size.height * 0.56)
-        let angle: Double
-        let scale: CGFloat
-        let lift: CGFloat
-        if t < 0.65 {
-            let u = t / 0.65
-            scale = CGFloat(sin(u * .pi * 0.72) / sin(.pi * 0.72))
-            angle = 0
-            lift = CGFloat(sin(u * .pi)) * 40
-        } else if t < 2.25 {
-            let u = (t - 0.65) / 1.6
-            // Smooth ease-in-out double pirouette
-            let eased = 0.5 - 0.5 * cos(u * .pi)
-            angle = eased * 720
-            scale = 1.0 + CGFloat(sin(u * .pi)) * 0.14
-            lift = CGFloat(sin(u * .pi)) * 85
-        } else if t < 3.3 {
-            let hop = abs(sin((t - 2.25) * 6.0))
-            angle = sin((t - 2.25) * 5.0) * 6
-            scale = 1.0
-            lift = CGFloat(hop) * 42
+        let centre = CGPoint(x: size.width / 2, y: size.height * 0.58)
+        var scale: CGFloat = 1
+        let step: MascotStep
+        if t < 0.5 {
+            scale = CGFloat(sin(t / 0.5 * .pi * 0.72) / sin(.pi * 0.72))
+            step = .turn(0)
+        } else if t < 2.3 {
+            step = .turn((t - 0.5) / 1.8, times: 2, hop: 85, backwards: party.mascots[0] == .cat)
         } else {
-            let u = min(1.0, (t - 3.3) / 0.55)
-            angle = u * 180
-            scale = CGFloat(1 - u)
-            lift = 0
+            step = .dance(t - 2.3)
+            scale = CGFloat(1 - min(1, max(0, (t - 3.4) / 0.5)))
         }
-        let pose = livelyPose(t: t, bodyTilt: angle, scaleX: scale, scaleY: scale, energy: 1.25)
         return ZStack {
             sparksUp(t: t - 0.5, from: centre, until: 3.1)
-            MascotPuppetView(mascot: party.mascots[0], size: 255, pose: pose)
-                .position(x: centre.x, y: centre.y - lift)
+            MascotDancerView(mascot: party.mascots[0], size: 255, step: step, scale: scale)
+                .position(centre)
         }
     }
 
-    // MARK: 9. Wave: steps to the middle, waves hello with the free arm, blows a bow, steps out
+    // MARK: 9. Wave: dances to the middle, waves hello with the free arm, dances out
 
     private func waveScene(t: Double, size: CGSize) -> some View {
         let ground = size.height * 0.64
         let centre = size.width / 2
         let x: CGFloat
-        let y: CGFloat
-        let lean: Double
-        // The arm eases into the wave and out of it, so it never snaps.
-        let waving = max(0, min(1, (t - 0.8) / 0.25, (3.5 - t) / 0.25))
+        let step: MascotStep
+        var lean: Double = 0
         if t < 0.9 {
             let u = t / 0.9
             x = -200 + (centre + 200) * CGFloat(sin(u * .pi / 2))
-            y = ground - CGFloat(abs(sin(u * .pi * 3))) * 28
+            step = .dance(t * 1.6)
             lean = 6 * (1 - u)
-        } else if t < 3.3 {
-            let u = (t - 0.9) / 2.4
+        } else if t < 3.6 {
             x = centre
-            y = ground
-            lean = sin(u * .pi * 2) * 3
-        } else if t < 3.7 {
-            let u = (t - 3.3) / 0.4
-            x = centre
-            y = ground - CGFloat(sin(u * .pi)) * 30
-            lean = -9 * sin(u * .pi)
+            step = .wave(t - 0.9)
+            lean = sin((t - 0.9) * 2.2) * 2
         } else {
-            let u = (t - 3.7) / 0.7
+            let u = min(1, (t - 3.6) / 0.8)
             x = centre + (size.width + 200 - centre) * CGFloat(u * u)
-            y = ground - CGFloat(abs(sin(u * .pi * 4))) * 30
-            lean = 7 * min(1, u * 5)
+            step = .dance((t - 3.6) * 1.6)
+            lean = 6 * min(1, u * 5)
         }
-        // The cat's paw is already raised: it waves a little less, and not into its own face.
-        let isCat = party.mascots[0] == .cat
-        let pose = livelyPose(t: t, bodyTilt: lean, energy: waving > 0 ? 0.6 : 1, wave: waving,
-                              helloMid: isCat ? -8 : 6, helloSwing: isCat ? 16 : 22)
         return ZStack {
             sparksUp(t: t - 1.3, from: CGPoint(x: centre, y: ground - 90), until: 3.2)
-            MascotPuppetView(mascot: party.mascots[0], size: 260, pose: pose)
-                .position(x: x, y: y)
+            MascotDancerView(mascot: party.mascots[0], size: 260, step: step, tilt: lean)
+                .position(x: x, y: ground)
         }
     }
 
-    // MARK: 10. Dance: side-to-side steps with a swinging cape, head bobbing, one little spin
+    // MARK: 10. Dance: side-to-side steps, one turn around, more steps
 
     private func danceScene(t: Double, size: CGSize) -> some View {
         let ground = size.height * 0.64
         let centre = size.width / 2
         let enter = min(1.0, t / 0.6)
-        let leave = max(0.0, (t - 3.8) / 0.6)
-        let sway = sin(t * 4.2)
-        let swayX: CGFloat = CGFloat(sway) * 130
+        let leave = max(0.0, (t - 4.0) / 0.6)
         let comeIn: CGFloat = (1 - CGFloat(enter)) * size.width * 0.6
         let goOut: CGFloat = CGFloat(leave * leave) * size.width * 0.7
-        let x: CGFloat = centre + swayX - comeIn + goOut
-        let step = abs(sin(t * 4.2))
-        let y = ground - CGFloat(step) * 36
-        let squashX: CGFloat = step < 0.12 ? 1.06 : 0.98
-        let squashY: CGFloat = step < 0.12 ? 0.92 : 1.03
-        let spinTurn: Double = (t > 2.2 && t < 2.9) ? (0.5 - 0.5 * cos((t - 2.2) / 0.7 * .pi)) * 360 : 0
-        let pose = livelyPose(t: t, bodyTilt: sway * 7 + spinTurn, scaleX: squashX, scaleY: squashY, energy: 1.3)
+        let step: MascotStep
+        if t < 2 {
+            step = .dance(t)
+        } else if t < 3 {
+            step = .turn(t - 2, hop: 55, backwards: party.mascots[0] == .cat)
+        } else {
+            step = .dance(t - 3)
+        }
         return ZStack {
             sparksUp(t: t - 0.6, from: CGPoint(x: centre, y: ground - 120), until: 3.6)
-            MascotPuppetView(mascot: party.mascots[0], size: 250, pose: pose)
-                .position(x: x, y: y)
+            MascotDancerView(mascot: party.mascots[0], size: 270, step: step)
+                .position(x: centre - comeIn + goOut, y: ground)
         }
+    }
+
+    // MARK: 11. Show: the two together: they dance as mirror pictures, turn, jump twice and wave
+
+    private func showScene(t: Double, size: CGSize) -> some View {
+        let ground = size.height * 0.62
+        let height = min(300, size.width * 0.36)
+        let pop = CGFloat(min(1, max(0, t / 0.35)))
+        return ZStack {
+            sparksUp(t: t - 0.4, from: CGPoint(x: size.width / 2, y: ground - 60), until: 2.6)
+            sparksUp(t: t - 3.4, from: CGPoint(x: size.width / 2, y: ground - 60), until: 2.6)
+            ForEach(party.mascots.indices, id: \.self) { i in
+                MascotDancerView(mascot: party.mascots[i], size: height, step: showStep(t: t, second: i == 1), scale: pop)
+                    .position(x: size.width / 2 + (i == 0 ? -0.56 : 0.56) * height, y: ground)
+            }
+        }
+    }
+
+    private func showStep(t: Double, second: Bool) -> MascotStep {
+        if t < 2 { return .dance(t, phase: second ? 0.5 : 0) }
+        if t < 3 { return .turn(t - 2, hop: 60, backwards: second) }
+        if t < 4.9 { return .jump(((t - 3) / 0.95).truncatingRemainder(dividingBy: 1), height: 140) }
+        return .wave(t - 4.9)
     }
 
     private func burst(_ b: Celebration.Bit, t: Double, size: CGSize) -> some View {
@@ -930,6 +905,10 @@ struct MascotPreview: View {
         ("legs, tail, braids", PuppetPose(legLAngle: 6, legRAngle: -6, tailAngle: -10, braidLAngle: 8, braidRAngle: -8))
     ]
 
+    private let steps: [MascotStep] = [
+        .dance(0), .dance(0.25), .dance(0.75), .jump(0.4), .turn(0.3), .turn(0.5)
+    ]
+
     var body: some View {
         VStack(spacing: 6) {
             ForEach(Mascot.allCases, id: \.self) { mascot in
@@ -939,10 +918,39 @@ struct MascotPreview: View {
                     }
                 }
             }
+            // The drawn moves. Redrawn a few times, because the sheets come in a moment later.
+            TimelineView(.periodic(from: .now, by: 0.25)) { _ in
+                VStack(spacing: 6) {
+                    ForEach(Mascot.allCases, id: \.self) { mascot in
+                        HStack(spacing: 0) {
+                            ForEach(steps.indices, id: \.self) { i in
+                                MascotDancerView(mascot: mascot, size: 160, step: steps[i])
+                            }
+                        }
+                    }
+                }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(red: 1, green: 0.957, blue: 0.863))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("mascot-preview")
+    }
+}
+
+/// UI-test view (launch argument -test.party show): one party after the other of the named kind.
+struct PartyPreview: View {
+    @State private var party: Celebration
+
+    init(kind: String) {
+        let found = CelebrationKind.allCases.first { "\($0)" == kind }
+        _party = State(initialValue: Celebration(kind: found ?? .show))
+    }
+
+    var body: some View {
+        ZStack {
+            Color(red: 1, green: 0.957, blue: 0.863).ignoresSafeArea()
+            CelebrationOverlay(party: party) { party = Celebration(kind: party.kind) }.id(party.id)
+        }
     }
 }

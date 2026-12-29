@@ -16,6 +16,8 @@ struct ColouringApp: App {
             Group {
                 if UserDefaults.standard.bool(forKey: "test.mascots") {
                     MascotPreview()
+                } else if let kind = UserDefaults.standard.string(forKey: "test.party") {
+                    PartyPreview(kind: kind)
                 } else {
                     RootView()
                 }

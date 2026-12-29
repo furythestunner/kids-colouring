@@ -1,0 +1,14 @@
+# Moving mascots
+
+Makes `mascot_{cat,princess}_{dance,jump,turn}` in `Assets.xcassets` (played by `Screens/MascotDancer.swift`).
+
+1. Nano Banana redraws a grey 4 x 2 sheet of posed figures in the style of the original mascot (8 drawings per move).
+2. `python cut.py sheet.png cells girl_dance`: cuts the 8 figures out (once per sheet).
+3. `python holes.py cells`: the small gaps by the braids and whiskers, listed by hand.
+4. `python prep.py cells in`: same height, feet on one line.
+5. `python mids.py 0` (to 3, in parallel): 3 computed pictures between two drawings (RIFE). Reads `in/`, writes `mid/`.
+   Needs PyTorch and, in a folder `rv/`, the files `IFNet_HDv3.py`, `refine.py`, `warplayer.py` and `flownet.pkl` from the PyPI package
+   `vsrife` 2.0.0, with an empty `__init__.py`. A pair in `SKIP` moves too far and just changes. Turns get none: they ghost.
+6. `python atlas.py in mid ../../Colouring/Assets.xcassets`: the sheets.
+
+A new move: a new sheet, then a new case in `MascotMove`. Then the picture gate.
