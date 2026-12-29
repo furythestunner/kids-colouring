@@ -165,8 +165,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   already in its place (Balázs, 2026-12-23). The small finished picture in the corner opens large. Buttons: only edge pieces, the tray as a grid over the whole screen
   (it steps aside while a piece is dragged), zoom out (two fingers zoom up to 4x). Every move is saved: a started puzzle comes first in the list with its percent. No voice.
 - Memory cards "Memória" (home card, 2026-12-22, `Screens/MemoryView.swift`): turn two cards, find the same picture (random sheets in their real colours,
-  from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 2, 3, 4 or 6 pairs (small grid
-  buttons, remembered). All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.
+  from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 8, 12, 16 or 20 cards (small grid
+  buttons, remembered; Balázs, 2026-12-29). The picture's paper colour fills the whole open card; a found pair gets a green edge. All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.
 - Maze "Labirintus" (home card, 2026-12-22, `Screens/MazeView.swift`, `Model/Maze.swift`): lead the cat to the winter princess with a finger. The cat follows,
   never through a wall; a trail shows the way and is taken up when going back. The step notes go up and down again, so a long way does not stay high. A new random maze every time (one way only), four sizes from 4x3 to 9x6 (small
   grid buttons, remembered). There: party, then a new maze. Idle for 10 s: stars on the next three cells. No score, no timer.
