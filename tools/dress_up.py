@@ -42,6 +42,7 @@ OPEN = {"girl_rainhat": 7, "girl_sunglasses": 5}  # points of her fringe and eye
 STRIPED = {"girl_dungarees"}  # its white stripes look like the white shirt of the base girl
 TROUSERS = {"girl_dungarees", "girl_pyjamas"}  # boots go over them; a skirt or a coat goes over the boots
 FOOT = {"girl_ballet", "girl_sandals"}  # shoes that show the bare foot
+TONGUE = {"girl_sneakers"}  # shoes whose tongue stands above the opening
 SIZE = 1024
 HEM = 800  # above this line a skirt or a coat never meets the shoes
 # Half flowers of the green dress: columns, rows, and a point on the line between light and shade (slope 0.45).
@@ -166,7 +167,7 @@ def cut(raw_folder):
             if tight.sum() > 0.6 * cut.sum():  # a thin line (the wreath) lets the flood in: then keep it as it was
                 cut = tight
         cut = biggest(nd.binary_opening(cut, iterations=OPEN.get(name, {"body": 7, "neck": 5, "feet": 5}.get(slot, 2))), 0.2 if slot == "feet" else 0.05)
-        if slot == "feet":  # a level opening
+        if slot == "feet" and name not in TONGUE:  # a level opening
             lab, n = nd.label(cut)
             for k, part in enumerate(nd.find_objects(lab), 1):
                 width = (lab[part] == k).sum(1)

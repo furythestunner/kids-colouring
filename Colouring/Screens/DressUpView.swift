@@ -172,8 +172,8 @@ struct DressUpView: View {
 
     /// What lies over her and her shoes, from the bottom to the top.
     private static let over: [DressGarment.Slot] = [.feet, .body, .back, .neck, .face, .hat]
-    /// What a finger on her takes off first.
-    private static let touch: [DressGarment.Slot] = [.hat, .face, .neck, .feet, .body, .back]
+    /// What a finger on her takes off first. The box of a hat with a brim holds the glasses too, so they come before it.
+    private static let touch: [DressGarment.Slot] = [.face, .hat, .neck, .feet, .body, .back]
 
     private func girl(_ layout: Layout) -> some View {
         let k = layout.girlSize / 1024
@@ -222,12 +222,16 @@ struct DressUpView: View {
 
     /// Where a tap takes off a dress, a coat or trousers.
     private static let torso = CGRect(x: 280, y: 520, width: 430, height: 340)
+    /// With the torso, where a tap is on her and not on the cape or the wings behind her.
+    private static let head = CGRect(x: 300, y: 130, width: 390, height: 390)
 
     private func touched(_ p: CGPoint) {
         let clothes = worn
         for slot in Self.touch {
             guard let g = clothes.first(where: { $0.slot == slot }) else { continue }
-            if (g.slot == .body ? [Self.torso] : [g.top, g.back].compactMap { $0 }).contains(where: { $0.contains(p) }) { return takeOff(g) }
+            let front = g.slot == .body ? Self.torso : g.top
+            let behind = g.back?.contains(p) == true && !Self.torso.contains(p) && !Self.head.contains(p)
+            if front?.contains(p) == true || behind { return takeOff(g) }
         }
         if DressClothes.girl.contains(p) {
             Sound.giggle.play()

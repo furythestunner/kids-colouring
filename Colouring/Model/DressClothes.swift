@@ -39,7 +39,7 @@ enum DressClothes {
         DressGarment(id: "wings", slot: .back, title: "Pillangószárny", top: nil, back: CGRect(x: 75, y: 322, width: 842, height: 533), girl: nil),
         DressGarment(id: "boots", slot: .feet, title: "Bundás csizma", top: CGRect(x: 356, y: 885, width: 280, height: 105), back: nil, girl: nil),
         DressGarment(id: "wellies", slot: .feet, title: "Gumicsizma", top: CGRect(x: 352, y: 854, width: 288, height: 139), back: nil, girl: nil),
-        DressGarment(id: "sneakers", slot: .feet, title: "Tornacipő", top: CGRect(x: 356, y: 926, width: 280, height: 67), back: nil, girl: nil),
+        DressGarment(id: "sneakers", slot: .feet, title: "Tornacipő", top: CGRect(x: 356, y: 909, width: 280, height: 84), back: nil, girl: nil),
         DressGarment(id: "ballet", slot: .feet, title: "Balettcipő", top: CGRect(x: 360, y: 902, width: 272, height: 86), back: nil, girl: nil),
         DressGarment(id: "sandals", slot: .feet, title: "Szandál", top: CGRect(x: 352, y: 900, width: 287, height: 98), back: nil, girl: nil),
     ]
