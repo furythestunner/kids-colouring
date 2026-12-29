@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Draws the function button icons (fn_*) and fourteen of the menu pictures (menu_*) as SVG, in the mascot-style look.
+"""Draws the function button icons (fn_*) and fourteen of the menu pictures (menu_*) as SVG, in the mascot-style look,
+and the tools of the scratch picture (rub_*).
 
 Usage: python3 tools/draw_icons.py <out folder>. One SVG per icon; {W} and {H} are already filled in (144 x 144 for
-fn_*, 570 x 427 for menu_*: the @3x size). Render them in a browser with a transparent background and the bundled
+fn_*, 300 x 300 for rub_*, 570 x 427 for menu_*: the @3x size). Render them in a browser with a transparent background and the bundled
 Fredoka font, then scale to @1x and @2x. The other menu pictures (free, fill, assisted, parts, numbers, trace, pixel,
 dots, hunt, digits, letters, count) and tool_* are Nano Banana art, not drawn here.
 """
@@ -13,7 +14,7 @@ import re
 INK='#4E3036'
 P=dict(cream=('#FFFDF6','#F1E3D0'),red=('#F98B86','#E8696B'),pink=('#FBB9C6','#F096AB'),blue=('#BFE0F6','#93C3E8'),
  yel=('#FFE79A','#F7CB66'),grn=('#BDE6B4','#8FCB93'),pur=('#D5BFF0','#B196DD'),ora=('#FBC07F','#F09A55'),wood=('#F2CFA0','#DBA871'),
- grey=('#DCD8E6','#B5AEC6'),night=('#565089','#3B3566'),white=('#FFFFFF','#F3EDE6'))
+ grey=('#DCD8E6','#B5AEC6'),night=('#565089','#3B3566'),mud=('#B98660','#94643F'),white=('#FFFFFF','#F3EDE6'))
 defs=''.join(f'<linearGradient id="{k}" x1="0" y1="0" x2="0.35" y2="1"><stop offset=".45" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>' for k,(a,b) in P.items())
 defs+='<linearGradient id="rain" x1="0" y1="0" x2="1" y2="0">'+''.join(f'<stop offset="{i/5}" stop-color="{c}"/>' for i,c in enumerate(['#F98B86','#FBC07F','#FFE79A','#A8DDA6','#A5D0F2','#C9AEEC']))+'</linearGradient>'
 def p(d,f,w=4,x=''):return f'<path d="{d}" fill="url(#{f})" stroke="{INK}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" {x}/>'
@@ -66,6 +67,16 @@ t=''
 for i in range(8):t+=g(r(-9,-44,18,20,5,'cream',5),f'translate(50 50) rotate({i*45})')
 fn['parent']=t+c(50,50,31,'cream',5)+c(50,50,12,'pur',5)+hi('M30 42Q35 30 46 27',4)
 fn['dice']=g(r(-36,-36,72,72,18,'cream',5)+''.join(f'<circle cx="{x}" cy="{y}" r="7" fill="{q}" stroke="{INK}" stroke-width="3"/>' for x,y,q in((-18,-18,'#F58B88'),(18,-18,'#93C3E8'),(0,0,'#F7CB66'),(-18,18,'#8FCB93'),(18,18,'#C9AEEC')))+hi('M-26 -20Q-26 -27 -18 -28',3.6),'translate(50 50) rotate(-10)')
+# The five tools of the scratch picture (rub_*): each stands in what it takes away.
+def heap(f):return p('M10 92Q8 80 22 78Q28 66 42 70Q54 60 66 70Q80 68 82 78Q94 82 90 92Z',f,4)
+rub={
+'night':r(8,20,66,66,12,'night',4.6)+l('M20 70Q26 46 40 56T62 38',11,'url(#rain)')+''.join(f'<circle cx="{x}" cy="{y}" r="{q}" fill="#FFF3C4"/>' for x,y,q in((20,32,2.8),(36,30,2),(60,72,2.6),(46,76,1.8)))+g(p('M-8 -40Q-8 -46 0 -46Q8 -46 8 -40V14H-8Z','wood',4)+p('M-8 14H8L0 34Z','grey',4)+hi('M-2.5 -36V4',3),'translate(72 38) rotate(38) scale(.74)'),
+'pen':g(p('M-8 -44Q-8 -50 0 -50Q8 -50 8 -44V20H-8Z','wood',4.4)+p('M-8 20H8L0 46Z','grey',4.4)+hi('M-2.5 -40V10',3.4),'translate(50 50) rotate(42) scale(1.02)'),
+'sand':heap('yel')+g(p('M-8 -52Q-8 -60 0 -60Q8 -60 8 -52L6 -18H-6Z','red',4.4)+r(-17,-20,34,14,4,'grey',4.4)+p('M-17 -6H17L22 26Q12 21 8 27Q0 21 -8 27Q-12 21 -22 26Z','cream',4.4)+l('M-7 2L-9 15M7 2L9 15',3)+hi('M-3 -51V-28',3),'translate(54 58) rotate(24) scale(.9)')+''.join(f'<circle cx="{x}" cy="{y}" r="2.4" fill="#B98660"/>' for x,y in((26,85),(74,84),(60,87))),
+'snow':heap('white')+g(r(-5,-44,10,46,4,'wood',4.4)+p('M-15 -54H15Q19 -54 19 -49Q19 -44 15 -44H-15Q-19 -44 -19 -49Q-19 -54 -15 -54Z','red',4.4)+p('M-21 0H21V20Q21 38 0 44Q-21 38 -21 20Z','blue',4.6)+hi('M-12 8V22',4),'translate(54 53) rotate(24) scale(.84)')+l('M22 86H36M66 88H76',3.4,'#BFD9EE'),
+'mud':heap('mud')+g(r(-34,-23,68,46,15,'yel',4.8)+''.join(f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="#E0A94C"/>' for x,y,a,b in((-17,-6,5.5,4.5),(2,9,6,5),(19,-7,5,4),(-20,12,3.6,3),(20,12,3.6,3),(3,-12,3.4,2.8)))+hi('M-22 -15H-6',4),'translate(50 47) rotate(-14)')+c(20,20,7,'blue',3)+c(80,18,9,'blue',3)+c(66,9,5,'blue',2.6),
+'fog':p('M8 92Q0 80 13 76Q14 64 27 68Q36 62 42 72Q54 74 50 92Z','white',4)+l('M78 46C96 40 96 10 72 12C52 14 50 34 40 46',14)+l('M78 46C96 40 96 10 72 12C52 14 50 34 40 46',6.5,'#D5BFF0')+g(p('M-6 -14H6L20 16H-20Z','grey',4.4),'translate(34 58) rotate(22)')+p('M54 62Q54 42 74 42Q96 42 96 62V78H54Z','red',4.8)+r(50,74,48,12,5,'pink',4.4)+c(62,87,7,'night',3.6)+c(88,87,7,'night',3.6)+hi('M63 58Q65 51 72 50',4),
+}
 def card(x,y,w,h,f,rot=0,extra=''):
     return g(r(-w/2,-h/2,w,h,9,f,3.6)+extra,f'translate({x} {y}) rotate({rot})')
 def digit(t,x,y,s,fill):
@@ -113,12 +124,14 @@ out={}
 thinf=lambda v:re.sub(r'(stroke="#4E3036" stroke-width=")([\d.]+)',lambda m:m[1]+{'29':'26.4','33':'30','23':'20.5','16':'13.4','20':'17'}.get(m[2],f'{float(m[2])*.74:.2f}'),v)
 for k,v in fn.items():
     v=thinf(v);out['fn_'+k]=(100,100,v)
+for k,v in rub.items():
+    v=thinf(v);out['rub_'+k]=(100,100,v)
 thin=lambda v:re.sub(r'(stroke="#4E3036" stroke-width=")([\d.]+)',lambda m:m[1]+(f'{float(m[2])*.75:.2f}' if float(m[2])<5 else m[2]),v)
 for k,v in menu.items():
     v=thin(v);out['menu_'+k]=(190,142,v)
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True)
     for k, (w, h, body) in out.items():
-        W, H = (144, 144) if k.startswith('fn_') else (570, 427)
+        W, H = (144, 144) if k.startswith('fn_') else (300, 300) if k.startswith('rub_') else (570, 427)
         with open(os.path.join(sys.argv[1], k + '.svg'), 'w', encoding='utf-8') as f:
             f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{W}" height="{H}"><defs>{defs}</defs>{body}</svg>')
