@@ -8,7 +8,7 @@ struct MenuGreeting: Identifiable, Equatable {
     let mascot: Mascot
     let start = Date()
 
-    static let length = 4.4
+    static let length = 6.2
     private static let pause: TimeInterval = 60
     private static var last: MenuGreeting?
 
@@ -28,21 +28,30 @@ struct MenuGreetingView: View {
     let greeting: MenuGreeting
     let onDone: () -> Void
 
+    private static let moves: [MascotMove] = [.dance, .jump, .turn]
+    /// Starts when the pictures are decoded, so the first steps do not get lost while the menu is still loading.
+    @State private var began: Date?
+
     var body: some View {
         GeometryReader { geo in
             TimelineView(.animation) { timeline in
-                scene(t: timeline.date.timeIntervalSince(greeting.start), size: geo.size)
+                if let began {
+                    scene(t: max(0, timeline.date.timeIntervalSince(began)), size: geo.size)
+                }
             }
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onAppear { MascotSheets.preload([greeting.mascot], [.dance, .jump, .turn]) }
-        .onDisappear { MascotSheets.release([greeting.mascot], [.dance, .jump, .turn]) }
+        .onAppear { MascotSheets.preload([greeting.mascot], Self.moves) }
+        .onDisappear { MascotSheets.release([greeting.mascot], Self.moves) }
         .task {
-            let left = MenuGreeting.length - Date().timeIntervalSince(greeting.start)
             do {
-                try await Task.sleep(nanoseconds: UInt64(max(0, left) * 1_000_000_000))
+                for _ in 0..<100 where !MascotSheets.isReady(greeting.mascot, Self.moves) {
+                    try await Task.sleep(nanoseconds: 50_000_000)
+                }
+                began = Date()
+                try await Task.sleep(nanoseconds: UInt64(MenuGreeting.length * 1_000_000_000))
             } catch {
                 return
             }
@@ -53,27 +62,23 @@ struct MenuGreetingView: View {
     private func scene(t: Double, size: CGSize) -> some View {
         let height = min(230, size.height * 0.28)
         let centre = size.width / 2
-        let x: CGFloat
-        var step: MascotStep
-        if t < 1.1 {
-            let u = max(0, t / 1.1)
-            x = -height + (centre + height) * CGFloat(sin(u * .pi / 2))
-            step = .dance(t * 1.6)
-            step.lift = CGFloat(abs(sin(t * 9))) * 22
-        } else if t < 1.8 {
-            x = centre
-            step = .turn((t - 1.1) / 0.7, hop: 30)
-        } else if t < 2.5 {
-            x = centre
-            step = .jump((t - 1.8) / 0.7, height: 70)
-        } else if t < 3.5 {
-            x = centre
-            step = .wave(t - 2.5)
+        // The arms are out to the sides at each change of the move: no cut.
+        let turn = 1.5, jump = turn + 0.95, wave = jump + 0.9, leave = wave + 2 * MascotStep.waveLength
+        var x = centre
+        let step: MascotStep
+        if t < turn {
+            x = -height + (centre + height) * CGFloat(sin(t / turn * .pi / 2))
+            step = .dance(t, phase: 0.5, hop: 22)
+        } else if t < jump {
+            step = .turn((t - turn) / (jump - turn), hop: 30)
+        } else if t < wave {
+            step = .jump((t - jump) / (wave - jump), height: 70)
+        } else if t < leave {
+            step = .wave(t - wave)
         } else {
-            let u = min(1, (t - 3.5) / 0.85)
+            let u = min(1, (t - leave) / (MenuGreeting.length - leave))
             x = centre + (size.width + height - centre) * CGFloat(u * u)
-            step = .dance((t - 3.5) * 1.6)
-            step.lift = CGFloat(abs(sin((t - 3.5) * 9))) * 22
+            step = .dance(t - leave, phase: 0.5, hop: 22)
         }
         return MascotDancerView(mascot: greeting.mascot, size: height, step: step)
             .position(x: x, y: size.height - height / 2 - 14)
