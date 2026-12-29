@@ -1,4 +1,4 @@
-"""NOT USED any more (see tools/music-sources.md): the app now plays Stable Audio tracks music1 to music18; running this would overwrite music1 to music5.
+"""NOT USED any more (see tools/music-sources.md): the app now plays Stable Audio tracks (music1 to music14) and ElevenLabs tracks; running this would overwrite music1 to music5.
 
 Makes the app's background music from scratch: original tunes, pure synthesis, no samples, no copyright.
 

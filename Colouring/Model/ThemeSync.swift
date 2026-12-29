@@ -252,6 +252,11 @@ struct ThemeDownloader {
             } catch let error where !Self.stopsWholeSync(error) {
                 firstError = firstError ?? error
             }
+            do {
+                if try await MusicPack.sync(with: self) { changed.append("Zene") }
+            } catch let error where !Self.stopsWholeSync(error) {
+                firstError = firstError ?? error
+            }
             return (changed, firstError)
         } catch {
             return (changed, error)

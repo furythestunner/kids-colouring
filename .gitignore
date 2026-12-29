@@ -7,3 +7,4 @@ dist/
 inbox/
 themes-private/
 tools/__pycache__/
+tools/elevenlabs_music/out/
