@@ -74,7 +74,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   sound. Aquarium: quiet water, splash, eating, food, jump. Rajzvasút: rolling train, brake, whistle, new wagon, and the animals
   call when a train stops at them. The other games
   have their own too: quiet backgrounds (sticker scene, Firkalény, letter hunt), creatures, balloons, cards, wooden puzzle
-  pieces (lift and click), paint, story fill, lanterns, page turns, scratching, twinkle success chime, 20-note kalimba dot scale (`dot_0` to `dot_19`), and the party. All button and effect sounds (`tap`, `pop`, `colour`, `undo`, `bin`, `twinkle`, `fill`, `erase`, `sticker`, `fanfare`) take over automatically once published (`Sound.newer`). The licence forbids sharing
+  pieces (lift, click and a deeper knock for a wrong place), paint, story fill, lanterns, page turns, scratching, twinkle success chime, 20-note kalimba dot scale (`dot_0` to `dot_19`), and the party. All button and effect sounds (`tap`, `pop`, `colour`, `undo`, `bin`, `twinkle`, `fill`, `erase`, `sticker`, `fanfare`) take over automatically once published (`Sound.newer`). The licence forbids sharing
   the files on their own, so they are in the private themes repo (`tools/publish_sounds.py`) and come with the themes on Wi-Fi;
   until then the app plays its older sounds. Code: `Model/SoundPack.swift`, `App/Sound.swift`.
 - Sparkle: twinkling glitter paint + sparkle bursts while drawing or filling.
@@ -166,11 +166,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   and is eaten, and a small cookie in the bubble fills. A wrong tap only wiggles with a soft sound; taps never name the letter (Balázs, 2026-12-22). All 5 eaten: mascot party, praise,
   next letter (random order, every single-sign letter incl. accented, or the parent's letter set, which then hides more than once; no accented twin of the asked letter hides). Stuck for 10 s: one asked letter hops. No score, no timer, no penalty.
 - Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise) or
-  one of the 15 best per group (`Model/PuzzlePicks.swift`; Balázs, 2026-12-29), in three groups: easy, medium, hard (level button; from one big
-  subject to many small things). All have a full background: 38 own scenes (`scene_*`, made with FLUX, prompts in `tools/scene_pictures.txt`) and the 7 theme sheets
-  that have one (`Model/ColouredSheet.swift` paints each sheet once and keeps a small copy in Caches; a theme that is not on the iPad leaves its places empty).
+  one of the 15 best per group (`Model/PuzzlePicks.swift`), in three groups: easy, medium, hard (level button; from one big
+  subject to many small things). All are own scenes with a full background (`scene_*`, made with FLUX and Nano Banana, prompts in `tools/scene_pictures.txt`); the last theme
+  sheets went out on 2026-12-29 (Balázs: old and poor).
   The pieces have knobs and lie beside a pale copy of the picture. The button with the small picture hides the pale copy and shows it again at any time (only the
-  cut lines stay; remembered). Near its place a piece snaps in with the same wooden click as in the grown-ups' jigsaw (Balázs, 2026-12-29), elsewhere it glides back. 9, 12, 16, 20 or 24 pieces (level
+  cut lines stay; remembered). Near its place a piece snaps in with the same wooden click as in the grown-ups' jigsaw (Balázs, 2026-12-29). On a wrong place of the board it makes a deeper double knock and lies there for a moment with an orange line around it, then it glides back; beside the board it glides back at once. 9, 12, 16, 20 or 24 pieces (level
   button, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
 - Jigsaw for grown-ups (2026-12-22, `Screens/JigsawView.swift`, `Screens/JigsawBoard.swift`, `Model/JigsawGame.swift`): the small white button with many tiny
   squares in the "Kirakó" list, behind the parents' sum. 48, 108 or 192 pieces (remembered); 15 pictures of its own (photo, painting, illustration; made with

@@ -44,3 +44,13 @@ kitchen (7): A cheerful kitchen with shelves of colourful pots, plates and jars,
 room (7): A cosy children's room with a bed with a patchwork blanket, a bookshelf full of colourful books, a doll house, a teddy bear, building blocks, a round rug, bunting, a plant and a window with the moon.
 market (21): A fruit and vegetable market with crates of apples, oranges, grapes, bananas, pumpkins and tomatoes under striped umbrellas, flowers and old houses.
 garden (21): A vegetable garden with a scarecrow, pumpkins, sunflowers, tomatoes, carrots, a watering can, a wheelbarrow and a green house.
+
+Made with Nano Banana 3 in Google Flow, 2026-12-29 (one message for all seven, 16:9, then cut to 4:3). Better than FLUX: 6 of 7 passed the gate at the first look.
+Before the scenes: the same text as above, and "Things have no faces." Airport: the second engine of the near wing was painted over (the far wing shows one).
+bear: One big brown teddy bear sitting on a red checked blanket in a flower meadow, a picnic basket, two trees and hills.
+fox: One big orange fox sitting in a forest clearing beside a small blue tent, a lake, fir trees and mountains.
+panda: A cute panda sitting and eating a bamboo stick in a bamboo forest, a red wooden bridge over a stream, pink blossom trees and mountains.
+train: A colourful steam locomotive with two wagons on a railway track beside a small station, a tunnel in a green mountain, trees, flowers and clouds.
+penguins: Three penguins with colourful scarves on the snow beside an igloo, a frozen sea, snowy mountains and green northern lights in the sky.
+airport: A busy airport seen from above at an angle: one big parked passenger plane, a control tower, a red helicopter on its landing place, luggage carts, a bus, a fuel truck, green fields and clouds.
+village: A busy fairy tale village: many small colourful houses, a stone bridge over a river, a market place with fruit stalls, a well, flower gardens, ducks, sheep on a hill and a castle far away.

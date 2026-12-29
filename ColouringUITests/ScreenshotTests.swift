@@ -11,7 +11,7 @@ final class ScreenshotTests: XCTestCase {
         if name.contains("testScreens") { executionTimeAllowance = 480 }
         XCUIDevice.shared.orientation = .landscapeLeft
         app = XCUIApplication()
-        app.launchArguments = ["-test.noWelcome", "YES"]
+        app.launchArguments = ["-test.noWelcome", "YES", "-test.wrongStays", "YES"]
         app.launch()
     }
 
@@ -746,7 +746,11 @@ final class ScreenshotTests: XCTestCase {
         pause(0.4)
         XCTAssertEqual(helper.value as? String, before, "the pale picture must come back")
         drag(0, to: 4)
-        XCTAssertEqual(piece(0).value as? String, "open", "a wrong place must not keep the piece")
+        XCTAssertEqual(piece(0).value as? String, "wrong", "a wrong place must show the orange line")
+        shot("95c-puzzle-wrong")
+        let isBack = expectation(for: NSPredicate(format: "value == 'open'"), evaluatedWith: piece(0))
+        wait(for: [isBack], timeout: 10) // it lies there with an orange line for a moment, then goes back to the tray
+        pause(0.8) // it glides
         drag(0, to: 0)
         XCTAssertEqual(piece(0).value as? String, "done", "the right place must keep the piece")
         shot("96-puzzle-one-in")
