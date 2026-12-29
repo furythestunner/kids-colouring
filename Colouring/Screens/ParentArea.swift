@@ -94,6 +94,7 @@ struct ParentSettings: View {
     @State private var tracedCount = StickerBook.items.filter { $0.hasPrefix("trace:") }.count
     @AppStorage(LearnSettings.bigNumbersKey) private var bigNumbers = false
     @AppStorage(LearnSettings.lettersKey) private var letterSet = ""
+    @AppStorage(ScratchSettings.shareKey) private var scratchShare = ScratchSettings.defaultShare
     @AppStorage("hand.left") private var leftHanded = false
     @AppStorage(MenuOrder.drawingKey) private var drawingOrder = ""
     @AppStorage(MenuOrder.tasksKey) private var taskOrder = ""
@@ -208,6 +209,13 @@ struct ParentSettings: View {
                 }
                 Section("Pontösszekötő") {
                     Stepper("Pontok száma: \(dotsCount)", value: $dotsCount, in: 5...40)
+                }
+                Section("Kaparós kép") {
+                    Picker("Mennyit kell lekaparni", selection: $scratchShare) {
+                        ForEach(ScratchSettings.shares.indices, id: \.self) { i in
+                            Text(ScratchSettings.shares[i].label).tag(ScratchSettings.shares[i].share)
+                        }
+                    }
                 }
                 Section("Pixel játék jelei") {
                     Picker("Jelek a négyzeteken", selection: $pixelKeys) {

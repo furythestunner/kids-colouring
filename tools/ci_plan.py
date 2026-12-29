@@ -42,6 +42,7 @@ RULES = [
     (r"^Colouring/Screens/TraceView\.swift$", ["testTracePicture", "testTraceNextAfter20"]),
     (r"^Colouring/Model/LearnSettings\.swift$|^Colouring/Screens/LetterSetSettings\.swift$",
      ["testLetterSet", "testPairsGame", "testLetterHunt", "testBalloons", "testTraceNextAfter20"]),
+    (r"^Colouring/Screens/Scratch(View|Surface)\.swift$", ["testPaperAndScratch", "testParentGateAndScratchNext"]),
     (r"^Colouring/Screens/MirrorMenu\.swift$", ["testMirrorMenu"]),
     (r"^Colouring/Screens/ObjectPicture\.swift$", ["testCountGame", "testPairsGame", "testLearning"]),
     (r"^Colouring/Screens/(MenuOrder|HomeView)\.swift$", ["testMenuOrder", "testMenuTabs"]),
