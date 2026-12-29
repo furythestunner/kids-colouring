@@ -288,12 +288,23 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(music.exists, "no music switch on the home screen")
         let musicWas = music.value as? String
         music.tap()
+        let musicSwitch = app.buttons["music-switch"]
+        XCTAssertTrue(musicSwitch.waitForExistence(timeout: 5), "the music button opened no panel")
+        let volume = app.sliders["music-volume"]
+        XCTAssertTrue(volume.exists, "no music volume slider in the music panel")
+        musicSwitch.tap()
         pause(0.5)
-        XCTAssertNotEqual(music.value as? String, musicWas, "the music switch did not change")
-        shot("02a1-music-switched")
-        music.tap()
+        XCTAssertNotEqual(musicSwitch.value as? String, musicWas, "the music switch did not change")
+        // A tap on the track sets the volume (the custom slider does not take adjust(toNormalizedSliderPosition:)).
+        volume.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
         pause(0.5)
-        XCTAssertEqual(music.value as? String, musicWas, "the music switch did not change back")
+        XCTAssertEqual(musicSwitch.value as? String, "be", "moving the volume did not turn the music back on")
+        shot("02a1-music-panel")
+        volume.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap() // back near the start value
+        if musicSwitch.value as? String != musicWas { musicSwitch.tap() }
+        app.buttons["music-close"].tap()
+        pause(0.5)
+        XCTAssertEqual(music.value as? String, musicWas, "the music button did not follow the panel")
         app.swipeUp()
         app.swipeUp()
         pause(1.5)
@@ -2432,6 +2443,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(music.waitForExistence(timeout: 5), "no sound panel")
         music.tap()
         app.buttons["sound-effects"].tap()
+        XCTAssertTrue(app.sliders["music-volume"].exists, "no music volume slider in the sound panel")
         pause(0.3)
         shot("70c-sound-panel")
         music.tap()

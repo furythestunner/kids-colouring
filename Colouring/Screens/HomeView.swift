@@ -85,6 +85,7 @@ struct HomeView: View {
     @State private var drag = CardDrag()
     @AppStorage("music.on") private var musicOn = true // the parents' switch
     @State private var musicMuted = Sound.musicMuted
+    @State private var showMusic = false
 
     var body: some View {
         GeometryReader { geo in
@@ -104,6 +105,8 @@ struct HomeView: View {
             }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: pickPaper)
+        .overlay { if showMusic { MusicPanel(musicMuted: $musicMuted) { showMusic = false } } }
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: showMusic)
         .overlay { if picks.askDelete { GalleryDeleteCheck(picks: $picks) } }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: picks.askDelete)
         .fullScreenCover(isPresented: $showParent) {
@@ -188,13 +191,12 @@ struct HomeView: View {
         .padding(.bottom, 4)
     }
 
-    /// Background music on or off: the same switch as in the Hang panel of the drawing screen. A line crosses the note when it is off.
+    /// Opens the music panel: on or off (the same switch as in the Hang panel of the drawing screen) and the music volume
+    /// (Balázs, 2026-12-29: the iPad's buttons make the effects quieter too). A line crosses the note when it is off.
     private var musicButton: some View {
         Button {
-            musicMuted.toggle()
-            Sound.setMusicMuted(musicMuted)
-            Music.settingsChanged()
             Sound.tap.play()
+            showMusic = true
         } label: {
             ZStack {
                 IconGlyph(symbol: "music.note", size: 38).opacity(musicMuted ? 0.5 : 1)

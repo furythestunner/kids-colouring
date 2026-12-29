@@ -57,10 +57,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Storyteller voice (Balázs, 2026-12-24, extended 2026-12-28 #232): the bundled stories and praise (`Colouring/Voice/`, Gemini TTS Vindemiatrix) work offline, and ElevenLabs voice packs downloaded from the private themes repo (`Model/VoicePack.swift`, `voices.json` + `voices/female.pack` Teresa X and `voices/male.pack` Narrator) cover all numbers (0 to 100), phonetic Hungarian letters (44 letters with official names like `eff`, `el`, `el-ipszilon`, `es`, `essz`), colours, shapes, words, prompts, praise, and stories. Parent area picks Női (default) or Férfi. Any text without a recording falls back to the iPad's Hungarian voice.
 - Voice (parent switch): pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; the Hang button under "back" opens a small panel with
-  two switches: music, and effects with the drawing voice (each remembered; the Hang icon shows "off" only when both are off). Stuck for 12 s: the next dot or number hops once, silently.
+  two switches: music, and effects with the drawing voice (each remembered), and a music volume slider under them (Balázs, 2026-12-29; the Hang icon shows "off" only when both are off). Stuck for 12 s: the next dot or number hops once, silently.
 - Background music: soft instrumental tracks (felt piano, harp, nylon guitar, vibraphone) in random order, all songs once
-  before a repeat, quiet, quieter while the voice speaks; parent switch and volume. The note at the bottom left of the main menu turns
-  the music on and off (Balázs, 2026-12-29), the same switch as in the Hang panel; hidden when the parent switch is off. The silent switch mutes all sound. Every
+  before a repeat, quiet, quieter while the voice speaks; parent switch and volume. The note at the bottom left of the main menu opens a small panel:
+  the music on and off (Balázs, 2026-12-29), the same switch as in the Hang panel, and a music volume slider (small note to big note;
+  the same value as the parent slider; moving it turns muted music on; Balázs, 2026-12-29: the iPad's buttons make the effects quieter too); hidden when the parent switch is off. The silent switch mutes all sound. Every
   tune exists once, on one set of instruments (Balázs, 2026-12-29). Two sources:
   - ElevenLabs music (Balázs approved the first 6 by ear, 2026-12-29), downloaded from the private themes repo
     (`Model/MusicPack.swift`, `music.json`, `music/`; `tools/publish_music.py` writes them, scripts and prompts in
