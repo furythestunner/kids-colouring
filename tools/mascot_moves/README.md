@@ -12,4 +12,7 @@ Makes `mascot_{cat,princess}_{dance,jump,turn}` in `Assets.xcassets` (played by 
    The drawings in between (22.5, 67.5 ... degrees) were made from `guides/*_turn_between.jpg`; `turns.py` cuts them and puts the 16 in order.
 6. `python atlas.py in mid ../../Colouring/Assets.xcassets`: the sheets.
 
+The brush toss (`mascot_*_toss`, `mascot_*_brush`): `toss.py` cuts its 8 poses and the two brushes, then `mids.py 0 toss` (to 3) and `atlas.py`.
+The paw positions that `toss.py` prints are in `MascotStep.paws` in the app.
+
 A new move: a new sheet, then a new case in `MascotMove`. Then the picture gate.

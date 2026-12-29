@@ -198,7 +198,7 @@ final class ScreenshotTests: XCTestCase {
 
     /// The parties with the drawn moves: dance, turn, jump, wave.
     func testMascotParty() {
-        for kind in ["show", "dance", "spin", "jumper", "wave", "runner", "balloons", "rainbow", "peekaboo"] {
+        for kind in ["show", "dance", "spin", "jumper", "wave", "runner", "balloons", "rainbow", "peekaboo", "toss"] {
             app.terminate()
             app.launchArguments = ["-test.party", kind]
             app.launch()

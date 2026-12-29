@@ -6,7 +6,7 @@ import SwiftUI
 /// (`MascotDancerView`).
 /// A tap or the end of the time closes it.
 enum CelebrationKind: CaseIterable {
-    case runner, parade, jumper, balloons, fireworks, rainbow, peekaboo, spin, wave, dance, show
+    case runner, parade, jumper, balloons, fireworks, rainbow, peekaboo, spin, wave, dance, show, toss
 
     var duration: Double {
         switch self {
@@ -21,6 +21,7 @@ enum CelebrationKind: CaseIterable {
         case .wave: return 4.4
         case .dance: return 4.6
         case .show: return 7.0
+        case .toss: return 5.5
         }
     }
 
@@ -32,7 +33,8 @@ enum CelebrationKind: CaseIterable {
         case .fireworks, .balloons: return [.jump]
         case .jumper: return [.jump, .turn]
         case .spin, .dance: return [.dance, .turn]
-        case .show: return MascotMove.allCases
+        case .show: return [.dance, .jump, .turn]
+        case .toss: return [.dance, .toss]
         }
     }
 }
@@ -198,7 +200,7 @@ struct Celebration: Identifiable {
         switch kind {
         case .parade, .show:
             mascots = Mascot.allCases.shuffled()
-        case .runner, .jumper, .balloons, .fireworks, .rainbow, .peekaboo, .spin, .wave, .dance:
+        case .runner, .jumper, .balloons, .fireworks, .rainbow, .peekaboo, .spin, .wave, .dance, .toss:
             let pool = Mascot.allCases.filter { $0 != Self.lastMascot }
             let chosen = pool.randomElement() ?? .cat
             Self.lastMascot = chosen
@@ -335,6 +337,7 @@ struct CelebrationOverlay: View {
         case .wave: waveScene(t: t, size: size)
         case .dance: danceScene(t: t, size: size)
         case .show: showScene(t: t, size: size)
+        case .toss: tossScene(t: t, size: size)
         }
     }
 
@@ -713,6 +716,33 @@ struct CelebrationOverlay: View {
         if t < 3 { return .turn(t - 2, hop: 60, backwards: second) }
         if t < 4.9 { return .jump(((t - 3) / 0.95).truncatingRemainder(dividingBy: 1), height: 140) }
         return .wave(t - 4.9)
+    }
+
+    // MARK: 12. Toss: throws the brush up, catches it, spins it on the paw
+
+    private func tossScene(t: Double, size: CGSize) -> some View {
+        let ground = size.height * 0.66
+        let centre = size.width / 2
+        let toss = 0.8, twirl = toss + MascotStep.tossLength, leave = twirl + MascotStep.twirlLength
+        var x = centre
+        let step: MascotStep
+        if t < toss {
+            x = -200 + (centre + 200) * CGFloat(sin(t / toss * .pi / 2))
+            step = .dance(t * 1.6)
+        } else if t < twirl {
+            step = .toss(t - toss)
+        } else if t < leave {
+            step = .twirl(t - twirl)
+        } else {
+            let u = min(1, (t - leave) / 0.8)
+            x = centre + (size.width + 200 - centre) * CGFloat(u * u)
+            step = .dance((t - leave) * 1.6)
+        }
+        return ZStack {
+            sparksUp(t: t - toss - 1.5, from: CGPoint(x: centre + 90, y: ground - 60), until: 3)
+            MascotDancerView(mascot: party.mascots[0], size: 270, step: step)
+                .position(x: x, y: ground)
+        }
     }
 
     private func burst(_ b: Celebration.Bit, t: Double, size: CGSize) -> some View {

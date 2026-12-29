@@ -78,10 +78,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - The back button is always top right (left-handed mode: top left on the colouring screen, with the colours).
 - Also: undo, eraser, gallery (autosave), save to Photos, sounds. Parent lock: easy sum behind the small gear.
 - Green check ("Kész") under the bin: saves and plays a random party (runner, parade, jumper, balloons,
-  fireworks, rainbow, peekaboo, spin, wave, dance, show) starring the app's two mascots, Hóhercegnő cica and Téli hercegnő with the
+  fireworks, rainbow, peekaboo, spin, wave, dance, show, toss) starring the app's two mascots, Hóhercegnő cica and Téli hercegnő with the
   knitted hat. Dancing, turning around, jumping and waving are drawn picture by picture (2026-12-29, Balázs: Nano Banana drawings with
   computed pictures between them; `MascotDancer.swift`, sheets `mascot_*_dance|jump|turn`, made with `tools/mascot_moves/`); in "show" the
-  two dance together. A full turn has 16 drawings. Since 2026-12-29 the balloons, rainbow and peekaboo parties
+  two dance together. A full turn has 16 drawings. In "toss" the mascot throws its brush up, catches it and spins it on its paw (Balázs, 2026-12-29). Since 2026-12-29 the balloons, rainbow and peekaboo parties
   and the welcome screen use them too. The old puppet (sliced `mascot_*` layers, `tools/slice_mascot.py`)
   only stands still in the maze and in the test preview. Around the mascots: pastel cartoon confetti, stars,
   hearts, snowflakes and balloons (`Celebration.swift`). After the party the picture closes (back to the sheets).
