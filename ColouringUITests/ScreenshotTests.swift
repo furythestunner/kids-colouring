@@ -1499,7 +1499,7 @@ final class ScreenshotTests: XCTestCase {
         let scratch = app.buttons["scratch"]
         scrollTo(scratch, in: app)
         scratch.tap()
-        app.buttons["scratch-mode-picture"].tap()
+        playOnePicture()
         let board = app.descendants(matching: .any)["scratch-board"]
         if !board.waitForExistence(timeout: 10) { print("SCRATCHDEBUG", app.debugDescription) }
         XCTAssertTrue(board.exists, "no scratch board")
@@ -2476,7 +2476,7 @@ final class ScreenshotTests: XCTestCase {
 
         goHome()
         openMenu("scratch")
-        app.buttons["scratch-mode-picture"].tap()
+        playOnePicture()
         let board = app.descendants(matching: .any)["scratch-board"]
         // The board shows once the picture's areas are worked out; that is slow on a busy cloud Mac.
         XCTAssertTrue(board.waitForExistence(timeout: 30),
@@ -2511,7 +2511,7 @@ final class ScreenshotTests: XCTestCase {
         both("s08-sheets")
         goHome()
         openMenu("scratch")
-        app.buttons["scratch-mode-picture"].tap()
+        playOnePicture()
         _ = app.descendants(matching: .any)["scratch-board"].waitForExistence(timeout: 40)
         both("s09-scratch")
     }
@@ -2692,6 +2692,13 @@ final class ScreenshotTests: XCTestCase {
     private func openGallery() {
         goHome()
         app.buttons["tab-gallery"].tap()
+    }
+
+    /// Kaparós kép remembers the way to play; a test that failed may have left the hidden things on.
+    private func playOnePicture() {
+        let picture = app.buttons["scratch-mode-picture"]
+        XCTAssertTrue(picture.waitForExistence(timeout: 10), "no button for the one picture")
+        picture.tap()
     }
 
     /// Taps a first-level home folder (drawing or tasks).

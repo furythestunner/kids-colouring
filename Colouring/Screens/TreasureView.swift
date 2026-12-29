@@ -16,6 +16,10 @@ struct TreasureView: View {
     @State private var frames: [String: CGRect] = [:]
     @State private var finished = false
     @State private var party: Celebration?
+    @State private var presence = Presence()
+
+    /// Says if the screen still shows, for the steps that come later (a flight that lands).
+    private final class Presence { var here = true }
 
     /// One round: a scene and the five things in it.
     struct Hunt {
@@ -55,7 +59,11 @@ struct TreasureView: View {
         .scratchLevels(open: $levelsOpen, growth: $growth)
         .toolbar(.hidden, for: .navigationBar)
         .animation(.spring(response: 0.35), value: finished)
-        .onAppear { if hunt == nil { next() } }
+        .onAppear {
+            presence.here = true
+            if hunt == nil { next() }
+        }
+        .onDisappear { presence.here = false }
     }
 
     private func screen(wide: Bool) -> some View {
@@ -157,7 +165,7 @@ struct TreasureView: View {
     private func found(_ i: Int) {
         guard let hunt, hunt.emojis.indices.contains(i) else { return }
         PackSound.pair.play(else: .twinkle)
-        let now = round
+        let now = round, presence = self.presence
         if let board = frames["board"], let slot = frames["slot\(i)"] {
             let scale = board.width / 1024, rect = hunt.things[i].rect
             flights.append(Flight(id: i, emoji: hunt.emojis[i], size: max(72, rect.width * scale),
@@ -170,7 +178,7 @@ struct TreasureView: View {
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            guard now == round else { return }
+            guard presence.here, now == round else { return }
             flights.removeAll { $0.id == i }
             onShelf.insert(i)
             Sound.pop.play()

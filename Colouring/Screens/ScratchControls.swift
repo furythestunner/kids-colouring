@@ -66,6 +66,8 @@ struct ScratchChoices: View {
         HStack(spacing: 14) {
             ForEach(ScratchMode.allCases, id: \.self) { mode in
                 button(on: modeName == mode.rawValue, label: mode.label, id: "scratch-mode-\(mode.rawValue)") {
+                    guard modeName != mode.rawValue else { return }
+                    Speech.stop() // the praise belongs to the other board
                     modeName = mode.rawValue
                 } picture: {
                     Image(mode.icon).resizable().scaledToFit().padding(4)
