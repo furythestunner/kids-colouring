@@ -11,6 +11,7 @@ struct ScratchView: View {
     @AppStorage(ScratchSettings.shareKey) private var share = ScratchSettings.defaultShare
     @State private var pick: (theme: Theme, sheet: SheetInfo)?
     @State private var round = 0
+    @State private var levelsOpen = false
     @State private var party: Celebration?
     @State private var revealed = false
     @State private var lineArt: CGImage?
@@ -26,6 +27,7 @@ struct ScratchView: View {
             screen(wide: space.size.width > space.size.height)
                 .frame(width: space.size.width, height: space.size.height)
         }
+            .scratchLevels(open: $levelsOpen, growth: $growth)
             .toolbar(.hidden, for: .navigationBar)
             .animation(.spring(response: 0.35), value: revealed)
             .onAppear { if pick == nil { next() } }
@@ -41,7 +43,7 @@ struct ScratchView: View {
             VStack(spacing: 16) {
                 // Header row above the board so scrubbing the top-right corner never taps Back.
                 HStack(spacing: 14) {
-                    ScratchChoices()
+                    ScratchChoices(levelsOpen: $levelsOpen)
                     Spacer()
                     if revealed {
                         RoundIconButton(symbol: "arrow.right", size: 90, fill: Cartoon.done, label: "Következő") {

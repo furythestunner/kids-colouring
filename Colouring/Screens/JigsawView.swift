@@ -5,7 +5,9 @@ import SwiftUI
 struct JigsawPickerView: View {
     @EnvironmentObject private var router: Router
     @AppStorage("jigsaw.level") private var level = 0
+    @State private var levelsOpen = false
     @State private var items: [Item] = []
+    private static let captions = Jigsaw.levels.indices.map { "\(Jigsaw.count($0)) darab" }
 
     private struct Item: Identifiable {
         let source: PuzzleSource
@@ -19,8 +21,7 @@ struct JigsawPickerView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
-                Spacer()
-                ForEach(Jigsaw.levels.indices, id: \.self, content: levelButton)
+                LevelButton(id: "jigsaw-level", level: level, captions: Self.captions, open: $levelsOpen)
                 Spacer()
                 // The Home button (RootView) sits here.
                 Color.clear.frame(width: 76, height: 1)
@@ -48,6 +49,9 @@ struct JigsawPickerView: View {
             .scrollClipDisabled()
         }
         .background(AppBackground())
+        .levelPanel(id: "jigsaw-level", level: level, captions: Self.captions, open: $levelsOpen, pick: { level = $0 }) { i in
+            LevelArt.pieces(Image("jigsaw_alps"), cols: Jigsaw.levels[i].long, rows: Jigsaw.levels[i].short, line: 1.5)
+        }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { refresh() }
         .onChange(of: level) { refresh() }
@@ -55,18 +59,6 @@ struct JigsawPickerView: View {
 
     @ViewBuilder private func tile(_ item: Item) -> some View {
         OwnPictureTile(name: item.source.sheetID) { router.go(.jigsaw(item.source, level: level)) }
-    }
-
-    private func levelButton(_ i: Int) -> some View {
-        Button { Sound.tap.play(); level = i } label: {
-            Text("\(Jigsaw.count(i))")
-                .font(.fredoka(30, .bold))
-                .foregroundStyle(Cartoon.ink)
-                .frame(width: 100, height: 72)
-        }
-        .buttonStyle(CartoonButtonStyle(fill: level == i ? Cartoon.selected : .white, radius: 24, selected: level == i))
-        .accessibilityLabel("\(Jigsaw.count(i)) darab")
-        .accessibilityIdentifier("jigsaw-level-\(i)")
     }
 
     private func badge(_ done: Int) -> some View {

@@ -118,7 +118,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   A number 1 to 10 then asks to count that many things; a number over ten shows the big number with its tens (bars) and ones (dots), a tap says it again, then a party (each tap says the next number); a letter shows its word and
   picture, and opens a matching colouring sheet if there is one. The counted things shrink to fit, so five in a row
   stay inside a narrow portrait iPad.
-- "Mennyi van?" (Játékok tab, `CountGameView`): 1 to 3 things, or up to 5 or 10 (three buttons with dots, remembered; random drawn pictures, `obj_*`); the child taps each, the voice counts
+- "Mennyi van?" (Játékok tab, `CountGameView`): 1 to 3 things, or up to 5 or 10 (level button, remembered; random drawn pictures, `obj_*`); the child taps each, the voice counts
   (1, 2, 3...), then three big number buttons appear. A wrong number only wiggles; the right one starts a party, then a new round.
 - Matching game "Párosító" (Játékok tab, `Screens/ParosView.swift`, 2026-12-15): three cards left, three right. The child drags a line
   from one card to its pair, or taps one and then the other. A number goes with that many dots (1 to 5; to 10 with the parents' switch); a letter goes with a picture
@@ -135,7 +135,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   sets 50, 75, 90 or 97%. The next sheet appears already covered. The board keeps the sheet's own proportions (no stretching), is centred
   and has no white panel behind it; the back and next buttons sit in a row above it. Pixel and tracing games also keep
   the back button (and tracing its again/next buttons) in a row above the board.
-- Kaparós, the cover grows back (2026-12-29): the snail (slowly) or the bunny (faster) above the board; a second tap turns it off. Spots
+- Level button (Balázs, 2026-12-29: the old ones were unclear even to grown-ups; `Screens/LevelPicker.swift`): the same in every game with levels, top left: a
+  staircase, green (easy) to red (hard), with a short Hungarian caption. It opens a panel with one card per level: a small picture of what changes, the staircase and
+  the caption. A tap beside the panel closes it and changes nothing. In Memória, Labirintus, Kirakó (picture group and pieces), the grown-up jigsaw, Lufipukkasztó (speed),
+  Mi jön ezután?, Mennyi van?, Kaparós and Kincskeresés. What is no level keeps its own buttons: letters or digits (Lufipukkasztó), size of the mark (Kaparós).
+- Kaparós, the cover grows back (2026-12-29): the three levels of the level button: not at all, slowly (snail), fast (bunny). Spots
   come back where nobody rubbed for 9 or 6.5 seconds; then 70% rubbed off is always enough.
 - "Kincskeresés" (Játékok tab, 2026-12-29, `Screens/TreasureView.swift`): five things lie under the cover of a room, a sea or a
   forest. A thing that is rubbed free flies to its shadow on the shelf; all five there: party, then the next scene. Same tools, sizes
@@ -161,12 +165,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   and is eaten, and a small cookie in the bubble fills. A wrong tap only wiggles with a soft sound; taps never name the letter (Balázs, 2026-12-22). All 5 eaten: mascot party, praise,
   next letter (random order, every single-sign letter incl. accented, or the parent's letter set, which then hides more than once; no accented twin of the asked letter hides). Stuck for 10 s: one asked letter hops. No score, no timer, no penalty.
 - Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise) or
-  one of the 15 best per group (`Model/PuzzlePicks.swift`; Balázs, 2026-12-29), in three groups: easy, medium, hard (one, two, three stars on top; from one big
+  one of the 15 best per group (`Model/PuzzlePicks.swift`; Balázs, 2026-12-29), in three groups: easy, medium, hard (level button; from one big
   subject to many small things). All have a full background: 38 own scenes (`scene_*`, made with FLUX, prompts in `tools/scene_pictures.txt`) and the 7 theme sheets
   that have one (`Model/ColouredSheet.swift` paints each sheet once and keeps a small copy in Caches; a theme that is not on the iPad leaves its places empty).
   The pieces have knobs and lie beside a pale copy of the picture. The button with the small picture hides the pale copy and shows it again at any time (only the
-  cut lines stay; remembered). Near its place a piece snaps in, elsewhere it glides back. 9, 12, 16, 20 or 24 pieces (small grid
-  buttons, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
+  cut lines stay; remembered). Near its place a piece snaps in, elsewhere it glides back. 9, 12, 16, 20 or 24 pieces (level
+  button, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
 - Jigsaw for grown-ups (2026-12-22, `Screens/JigsawView.swift`, `Screens/JigsawBoard.swift`, `Model/JigsawGame.swift`): the small white button with many tiny
   squares in the "Kirakó" list, behind the parents' sum. 48, 108 or 192 pieces (remembered); 15 pictures of its own (photo, painting, illustration; made with
   FLUX, prompts in `tools/jigsaw_pictures.txt`; Balázs, 2026-12-23; kids' colouring sheets removed 2026-12-28). Started puzzles come first with a percentage badge. The board is empty and gives no hint; the tray scrolls. A piece leaves the tray when pulled towards the board
@@ -174,11 +178,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   already in its place (Balázs, 2026-12-23). The small finished picture in the corner opens large. Buttons: only edge pieces, the tray as a grid over the whole screen
   (it steps aside while a piece is dragged), zoom out (two fingers zoom up to 4x). Every move is saved: a started puzzle comes first in the list with its percent. No voice.
 - Memory cards "Memória" (home card, 2026-12-22, `Screens/MemoryView.swift`): turn two cards, find the same picture (random sheets in their real colours,
-  from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 8, 12, 16 or 20 cards (small grid
-  buttons, remembered; Balázs, 2026-12-29). The picture's paper colour fills the whole open card; a found pair gets a green edge. All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.
+  from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 8, 12, 16 or 20 cards (level
+  button, remembered; Balázs, 2026-12-29). The picture's paper colour fills the whole open card; a found pair gets a green edge. All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.
 - Maze "Labirintus" (home card, 2026-12-22, `Screens/MazeView.swift`, `Model/Maze.swift`): lead the cat to the winter princess with a finger. The cat follows,
-  never through a wall; a trail shows the way and is taken up when going back. The step notes go up and down again, so a long way does not stay high. A new random maze every time (one way only), four sizes: 7x5, 9x6, 11x8, 13x9 (small
-  grid buttons, remembered; Balázs, 2026-12-29). Each maze takes another world (`Screens/MazeScenery.swift`): garden hedges with flowers, corals, snowy walls, candy canes, star posts
+  never through a wall; a trail shows the way and is taken up when going back. The step notes go up and down again, so a long way does not stay high. A new random maze every time (one way only), four sizes: 7x5, 9x6, 11x8, 13x9 (level
+  button, remembered; Balázs, 2026-12-29). Each maze takes another world (`Screens/MazeScenery.swift`): garden hedges with flowers, corals, snowy walls, candy canes, star posts
   in space; small pictures stand in the dead ends. There: party, then a new maze. Idle for 10 s: stars on the next three cells. No score, no timer.
 - Colour mixing "Színkeverő" (home card, 2026-12-22, `Screens/ColourMixView.swift`, pictures: `tools/draw_colour_mix.py`): a painting lost its colours. The cat's
   bubble shows the colour it needs and that part glows faintly. The child taps two of five paints (red, yellow, blue, white, black; real paint, not RGB: any two give
@@ -186,12 +190,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   one shows itself and the bowl empties. Five colours: party, then the next of three paintings (farm, sea, garden). Stuck for 10 s: a right paint hops. No score, no timer.
 - Pattern game "Mi jön ezután?" (home card, 2026-12-22, `Screens/WhatNextView.swift`): the mascots hang a string of nine lanterns, the last three places are empty.
   A tap on the lantern in the crate that comes next sends it to its place; a wrong one only wiggles. String full: it gets dark, the lanterns light up, party, then a
-  new pattern. Three levels (buttons with the pattern in dots, remembered): red-blue, red-red-blue, three different shapes; colours and shapes change every round.
+  new pattern. Three levels (level button, remembered): red-blue, red-red-blue, three different shapes; colours and shapes change every round.
   Idle for 10 s: the right lantern hops. The voice speaks only at the start and at the end. No score, no timer.
 - Balloon game "Lufipukkasztó" (home card, 2026-12-22, `Screens/BalloonGameView.swift`): twelve chicks fly on balloons and the hen wants them home. She asks for one
   letter ("Pukkaszd ki az ef betűs lufikat!"; a tap on her bubble says it again). The first touch on an asked balloon pops it and its chick flutters down to her. 3 balloons, then the
   next letter, 3 letters in a game; the colours of the balloons say nothing about the letter (Balázs, 2026-12-22: letters instead of colours). Three of the twelve balloons carry signs she never asks for (Balázs, 2026-12-29: harder); they pop by themselves at the end. The balloons fly up and sway; one that leaves at the top comes up again from behind the hill. A wrong balloon only wobbles, without a
-  sound. Second button: digits on purple balloons instead of letters (remembered). Third button: speed, bunny, car or rocket (the old fast is now the slowest and the default, then 1.6 and 2.4 times that; remembered). All home: party, then new balloons. No right tap for 10 s: the asked balloons swell. No score, no timer.
+  sound. AB / 12 switch: digits on purple balloons instead of letters (remembered). Level button: speed, bunny, car or rocket (the old fast is now the slowest and the default, then 1.6 and 2.4 times that; remembered). All home: party, then new balloons. No right tap for 10 s: the asked balloons swell. No score, no timer.
 - Sticker scene "Matricás jelenet" (home card, 2026-12-23, `Screens/StickerScene*.swift`, `Screens/StickerBoard.swift`, `Model/FigureCut.swift`, pictures:
   `tools/draw_sticker_scene.py`): three empty backgrounds (forest, sea, room; small picture buttons), each keeps its own figures. The tray holds her finished
   drawings, cut out by the app: the paper, the ground lines and far small things (sun, clouds) go, a white rim comes. She pulls a figure up or taps it, moves it

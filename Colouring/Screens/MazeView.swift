@@ -12,6 +12,11 @@ struct MazeView: View {
     /// Cells along the long and the short side per level. The easiest is the old third one (Balázs, 2026-12-29).
     static let levels: [(long: Int, short: Int)] = [(7, 5), (9, 6), (11, 8), (13, 9)]
 
+    private static let captions = ["Kicsi", "Közepes", "Nagy", "Óriás"]
+    /// One maze of each size for the level cards.
+    private static let samples = levels.map { Maze(cols: $0.long, rows: $0.short) }
+
+    @State private var levelsOpen = false
     @State private var maze: Maze?
     @State private var world = MazeWorld.next(after: nil)
     /// The cells the cat walked, from the start to where it stands.
@@ -29,13 +34,7 @@ struct MazeView: View {
             AppBackground()
             VStack(spacing: 14) {
                 HStack(spacing: 12) {
-                    ForEach(Self.levels.indices, id: \.self) { i in
-                        GridLevelButton(cols: i + 2, rows: i + 1, selected: level == i, label: "\(i + 1). nehézség") {
-                            level = i
-                            begin()
-                        }
-                        .accessibilityIdentifier("maze-level-\(i)")
-                    }
+                    LevelButton(id: "maze-level", level: level, captions: Self.captions, open: $levelsOpen)
                     Spacer(minLength: 0)
                     RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
@@ -68,6 +67,9 @@ struct MazeView: View {
                 }
                 .id(party.id)
             }
+        }
+        .levelPanel(id: "maze-level", level: level, captions: Self.captions, open: $levelsOpen, pick: { level = $0; begin() }) { i in
+            LevelArt.maze(Self.samples[i], world: world)
         }
         .toolbar(.hidden, for: .navigationBar)
         .task(id: hintTick) {

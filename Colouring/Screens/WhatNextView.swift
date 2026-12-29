@@ -3,18 +3,20 @@ import SwiftUI
 /// "Mi jön ezután?": the mascots hang a string of lanterns for their party. The lanterns follow a pattern and the last
 /// three places are empty. The child taps the lantern in the crate that comes next; it flies to its place. A wrong one
 /// only wiggles, with a soft sound. String full: it gets dark, the lanterns light up, a party, then a new pattern.
-/// Three levels (buttons that show the pattern, remembered): red-blue, red-red-blue, three different shapes.
+/// Three levels (`LevelButton`, remembered): red-blue, red-red-blue, three different shapes.
 /// No score, no penalty, no timer. The voice speaks at the start and at the end only, never on a tap.
 struct WhatNextView: View {
     @EnvironmentObject private var router: Router
     @AppStorage("next.level") private var level = 0
 
-    /// The patterns of the level buttons: the numbers are the colours of the dots.
-    static let levels: [(dots: [LanternColour], label: String)] = [
-        ([.red, .blue], "Két szín váltakozik"),
-        ([.red, .red, .blue], "Két egyforma, egy másik"),
-        ([.red, .yellow, .blue], "Három különböző"),
+    /// The levels: the caption, and the pattern on its card.
+    private static let levels: [(caption: String, pattern: [Lantern])] = [
+        ("Két szín", [Lantern(shape: .round, colour: .red), Lantern(shape: .round, colour: .blue)]),
+        ("Két egyforma", [Lantern(shape: .round, colour: .red), Lantern(shape: .round, colour: .red), Lantern(shape: .round, colour: .blue)]),
+        ("Három forma", [Lantern(shape: .round, colour: .red), Lantern(shape: .star, colour: .yellow), Lantern(shape: .heart, colour: .blue)]),
     ]
+    private static let captions = levels.map { $0.caption }
+    @State private var levelsOpen = false
     /// Places on the string, and how many of them are filled at the start: two whole patterns can always be seen.
     static let places = 9
     static let given = 6
@@ -73,9 +75,8 @@ struct WhatNextView: View {
             scene
             VStack {
                 HStack(alignment: .top, spacing: 12) {
-                    ForEach(Self.levels.indices, id: \.self) { i in
-                        levelButton(i)
-                    }
+                    LevelButton(id: "next-level", level: level, captions: Self.captions, open: $levelsOpen)
+                        .padding(.top, 6)
                     Spacer()
                     RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
@@ -92,6 +93,9 @@ struct WhatNextView: View {
                 }
                 .id(party.id)
             }
+        }
+        .levelPanel(id: "next-level", level: level, captions: Self.captions, open: $levelsOpen, pick: { level = $0 }) { i in
+            LevelArt.pattern(Self.levels[i].pattern)
         }
         .toolbar(.hidden, for: .navigationBar)
         .task(id: Job(level: level, round: roundNo)) {
@@ -113,30 +117,6 @@ struct WhatNextView: View {
             work?.cancel()
             Speech.stop()
         }
-    }
-
-    // MARK: Level buttons
-
-    /// A level choice for a child who cannot read: the pattern itself in dots.
-    private func levelButton(_ i: Int) -> some View {
-        let on = level == i
-        return Button {
-            Sound.tap.play()
-            level = i
-        } label: {
-            HStack(spacing: 3) {
-                ForEach(Self.levels[i].dots.indices, id: \.self) { d in
-                    Circle()
-                        .fill(Self.levels[i].dots[d].fill)
-                        .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 2.5))
-                        .frame(width: 19, height: 19)
-                }
-            }
-            .frame(width: 78, height: 60)
-        }
-        .buttonStyle(CartoonButtonStyle(fill: on ? Cartoon.selected : .white, radius: 20, selected: on))
-        .accessibilityLabel(Self.levels[i].label)
-        .accessibilityIdentifier("next-level-\(i)")
     }
 
     // MARK: Picture

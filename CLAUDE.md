@@ -64,7 +64,7 @@ pull request that adds or changes a feature updates its line in `PLAN.md`. `INST
 
 - The child cannot read: icons only, no text in the child's screens. Exceptions: the home folders have a small
   title under them (Balázs, 2026-12-13); learning content (digits, letters, words to read) is shown on purpose,
-  buttons stay icons.
+  buttons stay icons; the level button and its cards have a short caption for grown-ups (Balázs, 2026-12-29).
 - `inbox/`, `dist/`, `themes-private/` and built files stay out of git (`.gitignore`).
 - Character sheets come only from Balázs's own downloads; built-in art is original.
 
