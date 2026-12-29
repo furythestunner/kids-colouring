@@ -489,11 +489,13 @@ final class RegionMap {
     /// Areas big enough for a digit, without the paper around the drawing. Each gets its most open
     /// spot: the sample point that is furthest from the area's edge in the 4 directions.
     /// Biggest areas first, at most `limit`.
+    /// `withPaper`: the area along the sheet's border gets a digit too (hidden pictures have no paper).
     /// `labels` limits the search to these areas; `minPixels` (nil: width*height/1200) is the smallest area.
     func numberSpots(minRoom: CGFloat = 36, limit: Int = 24,
-                     labels only: Set<Int32>? = nil, minPixels: Int32? = nil) -> [NumberSpot] {
+                     labels only: Set<Int32>? = nil, minPixels: Int32? = nil,
+                     withPaper: Bool = false) -> [NumberSpot] {
         guard pixelCount.count > 1 else { return [] }
-        let bg = backgroundLabel()
+        let bg = withPaper ? nil : backgroundLabel()
         let minPixels = minPixels ?? Int32(width * height / 1200)
         var spots: [NumberSpot] = []
         labels.withUnsafeBufferPointer { lb in

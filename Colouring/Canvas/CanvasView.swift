@@ -142,9 +142,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     init?(lineArt: CGImage, paint: CGImage?, glitter: [Float], stickers: [StickerItem], mode: GameMode,
           dotCount: Int = 0, partsGame: Bool = false, numbersGame: Bool = false, easyNumbers: Bool = false,
           paper: UIColor = .white,
-          colourMap: [MapColour]? = nil, barrier: CGImage? = nil, vector: URL? = nil, figureOnly: Bool = false) {
+          colourMap: [MapColour]? = nil, barrier: CGImage? = nil, vector: URL? = nil, reveal: URL? = nil, figureOnly: Bool = false) {
         guard let surface = PaintSurface(width: lineArt.width, height: lineArt.height) else { return nil }
         self.surface = surface
+        self.reveal = reveal
         let vectorLayer = vector.flatMap { VectorLineLayer.make(url: $0) }
         self.lineArtLayer = vectorLayer ?? CALayer()
         self.mode = mode
@@ -191,11 +192,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         if numbersGame { numbersActive = true }
         do { // every mode: the paint bucket fills areas in free colouring too
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                let map = RegionMap.build(lineArt: lineArt, barrier: barrier, sameColour: colourMap)
+                let map = RegionMap.build(lineArt: lineArt, barrier: barrier, sameColour: reveal == nil ? colourMap : nil)
                 let gap = min(130, Self.dotRadius(for: dotCount) * 2.4)
                 let dots = dotCount > 0 ? map?.outlineDots(count: dotCount, minGap: gap) ?? [] : []
                 let outlines = partsGame ? map?.bodyParts().outlines ?? [] : []
-                let plan = numbersGame ? Self.numberPlan(map: map, colourMap: colourMap, easy: easyNumbers) : nil
+                let plan = numbersGame ? Self.numberPlan(map: map, colourMap: colourMap, easy: easyNumbers,
+                                                              hidden: reveal != nil) : nil
                 var closed: Set<Int32> = []
                 if figureOnly, let map, let cut = FigureCut.figureOnly(line: lineArt, barrier: barrier) {
                     closed = map.areas(outside: cut.figure, cut.w, cut.h)
@@ -1487,6 +1489,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         var mapped: Bool
     }
     private var numberTargets: [NumberTarget] = []
+    /// Hidden picture: the coloured drawing that shows when every number is done; nil on ordinary sheets.
+    /// Until then nothing may give the picture away: no veil, and no colour or fading on the digits.
+    private let reveal: URL?
+    /// So few areas left of the picked number: then the other digits of a hidden picture fade, to help her find them.
+    private static let lastAreas = 5
     private var autoFillAreas: [(label: Int32, color: UIColor)] = []
     private let numbersLayer = CALayer()
     /// Grey veil over everything except the open areas of the picked number (Balázs, 2026-12-14).
@@ -1502,6 +1509,15 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         // Done areas show their colour: only open areas of other numbers, the paper and tiny parts are veiled.
         let done = numberedLabels.subtracting(numberTargets.map(\.label))
         let clear = open.union(done)
+        guard reveal == nil else {
+            accessibilityLabel = "hidden pick=\(numberPick) open=\(open.count) done=\(done.count)"
+            let help = open.count <= Self.lastAreas
+            CATransaction.begin()
+            CATransaction.setAnimationDuration(0.25)
+            for t in numberTargets { t.layer.opacity = !help || t.number == numberPick ? 1 : 0.3 }
+            CATransaction.commit()
+            return
+        }
         veilGeneration += 1
         let generation = veilGeneration
         // Off the main thread: the finger must never wait for the veil.
@@ -1534,7 +1550,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// Works out the numbers. With a colour map: one number per real colour (at most 8), a badge in every
     /// area the map names. Without one, or when it gives fewer than 2 badges: the old round-robin.
     /// `easy`: only big areas get a number, in at most 4 colours; every other area fills by itself at the end.
-    private static func numberPlan(map: RegionMap?, colourMap: [MapColour]?, easy: Bool) -> NumberPlan {
+    /// `hidden`: a hidden picture, where every area has a colour, also along the border.
+    private static func numberPlan(map: RegionMap?, colourMap: [MapColour]?, easy: Bool,
+                                   hidden: Bool = false) -> NumberPlan {
         func plain(without white: Set<Int32> = []) -> NumberPlan {
             // Every area a finger can tap gets a number, thin ones too (ear rings, slivers between shapes).
             let spots = (map?.numberSpots(minRoom: 5, limit: 40, minPixels: 0) ?? []).filter { !white.contains($0.label) }
@@ -1543,7 +1561,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             return NumberPlan(colors: NumberPalette.uiColors, badges: badges, autoFill: [], mapped: false)
         }
         guard let map, let wholeMap = colourMap, !wholeMap.isEmpty else { return plain() }
-        let background = map.backgroundLabel()
+        let background = hidden ? nil : map.backgroundLabel()
         // The eyes get no number: the white stays white paper, an iris fills by itself.
         let colourMap = wholeMap.filter { $0.eye != true }
         let eyes = Set(wholeMap.filter { $0.eye == true }.compactMap { entry in
@@ -1622,7 +1640,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
                 autoFill.append((label, UIColor(hex: hex))) // a 9th (easy: 5th) or later colour, or a small area of the easy game
             }
         }
-        let spots = map.numberSpots(minRoom: 12, limit: 500, labels: Set(numberOfLabel.keys), minPixels: 0)
+        let spots = map.numberSpots(minRoom: 12, limit: 500, labels: Set(numberOfLabel.keys), minPixels: 0,
+                                    withPaper: hidden)
         var badges: [(spot: RegionMap.NumberSpot, number: Int)] = []
         var spotted = Set<Int32>()
         for spot in spots {
@@ -1681,7 +1700,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
             badge.cornerRadius = size / 2
             badge.backgroundColor = UIColor.white.withAlphaComponent(0.9).cgColor
             badge.borderWidth = plan.mapped || size < 64 ? max(2, size * 0.06) : max(4, size * 0.06)
-            badge.borderColor = plan.colors[number - 1].cgColor
+            badge.borderColor = reveal == nil ? plan.colors[number - 1].cgColor : Self.ink.cgColor
             let t = CATextLayer()
             let fontSize = (size * 0.68).rounded()
             t.string = "\(number)"
@@ -1748,6 +1767,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     /// The last numbered area is done: the tiny areas fill by themselves with their real colour,
     /// as one undo step.
     private func fillTinyAreas() {
+        if showHiddenPicture() { return }
         guard let map = regions, !autoFillAreas.isEmpty else { return }
         let areas = autoFillAreas
         autoFillAreas = []
@@ -1773,6 +1793,19 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         trimUndo()
         refreshPaint()
         onChange?()
+    }
+
+    /// Hidden picture: the coloured drawing, with its eyes and details, takes the place of the paint, as one undo step.
+    /// The mosaic lines stay on top. False on an ordinary sheet.
+    private func showHiddenPicture() -> Bool {
+        guard let reveal, let picture = UIImage(contentsOfFile: reveal.path)?.cgImage else { return false }
+        surface.beginStroke()
+        surface.load(picture)
+        undoStack.append(.paint(surface.patch(for: surface.bounds), glitter: glitterPoints, removed: []))
+        trimUndo()
+        refreshPaint()
+        onChange?()
+        return true
     }
 
     private func finishNumbers(animated: Bool) {

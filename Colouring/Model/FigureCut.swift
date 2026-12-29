@@ -36,8 +36,8 @@ enum FigureCut {
         }
         guard let theme = library.theme(id: art.themeID), let sheet = theme.sheet(id: art.sheetID) else { return nil }
         var outline: URL?
-        if theme.id.hasSuffix("-mozaik"), sheet.id.hasPrefix(theme.id + "-"),
-           let plain = library.theme(id: String(theme.id.dropLast("-mozaik".count))),
+        if let ending = ["-rejtett-mozaik", "-mozaik"].first(where: { theme.id.hasSuffix($0) }), sheet.id.hasPrefix(theme.id + "-"),
+           let plain = library.theme(id: String(theme.id.dropLast(ending.count))),
            let same = plain.sheet(id: String(sheet.id.dropFirst(theme.id.count + 1))) {
             outline = plain.url(for: same.image)
         }
