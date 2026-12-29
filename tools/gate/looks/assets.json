@@ -3969,6 +3969,113 @@
   "script": [],
   "state": "baseline"
  },
+ "mascot_cat_brush": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k42d6",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "paintbrush",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "curled paint tip",
+     "rainbow bristles",
+     "ferrule",
+     "wooden handle"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "a paintbrush with rainbow paint on the tip",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the ferrule is a plain tan band close in colour to the handle, so it does not read as metal",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2566",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "paintbrush",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "curled pointed paint tip at the top",
+     "rainbow bristle bulb in the upper part",
+     "light tan band in the middle",
+     "long orange-brown handle down to the bottom"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "a paintbrush with rainbow paint on its bristles, a tan band and a wooden handle",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the band is nearly the same colour as the handle, so it hardly reads as a separate part",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b5b46f3",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "56d119b669cc7fa7e57a4e65fa2dbc24c2e7a69d3e80ad527ddde23fd796c631",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "paintbrush:object",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
+ },
  "mascot_cat_dance": {
   "answers": [
    {
@@ -4137,6 +4244,93 @@
   "script": [],
   "state": "looked",
   "subject": "cat:scene",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
+ },
+ "mascot_cat_toss": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k6fcd",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "left side",
+       "right side"
+      ],
+      "ears": [
+       "head left",
+       "head right"
+      ],
+      "eyes": [
+       "head",
+       "head"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "tails": "behind the cape in some poses"
+      },
+      "legs": [
+       "bottom left",
+       "bottom right"
+      ],
+      "tails": [
+       "lower side"
+      ],
+      "who": "cat (each pose)",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 32,
+    "off_model": [],
+    "outline": [
+     "crown",
+     "ears",
+     "head",
+     "paintbrush in paw",
+     "arm",
+     "cape",
+     "legs and feet",
+     "tail"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "a sprite sheet of many poses of a white cat with a crown, blue cape and paintbrush",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the whiskers, snowflake clasp and face are very tiny at real size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bd7dd85",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "10ca5fb1d19372f05e77d606872884d196c637821af27c6be38af74d63d98094",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "cat:upright animal",
   "warn": [
    "crown",
    "puppet"
@@ -4313,6 +4507,113 @@
   "script": [],
   "state": "baseline"
  },
+ "mascot_princess_brush": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kece7",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "paintbrush",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "pointed paint tip",
+     "bristles",
+     "metal ferrule",
+     "wooden handle"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "a paintbrush with pink paint on the tip",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the small pale highlight dashes on the handle look like stray flecks",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k75f8",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "paintbrush",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "pointed pink paint tip at the top",
+     "cream bristle bulb in the upper part",
+     "grey metal band in the middle",
+     "long brown handle down to the bottom"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "a paintbrush with pink paint on its bristles, a grey metal band and a brown wooden handle",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the thin bristle strokes are very faint at real size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b5b46f3",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "8e433f1ff0fca0a2f931da7a692419e369f7d2b19ec91eb940cf60e3b07f3fef",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "paintbrush:object",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
+ },
  "mascot_princess_dance": {
   "answers": [
    {
@@ -4480,6 +4781,91 @@
   "script": [],
   "state": "looked",
   "subject": "girl:scene",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
+ },
+ "mascot_princess_toss": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kcd4f",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "left side",
+       "right side"
+      ],
+      "ears": [],
+      "eyes": [
+       "face",
+       "face"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "left side",
+       "right side"
+      ],
+      "hidden": {
+       "ears": "covered by the hat and hair"
+      },
+      "legs": [
+       "bottom left",
+       "bottom right"
+      ],
+      "tails": [],
+      "who": "girl (each pose)",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 32,
+    "off_model": [],
+    "outline": [
+     "bobble on hat",
+     "hat",
+     "braids",
+     "paintbrush in hand",
+     "arms",
+     "cape",
+     "skirt and apron",
+     "boots"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "a sprite sheet of many poses of a girl with red braids, a knitted bobble hat, cape and paintbrush",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the hands and the apron pattern are very small and blurry at real size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bd7dd85",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "79621248d7f048455df48ee78ad03ab90e8d084de72e8e8c47af7824f8b80fc5",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
   "warn": [
    "crown",
    "puppet"

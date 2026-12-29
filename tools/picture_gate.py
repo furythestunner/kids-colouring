@@ -150,9 +150,9 @@ def sheet_items(folder: Path) -> list[Item]:
 
 
 def asset_name(imageset: str) -> str:
-    """The puppet layers of one mascot are one picture to the gate; a sheet of drawn moves is a picture of its own."""
+    """The puppet layers of one mascot are one picture to the gate; a sheet of drawn moves and the loose brush are pictures of their own."""
     name = imageset.rsplit(".", 1)[0]
-    if name.startswith("mascot_") and name.endswith(("_dance", "_jump", "_turn")):
+    if name.startswith("mascot_") and name.endswith(("_dance", "_jump", "_turn", "_toss", "_brush")):
         return name
     for m in MASCOTS:
         if name == f"mascot_{m}" or name.startswith(f"mascot_{m}_"):
