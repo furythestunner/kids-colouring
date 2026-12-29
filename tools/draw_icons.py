@@ -46,7 +46,7 @@ fn={
 'back':p(ARROW,'cream',5)+hi('M24 45L42 28',4)+hi('M58 42H78',4),
 'next':g(p(ARROW,'cream',5),'translate(100 0) scale(-1 1)')+hi('M58 28L74 43',4)+hi('M22 42H42',4),
 'home':p('M22 46V80Q22 88 30 88H70Q78 88 78 80V46L50 22Z','cream',5)+p('M66 16H77V34H66Z','ora',4)+p('M50 10Q53 10 56 13L91 44Q95 49 90 53Q85 56 81 53L50 27L19 53Q15 56 10 53Q5 49 9 44L44 13Q47 10 50 10Z','red',5)+heart('pink',12,'translate(35.5 50) scale(.29 .34)')+hi('M22 40L46 19',3.6),
-'again':l('M74 24A34 34 0 1 0 84 54',23)+l('M74 24A34 34 0 1 0 84 54',13.5,'#FFFBF2')+p('M91 9V40Q91 45 86 44L58 38Q52 36 57 32L83 6Q91 2 91 9Z','cream',5),
+'again':l('M70 22.5A34 34 0 1 0 80.8 64.4',23)+l('M70 22.5A34 34 0 1 0 80.8 64.4',13.5,'#FFFBF2')+p('M77 9Q80 5 82 10L94 36Q96 41 91 41L62 38Q56 37 60 33Z','cream',5),
 'cancel':(lambda d:l(d,29)+l(d,19,'#FFFBF2')+hi('M27 27L42 42',4))('M27 27L73 73M73 27L27 73'),
 'trash':p('M22 34H78L72 83Q71 90 64 90H36Q29 90 28 83Z','cream',5)+r(38,8,24,14,6,'cream',5)+r(13,20,74,15,7,'pink',5)+l('M41 48L42 76M59 48L58 76',5)+hi('M22 26H46',3.6),
 'done':(lambda d:l(d,29)+l(d,19,'#FFFBF2')+hi('M22 50L38 66',4))('M20 54L42 75L80 28'),
@@ -57,7 +57,7 @@ fn={
 'parent':'',
 'plus':(lambda d:l(d,33)+l(d,23,'#BDE6B4')+hi('M43 24V42H25',4))('M50 22V78M22 50H78'),
 'minus':(lambda d:l(d,33)+l(d,23,'#BFE0F6')+hi('M24 45H60',4))('M22 50H78'),
-'music':p('M36 24L82 12Q87 11 87 16V32L45 43V74A13.5 11.5 0 1 1 36 63Z','cream',5)+p('M87 26V66A13.5 11.5 0 1 1 78 55V34Z','cream',5)+l('M45 43L78 34',0)+hi('M43 29L78 20',3.6),
+'music':p('M87 26V66A13.5 11.5 0 1 1 78 55V26Z','cream',5)+p('M36 24L82 12Q87 11 87 16V32L45 43V74A13.5 11.5 0 1 1 36 63Z','cream',5)+l('M45 43L78 34',0)+hi('M43 29L78 20',3.6),
 'heart':p(HEART,'red',5)+hi('M22 37Q22 26 32 24',5),
 'star':star(50,54,46,'yel',5)+hi('M41 35L36 43',5),
 'palette':p('M50 12C76 12 92 28 92 46C92 60 80 62 70 61C60 60 57 66 61 73C65 81 59 88 50 88C26 88 8 72 8 50C8 28 26 12 50 12Z','wood',5)+c(30,40,8,'red',3)+c(50,28,8,'yel',3)+c(71,38,8,'grn',3)+c(27,62,8,'blue',3)+hi('M20 34Q28 22 40 18',3.2),
@@ -66,7 +66,7 @@ fn={
 t=''
 for i in range(8):t+=g(r(-9,-44,18,20,5,'cream',5),f'translate(50 50) rotate({i*45})')
 fn['parent']=t+c(50,50,31,'cream',5)+c(50,50,12,'pur',5)+hi('M30 42Q35 30 46 27',4)
-fn['dice']=g(r(-36,-36,72,72,18,'cream',5)+''.join(f'<circle cx="{x}" cy="{y}" r="7" fill="{q}" stroke="{INK}" stroke-width="3"/>' for x,y,q in((-18,-18,'#F58B88'),(18,-18,'#93C3E8'),(0,0,'#F7CB66'),(-18,18,'#8FCB93'),(18,18,'#C9AEEC')))+hi('M-26 -20Q-26 -27 -18 -28',3.6),'translate(50 50) rotate(-10)')
+fn['dice']=g(r(-36,-36,72,72,18,'cream',5)+''.join(f'<circle cx="{x}" cy="{y}" r="7" fill="{q}" stroke="{INK}" stroke-width="3"/>' for x,y,q in((-18,-18,'#F58B88'),(18,-18,'#93C3E8'),(0,0,'#F7CB66'),(-18,18,'#8FCB93'),(18,18,'#C9AEEC')))+hi('M-30 -14Q-30 -30 -14 -30',3),'translate(50 50) rotate(-10)')
 # The five tools of the scratch picture (rub_*): each stands in what it takes away.
 def heap(f):return p('M10 92Q8 80 22 78Q28 66 42 70Q54 60 66 70Q80 68 82 78Q94 82 90 92Z',f,4)
 rub={
@@ -93,12 +93,13 @@ CHICK=(l('M40 84V94M34 94H45M60 84V94M55 94H66',5)+p('M46 14Q44 6 50 4Q52 8 51 1
  +p('M24 54C14 56 10 66 14 74C24 74 30 68 31 60Z','yel',4.6)+p('M76 54C86 56 90 66 86 74C76 74 70 68 69 60Z','yel',4.6)+''.join(f'<ellipse cx="{x}" cy="33" rx="4" ry="4.8" fill="{INK}"/>' for x in(40,60))+p('M43 39L50 35L57 39L50 47Z','ora',3))
 def wing(f1,f2,m):
     return g(p('M4 -6C10 -40 34 -52 46 -44C60 -34 48 -6 30 0C12 5 4 2 4 -6Z',f1,3.6)+p('M4 2C18 0 40 4 40 20C40 36 22 42 13 30C6 20 4 12 4 2Z',f2,3.6)+f'<circle cx="35" cy="-29" r="7" fill="#fff" opacity=".85"/><circle cx="24" cy="-14" r="4" fill="#fff" opacity=".85"/><circle cx="25" cy="21" r="5.5" fill="#fff" opacity=".85"/>',f'scale({m} 1)')
-TRACK='M22 98C22 60 50 52 74 66S118 104 146 92S172 40 140 32S76 50 48 34'
+TRACK='M18 118H138C182 118 178 60 140 56S96 32 58 32'
 menu={
 'aquarium':r(20,14,150,114,22,'blue',4)+p('M22 104Q60 92 96 102T168 98V108Q168 126 150 126H40Q22 126 22 108Z','yel',3)+p('M42 106C32 86 52 78 42 56C62 74 50 86 56 106Z','grn',3)+p('M150 104C142 90 156 82 148 66C164 80 156 90 160 104Z','grn',3)+g(p('M52 0C40 -26 4 -34 -20 -16L-46 -30C-42 -14 -42 14 -46 30L-20 16C4 34 40 26 52 0Z','ora',3.6)+l('M20 -21Q10 0 20 21',3)+f'<circle cx="34" cy="-5" r="4" fill="{INK}"/>'+hi('M-8 -14Q2 -19 12 -18',4),'translate(100 54) scale(.8)')+g(p('M52 0C40 -26 4 -34 -20 -16L-46 -30C-42 -14 -42 14 -46 30L-20 16C4 34 40 26 52 0Z','pink',3.6)+l('M20 -21Q10 0 20 21',3)+f'<circle cx="34" cy="-5" r="4" fill="{INK}"/>'+hi('M-8 -14Q2 -19 12 -18',4),'translate(96 90) scale(-.5 .5)')+''.join(f'<circle cx="{x}" cy="{y}" r="{q}" fill="#fff" fill-opacity=".5" stroke="#fff" stroke-width="2.4"/>' for x,y,q in((152,44,5),(146,30,3.5),(48,40,4.5)))+hi('M34 34Q34 28 40 27',4.4),
 'railway':l(TRACK,27)+l(TRACK,20,'#BFE0F6')+l(TRACK,13,'#B98660','stroke-dasharray="3.4 9" style="stroke-linecap:butt"')+l(TRACK,9)+l(TRACK,5,'#BFE0F6')
- +g(r(-37,-13,30,26,6,'yel',3.6)+c(-26,-2,4.4,'red',2)+c(-17,3,4.4,'blue',2)+l('M-7 0H0',4)+p('M4 -15H26Q41 -15 41 0Q41 15 26 15H4Q-2 15 -2 9V-9Q-2 -15 4 -15Z','red',4)+r(2,-10,13,20,4,'pink',3)+c(28,0,4.6,'night',2.4),'translate(94 78) rotate(33) scale(1.16)')
- +spark(26,20,10)+spark(172,120,8,'blue'),
+ +g(r(8,26,34,46,5,'red',4)+r(15,34,20,17,3,'blue',4)+r(4,19,42,9,4,'ora',4)+r(42,42,44,30,8,'blue',4)+p('M66 42V28L61 18H81L76 28V42Z','grey',4)+p('M86 64L96 80H82Z','ora',4)+r(4,70,84,9,4,'night',4)
+ +''.join(c(x,82,q,'yel',4)+c(x,82,1.6,'night',2) for x,q in((22,11),(50,8),(70,8)))+c(84,54,4,'yel',3)+hi('M48 49H62',3.4),'translate(34 43) scale(.8)')
+ +spark(24,26,10)+spark(170,28,8,'blue'),
 'stickers':r(22,12,146,118,16,'blue',4)+p('M24 94Q64 70 108 88T166 80V114Q166 128 152 128H38Q24 128 24 114Z','grn',3)+p('M44 80H56V104H44Z','wood',3)+p('M50 24C66 24 74 34 72 46C84 54 78 82 62 82H38C22 82 16 54 28 46C26 34 34 24 50 24Z','grn',3.6)+g('<g stroke="#fff" stroke-width="17" stroke-linejoin="round" stroke-linecap="round" fill="#fff"><path d="M50 8C68 8 74 26 73 38C86 46 90 66 86 74C80 92 20 92 14 74C10 66 14 46 27 38C26 26 32 8 50 8ZM38 94H64"/></g>'+re.sub(r'(stroke-width=")([\d.]+)',lambda m:f'{m[1]}{float(m[2])*.8:.2f}',CHICK),'translate(76 22) rotate(6) scale(.98)')+spark(28,18,9)+spark(172,112,10),
 'story':p('M95 46C76 30 42 28 14 36V122C42 114 76 116 95 130C114 116 148 114 176 122V36C148 28 114 30 95 46Z','red',4)+p('M95 42C78 28 48 26 22 32V112C48 106 78 108 95 122Z','cream',4)+p('M95 42C112 28 142 26 168 32V112C142 106 112 108 95 122Z','cream',4)+l('M36 56Q58 50 80 60M36 72Q58 66 80 76M36 88Q58 82 80 92',4,'#B196DD','opacity=".7"')+star(133,66,27,'yel',4)+f'<circle cx="125" cy="65" r="3" fill="{INK}"/><circle cx="141" cy="65" r="3" fill="{INK}"/>'+l('M128 73Q133 78 138 73',2.8)+spark(48,13,10)+spark(152,12,8,'blue'),
 'pairs':card(48,72,62,80,'white',-5,digit('3',0,18,52,'#A5D0F2'))+card(143,72,62,80,'white',5,c(0,-22,9,'red',3)+c(-13,10,9,'yel',3)+c(13,10,9,'grn',3))+l('M80 72H111',11)+l('M80 72H111',5,'#C9AEEC')+spark(95,30,10)+spark(107,46,6,'blue'),
@@ -108,13 +109,13 @@ menu={
 'gallery':r(32,14,126,112,14,'wood',4)+r(46,28,98,84,7,'white',3.6)+p('M48 92Q70 74 96 88T142 84V104Q142 110 136 110H54Q48 110 48 104Z','grn',3)+c(68,50,11,'yel',3)+''.join(l(f'M{68+16*math.cos(a):.1f} {50+16*math.sin(a):.1f}L{68+20*math.cos(a):.1f} {50+20*math.sin(a):.1f}',3,'#F0A83F') for a in [i*math.pi/4 for i in range(8)])+l('M114 96V72',3.4)+''.join(c(114+10*math.cos(a),62+10*math.sin(a),7,'pink',2.6) for a in [i*2*math.pi/5-1.57 for i in range(5)])+c(114,62,5.5,'yel',2.6)+hi('M40 24H80',3.4,.6)+spark(172,30,10)+spark(18,110,8,'blue'),
 'puzzle':piece('pink','translate(58 104) scale(1.1)')+piece('blue','translate(106.4 104) scale(1.1)')+piece('yel','translate(122 44) rotate(12) scale(1.0)')+spark(48,30,10)+spark(166,72,8,'blue'),
 'memory':card(95,58,56,76,'pur',0,star(0,-14,14,'yel',3))+card(56,82,58,80,'white',-9,berry(1.05))+card(134,82,58,80,'white',9,berry(1.05))+spark(28,24,10)+spark(164,24,8,'blue'),
-'balloons':l('M95 77Q86 84 94 91T95 104',3)+g(CHICK,'translate(66 82) scale(.58)')+p('M95 68L88 78H102Z','red',3.6)+p('M95 5C115 5 127 19 126 37C124 55 110 71 95 71C80 71 66 55 64 37C63 19 75 5 95 5Z','red',4)+hi('M75 36Q75 22 85 16',4.6)+spark(40,44,10)+spark(152,62,8,'blue'),
+'balloons':l('M95 77Q114 75 118 101',3)+g(CHICK.replace('M76 54C86 56 90 66 86 74C76 74 70 68 69 60Z','M75 55C86 52 94 42 92 30C82 30 72 36 69 46Z'),'translate(66 82) scale(.58)')+p('M95 68L88 78H102Z','red',3.6)+p('M95 5C115 5 127 19 126 37C124 55 110 71 95 71C80 71 66 55 64 37C63 19 75 5 95 5Z','red',4)+hi('M75 36Q75 22 85 16',4.6)+spark(40,44,10)+spark(152,62,8,'blue'),
 'maze':r(24,12,142,118,20,'grn',4)+l('M50 130V104H78V76H50V40H112V68H140V104H112',19)+l('M50 130V104H78V76H50V40H112V68H140V104H112',13,'#FFF6DF')+l('M50 122V104H78V76H50V40H112V68H140V104H126',3.4,'#F0A05A','stroke-dasharray="1 8"')+p('M93 113L88 88L100 97L109 82L118 97L130 88L125 113Z','yel',3.6)+f'<circle cx="109" cy="104" r="3.4" fill="#F58B88"/>'+spark(148,34,8),
 'mix':p('M32 66C34 106 60 130 95 130S156 106 158 66Z','cream',4)+'<ellipse cx="95" cy="66" rx="63" ry="19" fill="url(#cream)" stroke="'+INK+'" stroke-width="4"/>'+'<ellipse cx="95" cy="68" rx="52" ry="13" fill="url(#ora)" stroke="'+INK+'" stroke-width="3"/>'+p('M62 10C72 24 78 32 78 41A16 16 0 0 1 46 41C46 32 52 24 62 10Z','red',3.6)+p('M128 10C138 24 144 32 144 41A16 16 0 0 1 112 41C112 32 118 24 128 10Z','yel',3.6)+hi('M54 42Q55 35 59 30',3.4)+hi('M120 42Q121 35 125 30',3.4)+l('M72 68Q95 58 95 68T118 68',3.4,'#FFE79A')+hi('M46 88Q52 106 66 114',3.6)+spark(95,26,9)+spark(174,48,7,'blue'),
 'next':l('M8 34Q95 62 182 34',5)+''.join(l(f'M{x} {y}V{y+16}',3.4)+(p(f'M{x} {y+14}C{x+20} {y+14} {x+27} {y+26} {x+27} {y+40}S{x+20} {y+66} {x} {y+66}S{x-27} {y+54} {x-27} {y+40}S{x-20} {y+14} {x} {y+14}Z',f,4)+l(f'M{x-10} {y+17}Q{x-20} {y+40} {x-10} {y+63}M{x+10} {y+17}Q{x+20} {y+40} {x+10} {y+63}',2.4,INK,'opacity=".35"')+r(x-9,y+9,18,8,3,'cream',3.4)+r(x-8,y+62,16,8,3,'cream',3.4)) for x,y,f in((34,41,'red'),(95,48,'blue')))+l('M156 42V56',3.4)+f'<path d="M156 55C176 55 183 67 183 81S176 107 156 107S129 95 129 81S136 55 156 55Z" fill="#fff" fill-opacity=".55" stroke="{INK}" stroke-width="4" stroke-dasharray="8 7" stroke-linecap="round"/>'+spark(66,20,8)+spark(126,124,9,'yel'),
 }
 # paper fan: draw properly
-menu['paper']=''.join(g(card(0,-52,58,80,f),f'translate(92 128) rotate({a})') for f,a in(('blue',-36),('pink',-13),('yel',10),('white',33)))+pencil('red','translate(136 88) rotate(38) scale(1.02)')+spark(24,24,10)+spark(172,30,7,'blue')
+menu['paper']=''.join(g(card(0,-y,58,80,f),f'translate(92 128) rotate({a})') for f,a,y in(('blue',-36,50),('pink',-13,53),('yel',10,56),('white',33,59)))+pencil('red','translate(136 88) rotate(38) scale(1.02)')+spark(24,24,10)+spark(172,30,7,'blue')
 menu['pet']=l('M66 100V124M112 102V124',13)+l('M66 100V122M112 102V122',8,'#8FCB93')+p('M56 118H72V124Q82 124 82 132H56Z','red',3)+p('M102 118H118V124Q128 124 128 132H102Z','red',3)+l('M40 76Q24 70 20 54M146 72Q162 64 166 50',12)+l('M40 76Q24 70 20 54M146 72Q162 64 166 50',7,'#8FCB93')+p('M88 24C130 12 156 44 144 78C134 108 74 116 48 94C24 72 40 34 88 24Z','grn',4)+l('M60 88C46 70 58 42 84 38M126 44C136 60 128 84 108 92M74 96Q92 102 104 95',5,'#6DB37A')+''.join(f'<circle cx="{x}" cy="56" r="13" fill="#fff" stroke="{INK}" stroke-width="4"/><circle cx="{x+3}" cy="58" r="7" fill="{INK}"/><circle cx="{x+1}" cy="55" r="2.4" fill="#fff"/>' for x in (77,107))+l('M78 78Q92 92 106 78',4.5)+spark(24,24,9)+spark(168,24,7,'pink')
 menu['dress']=(l('M95 30V20Q95 9 104 9Q113 9 112 17',5)+l('M95 30L62 45M95 30L128 45',6)+l('M95 30L62 45M95 30L128 45',3,'#DBA871')
  +p('M70 40Q72 52 95 54Q118 52 120 40L136 46L130 72L118 70L122 82Q146 104 150 126Q95 142 40 126Q44 104 68 82L72 70L60 72L54 46Z','pink',4)

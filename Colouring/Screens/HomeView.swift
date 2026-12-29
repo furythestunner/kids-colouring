@@ -83,6 +83,8 @@ struct HomeView: View {
     @AppStorage(MenuOrder.tasksKey) private var gameOrder = ""
     @AppStorage(HiddenCards.key) private var hidden = ""
     @State private var drag = CardDrag()
+    @AppStorage("music.on") private var musicOn = true // the parents' switch
+    @State private var musicMuted = Sound.musicMuted
 
     var body: some View {
         GeometryReader { geo in
@@ -110,7 +112,11 @@ struct HomeView: View {
                 .environmentObject(sync)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { store.emptyBin(library: library) }
+        .onAppear {
+            store.emptyBin(library: library)
+            musicMuted = Sound.musicMuted // the Hang panel of a drawing may have changed it
+        }
+        .onChange(of: showParent) { _, _ in musicMuted = Sound.musicMuted } // the parents' switch too
         // At the start, and when the sync brought something: it reloads the library then.
         .onReceive(library.$themes) { _ in
             books = AudioBook.all()
@@ -160,22 +166,51 @@ struct HomeView: View {
     /// The height of the parents' strip at the bottom of the page. The lists end above it, and fade out behind it.
     static let stripHeight: CGFloat = 52
 
-    /// The parents' button: a plain gear in its own strip under the cards, not a tab (Balázs, 2026-12-22). Cards that
-    /// scroll behind it have faded out there. The area behind it opens with a sum anyway.
-    private var parentStrip: some View {
-        Button { Sound.tap.play(); showParent = true } label: {
-            Image("fn_parent")
-                .resizable()
-                .frame(width: 38, height: 38)
-                .frame(width: 70, height: 48)
-                .contentShape(Rectangle())
+    /// The strip under the cards: the music switch on the left (Balázs, 2026-12-29), and on the right the parents' button, a
+    /// plain gear, not a tab (Balázs, 2026-12-22). Cards that scroll behind them have faded out there. The area behind the
+    /// gear opens with a sum anyway.
+    private var bottomStrip: some View {
+        HStack {
+            if musicOn { musicButton } // the parents turned the music off: nothing to switch here
+            Spacer()
+            Button { Sound.tap.play(); showParent = true } label: {
+                Image("fn_parent")
+                    .resizable()
+                    .frame(width: 38, height: 38)
+                    .frame(width: 70, height: 48)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(TabButtonStyle())
+            .accessibilityLabel("Szülőknek")
+            .accessibilityIdentifier("parent")
+        }
+        .padding(.horizontal, 10)
+        .padding(.bottom, 4)
+    }
+
+    /// Background music on or off: the same switch as in the Hang panel of the drawing screen. A line crosses the note when it is off.
+    private var musicButton: some View {
+        Button {
+            musicMuted.toggle()
+            Sound.setMusicMuted(musicMuted)
+            Music.settingsChanged()
+            Sound.tap.play()
+        } label: {
+            ZStack {
+                IconGlyph(symbol: "music.note", size: 38).opacity(musicMuted ? 0.5 : 1)
+                if musicMuted {
+                    Capsule().fill(Cartoon.ink)
+                        .frame(width: 5, height: 44)
+                        .rotationEffect(.degrees(-45))
+                }
+            }
+            .frame(width: 70, height: 48)
+            .contentShape(Rectangle())
         }
         .buttonStyle(TabButtonStyle())
-        .accessibilityLabel("Szülőknek")
-        .accessibilityIdentifier("parent")
-        .padding(.trailing, 10)
-        .frame(maxWidth: .infinity, alignment: .trailing)
-        .padding(.bottom, 4)
+        .accessibilityLabel("Zene")
+        .accessibilityValue(musicMuted ? "ki" : "be")
+        .accessibilityIdentifier("home-music")
     }
 
     /// The page of the folder, in the colour of the open tab.
@@ -184,7 +219,7 @@ struct HomeView: View {
         return ZStack(alignment: .bottom) {
             tabContent(columns: columns)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            parentStrip
+            bottomStrip
         }
         .clipShape(shape)
         .background(shape.fill(tab.page))

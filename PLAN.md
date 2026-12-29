@@ -59,7 +59,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   off, at most one waits, and the same word is not repeated within 2 s; the Hang button under "back" opens a small panel with
   two switches: music, and effects with the drawing voice (each remembered; the Hang icon shows "off" only when both are off). Stuck for 12 s: the next dot or number hops once, silently.
 - Background music: soft instrumental tracks (felt piano, harp, nylon guitar, vibraphone) in random order, all songs once
-  before a repeat, quiet, quieter while the voice speaks; parent switch and volume. The silent switch mutes all sound. Every
+  before a repeat, quiet, quieter while the voice speaks; parent switch and volume. The note at the bottom left of the main menu turns
+  the music on and off (Balázs, 2026-12-29), the same switch as in the Hang panel; hidden when the parent switch is off. The silent switch mutes all sound. Every
   tune exists once, on one set of instruments (Balázs, 2026-12-29). Two sources:
   - ElevenLabs music (Balázs approved the first 6 by ear, 2026-12-29), downloaded from the private themes repo
     (`Model/MusicPack.swift`, `music.json`, `music/`; `tools/publish_music.py` writes them, scripts and prompts in
@@ -155,10 +156,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   and is eaten, and a small cookie in the bubble fills. A wrong tap only wiggles with a soft sound; taps never name the letter (Balázs, 2026-12-22). All 5 eaten: mascot party, praise,
   next letter (random order, every single-sign letter incl. accented, or the parent's letter set, which then hides more than once; no accented twin of the asked letter hides). Stuck for 10 s: one asked letter hops. No score, no timer, no penalty.
 - Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise) or
-  one of the 5 best sheets of each theme (`Model/PuzzlePicks.swift`; a new theme gets its 5 most colourful sheets by itself), in three groups: easy, medium,
-  hard (one, two, three stars on top; by the number of areas). They show in
-  their real colours (characters first; `Model/ColouredSheet.swift` paints each sheet once and keeps a small copy in Caches). A very small part takes one colour there, the one it touches most. The child's own drawings are not in the list (Balázs, 2026-12-22).
-  The pieces have knobs and lie beside a pale copy of the picture. Near its place a piece snaps in, elsewhere it glides back. 4, 6, 9 or 12 pieces (small grid
+  one of the 15 best per group (`Model/PuzzlePicks.swift`; Balázs, 2026-12-29), in three groups: easy, medium, hard (one, two, three stars on top; from one big
+  subject to many small things). All have a full background: 38 own scenes (`scene_*`, made with FLUX, prompts in `tools/scene_pictures.txt`) and the 7 theme sheets
+  that have one (`Model/ColouredSheet.swift` paints each sheet once and keeps a small copy in Caches; a theme that is not on the iPad leaves its places empty).
+  The pieces have knobs and lie beside a pale copy of the picture. The button with the small picture hides the pale copy and shows it again at any time (only the
+  cut lines stay; remembered). Near its place a piece snaps in, elsewhere it glides back. 9, 12, 16, 20 or 24 pieces (small grid
   buttons, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
 - Jigsaw for grown-ups (2026-12-22, `Screens/JigsawView.swift`, `Screens/JigsawBoard.swift`, `Model/JigsawGame.swift`): the small white button with many tiny
   squares in the "Kirakó" list, behind the parents' sum. 48, 108 or 192 pieces (remembered); 15 pictures of its own (photo, painting, illustration; made with
@@ -167,11 +169,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   already in its place (Balázs, 2026-12-23). The small finished picture in the corner opens large. Buttons: only edge pieces, the tray as a grid over the whole screen
   (it steps aside while a piece is dragged), zoom out (two fingers zoom up to 4x). Every move is saved: a started puzzle comes first in the list with its percent. No voice.
 - Memory cards "Memória" (home card, 2026-12-22, `Screens/MemoryView.swift`): turn two cards, find the same picture (random sheets in their real colours,
-  from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 2, 3, 4 or 6 pairs (small grid
-  buttons, remembered). All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.
+  from different themes when possible). A pair stays up; two different cards turn back after 1.4 s, or at once at the next tap. 8, 12, 16 or 20 cards (small grid
+  buttons, remembered; Balázs, 2026-12-29). The picture's paper colour fills the whole open card; a found pair gets a green edge. All found: party, then new cards. Idle for 10 s: a card hops (the pair of the open one). No score, no timer.
 - Maze "Labirintus" (home card, 2026-12-22, `Screens/MazeView.swift`, `Model/Maze.swift`): lead the cat to the winter princess with a finger. The cat follows,
-  never through a wall; a trail shows the way and is taken up when going back. The step notes go up and down again, so a long way does not stay high. A new random maze every time (one way only), four sizes from 4x3 to 9x6 (small
-  grid buttons, remembered). There: party, then a new maze. Idle for 10 s: stars on the next three cells. No score, no timer.
+  never through a wall; a trail shows the way and is taken up when going back. The step notes go up and down again, so a long way does not stay high. A new random maze every time (one way only), four sizes: 7x5, 9x6, 11x8, 13x9 (small
+  grid buttons, remembered; Balázs, 2026-12-29). Each maze takes another world (`Screens/MazeScenery.swift`): garden hedges with flowers, corals, snowy walls, candy canes, star posts
+  in space; small pictures stand in the dead ends. There: party, then a new maze. Idle for 10 s: stars on the next three cells. No score, no timer.
 - Colour mixing "Színkeverő" (home card, 2026-12-22, `Screens/ColourMixView.swift`, pictures: `tools/draw_colour_mix.py`): a painting lost its colours. The cat's
   bubble shows the colour it needs and that part glows faintly. The child taps two of five paints (red, yellow, blue, white, black; real paint, not RGB: any two give
   a true colour, ten in all); they pour into the bowl, swirl, and the voice says the new colour's name once. A colour the painting still needs flows to its place; any other

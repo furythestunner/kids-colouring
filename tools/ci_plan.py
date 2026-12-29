@@ -22,7 +22,7 @@ RULES = [
     (r"^Colouring/Screens/Pixel(GameView|Grid)\.swift$|^Colouring/Model/PixelArt\w*\.swift$", ["testPixel"]),
     (r"^Colouring/Screens/CountGameView\.swift$", ["testCountGame"]),
     (r"^Colouring/Screens/ParosView\.swift$", ["testPairsGame"]),
-    (r"^Colouring/Screens/MazeView\.swift$|^Colouring/Model/Maze\.swift$", ["testMaze"]),
+    (r"^Colouring/Screens/Maze(View|Scenery)\.swift$|^Colouring/Model/Maze\.swift$", ["testMaze"]),
     (r"^Colouring/Screens/MemoryView\.swift$", ["testMemory"]),
     (r"^Colouring/Screens/WhatNextView\.swift$", ["testWhatNext"]),
     (r"^Colouring/Screens/GridLevelButton\.swift$|^Colouring/Model/ColouredSheet\.swift$", ["testPuzzle", "testMemory", "testMaze"]),
