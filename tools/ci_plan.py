@@ -4,7 +4,11 @@
 Used by .github/workflows/tour.yml. Output: {"run": bool, "matrix": [...]}.
 A file with no rule below means "run the full tour". Art, sound, text and theme files run no test:
 the smoke test in build.yml covers them, and the nightly full tour catches the rest.
+
+A pull request passes --old-tests and --new-tests (the test file before and after the change). Then a change to the
+test file runs only the tests whose code changed, and a change to this script runs none. Main passes neither.
 """
+import argparse
 import json
 import re
 import sys
@@ -63,12 +67,62 @@ RULES = [
 # No test needed: art, sounds, fonts, strings, theme data.
 NO_TEST = r"^(Resources/|Colouring/Sounds/|Colouring/Voice/|Colouring/Fonts/|Colouring/hu\.lproj/|Colouring/Assets\.xcassets/)"
 
+TEST_FILE = "ColouringUITests/ScreenshotTests.swift"
+SMALL_IPAD = FULL[3]["tests"].split(",")  # these tests need the small iPad of group d
+HELPER_SAMPLE = 3  # a changed helper runs at most this many of the tests that use it
 
-def plan(files):
+
+def split_tests(text):
+    """Cut the test file into {function name: code}. Code outside the functions goes under the key "".
+
+    Blank lines and comment lines are dropped, so a change to them runs no test.
+    Functions with the same name are joined.
+    """
+    parts, name = {"": ""}, ""
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("//"):
+            continue
+        start = re.match(r"    (?:\w+ )*func (\w+)", line)
+        if start:
+            name = start.group(1)
+        parts[name] = parts.get(name, "") + line + "\n"
+        if line.startswith("    }") or (start and line.endswith("}")):  # the function ends (or fits on one line)
+            name = ""
+    return parts
+
+
+def changed_tests(old, new):
+    """The tests whose own code changed, plus a few tests for each changed helper."""
+    old, new = split_tests(old), split_tests(new)
+    tests = [n for n in new if n.startswith("test") and new[n] != old.get(n)]
+    helpers = [n for n in new if not n.startswith("test") and new[n] != old.get(n)]
+    for helper in helpers:
+        if helper in ("", "setUp"):  # shared by every test
+            users = [n for n in new if n.startswith("test")]
+        else:
+            names, grew = {helper}, True
+            while grew:  # a helper can be used through another helper
+                more = {n for n, code in new.items() if n and n not in names
+                        and any(re.search(r"(?<![.\w])" + h + r"\b", code) for h in names)}
+                names |= more
+                grew = bool(more)
+            users = [n for n in new if n in names and n.startswith("test")]
+        missing = HELPER_SAMPLE - len([n for n in users if n in tests])
+        tests += [n for n in users if n not in tests][:max(0, missing)]
+    return tests
+
+
+def plan(files, old_tests=None, new_tests=None):
+    pull_request = old_tests is not None and new_tests is not None
     tests = []
     for f in files:
         f = f.strip()
         if not f:
+            continue
+        if pull_request and f == TEST_FILE:
+            tests += [n for n in changed_tests(old_tests, new_tests) if n not in tests]
+            continue
+        if pull_request and f == "tools/ci_plan.py":
             continue
         hit = False
         for pat, names in RULES:
@@ -84,8 +138,25 @@ def plan(files):
         # anything else (docs, notes, other workflows): no tour
     if not tests:
         return {"run": False, "matrix": []}
-    return {"run": True, "matrix": [{"shard": "picked", "tests": ",".join(tests)}]}
+    matrix = []
+    first = [n for n in tests if n not in SMALL_IPAD]
+    small = [n for n in tests if n in SMALL_IPAD]
+    if first:
+        matrix.append({"shard": "picked", "tests": ",".join(first)})
+    if small:
+        matrix.append({"shard": "picked-d", "tests": ",".join(small), "device": FULL[3]["device"]})
+    return {"run": True, "matrix": matrix}
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
 
 
 if __name__ == "__main__":
-    print(json.dumps(plan(sys.stdin.read().splitlines()), separators=(",", ":")))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--old-tests", help="the test file before the pull request")
+    ap.add_argument("--new-tests", help="the test file of the pull request")
+    a = ap.parse_args()
+    texts = [read(a.old_tests), read(a.new_tests)] if a.old_tests and a.new_tests else []
+    print(json.dumps(plan(sys.stdin.read().splitlines(), *texts), separators=(",", ":")))
