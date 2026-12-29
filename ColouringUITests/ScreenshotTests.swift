@@ -295,11 +295,12 @@ final class ScreenshotTests: XCTestCase {
         musicSwitch.tap()
         pause(0.5)
         XCTAssertNotEqual(musicSwitch.value as? String, musicWas, "the music switch did not change")
-        volume.adjust(toNormalizedSliderPosition: 0.8)
+        // A tap on the track sets the volume (the custom slider does not take adjust(toNormalizedSliderPosition:)).
+        volume.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
         pause(0.5)
         XCTAssertEqual(musicSwitch.value as? String, "be", "moving the volume did not turn the music back on")
         shot("02a1-music-panel")
-        volume.adjust(toNormalizedSliderPosition: 0.24) // back near the start value
+        volume.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap() // back near the start value
         if musicSwitch.value as? String != musicWas { musicSwitch.tap() }
         app.buttons["music-close"].tap()
         pause(0.5)
