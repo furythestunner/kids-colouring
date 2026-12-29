@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The five tools of the scratch games: in a column on a lying iPad, in a row on a standing one.
+/// The five tools of the scratch game: in a column on a lying iPad, in a row on a standing one.
 struct ScratchTools: View {
     let wide: Bool
     @AppStorage(ScratchSettings.toolKey) private var toolName = ScratchTool.night.rawValue
@@ -29,8 +29,30 @@ struct ScratchTools: View {
     }
 }
 
-/// The level (does the cover grow back: no, slowly, fast), and how wide the mark is (three dots; not a level).
+/// What lies under the cover: one picture, or a scene with five hidden things.
+enum ScratchMode: String, CaseIterable {
+    case picture, treasure
+
+    var icon: String { self == .picture ? "menu_scratch" : "menu_treasure" }
+    var label: String { self == .picture ? "Egy kép" : "Kincskeresés" }
+}
+
+/// Kaparós kép: one card in the menu, two ways to play. The two picture buttons top left switch between them.
+struct ScratchGameView: View {
+    @AppStorage(ScratchSettings.modeKey) private var modeName = ScratchMode.picture.rawValue
+
+    var body: some View {
+        switch ScratchMode(rawValue: modeName) ?? .picture {
+        case .picture: ScratchView()
+        case .treasure: TreasureView()
+        }
+    }
+}
+
+/// The level (does the cover grow back: no, slowly, fast), how wide the mark is (three dots; not a level), and before
+/// them what lies under the cover (two pictures). Fits the 712 points of a standing iPad beside the next and back buttons.
 struct ScratchChoices: View {
+    @AppStorage(ScratchSettings.modeKey) private var modeName = ScratchMode.picture.rawValue
     @AppStorage(ScratchSettings.sizeKey) private var size = 1
     @AppStorage(ScratchSettings.growthKey) private var growth = 0
     @Binding var levelsOpen: Bool
@@ -42,8 +64,16 @@ struct ScratchChoices: View {
 
     var body: some View {
         HStack(spacing: 14) {
+            ForEach(ScratchMode.allCases, id: \.self) { mode in
+                button(on: modeName == mode.rawValue, label: mode.label, id: "scratch-mode-\(mode.rawValue)") {
+                    guard modeName != mode.rawValue else { return }
+                    Speech.stop() // the praise belongs to the other board
+                    modeName = mode.rawValue
+                } picture: {
+                    Image(mode.icon).resizable().scaledToFit().padding(4)
+                }
+            }
             LevelButton(id: "scratch-growth", level: growth, captions: Self.captions, open: $levelsOpen)
-                .padding(.trailing, 14)
             ForEach(Self.dots.indices, id: \.self) { i in
                 button(on: size == i, label: Self.names[i], id: "scratch-size-\(i)") {
                     size = i
@@ -69,7 +99,7 @@ struct ScratchChoices: View {
 }
 
 extension View {
-    /// The level panel of the two scratch games.
+    /// The level panel of both ways to play.
     func scratchLevels(open: Binding<Bool>, growth: Binding<Int>) -> some View {
         levelPanel(id: "scratch-growth", level: growth.wrappedValue, captions: ScratchChoices.captions, open: open,
                    pick: { growth.wrappedValue = $0 }) { i in

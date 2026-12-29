@@ -56,6 +56,8 @@ enum ScratchTool: String, CaseIterable, Identifiable {
 enum ScratchSettings {
     static let toolKey = "scratch.tool"
     static let sizeKey = "scratch.size"
+    /// What lies under the cover (`ScratchMode`).
+    static let modeKey = "scratch.mode"
     /// Share of the cover that must be gone before the picture counts as found (parent area).
     /// How fast the cover grows back: 0 not at all, 1 slowly, 2 faster.
     static let growthKey = "scratch.growth"

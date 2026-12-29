@@ -44,7 +44,7 @@ struct ScratchView: View {
                 // Header row above the board so scrubbing the top-right corner never taps Back.
                 HStack(spacing: 14) {
                     ScratchChoices(levelsOpen: $levelsOpen)
-                    Spacer()
+                    Spacer(minLength: 0)
                     if revealed {
                         RoundIconButton(symbol: "arrow.right", size: 90, fill: Cartoon.done, label: "Következő") {
                             next()

@@ -85,14 +85,14 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   fireworks, rainbow, peekaboo, spin, wave, dance, show, toss) starring the app's two mascots, Hóhercegnő cica and Téli hercegnő with the
   knitted hat. Dancing, turning around, jumping and waving are drawn picture by picture (2026-12-29, Balázs: Nano Banana drawings with
   computed pictures between them; `MascotDancer.swift`, sheets `mascot_*_dance|jump|turn`, made with `tools/mascot_moves/`); in "show" the
-  two dance together. A full turn has 16 drawings. In "toss" the mascot throws its brush up, catches it and spins it on its paw (Balázs, 2026-12-29). Since 2026-12-29 the balloons, rainbow and peekaboo parties
+  two dance together. A full turn has 16 drawings, a dance step has 64 pictures a sway, and each move starts and ends with the arms out, so no picture jumps (Balázs, 2026-12-29: the movement was choppy). In "toss" the mascot throws its brush up, catches it and spins it on its paw (Balázs, 2026-12-29). Since 2026-12-29 the balloons, rainbow and peekaboo parties
   and the welcome screen use them too. In the maze the two stand still (`mascot_cat`, `mascot_princess`).
   Around the mascots: pastel cartoon confetti, stars,
   hearts, snowflakes and balloons (`Celebration.swift`). After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
 - Main menu greeting (2026-12-29, Balázs): when the menu opens (after the welcome, or back from a game, at most once a minute) one mascot dances in along the bottom, turns, jumps,
-  waves and dances out in 4.4 s (`MenuGreeting.swift`). Taps go through it to the cards; the two mascots take turns.
+  waves and dances out in 6.2 s (`MenuGreeting.swift`). Taps go through it to the cards; the two mascots take turns.
 - Home screen (2026-12-22, Balázs): a folder with tabs, Rajzolás, Játékok, Mesék (only when a private audio book is on the iPad) and Kész rajzok (`HomeTab`), from edge to edge of the page, with
   the parents' gear as a plain icon in a strip at the bottom right, under the cards (`parentStrip`). Four cards in a row (three on a standing iPad), so 12 places fit a lying iPad without scrolling; with more, the top of the fourth row shows. Cards that scroll out fade into the page (`softEdges`), and the list stops with a whole row on top (`RowStops`). Rajzolás starts with the wide "Folytasd" card: the newest
   picture without the green "done" (`ArtworkMeta.finished`; for older pictures the sticker of the green "done" tells); no such picture, no card.
@@ -138,10 +138,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Level button (Balázs, 2026-12-29: the old ones were unclear even to grown-ups; `Screens/LevelPicker.swift`): the same in every game with levels, top left: a
   staircase, green (easy) to red (hard), with a short Hungarian caption. It opens a panel with one card per level: a small picture of what changes, the staircase and
   the caption. A tap beside the panel closes it and changes nothing. In Memória, Labirintus, Kirakó (picture group and pieces), the grown-up jigsaw, Lufipukkasztó (speed),
-  Mi jön ezután?, Mennyi van?, Színkeverő, Kaparós and Kincskeresés. What is no level keeps its own buttons: letters or digits (Lufipukkasztó), size of the mark (Kaparós).
+  Mi jön ezután?, Mennyi van?, Színkeverő and Kaparós. What is no level keeps its own buttons: letters or digits (Lufipukkasztó), size of the mark (Kaparós).
 - Kaparós, the cover grows back (2026-12-29): the three levels of the level button: not at all, slowly (snail), fast (bunny). Spots
   come back where nobody rubbed for 9 or 6.5 seconds; then 70% rubbed off is always enough.
-- "Kincskeresés" (Játékok tab, 2026-12-29, `Screens/TreasureView.swift`): five things lie under the cover of a room, a sea or a
+- "Kincskeresés" (2026-12-29, `Screens/TreasureView.swift`) is the second way to play Kaparós kép, not a card of its own (Balázs, 2026-12-29):
+  the two picture buttons top left switch between one picture and the hidden things (`ScratchGameView`), and the choice is remembered. Five things lie under the cover of a room, a sea or a
   forest. A thing that is rubbed free flies to its shadow on the shelf; all five there: party, then the next scene. Same tools, sizes
   and growing back as the scratch picture (`Screens/ScratchControls.swift`).
 - Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
