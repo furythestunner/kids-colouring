@@ -15,7 +15,6 @@ AVOID = ["vocals", "lyrics", "violin", "strings section", "celesta", "music box"
          "build-up", "bare solo melody", "empty, thin sound"]
 PITCH = {"g": 55, "C": 60, "D": 62, "E": 64, "F": 65, "G": 67, "A": 69, "B": 71, "c": 72, "d": 74, "e": 76, "f": 77}
 BOCI = [(n, 0.5 if i < 4 else 1) for line in ("CECEGG", "CECEGG", "cBAGFA", "GFEDCC") for i, n in enumerate(line)]
-STAR = [(n, 1 if i < 6 else 2) for line in ("CCGGAAG", "FFEEDDC", "GGFFEED", "GGFFEED", "CCGGAAG", "FFEEDDC") for i, n in enumerate(line)]
 
 
 def score(text):
@@ -29,8 +28,8 @@ SILENT = score("G1.5 A.5 G1 E3 " * 2 + "d2 d1 B3 c2 c1 G3 " + "A2 A1 c1.5 B.5 A1
 BELLS = score("E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 "
               "E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4")
 # File name, notes (pitch, beats), chords (name, beats), seconds of one beat, times the tune plays in one part, own styles.
-# No chords for Csillagocska: with them the upload was refused as copyrighted (a false alarm).
-# The bare tune was accepted once, then refused too: do not upload it again. csillagocska_kiseret.py adds the accompaniment.
+# Csillagocska is not here on purpose: ElevenLabs refused the upload of its notes as copyrighted (a false alarm, 2026-12-29).
+# The take in the app is an earlier one, with the accompaniment from csillagocska_kiseret.py.
 # A part is played until 60 s. The first takes had no chords in the reference: they came out as a bare melody (Balázs, 2026-12-29).
 TUNES = [
     ("7-boci-3", BOCI, "C4 C4 C2 F2 G2 C2", 0.625, 2,
@@ -41,8 +40,6 @@ TUNES = [
     ("11-szancsengo-3", BELLS, "C16 F4 C4 G8 C16 F4 C4 G4 C4", 30 / 64, 1,
      ["nylon guitar plays the melody", "vibraphone counter-melody", "felt piano broken chords", "soft upright bass",
       "128 BPM, 4/4", "light and cosy"]),
-    ("8-csillagocska-3", STAR, "", 0.625, 1,
-     ["vibraphone plays the melody", "felt piano broken chords", "harp counter-melody", "soft upright bass", "96 BPM, 4/4"]),
 ]
 CHORDS = {"C": (48, 55, 64), "F": (41, 53, 57), "G": (43, 55, 59)}  # bass, middle, top
 
@@ -119,7 +116,7 @@ def known():
             notes, chords = notes * times, score(chords) * times
             length = round(sum(beats for _, beats in notes) * beat * 1000)
             song = upload(tune(notes, chords, beat, 6 if "3/4" in styles[-1] else 4), "tune.wav", "audio/wav")
-            compose(name, song, [(0, length)] * (60000 // length), STYLES + styles, "high" if chords else "medium")
+            compose(name, song, [(0, length)] * (60000 // length), STYLES + styles, "high")
 
 
 # Older app track: name of the new one, its instrument. Only these three were remade from a reference. For the others the upload
