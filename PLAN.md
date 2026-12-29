@@ -183,7 +183,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Colour mixing "Színkeverő" (home card, 2026-12-22, `Screens/ColourMixView.swift`, pictures: `tools/draw_colour_mix.py`): a painting lost its colours. The cat's
   bubble shows the colour it needs and that part glows faintly. The child taps two of five paints (red, yellow, blue, white, black; real paint, not RGB: any two give
   a true colour, ten in all); they pour into the bowl, swirl, and the voice says the new colour's name once. A colour the painting still needs flows to its place; any other
-  one shows itself and the bowl empties. Five colours: party, then the next of three paintings (farm, sea, garden). Stuck for 10 s: a right paint hops. No score, no timer.
+  one shows itself and the bowl empties. Three levels (buttons with the doses in dots, remembered; Balázs, 2026-12-29): two paints; three different paints (brown, peach,
+  mint...); two doses of one paint and one of another (shades: pale and deep pink...). Any three doses give a named colour (30). Drops on the bowl show how many doses are in. Five colours: party, then the next of three paintings (farm, sea, garden). Stuck for 10 s: a right paint hops. No score, no timer.
 - Pattern game "Mi jön ezután?" (home card, 2026-12-22, `Screens/WhatNextView.swift`): the mascots hang a string of nine lanterns, the last three places are empty.
   A tap on the lantern in the crate that comes next sends it to its place; a wrong one only wiggles. String full: it gets dark, the lanterns light up, party, then a
   new pattern. Three levels (buttons with the pattern in dots, remembered): red-blue, red-red-blue, three different shapes; colours and shapes change every round.
