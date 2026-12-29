@@ -1,9 +1,8 @@
 import UIKit
 
-/// The pictures of the puzzle list: the 15 best per level, all with a full background (Balázs, 2026-12-29: too many
-/// unused and too simple pictures before). Most are own scenes (`scene_<name>` in the assets, 1344 x 1008, made with
-/// FLUX.2 klein; prompts in `tools/scene_pictures.txt`); the rest are the theme sheets that have a drawn background.
-/// A theme that is not on the iPad leaves its places empty.
+/// The pictures of the puzzle list: the best per level, all with a full background (Balázs, 2026-12-29: too many
+/// unused and too simple pictures before; that evening the last seven theme sheets went too). All are own scenes
+/// (`scene_<name>` in the assets, 1344 x 1008, made with FLUX.2 klein; prompts in `tools/scene_pictures.txt`).
 enum PuzzlePicks {
     /// The theme id of the own scenes in a `PuzzleSource`.
     static let sceneTheme = "scene"
@@ -13,12 +12,6 @@ enum PuzzlePicks {
         case easy, medium, hard
     }
 
-    /// Best first: the characters, then the scenes.
-    private static let sheets: [Level: [(theme: String, sheet: String)]] = [
-        .easy: [("mesehosok", "mesehosok-08"), ("mesehosok", "mesehosok-06")],
-        .medium: [("mesehosok", "mesehosok-11"), ("jegvarazs", "jegvarazs-06"), ("jegvarazs", "jegvarazs-13")],
-        .hard: [("jegvarazs", "jegvarazs-02"), ("jegvarazs", "jegvarazs-05")],
-    ]
     private static let scenes: [Level: [String]] = [
         .easy: ["bunny", "lion", "cat", "dino", "duck", "snowman", "turtle", "tractor", "balloon", "hedgehog", "boat",
                 "owl", "beach"],
@@ -28,19 +21,13 @@ enum PuzzlePicks {
                 "market", "garden"],
     ]
 
-    static func sources(_ level: Level, library: ThemeLibrary) -> [PuzzleSource] {
-        let found = (sheets[level] ?? []).filter { library.theme(id: $0.theme)?.sheet(id: $0.sheet)?.colours?.isEmpty == false }
-        return found.map { PuzzleSource(themeID: $0.theme, sheetID: $0.sheet) }
-            + (scenes[level] ?? []).map { PuzzleSource(themeID: sceneTheme, sheetID: $0) }
+    static func sources(_ level: Level) -> [PuzzleSource] {
+        (scenes[level] ?? []).map { PuzzleSource(themeID: sceneTheme, sheetID: $0) }
     }
 
     /// The level a picture belongs to.
     static func level(of source: PuzzleSource) -> Level {
-        Level.allCases.first { level in
-            source.themeID == sceneTheme
-                ? scenes[level]?.contains(source.sheetID) == true
-                : sheets[level]?.contains { $0.sheet == source.sheetID } == true
-        } ?? .easy
+        Level.allCases.first { scenes[$0]?.contains(source.sheetID) == true } ?? .easy
     }
 
     /// The whole picture of a scene, read off the main thread.

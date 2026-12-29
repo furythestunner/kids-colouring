@@ -746,7 +746,9 @@ final class ScreenshotTests: XCTestCase {
         pause(0.4)
         XCTAssertEqual(helper.value as? String, before, "the pale picture must come back")
         drag(0, to: 4)
-        XCTAssertEqual(piece(0).value as? String, "open", "a wrong place must not keep the piece")
+        shot("95c-puzzle-wrong")
+        let isBack = expectation(for: NSPredicate(format: "value == 'open'"), evaluatedWith: piece(0))
+        wait(for: [isBack], timeout: 10) // it lies there with an orange line for a moment, then goes back to the tray
         drag(0, to: 0)
         XCTAssertEqual(piece(0).value as? String, "done", "the right place must keep the piece")
         shot("96-puzzle-one-in")

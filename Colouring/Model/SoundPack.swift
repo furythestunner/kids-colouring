@@ -22,7 +22,7 @@ enum PackSound: String, CaseIterable {
     case leaves = "hunt_leaves", cookie = "hunt_cookie", happyCat = "hunt_cat"
     case balloonPop = "balloon_pop", chick = "balloon_chick", balloonHen = "balloon_hen"
     // Puzzles, memory, maze, matching, colour mixing, lanterns, stories, scratch picture (a loop).
-    case pieceUp = "puzzle_lift", pieceIn = "puzzle_click", card = "card_flip", pair = "pair_found"
+    case pieceUp = "puzzle_lift", pieceIn = "puzzle_click", pieceWrong = "puzzle_wrong", card = "card_flip", pair = "pair_found"
     case meow = "maze_meow", joined = "line_joined", pour = "mix_pour", swirl = "mix_swirl"
     case lantern = "lantern_hang", lanternsLit = "lantern_light", page = "story_page", hop = "story_hop", storyFill = "story_fill", scratch
     // Buttons and the party at the end. The first line replaces the older sounds of the app everywhere (`Sound.newer`).

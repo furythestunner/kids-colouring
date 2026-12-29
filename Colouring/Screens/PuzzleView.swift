@@ -12,7 +12,6 @@ struct PuzzleSource: Hashable {
 /// surprise from the open group) and the way to the grown-up puzzle (`JigsawPickerView`), behind the parents' sum.
 struct PuzzlePickerView: View {
     @EnvironmentObject private var router: Router
-    @EnvironmentObject private var library: ThemeLibrary
     @AppStorage("puzzle.group") private var group = 0
     @State private var sources: [PuzzleSource] = []
     @State private var askSum = false
@@ -61,8 +60,8 @@ struct PuzzlePickerView: View {
             LevelArt.photo(Image(Self.samples[i]))
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { if sources.isEmpty { sources = PuzzlePicks.sources(level, library: library) } }
-        .onChange(of: group) { sources = PuzzlePicks.sources(level, library: library) }
+        .onAppear { if sources.isEmpty { sources = PuzzlePicks.sources(level) } }
+        .onChange(of: group) { sources = PuzzlePicks.sources(level) }
         .fullScreenCover(isPresented: $askSum) {
             ParentGate(onClose: { askSum = false }, onUnlock: {
                 askSum = false
@@ -90,7 +89,7 @@ struct PuzzlePickerView: View {
     }
 
     private func surprise() {
-        if let source = PuzzleBoardView.randomSource(level, library: library, not: nil) { router.go(.puzzle(source)) }
+        if let source = PuzzleBoardView.randomSource(level, not: nil) { router.go(.puzzle(source)) }
     }
 }
 
@@ -138,7 +137,8 @@ struct PuzzleTile: View {
 }
 
 /// The puzzle: a pale copy of the picture with the cut lines, and the pieces beside it. The child drags a piece to
-/// its place; near enough, it snaps in. A piece dropped elsewhere glides back. All in: a party, then again or
+/// its place; near enough, it snaps in. Dropped on a wrong place of the board it sounds different and lies there for a moment
+/// with an orange line around it, then it glides back (Balázs, 2026-12-29); beside the board it glides back at once. All in: a party, then again or
 /// the next picture. Five levels (9, 12, 16, 20, 24 pieces) behind the level button; the choice is remembered. The button
 /// with the small picture hides the pale copy, and shows it again at any time (Balázs, 2026-12-29); remembered too.
 struct PuzzleBoardView: View {
@@ -174,6 +174,13 @@ struct PuzzleBoardView: View {
     @State private var party: Celebration?
     @State private var held = -1
     @State private var finishing: Task<Void, Never>?
+    /// A piece put down on a wrong place of the board: it stays there for a moment with an orange line around it.
+    private struct Wrong {
+        let piece: Int
+        let at: CGPoint
+    }
+    @State private var wrong: Wrong?
+    @State private var goingBack: Task<Void, Never>?
     @State private var hintTick = 0
     @State private var hint = -1
     /// Resets by itself when the finger lifts or the system stops the touch, so a piece never hangs in the air.
@@ -234,6 +241,7 @@ struct PuzzleBoardView: View {
         }
         .onDisappear {
             finishing?.cancel()
+            goingBack?.cancel()
             Speech.stop()
         }
         .task(id: hintTick) {
@@ -319,13 +327,15 @@ struct PuzzleBoardView: View {
         let isHeld = drag?.piece == i
         let home = layout.home(i, cols: art.cols)
         let slot = layout.slotCentres[slots.indices.contains(i) ? slots[i] : i]
-        let base = isPlaced ? home : slot
+        let isWrong = !isPlaced && wrong?.piece == i
+        let base = isPlaced ? home : (isWrong ? wrong?.at ?? slot : slot)
         let move = isHeld ? drag?.move ?? .zero : .zero
         return Image(uiImage: art.pieces[i])
             .resizable()
             .frame(width: layout.piece.width, height: layout.piece.height)
+            .background { if isWrong && !isHeld { wrongLine(art.pieces[i], layout.piece) } }
             .contentShape(Rectangle())
-            .scaleEffect(isPlaced || isHeld ? 1 : layout.trayScale * (hint == i ? 1.18 : 1))
+            .scaleEffect(isPlaced || isHeld || isWrong ? 1 : layout.trayScale * (hint == i ? 1.18 : 1))
             .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isHeld)
             .animation(.spring(response: 0.3, dampingFraction: 0.4), value: hint == i)
             .gesture(
@@ -344,16 +354,33 @@ struct PuzzleBoardView: View {
                         guard held == i else { return }
                         held = -1
                         hintTick += 1
-                        drop(i, at: CGPoint(x: slot.x + value.translation.width, y: slot.y + value.translation.height),
-                             home: home, reach: min(layout.cell.width, layout.cell.height) * 0.5)
+                        drop(i, at: CGPoint(x: base.x + value.translation.width, y: base.y + value.translation.height),
+                             home: home, reach: min(layout.cell.width, layout.cell.height) * 0.5, board: layout.board)
                     }
             )
             .allowsHitTesting(!isPlaced)
             .accessibilityElement()
             .accessibilityIdentifier("puzzle-piece-\(i)")
-            .accessibilityValue(isPlaced ? "done" : "open")
+            .accessibilityValue(isPlaced ? "done" : (isWrong ? "wrong" : "open"))
             .position(x: base.x + move.width, y: base.y + move.height)
-            .zIndex(isHeld ? 2 : (isPlaced ? 0 : 1))
+            .animation(.spring(response: 0.35, dampingFraction: 0.75), value: isWrong) // also when another wrong piece takes its turn
+            .zIndex(isHeld ? 3 : (isWrong ? 2 : (isPlaced ? 0 : 1)))
+    }
+
+    /// The shape of the piece in orange, a little to every side: a line around it.
+    private func wrongLine(_ piece: UIImage, _ size: CGSize) -> some View {
+        ZStack {
+            ForEach(0..<12, id: \.self) { k in
+                let angle = Double(k) * .pi / 6
+                Image(uiImage: piece)
+                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: size.width, height: size.height)
+                    .offset(x: cos(angle) * 7, y: sin(angle) * 7)
+            }
+        }
+        .foregroundStyle(Color(rgb: 0xFF8A1F))
+        .allowsHitTesting(false)
     }
 
     /// The small picture: yellow while the pale copy helps on the board, crossed out while it is hidden.
@@ -379,19 +406,21 @@ struct PuzzleBoardView: View {
 
     // MARK: Game
 
-    static func randomSource(_ level: PuzzlePicks.Level, library: ThemeLibrary, not last: PuzzleSource?) -> PuzzleSource? {
-        PuzzlePicks.sources(level, library: library).filter { $0 != last }.randomElement()
+    static func randomSource(_ level: PuzzlePicks.Level, not last: PuzzleSource?) -> PuzzleSource? {
+        PuzzlePicks.sources(level).filter { $0 != last }.randomElement()
     }
 
     private func next() {
         // The next picture is as hard as this one.
         let now = current ?? source
         let level = PuzzlePicks.level(of: now)
-        if let source = Self.randomSource(level, library: library, not: now) { current = source } else { round += 1 }
+        if let source = Self.randomSource(level, not: now) { current = source } else { round += 1 }
     }
 
     private func prepare(_ job: Job) async {
         finishing?.cancel()
+        goingBack?.cancel()
+        wrong = nil
         art = nil
         placed = []
         finished = false
@@ -421,8 +450,19 @@ struct PuzzleBoardView: View {
         return await ColouredSheet.picture(theme: theme, sheet: sheet, maxSide: 1400)
     }
 
-    private func drop(_ i: Int, at p: CGPoint, home: CGPoint, reach: CGFloat) {
-        guard let art, !finished, !placed.contains(i), hypot(p.x - home.x, p.y - home.y) <= reach else { return }
+    private func drop(_ i: Int, at p: CGPoint, home: CGPoint, reach: CGFloat, board: CGRect) {
+        guard let art, !finished, !placed.contains(i) else { return }
+        guard hypot(p.x - home.x, p.y - home.y) <= reach else {
+            if board.contains(p) {
+                wrong = Wrong(piece: i, at: p)
+                PackSound.pieceWrong.play(else: .undo)
+                sendBack(i)
+            } else if wrong?.piece == i {
+                wrong = nil // pulled off the board: straight back to the tray
+            }
+            return
+        }
+        if wrong?.piece == i { wrong = nil }
         withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) { _ = placed.insert(i) }
         PackSound.pieceIn.play(else: .pop)
         guard placed.count == art.pieces.count else { return }
@@ -434,6 +474,18 @@ struct PuzzleBoardView: View {
             Sound.fanfare.play()
             party = Celebration.random()
             Speech.praise(interrupt: false)
+        }
+    }
+
+    /// The wrong piece glides back to the tray, but never out of the child's finger.
+    private func sendBack(_ i: Int) {
+        goingBack?.cancel()
+        goingBack = Task {
+            repeat {
+                do { try await Task.sleep(nanoseconds: 1_300_000_000) } catch { return }
+            } while held == i
+            guard !Task.isCancelled, wrong?.piece == i else { return }
+            wrong = nil
         }
     }
 }
