@@ -135,6 +135,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   sets 50, 75, 90 or 97%. The next sheet appears already covered. The board keeps the sheet's own proportions (no stretching), is centred
   and has no white panel behind it; the back and next buttons sit in a row above it. Pixel and tracing games also keep
   the back button (and tracing its again/next buttons) in a row above the board.
+- Kaparós, the cover grows back (2026-12-29): the snail (slowly) or the bunny (faster) above the board; a second tap turns it off. Spots
+  come back where nobody rubbed for 9 or 6.5 seconds; then 70% rubbed off is always enough.
+- "Kincskeresés" (Játékok tab, 2026-12-29, `Screens/TreasureView.swift`): five things lie under the cover of a room, a sea or a
+  forest. A thing that is rubbed free flies to its shadow on the shelf; all five there: party, then the next scene. Same tools, sizes
+  and growing back as the scratch picture (`Screens/ScratchControls.swift`).
 - Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
   left-handed layout (tools on the right), reset of the traced numbers and letters (their stickers go too).
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).

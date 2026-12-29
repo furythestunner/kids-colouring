@@ -57,6 +57,8 @@ enum ScratchSettings {
     static let toolKey = "scratch.tool"
     static let sizeKey = "scratch.size"
     /// Share of the cover that must be gone before the picture counts as found (parent area).
+    /// How fast the cover grows back: 0 not at all, 1 slowly, 2 faster.
+    static let growthKey = "scratch.growth"
     static let shareKey = "scratch.share"
     static let defaultShare = 0.75
     static let shares: [(share: Double, label: String)] = [
@@ -66,19 +68,31 @@ enum ScratchSettings {
     static let radii: [CGFloat] = [14, 24, 42]
 }
 
+/// A thing that lies under the cover (Kincskeresés). `rect` is on the board, which is 1024 wide.
+struct BuriedThing {
+    let image: CGImage?
+    let rect: CGRect
+}
+
 struct ScratchHost: UIViewRepresentable {
     let lineArt: CGImage
     let picture: CGImage?
     let tool: ScratchTool
     let radius: CGFloat
     let doneShare: Double
+    let growth: Int
+    var things: [BuriedThing] = []
+    var onFound: (Int) -> Void = { _ in }
     let onReveal: () -> Void
 
-    func makeUIView(context: Context) -> ScratchSurface { ScratchSurface(lineArt: lineArt, colouredPicture: picture, tool: tool, onReveal: onReveal) }
+    func makeUIView(context: Context) -> ScratchSurface {
+        ScratchSurface(lineArt: lineArt, colouredPicture: picture, tool: tool, things: things, onFound: onFound, onReveal: onReveal)
+    }
     func updateUIView(_ uiView: ScratchSurface, context: Context) {
         uiView.radius = radius
         uiView.doneShare = doneShare
         uiView.tool = tool
+        uiView.growth = growth
     }
 }
 
@@ -115,6 +129,26 @@ final class ScratchSurface: UIView {
     private static let handSide: CGFloat = 104
     private let crumbs = CAEmitterLayer()
 
+    /// Things to find. With things, the picture is found when all of them are; without, when enough of the cover is gone.
+    private let things: [BuriedThing]
+    private let thingLayers: [CALayer]
+    private var found: Set<Int> = []
+    private let onFound: (Int) -> Void
+
+    /// How fast the cover grows back (`ScratchSettings.growthKey`).
+    var growth = 0 {
+        didSet { if growth != oldValue { startGrowing() } }
+    }
+    private var timer: Timer?
+    private let falling = CAEmitterLayer()
+    /// The whole cover, for the parts that grow back.
+    private var wholeCover: CGImage?
+    /// When each cell of the board was last rubbed (0: never).
+    private var rubbed: [CFTimeInterval] = []
+    private static let cell: CGFloat = 32
+    private var cellsAcross: Int { Int((size.width / Self.cell).rounded(.up)) }
+    private var cellsDown: Int { Int((size.height / Self.cell).rounded(.up)) }
+
     /// Height of the board bitmap for a sheet, 1024 wide.
     private static func boardHeight(of lineArt: CGImage) -> CGFloat {
         let ratio = CGFloat(lineArt.height) / CGFloat(max(lineArt.width, 1))
@@ -124,8 +158,17 @@ final class ScratchSurface: UIView {
     /// Width over height of the board, for laying it out.
     static func aspect(of lineArt: CGImage) -> CGFloat { 1024 / boardHeight(of: lineArt) }
 
-    init(lineArt: CGImage, colouredPicture: CGImage?, tool: ScratchTool, onReveal: @escaping () -> Void) {
+    init(lineArt: CGImage, colouredPicture: CGImage?, tool: ScratchTool, things: [BuriedThing] = [],
+         onFound: @escaping (Int) -> Void = { _ in }, onReveal: @escaping () -> Void) {
         self.onReveal = onReveal
+        self.onFound = onFound
+        self.things = things
+        thingLayers = things.map { thing in
+            let layer = CALayer()
+            layer.contents = thing.image
+            layer.contentsGravity = .resizeAspect
+            return layer
+        }
         self.tool = tool
         let h = Self.boardHeight(of: lineArt)
         size = CGSize(width: 1024, height: h)
@@ -139,7 +182,9 @@ final class ScratchSurface: UIView {
         picture.contentsGravity = .resizeAspect
         cover.contentsGravity = .resizeAspect
         layer.addSublayer(picture)
+        thingLayers.forEach(layer.addSublayer)
         layer.addSublayer(cover)
+        layer.addSublayer(falling)
         layer.addSublayer(crumbs)
         layer.addSublayer(hand)
         CATransaction.begin()
@@ -157,6 +202,8 @@ final class ScratchSurface: UIView {
         picture.isHidden = true
         crumbs.birthRate = 0
         crumbs.emitterShape = .circle
+        falling.birthRate = 0
+        falling.emitterShape = .line
         hand.isHidden = true
         dressHand()
         CATransaction.commit()
@@ -172,8 +219,17 @@ final class ScratchSurface: UIView {
         CATransaction.setDisableActions(true)
         picture.frame = board
         cover.frame = board
+        let scale = board.width / size.width
+        for (thing, layer) in zip(things, thingLayers) {
+            layer.frame = CGRect(x: board.minX + thing.rect.minX * scale, y: board.minY + thing.rect.minY * scale,
+                                 width: thing.rect.width * scale, height: thing.rect.height * scale)
+        }
+        falling.frame = bounds
+        falling.emitterPosition = CGPoint(x: bounds.midX, y: board.minY - 10)
+        falling.emitterSize = CGSize(width: board.width, height: 1)
         crumbs.frame = bounds
         picture.isHidden = board.isEmpty
+        thingLayers.forEach { $0.opacity = board.isEmpty ? 0 : 1 }
         CATransaction.commit()
     }
 
@@ -243,6 +299,18 @@ final class ScratchSurface: UIView {
         bit.yAcceleration = tool == .fog ? -120 : 520
         bit.alphaSpeed = -1.1
         crumbs.emitterCells = [bit]
+        let flake = CAEmitterCell()
+        flake.contents = Self.dot
+        flake.color = tool.crumb.cgColor
+        flake.birthRate = 6
+        flake.lifetime = 6
+        flake.velocity = 130
+        flake.velocityRange = 40
+        flake.emissionLongitude = .pi / 2
+        flake.emissionRange = 0.3
+        flake.scale = 0.6
+        flake.scaleRange = 0.3
+        falling.emitterCells = [flake]
         CATransaction.commit()
     }
 
@@ -294,6 +362,7 @@ final class ScratchSurface: UIView {
         ctx.setBlendMode(.destinationOut)
         rub(ctx, from: a, to: b)
         ctx.restoreGState()
+        if growth > 0 { remember(from: a, to: b) }
         coverDirty = true
         flushCoverIfNeeded(force: false)
         movesSinceCheck += 1
@@ -354,24 +423,103 @@ final class ScratchSurface: UIView {
     /// when enough of the cover is gone.
     private func checkDone() {
         movesSinceCheck = 0
-        guard !done, let ctx, let data = ctx.data else { return }
+        guard !done else { return }
+        if things.isEmpty {
+            // A cover that grows back is never gone at once: the parent's share has a limit then.
+            let enough = growth > 0 ? min(doneShare, 0.7) : doneShare
+            if goneShare(in: CGRect(origin: .zero, size: size), step: 8) >= enough { reveal() }
+            return
+        }
+        for (i, thing) in things.enumerated() where !found.contains(i) && goneShare(in: thing.rect, step: 4) >= 0.6 {
+            found.insert(i)
+            thingLayers[i].isHidden = true
+            onFound(i)
+        }
+        if found.count == things.count { reveal() }
+    }
+
+    /// Share of the cover that is gone in a part of the board.
+    private func goneShare(in part: CGRect, step: Int) -> Double {
+        guard let ctx, let data = ctx.data else { return 0 }
         let bytes = data.assumingMemoryBound(to: UInt8.self)
         let row = ctx.bytesPerRow
-        let step = 8
         var total = 0, clear = 0
-        for y in stride(from: step / 2, to: ctx.height, by: step) {
-            for x in stride(from: step / 2, to: ctx.width, by: step) {
+        for y in stride(from: max(0, Int(part.minY)) + step / 2, to: min(ctx.height, Int(part.maxY)), by: step) {
+            for x in stride(from: max(0, Int(part.minX)) + step / 2, to: min(ctx.width, Int(part.maxX)), by: step) {
                 total += 1
                 if bytes[y * row + x * 4 + 3] < 128 { clear += 1 }
             }
         }
-        if total > 0, Double(clear) / Double(total) >= doneShare { reveal() }
+        return total > 0 ? Double(clear) / Double(total) : 0
+    }
+
+    // MARK: The cover grows back
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        startGrowing()
+    }
+
+    /// Starts the clock, or stops it (not wanted, picture found, or the screen is gone).
+    private func startGrowing() {
+        timer?.invalidate()
+        timer = nil
+        rubbed = []
+        let on = growth > 0 && !done && window != nil
+        falling.birthRate = on ? Float(growth) : 0
+        guard on else { return }
+        // What is already gone grows back too, counted from now.
+        rubbed = Array(repeating: CACurrentMediaTime(), count: cellsAcross * cellsDown)
+        let clock = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in self?.grow() }
+        RunLoop.main.add(clock, forMode: .common) // also while a finger is on the screen
+        timer = clock
+    }
+
+    /// The cells under the mark start to wait again.
+    private func remember(from a: CGPoint, to b: CGPoint) {
+        guard !rubbed.isEmpty else { return }
+        let now = CACurrentMediaTime(), reach = radius + Self.cell / 2
+        let steps = max(1, Int(hypot(b.x - a.x, b.y - a.y) / Self.cell))
+        for i in 0...steps {
+            let t = CGFloat(i) / CGFloat(steps), x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t
+            let left = max(0, Int((x - reach) / Self.cell)), right = min(cellsAcross - 1, Int((x + reach) / Self.cell))
+            let top = max(0, Int((y - reach) / Self.cell)), bottom = min(cellsDown - 1, Int((y + reach) / Self.cell))
+            guard left <= right, top <= bottom else { continue }
+            for row in top...bottom {
+                for column in left...right { rubbed[row * cellsAcross + column] = now }
+            }
+        }
+    }
+
+    /// Ten times a second: small spots of the cover come back where nobody rubbed for a while.
+    /// Balázs, 2026-12-29: the fast one of the mockup (4.5 s, 6 cells of 10 in a second) was too fast.
+    private func grow() {
+        guard let ctx, let wholeCover, !done, !rubbed.isEmpty else { return }
+        let wait: CFTimeInterval = growth == 1 ? 9 : 6.5, chance = growth == 1 ? 0.024 : 0.04
+        let now = CACurrentMediaTime()
+        let spots = CGMutablePath()
+        for (i, time) in rubbed.enumerated() where now - time > wait && Double.random(in: 0..<1) < chance {
+            let r = CGFloat.random(in: 10...25)
+            let x = (CGFloat(i % cellsAcross) + .random(in: 0...1)) * Self.cell, y = (CGFloat(i / cellsAcross) + .random(in: 0...1)) * Self.cell
+            spots.addEllipse(in: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+        }
+        guard !spots.isEmpty else { return }
+        ctx.saveGState()
+        ctx.addPath(spots)
+        ctx.clip()
+        ctx.translateBy(x: 0, y: size.height) // an image is drawn from the bottom up
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.draw(wholeCover, in: CGRect(origin: .zero, size: size))
+        ctx.restoreGState()
+        coverDirty = true
+        flushCoverIfNeeded(force: false)
     }
 
     private func reveal() {
         guard !done else { return }
         done = true
         liftHand()
+        startGrowing()
         CATransaction.begin()
         CATransaction.setAnimationDuration(0.8)
         cover.opacity = 0
@@ -381,15 +529,24 @@ final class ScratchSurface: UIView {
 
     /// Paints the cover of the tool over what is still covered (`sourceAtop`: holes stay holes).
     private func drawCover(_ ctx: CGContext) {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        wholeCover = UIGraphicsImageRenderer(size: size, format: format).image { r in
+            switch tool {
+            case .night: drawNight(r.cgContext)
+            case .sand: drawSand(r.cgContext)
+            case .snow: drawSnow(r.cgContext)
+            case .mud: drawMud(r.cgContext)
+            case .fog: drawFog(r.cgContext)
+            }
+        }.cgImage
+        guard let wholeCover else { return }
         ctx.saveGState()
         ctx.setBlendMode(.sourceAtop)
-        switch tool {
-        case .night: drawNight(ctx)
-        case .sand: drawSand(ctx)
-        case .snow: drawSnow(ctx)
-        case .mud: drawMud(ctx)
-        case .fog: drawFog(ctx)
-        }
+        ctx.translateBy(x: 0, y: size.height) // an image is drawn from the bottom up
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.draw(wholeCover, in: CGRect(origin: .zero, size: size))
         ctx.restoreGState()
     }
 
