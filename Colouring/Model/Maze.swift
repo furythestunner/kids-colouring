@@ -7,6 +7,9 @@ struct Maze {
         var row: Int
     }
 
+    /// Tells two mazes apart, and gives the scenery the same random places at every drawing.
+    let id = UUID()
+    let seed = UInt64.random(in: 1...UInt64.max)
     let cols: Int
     let rows: Int
     let start: Cell
@@ -61,6 +64,12 @@ struct Maze {
         if right.contains(left) { out.append(left) }
         if down.contains(up) { out.append(up) }
         return out
+    }
+
+    /// The cells with only one way out, without the start and the goal.
+    var deadEnds: [Cell] {
+        (0..<rows).flatMap { row in (0..<cols).map { Cell(col: $0, row: row) } }
+            .filter { $0 != start && $0 != goal && neighbours($0).count == 1 }
     }
 
     /// The cells after `from`, up to and with `to`. Empty when they are the same.
