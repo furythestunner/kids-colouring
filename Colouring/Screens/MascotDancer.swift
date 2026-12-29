@@ -2,12 +2,12 @@ import SwiftUI
 
 /// The mascots as drawn moves: every cell of a sheet is one whole picture of the mascot, so it can turn around and
 /// lift its arms, which the sliced puppet (`MascotPuppetView`) cannot. Sheets: `Assets.xcassets/mascot_*_dance`, `_jump`
-/// (8 drawings with 3 computed pictures after each, 32 cells) and `_turn` (8 drawings). `tools/mascot_moves/` makes them.
+/// (8 drawings with 3 computed pictures after each, 32 cells) and `_turn` (16 drawings). `tools/mascot_moves/` makes them.
 enum MascotMove: String, CaseIterable {
     case dance, jump, turn
 
     static let columns = 8
-    var rows: Int { self == .turn ? 1 : 4 }
+    var rows: Int { self == .turn ? 2 : 4 }
     var cells: Int { rows * Self.columns }
 }
 
@@ -29,8 +29,8 @@ struct MascotStep {
     static func turn(_ u: Double, times: Int = 1, hop: CGFloat = 45, backwards: Bool = false) -> MascotStep {
         let v = min(1, max(0, u))
         let eased = (0.5 - 0.5 * cos(v * .pi)) * 0.5 + v * 0.5
-        let i = Int((eased * Double(8 * times)).rounded()) % 8
-        return MascotStep(move: .turn, cell: backwards ? (8 - i) % 8 : i, lift: hop * CGFloat(sin(v * .pi)))
+        let i = Int((eased * Double(16 * times)).rounded()) % 16
+        return MascotStep(move: .turn, cell: backwards ? (16 - i) % 16 : i, lift: hop * CGFloat(sin(v * .pi)))
     }
 
     /// One jump: crouch, fly with the arms up, land. `u` goes from 0 to 1.

@@ -1,8 +1,8 @@
 """The app's picture sheets: python atlas.py inDir midDir Assets.xcassets. One sheet per mascot and move, cells read left to right:
-drawing, 3 computed in-betweens, next drawing ... (dance, jump: 8 x 4 cells; turn: 8 drawings, no in-betweens)."""
+drawing, 3 computed in-betweens, next drawing ... (dance, jump: 8 x 4 cells; turn: 16 drawings, no in-betweens)."""
 import sys, os, json, numpy as np; from PIL import Image
 I, M, A = sys.argv[1:4]; K = 440 / 620
-def seq(w, s): return [f'{I}/{w}_{s}{i}.png' if q == 0 else f'{M}/{w}_{s}{i}_{(i + 1) % 8}_{q}.png' for i in range(8) for q in (range(4) if s != 'turn' else (0,))]
+def seq(w, s): return [f'{I}/{w}_turn{i}.png' for i in range(16)] if s == 'turn' else [f'{I}/{w}_{s}{i}.png' if q == 0 else f'{M}/{w}_{s}{i}_{(i + 1) % 8}_{q}.png' for i in range(8) for q in range(4)]
 F = {(w, s): seq(w, s) for w in ('cat', 'girl') for s in ('dance', 'jump', 'turn')}
 B = [np.array(Image.open(f).getchannel('A').point(lambda v: 255 * (v > 8)).getbbox()) for fs in F.values() for f in fs]
 half, top, foot = 346, 96, 752      # the box all moves share, so the feet stay in place from sheet to sheet
