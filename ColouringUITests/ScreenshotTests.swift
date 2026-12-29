@@ -297,7 +297,7 @@ final class ScreenshotTests: XCTestCase {
         app.swipeUp()
         app.swipeUp()
         pause(1.5)
-        XCTAssertLessThanOrEqual(app.buttons["treasure"].frame.maxY, app.buttons["parent"].frame.minY, "the last card stays behind the parents' strip")
+        XCTAssertLessThanOrEqual(app.buttons["dress-up"].frame.maxY, app.buttons["parent"].frame.minY, "the last card stays behind the parents' strip")
         shot("02a2-tab-games-scrolled")
 
         let canvas = openSheet(mode: "mode-free")
@@ -1499,6 +1499,7 @@ final class ScreenshotTests: XCTestCase {
         let scratch = app.buttons["scratch"]
         scrollTo(scratch, in: app)
         scratch.tap()
+        app.buttons["scratch-mode-picture"].tap()
         let board = app.descendants(matching: .any)["scratch-board"]
         if !board.waitForExistence(timeout: 10) { print("SCRATCHDEBUG", app.debugDescription) }
         XCTAssertTrue(board.exists, "no scratch board")
@@ -1539,7 +1540,10 @@ final class ScreenshotTests: XCTestCase {
 
     /// Kincskeresés: rubbing the whole cover off finds the five things, they fly to the shelf, then comes the next scene.
     func testTreasure() {
-        openMenu("treasure")
+        openMenu("scratch")
+        let treasure = app.buttons["scratch-mode-treasure"]
+        XCTAssertTrue(treasure.waitForExistence(timeout: 10), "no button for the hidden things")
+        treasure.tap()
         let board = app.descendants(matching: .any)["treasure-board"].firstMatch
         XCTAssertTrue(board.waitForExistence(timeout: 10), "no treasure board")
         let shelf = app.descendants(matching: .any)["treasure-shelf"].firstMatch
@@ -1563,7 +1567,16 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(board.waitForExistence(timeout: 5), "no next treasure board")
         XCTAssertEqual(shelf.value as? String, "0", "the shelf keeps the old things")
         shot("153-treasure-portrait")
+        for id in ["scratch-mode-picture", "back"] {
+            let button = app.buttons[id].firstMatch
+            XCTAssertTrue(button.isHittable, "\(id) is not reachable on a standing iPad")
+            XCTAssertTrue(app.frame.contains(button.frame), "\(id) is cut off: \(button.frame)")
+        }
         XCUIDevice.shared.orientation = .landscapeLeft
+        pause(1.5)
+        // The way to play is remembered: back to the one picture for the other tests.
+        app.buttons["scratch-mode-picture"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["scratch-board"].waitForExistence(timeout: 30), "the one picture did not come back")
         app.buttons["scratch-tool-night"].tap()
         app.buttons["scratch-size-1"].tap()
     }
@@ -2463,6 +2476,7 @@ final class ScreenshotTests: XCTestCase {
 
         goHome()
         openMenu("scratch")
+        app.buttons["scratch-mode-picture"].tap()
         let board = app.descendants(matching: .any)["scratch-board"]
         // The board shows once the picture's areas are worked out; that is slow on a busy cloud Mac.
         XCTAssertTrue(board.waitForExistence(timeout: 30),
@@ -2497,6 +2511,7 @@ final class ScreenshotTests: XCTestCase {
         both("s08-sheets")
         goHome()
         openMenu("scratch")
+        app.buttons["scratch-mode-picture"].tap()
         _ = app.descendants(matching: .any)["scratch-board"].waitForExistence(timeout: 40)
         both("s09-scratch")
     }

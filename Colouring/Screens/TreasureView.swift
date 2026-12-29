@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Kincskeresés: five things lie under the cover of a scene. A thing that is rubbed free flies to its shadow on the
+/// Kincskeresés, the second way to play Kaparós kép: five things lie under the cover of a scene. A thing that is rubbed free flies to its shadow on the
 /// shelf; with all five there the whole scene shows and the party starts. Same tools as the scratch picture.
 struct TreasureView: View {
     @EnvironmentObject private var router: Router
@@ -65,7 +65,7 @@ struct TreasureView: View {
             VStack(spacing: 14) {
                 HStack(spacing: 14) {
                     ScratchChoices(levelsOpen: $levelsOpen)
-                    Spacer()
+                    Spacer(minLength: 0)
                     if finished {
                         RoundIconButton(symbol: "arrow.right", size: 90, fill: Cartoon.done, label: "Következő") { next() }
                             .accessibilityIdentifier("treasure-next")

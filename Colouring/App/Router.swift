@@ -27,8 +27,6 @@ enum Route: Hashable {
     case learn(LearnKind)
     case trace(String)
     case scratch
-    /// Kincskeresés: five things under the cover of a scene.
-    case treasure
     /// The letter hunt game (Betűvadászat).
     case letterHunt
     /// The "Mennyi van?" counting game.

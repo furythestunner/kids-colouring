@@ -138,10 +138,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Level button (Balázs, 2026-12-29: the old ones were unclear even to grown-ups; `Screens/LevelPicker.swift`): the same in every game with levels, top left: a
   staircase, green (easy) to red (hard), with a short Hungarian caption. It opens a panel with one card per level: a small picture of what changes, the staircase and
   the caption. A tap beside the panel closes it and changes nothing. In Memória, Labirintus, Kirakó (picture group and pieces), the grown-up jigsaw, Lufipukkasztó (speed),
-  Mi jön ezután?, Mennyi van?, Színkeverő, Kaparós and Kincskeresés. What is no level keeps its own buttons: letters or digits (Lufipukkasztó), size of the mark (Kaparós).
+  Mi jön ezután?, Mennyi van?, Színkeverő and Kaparós. What is no level keeps its own buttons: letters or digits (Lufipukkasztó), size of the mark (Kaparós).
 - Kaparós, the cover grows back (2026-12-29): the three levels of the level button: not at all, slowly (snail), fast (bunny). Spots
   come back where nobody rubbed for 9 or 6.5 seconds; then 70% rubbed off is always enough.
-- "Kincskeresés" (Játékok tab, 2026-12-29, `Screens/TreasureView.swift`): five things lie under the cover of a room, a sea or a
+- "Kincskeresés" (2026-12-29, `Screens/TreasureView.swift`) is the second way to play Kaparós kép, not a card of its own (Balázs, 2026-12-29):
+  the two picture buttons top left switch between one picture and the hidden things (`ScratchGameView`), and the choice is remembered. Five things lie under the cover of a room, a sea or a
   forest. A thing that is rubbed free flies to its shadow on the shelf; all five there: party, then the next scene. Same tools, sizes
   and growing back as the scratch picture (`Screens/ScratchControls.swift`).
 - Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
