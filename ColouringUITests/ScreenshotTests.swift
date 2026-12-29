@@ -1905,11 +1905,12 @@ final class ScreenshotTests: XCTestCase {
         let target = app.descendants(matching: .any)["balloon-target"].firstMatch
         XCTAssertTrue(target.waitForExistence(timeout: 5), "no asked letter")
         let first = target.label
+        XCTAssertTrue(app.descendants(matching: .any)["balloon-11"].firstMatch.exists, "nine asked balloons and three others")
         shot("121-balloon-start")
         // A balloon that is well inside the sky: not under the top buttons, not behind the hill.
         func balloon(_ value: String) -> XCUIElement? {
             let screen = app.windows.firstMatch.frame
-            return (0..<9).map { app.descendants(matching: .any)["balloon-\($0)"].firstMatch }.first {
+            return (0..<12).map { app.descendants(matching: .any)["balloon-\($0)"].firstMatch }.first {
                 guard $0.exists, ($0.value as? String) == value else { return false }
                 let y = $0.frame.midY
                 return y > screen.height * 0.2 && y < screen.height * 0.62
