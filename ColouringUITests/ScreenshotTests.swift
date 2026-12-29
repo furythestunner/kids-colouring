@@ -284,6 +284,16 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertLessThanOrEqual(app.buttons["balloon-game"].frame.maxY, app.buttons["parent"].frame.minY, "the third row of cards is cut off")
         XCTAssertLessThan(app.buttons["story"].frame.minY + 20, app.buttons["parent"].frame.minY, "nothing shows of the fourth row")
         shot("02a-tab-games")
+        let music = app.buttons["home-music"]
+        XCTAssertTrue(music.exists, "no music switch on the home screen")
+        let musicWas = music.value as? String
+        music.tap()
+        pause(0.5)
+        XCTAssertNotEqual(music.value as? String, musicWas, "the music switch did not change")
+        shot("02a1-music-switched")
+        music.tap()
+        pause(0.5)
+        XCTAssertEqual(music.value as? String, musicWas, "the music switch did not change back")
         app.swipeUp()
         app.swipeUp()
         pause(1.5)

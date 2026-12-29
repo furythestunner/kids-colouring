@@ -59,7 +59,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   off, at most one waits, and the same word is not repeated within 2 s; the Hang button under "back" opens a small panel with
   two switches: music, and effects with the drawing voice (each remembered; the Hang icon shows "off" only when both are off). Stuck for 12 s: the next dot or number hops once, silently.
 - Background music: soft instrumental tracks (felt piano, harp, nylon guitar, vibraphone) in random order, all songs once
-  before a repeat, quiet, quieter while the voice speaks; parent switch and volume. The silent switch mutes all sound. Every
+  before a repeat, quiet, quieter while the voice speaks; parent switch and volume. The note at the bottom left of the main menu turns
+  the music on and off (Balázs, 2026-12-29), the same switch as in the Hang panel; hidden when the parent switch is off. The silent switch mutes all sound. Every
   tune exists once, on one set of instruments (Balázs, 2026-12-29). Two sources:
   - ElevenLabs music (Balázs approved the first 6 by ear, 2026-12-29), downloaded from the private themes repo
     (`Model/MusicPack.swift`, `music.json`, `music/`; `tools/publish_music.py` writes them, scripts and prompts in
