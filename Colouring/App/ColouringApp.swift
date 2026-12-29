@@ -55,6 +55,8 @@ struct RootView: View {
     @EnvironmentObject private var router: Router
     /// The welcome screen shows once per launch (UI tests switch it off with -test.noWelcome YES).
     @State private var showWelcome = !UserDefaults.standard.bool(forKey: "test.noWelcome")
+    /// The mascot that dances along the bottom of the main menu when it opens.
+    @State private var greeting: MenuGreeting?
 
     var body: some View {
         NavigationStack(path: $router.path) {
@@ -141,10 +143,20 @@ struct RootView: View {
             }
         }
         .overlay {
+            if let greeting, router.path.isEmpty {
+                MenuGreetingView(greeting: greeting) { if self.greeting == greeting { self.greeting = nil } }
+                    .id(greeting.id)
+            }
+        }
+        .overlay {
             if showWelcome {
-                WelcomeView { showWelcome = false }
+                WelcomeView { showWelcome = false; greeting = MenuGreeting.next() }
                     .transition(.identity)
             }
+        }
+        .onAppear { if !showWelcome { greeting = MenuGreeting.next() } }
+        .onChange(of: router.path.isEmpty) { _, home in
+            greeting = home && !showWelcome ? MenuGreeting.next() : nil
         }
     }
 

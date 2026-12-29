@@ -208,6 +208,21 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground, "the app stopped during a party")
     }
 
+    /// The mascot that dances along the bottom when the main menu opens; afterwards the cards open as before.
+    func testMenuGreeting() {
+        app.terminate()
+        app.launchArguments = ["-test.noWelcome", "YES", "-test.menuGreeting", "YES"]
+        app.launch()
+        for i in 1...6 { shot("menu-greeting-\(i)") }
+        pause(5)
+        let free = app.buttons["mode-free"]
+        XCTAssertTrue(free.waitForExistence(timeout: 10), "no main menu")
+        shot("menu-greeting-gone")
+        free.tap()
+        pause(1.5)
+        XCTAssertFalse(free.exists && free.isHittable, "a card does not open after the greeting")
+    }
+
     /// The welcome screen: the mascots greet, then the home opens out of the paint ring.
     func testWelcome() {
         app.terminate()

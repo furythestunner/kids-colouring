@@ -53,6 +53,7 @@ RULES = [
     (r"^Colouring/Model/VoicePack\.swift$", ["testSoundAndPortrait"]),
     (r"^Colouring/Model/Favourites\.swift$", ["testFavourites"]),
     (r"^Colouring/Assets\.xcassets/mascot_|^Colouring/Screens/(MascotDancer|Celebration)\.swift$", ["testMascots", "testMascotParty"]),
+    (r"^Colouring/Screens/(MascotDancer|MenuGreeting)\.swift$", ["testMenuGreeting"]),
     (r"^Colouring/Screens/ThemeFoldersView\.swift$", ["testMascotSheets", "testModes", "testParts", "testFavourites"]),
 ]
 
