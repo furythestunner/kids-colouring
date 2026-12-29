@@ -48,113 +48,6 @@ enum SparkKind: CaseIterable {
     case star, heart, snowflake
 }
 
-struct PuppetPose {
-    var bodyTilt: Double = 0
-    var scaleX: CGFloat = 1
-    var scaleY: CGFloat = 1
-    var headTilt: Double = 0
-    /// Not used by the puppet any more: the arms stay still, because a turning arm tore at its cut line (iPad,
-    /// 2026-12-22). The scenes still fill them in; they are ignored.
-    var armLAngle: Double = 0
-    var armRAngle: Double = 0
-    var capeAngle: Double = 0
-    /// Legs step, the cat's tail and the princess's braids swing (degrees).
-    var legLAngle: Double = 0
-    var legRAngle: Double = 0
-    var tailAngle: Double = 0
-    var braidLAngle: Double = 0
-    var braidRAngle: Double = 0
-    /// Eyes shut for a moment: the head layer with closed eyes replaces the normal one.
-    var blink = false
-    /// Small up and down bob of the whole puppet, as a fraction of its size.
-    var bob: CGFloat = 0
-}
-
-struct MascotPuppetView: View {
-    let mascot: Mascot
-    let size: CGFloat
-    let pose: PuppetPose
-
-    var body: some View {
-        ZStack {
-            switch mascot {
-            case .cat:
-                Image("mascot_cat_cape_l")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(pose.capeAngle), anchor: UnitPoint(x: 258.0 / 768.0, y: 444.0 / 768.0))
-                Image("mascot_cat_tail")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(pose.tailAngle), anchor: UnitPoint(x: 272.0 / 768.0, y: 590.0 / 768.0))
-                Image("mascot_cat_leg_l")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(pose.legLAngle), anchor: UnitPoint(x: 298.0 / 768.0, y: 640.0 / 768.0))
-                Image("mascot_cat_leg_r")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(pose.legRAngle), anchor: UnitPoint(x: 540.0 / 768.0, y: 598.0 / 768.0))
-                Image("mascot_cat_body")
-                    .resizable()
-                    .scaledToFit()
-                Image("mascot_cat_arm_l")
-                    .resizable()
-                    .scaledToFit()
-                Image("mascot_cat_arm_r")
-                    .resizable()
-                    .scaledToFit()
-                Image(pose.blink ? "mascot_cat_head_blink" : "mascot_cat_head")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(pose.headTilt), anchor: UnitPoint(x: 385.0 / 768.0, y: 405.0 / 768.0))
-            case .princess:
-                Image("mascot_princess_leg_l")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(pose.legLAngle), anchor: UnitPoint(x: 415.0 / 1024.0, y: 870.0 / 1024.0))
-                Image("mascot_princess_leg_r")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(pose.legRAngle), anchor: UnitPoint(x: 580.0 / 1024.0, y: 870.0 / 1024.0))
-                Image("mascot_princess_cape_l")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(pose.capeAngle * 0.5), anchor: UnitPoint(x: 335.0 / 1024.0, y: 640.0 / 1024.0))
-                Image("mascot_princess_cape_r")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(-pose.capeAngle * 0.5), anchor: UnitPoint(x: 690.0 / 1024.0, y: 640.0 / 1024.0))
-                Image("mascot_princess_body")
-                    .resizable()
-                    .scaledToFit()
-                Image("mascot_princess_braid_l")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(pose.braidLAngle * 0.5), anchor: UnitPoint(x: 365.0 / 1024.0, y: 505.0 / 1024.0))
-                Image("mascot_princess_braid_r")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(pose.braidRAngle * 0.5), anchor: UnitPoint(x: 645.0 / 1024.0, y: 505.0 / 1024.0))
-                Image("mascot_princess_arm_l")
-                    .resizable()
-                    .scaledToFit()
-                Image("mascot_princess_arm_r")
-                    .resizable()
-                    .scaledToFit()
-                Image(pose.blink ? "mascot_princess_head_blink" : "mascot_princess_head")
-                    .resizable()
-                    .scaledToFit()
-                    .rotationEffect(.degrees(pose.headTilt), anchor: UnitPoint(x: 512.0 / 1024.0, y: 490.0 / 1024.0))
-            }
-        }
-        .frame(width: size, height: size)
-        .scaleEffect(x: pose.scaleX, y: pose.scaleY, anchor: .bottom)
-        .rotationEffect(.degrees(pose.bodyTilt))
-        .offset(y: pose.bob * size)
-    }
-}
-
 struct Celebration: Identifiable {
     struct Bit {
         let x: CGFloat
@@ -895,38 +788,23 @@ private struct CartoonBalloon: Shape {
 }
 
 
-/// UI-test view (launch argument -test.mascots YES): both puppets in a still row of poses, so the layers,
-/// the pivots and the blink can be checked on one screenshot.
+/// UI-test view (launch argument -test.mascots YES): drawn moves of both mascots standing still, to check them on one
+/// screenshot: the cut of the sheets, and the loose brush in the air and on the paw.
 struct MascotPreview: View {
-    private let poses: [(String, PuppetPose)] = [
-        ("rest", PuppetPose()),
-        ("blink", PuppetPose(blink: true)),
-        ("head left", PuppetPose(headTilt: -9, capeAngle: -8)),
-        ("head right", PuppetPose(headTilt: 9, capeAngle: 8)),
-        ("cape and tilt", PuppetPose(bodyTilt: 8, headTilt: 10, capeAngle: 14, blink: true)),
-        ("legs, tail, braids", PuppetPose(legLAngle: 6, legRAngle: -6, tailAngle: -10, braidLAngle: 8, braidRAngle: -8))
-    ]
-
-    private let steps: [MascotStep] = [
-        .dance(0), .dance(0.25), .dance(0.75), .jump(0.4), .turn(0.3), .turn(0.5)
+    private let rows: [[MascotStep]] = [
+        [.dance(0), .dance(0.25), .dance(0.75), .jump(0.4), .turn(0.3), .turn(0.5)],
+        [.toss(0), .toss(0.45), .toss(0.65), .toss(1.45), .twirl(0.1), .twirl(0.85)]
     ]
 
     var body: some View {
-        VStack(spacing: 6) {
-            ForEach(Mascot.allCases, id: \.self) { mascot in
-                HStack(spacing: 0) {
-                    ForEach(poses.indices, id: \.self) { i in
-                        MascotPuppetView(mascot: mascot, size: 170, pose: poses[i].1)
-                    }
-                }
-            }
-            // The drawn moves. Redrawn a few times, because the sheets come in a moment later.
-            TimelineView(.periodic(from: .now, by: 0.25)) { _ in
-                VStack(spacing: 6) {
-                    ForEach(Mascot.allCases, id: \.self) { mascot in
+        // Redrawn a few times, because the sheets come in a moment later.
+        TimelineView(.periodic(from: .now, by: 0.25)) { _ in
+            VStack(spacing: 6) {
+                ForEach(Mascot.allCases, id: \.self) { mascot in
+                    ForEach(rows.indices, id: \.self) { r in
                         HStack(spacing: 0) {
-                            ForEach(steps.indices, id: \.self) { i in
-                                MascotDancerView(mascot: mascot, size: 160, step: steps[i])
+                            ForEach(rows[r].indices, id: \.self) { i in
+                                MascotDancerView(mascot: mascot, size: 160, step: rows[r][i])
                             }
                         }
                     }

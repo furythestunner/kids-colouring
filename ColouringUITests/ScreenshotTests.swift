@@ -186,7 +186,7 @@ final class ScreenshotTests: XCTestCase {
         shot("22-assisted")
     }
 
-    /// The mascot puppets in a still row of poses: rest, blink, arms up and down, cape and tilt.
+    /// The drawn moves of both mascots, standing still, with the loose brush of the toss.
     func testMascots() {
         app.terminate()
         app.launchArguments = ["-test.mascots", "YES"]
@@ -297,7 +297,7 @@ final class ScreenshotTests: XCTestCase {
         app.swipeUp()
         app.swipeUp()
         pause(1.5)
-        XCTAssertLessThanOrEqual(app.buttons["dress-up"].frame.maxY, app.buttons["parent"].frame.minY, "the last card stays behind the parents' strip")
+        XCTAssertLessThanOrEqual(app.buttons["treasure"].frame.maxY, app.buttons["parent"].frame.minY, "the last card stays behind the parents' strip")
         shot("02a2-tab-games-scrolled")
 
         let canvas = openSheet(mode: "mode-free")
@@ -1482,6 +1482,42 @@ final class ScreenshotTests: XCTestCase {
             pause(0.3)
             shot("70-scratch-tool-\(i + 1)-\(tool)")
         }
+        // The cover grows back where nobody rubs; the same button turns it off again.
+        app.buttons["scratch-growth-2"].tap()
+        pause(14)
+        shot("70-scratch-grown")
+        app.buttons["scratch-growth-2"].tap()
+        app.buttons["scratch-tool-night"].tap()
+        app.buttons["scratch-size-1"].tap()
+    }
+
+    /// Kincskeresés: rubbing the whole cover off finds the five things, they fly to the shelf, then comes the next scene.
+    func testTreasure() {
+        openMenu("treasure")
+        let board = app.descendants(matching: .any)["treasure-board"].firstMatch
+        XCTAssertTrue(board.waitForExistence(timeout: 10), "no treasure board")
+        let shelf = app.descendants(matching: .any)["treasure-shelf"].firstMatch
+        XCTAssertEqual(shelf.value as? String, "0", "the shelf is not empty")
+        app.buttons["scratch-tool-snow"].tap()
+        app.buttons["scratch-size-2"].tap()
+        shot("150-treasure-start")
+        for row in 0..<13 {
+            let y = 0.03 + Double(row) * 0.078
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: y))
+                .press(forDuration: 0.02, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.99, dy: y)))
+            if row == 6 { shot("151-treasure-halfway") }
+        }
+        let next = app.buttons["treasure-next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10), "not all five were found: \(shelf.value ?? "")")
+        XCTAssertEqual(shelf.value as? String, "5")
+        shot("152-treasure-done")
+        XCUIDevice.shared.orientation = .portrait
+        pause(1.5)
+        next.tap()
+        XCTAssertTrue(board.waitForExistence(timeout: 5), "no next treasure board")
+        XCTAssertEqual(shelf.value as? String, "0", "the shelf keeps the old things")
+        shot("153-treasure-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
         app.buttons["scratch-tool-night"].tap()
         app.buttons["scratch-size-1"].tap()
     }

@@ -126,6 +126,8 @@ struct RootView: View {
                         ScribblePetView()
                     case .scratch:
                         ScratchView()
+                    case .treasure:
+                        TreasureView()
                     case .letterHunt:
                         LetterHuntView()
                     case .mirrorMenu:
