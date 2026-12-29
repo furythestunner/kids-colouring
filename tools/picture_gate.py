@@ -8,7 +8,7 @@ Run: uv run --with pillow --with numpy --with scipy --with pymupdf --with scikit
   verify                                                  every picture has a valid record for its exact files
   baseline                                                once: stores the old pictures as "not passed by this gate"
 
-Kinds: sheet (a theme folder), asset (an image set; one mascot puppet is one asset), story (Colouring/Stories).
+Kinds: sheet (a theme folder), asset (an image set), story (Colouring/Stories).
 Records: tools/gate/looks/ for public pictures; <private repo>/gate/ for private ones (--root <private repo>,
 or --theme <folder> --records <folder outside this repo>).
 --base REF (default origin/main): what "changed" is compared with. On a push to main give the commit before it.
@@ -41,7 +41,6 @@ from scipy import ndimage  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import colour_map as cm  # noqa: E402
 import draw_story  # noqa: E402
-import render_puppet  # noqa: E402
 import sheet_characters as sch  # noqa: E402
 import sheet_colours as sc  # noqa: E402
 import sheet_floodcheck as fc  # noqa: E402
@@ -72,7 +71,6 @@ ZONE_SPECK, ZONE_RADIUS = 40, 10                    # story pages (1024 x 768): 
 SAME_BLOCK, SAME_WARN = 0.90, 0.75
 THINNER, THICKER = 0.75, 1.30                      # a repair may not change the line width more than this
 
-MASCOTS = ("cat", "princess")
 PHOTO = (".jpg", ".jpeg")    # full pictures (jigsaw_*): no transparency, look at them with the plan "scene"
 PICTURE = (".png",) + PHOTO
 CUTOUT = ("menu_", "fn_", "tool_", "obj_", "mascot_")
@@ -149,21 +147,10 @@ def sheet_items(folder: Path) -> list[Item]:
     return out
 
 
-def asset_name(imageset: str) -> str:
-    """The puppet layers of one mascot are one picture to the gate; a sheet of drawn moves and the loose brush are pictures of their own."""
-    name = imageset.rsplit(".", 1)[0]
-    if name.startswith("mascot_") and name.endswith(("_dance", "_jump", "_turn", "_toss", "_brush")):
-        return name
-    for m in MASCOTS:
-        if name == f"mascot_{m}" or name.startswith(f"mascot_{m}_"):
-            return f"mascot_{m}"
-    return name
-
-
 def asset_items(catalogue: Path) -> list[Item]:
     found = {}
     for d in sorted(catalogue.glob("*.imageset")) + sorted(catalogue.glob("*.appiconset")):
-        files = found.setdefault(asset_name(d.name), [])
+        files = found.setdefault(d.name.rsplit(".", 1)[0], [])
         files += [f"{d.name}/{f.name}" for f in sorted(d.iterdir()) if f.is_file()]
     return [Item("asset", name, catalogue, files, None, "assets") for name, files in found.items()]
 
@@ -300,7 +287,7 @@ class Base:
             if item.folder not in self.sheets:
                 names = git(at[0], "ls-tree", "-r", "--name-only", f"{self.ref}:{at[1]}") or b""
                 self.sheets[item.folder] = names.decode().splitlines()
-            files = [n for n in self.sheets[item.folder] if "/" in n and asset_name(n.split("/")[0]) == item.id]
+            files = [n for n in self.sheets[item.folder] if "/" in n and n.split("/")[0].rsplit(".", 1)[0] == item.id]
             return Item("asset", item.id, item.folder, files, None, "assets") if files else None
         return item
 
@@ -1285,17 +1272,7 @@ def sheet_card(item: Item, questions: list, base: Base) -> tuple[Image.Image, Im
 
 
 def asset_card(item: Item) -> tuple[Image.Image, Image.Image]:
-    mascot = item.id.removeprefix("mascot_") if item.id in [f"mascot_{m}" for m in MASCOTS] else None
     pics = [f for f in item.files if f.lower().endswith(PICTURE)]
-    if mascot:
-        render_puppet.A = item.folder
-        poses = [{}, {"armL": 34, "armR": -14}, {"head": 6, "tail": 9, "braidL": 6, "braidR": -6},
-                 {"legL": 8, "legR": -8}, {"cape": 10, "head": -6}, {"blink": 1}]
-        shots = [render_puppet.render(mascot, p) for p in poses]
-        card = Image.new("RGB", (1500, 1000), "white")
-        for k, img in enumerate(shots):
-            card.paste(img.resize((500, 500), Image.LANCZOS), (k % 3 * 500, k // 3 * 500))
-        return card, shots[0]
     path = max((item.folder / f for f in pics), key=lambda p: Image.open(p).width)
     img = Image.open(path).convert("RGBA")
     scale = int(re.search(r"@(\d)x", path.name).group(1)) if "@" in path.name else 1

@@ -186,7 +186,7 @@ final class ScreenshotTests: XCTestCase {
         shot("22-assisted")
     }
 
-    /// The mascot puppets in a still row of poses: rest, blink, arms up and down, cape and tilt.
+    /// The drawn moves of both mascots, standing still, with the loose brush of the toss.
     func testMascots() {
         app.terminate()
         app.launchArguments = ["-test.mascots", "YES"]

@@ -85,8 +85,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   knitted hat. Dancing, turning around, jumping and waving are drawn picture by picture (2026-12-29, Balázs: Nano Banana drawings with
   computed pictures between them; `MascotDancer.swift`, sheets `mascot_*_dance|jump|turn`, made with `tools/mascot_moves/`); in "show" the
   two dance together. A full turn has 16 drawings. In "toss" the mascot throws its brush up, catches it and spins it on its paw (Balázs, 2026-12-29). Since 2026-12-29 the balloons, rainbow and peekaboo parties
-  and the welcome screen use them too. The old puppet (sliced `mascot_*` layers, `tools/slice_mascot.py`)
-  only stands still in the maze and in the test preview. Around the mascots: pastel cartoon confetti, stars,
+  and the welcome screen use them too. In the maze the two stand still (`mascot_cat`, `mascot_princess`).
+  Around the mascots: pastel cartoon confetti, stars,
   hearts, snowflakes and balloons (`Celebration.swift`). After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
