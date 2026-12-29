@@ -3964,10 +3964,91 @@
   "state": "baseline"
  },
  "mascot_cat": {
-  "hash": "1f9fcde9d1886aa089bf5c9903cda1b04206d0aaa27275fa07c4b93bf07bcbdf",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kc2c9",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "D2"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B4",
+       "E4",
+       "C8",
+       "E7"
+      ],
+      "tails": [
+       "B6"
+      ],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown C1",
+     "right ear D2",
+     "paintbrush F2",
+     "paw holding brush E4",
+     "cape edge right E5",
+     "raised foot E7",
+     "standing foot C8",
+     "curled tail B6",
+     "cape left A6",
+     "raised paw B4",
+     "left ear B2"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "A white and purple cat with a crown, a blue cape and a snowflake clasp, leaping and holding a rainbow paintbrush.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The curled tail lies over the cape as a small loop and can be read as a separate shape.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b02e710",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "5be7a194f16f6787cd4a86b86a4300db4cd80a79c165829e9bf24bba5f92cf62",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "cat:upright animal",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
  },
  "mascot_cat_brush": {
   "answers": [
@@ -4502,10 +4583,98 @@
   "white": []
  },
  "mascot_princess": {
-  "hash": "f67c6d2d064b7f75f4824425a6314a3289a86980685c73194443a28b3874c713",
-  "note": "looked at 2026-12-23, no record kept; not passed by this gate",
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k6932",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "D4"
+      ],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       5,
+       4
+      ],
+      "hands": [
+       "B5",
+       "E3"
+      ],
+      "hidden": {
+       "ears": "covered by the hat and hair"
+      },
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hat pompom C1",
+     "knitted hat C2",
+     "raised paintbrush E2",
+     "hand holding brush E3",
+     "raised arm D4",
+     "cape right side E6",
+     "skirt D6",
+     "right boot D8",
+     "left boot C8",
+     "skirt C6",
+     "cape left side B6",
+     "open hand B5",
+     "outstretched arm B5",
+     "left braid B4"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "A girl in a knitted bobble hat, with two braids, scarf, dress, apron, cape and boots, holding up a paintbrush.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The fingers of the hand around the brush handle are small and crowded.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b02e710",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "87df6177371e1925ce4d5dce6add3f903d175791c740df29bfe670943f6d8c19",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
   "script": [],
-  "state": "baseline"
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
  },
  "mascot_princess_brush": {
   "answers": [
