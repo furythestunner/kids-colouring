@@ -73,7 +73,7 @@ HELPER_SAMPLE = 3  # a changed helper runs at most this many of the tests that u
 
 
 def split_tests(text):
-    """Cut the test file into {function name: code}. Code outside the functions goes under the key "".
+    """Cut the test file into {name: code}, one part per function or property. Other code goes under the key "".
 
     Blank lines and comment lines are dropped, so a change to them runs no test.
     Functions with the same name are joined.
@@ -82,11 +82,12 @@ def split_tests(text):
     for line in text.splitlines():
         if not line.strip() or line.strip().startswith("//"):
             continue
-        start = re.match(r"    (?:\w+ )*func (\w+)", line)
+        start = re.match(r"    (?:\w+ )*(?:func|var|let) (\w+)", line)
         if start:
             name = start.group(1)
         parts[name] = parts.get(name, "") + line + "\n"
-        if line.startswith("    }") or (start and line.endswith("}")):  # the function ends (or fits on one line)
+        # The part ends at its closing bracket, or on its own line when it opens none.
+        if re.match(r"    [}\])]\S*$", line) or (start and not line.rstrip().endswith(("{", "(", "["))):
             name = ""
     return parts
 
