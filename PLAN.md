@@ -165,8 +165,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   and is eaten, and a small cookie in the bubble fills. A wrong tap only wiggles with a soft sound; taps never name the letter (Balázs, 2026-12-22). All 5 eaten: mascot party, praise,
   next letter (random order, every single-sign letter incl. accented, or the parent's letter set, which then hides more than once; no accented twin of the asked letter hides). Stuck for 10 s: one asked letter hops. No score, no timer, no penalty.
 - Jigsaw "Kirakó" (home card, 2026-12-22, `Screens/PuzzleView.swift`, `Model/PuzzleArt.swift`): the child picks a picture: the dice (a surprise) or
-  one of the best per group (`Model/PuzzlePicks.swift`; 13 easy, 12 medium, 13 hard; 15 each is the goal), in three groups: easy, medium, hard (level button; from one big
-  subject to many small things). All are own scenes with a full background (`scene_*`, made with FLUX, prompts in `tools/scene_pictures.txt`); the last theme
+  one of the 15 best per group (`Model/PuzzlePicks.swift`), in three groups: easy, medium, hard (level button; from one big
+  subject to many small things). All are own scenes with a full background (`scene_*`, made with FLUX and Nano Banana, prompts in `tools/scene_pictures.txt`); the last theme
   sheets went out on 2026-12-29 (Balázs: old and poor).
   The pieces have knobs and lie beside a pale copy of the picture. The button with the small picture hides the pale copy and shows it again at any time (only the
   cut lines stay; remembered). Near its place a piece snaps in with the same wooden click as in the grown-ups' jigsaw (Balázs, 2026-12-29). On a wrong place of the board it makes a deeper double knock and lies there for a moment with an orange line around it, then it glides back; beside the board it glides back at once. 9, 12, 16, 20 or 24 pieces (level

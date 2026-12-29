@@ -1,8 +1,8 @@
 import UIKit
 
-/// The pictures of the puzzle list: the best per level, all with a full background (Balázs, 2026-12-29: too many
+/// The pictures of the puzzle list: the 15 best per level, all with a full background (Balázs, 2026-12-29: too many
 /// unused and too simple pictures before; that evening the last seven theme sheets went too). All are own scenes
-/// (`scene_<name>` in the assets, 1344 x 1008, made with FLUX.2 klein; prompts in `tools/scene_pictures.txt`).
+/// (`scene_<name>` in the assets, 1344 x 1008, made with FLUX.2 klein and Nano Banana 3; prompts in `tools/scene_pictures.txt`).
 enum PuzzlePicks {
     /// The theme id of the own scenes in a `PuzzleSource`.
     static let sceneTheme = "scene"
@@ -14,11 +14,11 @@ enum PuzzlePicks {
 
     private static let scenes: [Level: [String]] = [
         .easy: ["bunny", "lion", "cat", "dino", "duck", "snowman", "turtle", "tractor", "balloon", "hedgehog", "boat",
-                "owl", "beach"],
+                "owl", "beach", "bear", "fox"],
         .medium: ["princess", "unicorn", "castle", "fairy", "dragon", "farm", "treehouse", "firetruck", "digger", "pond",
-                  "picnic", "bakery"],
+                  "picnic", "bakery", "panda", "train", "penguins"],
         .hard: ["fair", "forest", "sea", "jungle", "candy", "christmas", "toys", "city", "harbour", "kitchen", "room",
-                "market", "garden"],
+                "market", "garden", "village", "airport"],
     ]
 
     static func sources(_ level: Level) -> [PuzzleSource] {
