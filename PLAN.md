@@ -85,14 +85,14 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   fireworks, rainbow, peekaboo, spin, wave, dance, show, toss) starring the app's two mascots, Hóhercegnő cica and Téli hercegnő with the
   knitted hat. Dancing, turning around, jumping and waving are drawn picture by picture (2026-12-29, Balázs: Nano Banana drawings with
   computed pictures between them; `MascotDancer.swift`, sheets `mascot_*_dance|jump|turn`, made with `tools/mascot_moves/`); in "show" the
-  two dance together. A full turn has 16 drawings. In "toss" the mascot throws its brush up, catches it and spins it on its paw (Balázs, 2026-12-29). Since 2026-12-29 the balloons, rainbow and peekaboo parties
+  two dance together. A full turn has 16 drawings, a dance step has 64 pictures a sway, and each move starts and ends with the arms out, so no picture jumps (Balázs, 2026-12-29: the movement was choppy). In "toss" the mascot throws its brush up, catches it and spins it on its paw (Balázs, 2026-12-29). Since 2026-12-29 the balloons, rainbow and peekaboo parties
   and the welcome screen use them too. In the maze the two stand still (`mascot_cat`, `mascot_princess`).
   Around the mascots: pastel cartoon confetti, stars,
   hearts, snowflakes and balloons (`Celebration.swift`). After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.
 - Main menu greeting (2026-12-29, Balázs): when the menu opens (after the welcome, or back from a game, at most once a minute) one mascot dances in along the bottom, turns, jumps,
-  waves and dances out in 4.4 s (`MenuGreeting.swift`). Taps go through it to the cards; the two mascots take turns.
+  waves and dances out in 6.2 s (`MenuGreeting.swift`). Taps go through it to the cards; the two mascots take turns.
 - Home screen (2026-12-22, Balázs): a folder with tabs, Rajzolás, Játékok, Mesék (only when a private audio book is on the iPad) and Kész rajzok (`HomeTab`), from edge to edge of the page, with
   the parents' gear as a plain icon in a strip at the bottom right, under the cards (`parentStrip`). Four cards in a row (three on a standing iPad), so 12 places fit a lying iPad without scrolling; with more, the top of the fourth row shows. Cards that scroll out fade into the page (`softEdges`), and the list stops with a whole row on top (`RowStops`). Rajzolás starts with the wide "Folytasd" card: the newest
   picture without the green "done" (`ArtworkMeta.finished`; for older pictures the sticker of the green "done" tells); no such picture, no card.

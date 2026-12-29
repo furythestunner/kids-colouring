@@ -10,7 +10,7 @@ enum CelebrationKind: CaseIterable {
 
     var duration: Double {
         switch self {
-        case .runner: return 3.8
+        case .runner: return 4.6
         case .parade: return 4.4
         case .jumper: return 3.8
         case .balloons: return 4.6
@@ -18,10 +18,10 @@ enum CelebrationKind: CaseIterable {
         case .rainbow: return 4.4
         case .peekaboo: return 4.2
         case .spin: return 4.0
-        case .wave: return 4.4
+        case .wave: return 4.9
         case .dance: return 4.6
         case .show: return 7.0
-        case .toss: return 5.5
+        case .toss: return 5.9
         }
     }
 
@@ -312,21 +312,24 @@ struct CelebrationOverlay: View {
         let centre = size.width / 2
         let enter = size.width + 200
         let x: CGFloat
-        var step = MascotStep.dance(t * 1.6)
-        var lean: Double = -6
-        if t < 1.1 {
-            x = enter + (centre - enter) * CGFloat(t / 1.1)
-            step.lift = CGFloat(abs(sin(t * 10))) * 34
-        } else if t < 2.6 {
+        let step: MascotStep
+        var lean: Double = 0
+        if t < 1.5 {
+            let u = t / 1.5
+            x = enter + (centre - enter) * CGFloat(sin(u * .pi / 2))
+            step = .dance(t, phase: 0.5, hop: 34)
+            lean = -6 * (1 - u)
+        } else if t < 3.3 {
             x = centre
-            step = .jump(((t - 1.1) / 0.75).truncatingRemainder(dividingBy: 1), height: 165)
-            lean = 0
+            step = .jump(((t - 1.5) / 0.9).truncatingRemainder(dividingBy: 1), height: 165)
         } else {
-            x = centre + (-220 - centre) * CGFloat((t - 2.6) / 1.1)
-            step.lift = CGFloat(abs(sin(t * 10))) * 34
+            let u = min(1, (t - 3.3) / 1.2)
+            x = centre + (-220 - centre) * CGFloat(u * u)
+            step = .dance(t - 3.3, hop: 34)
+            lean = -6 * min(1, u * 5)
         }
         return ZStack {
-            sparksUp(t: t - 1.2, from: CGPoint(x: centre, y: ground - 60), until: 2.6)
+            sparksUp(t: t - 1.7, from: CGPoint(x: centre, y: ground - 60), until: 2.6)
             MascotDancerView(mascot: party.mascots[0], size: 245, step: step, tilt: lean)
                 .position(x: x, y: ground)
         }
@@ -342,10 +345,8 @@ struct CelebrationOverlay: View {
                 let local = t - 0.15 - Double(i) * 0.72
                 let span = size.width + 460
                 let x = size.width + 230 - span * CGFloat(max(0, local) / 3.0)
-                let hop = abs(sin(local * 9.0 + Double(i)))
-                let y = ground - CGFloat(hop) * 50
-                MascotDancerView(mascot: party.mascots[i], size: 230, step: .dance(local * 1.4, phase: Double(i) * 0.5), tilt: -4)
-                    .position(x: x, y: y)
+                MascotDancerView(mascot: party.mascots[i], size: 230, step: .dance(local, phase: Double(i) * 0.5, hop: 50), tilt: -4)
+                    .position(x: x, y: ground)
                     .opacity(local > 0 ? 1 : 0)
             }
         }
@@ -452,7 +453,7 @@ struct CelebrationOverlay: View {
         let mascotX = centre.x + CGFloat(cos(angle)) * baseRadius
         let mascotY = centre.y - CGFloat(sin(angle)) * baseRadius + 18
         // Dances along the arch, then waves at its end.
-        let step: MascotStep = progress < 1 ? .dance(t * 1.6) : .wave(t - 2.65)
+        let step: MascotStep = progress < 1 ? .dance(t - 0.15) : .wave(t - 2.65)
 
         return ZStack {
             ForEach(Celebration.rainbowColours.indices, id: \.self) { i in
@@ -547,19 +548,20 @@ struct CelebrationOverlay: View {
         let x: CGFloat
         let step: MascotStep
         var lean: Double = 0
-        if t < 0.9 {
-            let u = t / 0.9
+        let wave = 1.0, leave = wave + 4 * MascotStep.waveLength
+        if t < wave {
+            let u = t / wave
             x = -200 + (centre + 200) * CGFloat(sin(u * .pi / 2))
-            step = .dance(t * 1.6)
+            step = .dance(t)
             lean = 6 * (1 - u)
-        } else if t < 3.6 {
+        } else if t < leave {
             x = centre
-            step = .wave(t - 0.9)
-            lean = sin((t - 0.9) * 2.2) * 2
+            step = .wave(t - wave)
+            lean = sin((t - wave) / (leave - wave) * 2 * .pi) * 2
         } else {
-            let u = min(1, (t - 3.6) / 0.8)
+            let u = min(1, (t - leave) / 0.95)
             x = centre + (size.width + 200 - centre) * CGFloat(u * u)
-            step = .dance((t - 3.6) * 1.6)
+            step = .dance(t - leave, phase: 0.5)
             lean = 6 * min(1, u * 5)
         }
         return ZStack {
@@ -621,12 +623,12 @@ struct CelebrationOverlay: View {
     private func tossScene(t: Double, size: CGSize) -> some View {
         let ground = size.height * 0.66
         let centre = size.width / 2
-        let toss = 0.8, twirl = toss + MascotStep.tossLength, leave = twirl + MascotStep.twirlLength
+        let toss = 1.0, twirl = toss + MascotStep.tossLength, leave = twirl + MascotStep.twirlLength
         var x = centre
         let step: MascotStep
         if t < toss {
             x = -200 + (centre + 200) * CGFloat(sin(t / toss * .pi / 2))
-            step = .dance(t * 1.6)
+            step = .dance(t)
         } else if t < twirl {
             step = .toss(t - toss)
         } else if t < leave {
@@ -634,7 +636,7 @@ struct CelebrationOverlay: View {
         } else {
             let u = min(1, (t - leave) / 0.8)
             x = centre + (size.width + 200 - centre) * CGFloat(u * u)
-            step = .dance((t - leave) * 1.6)
+            step = .dance(t - leave)
         }
         return ZStack {
             sparksUp(t: t - toss - 1.5, from: CGPoint(x: centre + 90, y: ground - 60), until: 3)

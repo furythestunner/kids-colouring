@@ -213,7 +213,7 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-test.noWelcome", "YES", "-test.menuGreeting", "YES"]
         app.launch()
-        for i in 1...6 { shot("menu-greeting-\(i)") }
+        for i in 1...8 { shot("menu-greeting-\(i)") }
         pause(5)
         let free = app.buttons["mode-free"]
         XCTAssertTrue(free.waitForExistence(timeout: 10), "no main menu")
