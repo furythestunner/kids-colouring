@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Put a book that reads itself aloud (Model/AudioBook.swift) into a clone of the PRIVATE themes repo.
 
-    python3 tools/publish_book.py <id> "<title>" <sound.mp3> "0,89.0,189.0" <page 1.jpg> <page 2.jpg> ... [--repo ../kids-colouring-themes]
+    python3 tools/publish_book.py <id> "<title>" <sound.mp3> "0,89.0,189.0" <page 1.jpg> <page 2.jpg> ... [--series "<folder>"] [--repo ../kids-colouring-themes]
 
 The numbers are the second of the recording where each page comes. Writes books/<id>/ and raises the version in books.json,
 so the app downloads the book again. Nothing is pushed: commit on a branch and open the pull request there.
@@ -23,6 +23,7 @@ def main():
     args.add_argument("sound", type=Path)
     args.add_argument("starts")
     args.add_argument("pictures", type=Path, nargs="+")
+    args.add_argument("--series", help='the folder on the stories tab, by its title; "" takes the book out of its folder. Left out: a book keeps the one it has')
     args.add_argument("--repo", type=Path, default=Path(__file__).resolve().parent.parent.parent / "kids-colouring-themes")
     args = args.parse_args()
     starts = [float(s) for s in args.starts.split(",")]
@@ -52,6 +53,9 @@ def main():
     book = {"id": args.id, "title": args.title, "version": old["version"] + 1 if old else 1, "sound": sound,
             "pages": [{"picture": n, "start": s} for n, s in zip(names, starts)],
             "files": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(folder.iterdir())}}
+    series = old.get("series") if args.series is None and old else args.series
+    if series:
+        book["series"] = series
     books = [book if b["id"] == args.id else b for b in books] if old else [*books, book]
     index.write_text(json.dumps({"books": books}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"{args.id}: version {book['version']}, {len(names)} pages, {sum(f.stat().st_size for f in folder.iterdir()) / 1e6:.1f} MB")

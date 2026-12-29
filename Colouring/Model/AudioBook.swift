@@ -13,6 +13,9 @@ struct AudioBook: Codable, Identifiable {
     let pages: [Page]
     /// Every file of the book and its SHA-256 in hex.
     let files: [String: String]
+    /// The folder the book is in on the stories tab, by the title under it ("... kalandjai"). None: the book lies on the
+    /// tab itself (the songs).
+    var series: String?
 
     struct Page: Codable {
         let picture: String
@@ -45,7 +48,7 @@ struct AudioBook: Codable, Identifiable {
 
     /// The books on this iPad.
     static func all() -> [AudioBook] {
-        if UserDefaults.standard.bool(forKey: "test.audioBook") { writeSample() }
+        if UserDefaults.standard.bool(forKey: "test.audioBook") { writeSamples() }
         let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
         return folders.compactMap { folder in
             guard let data = try? Data(contentsOf: folder.appendingPathComponent("book.json")),
@@ -83,6 +86,15 @@ struct AudioBook: Codable, Identifiable {
                 firstError = firstError ?? error
             }
         }
+        // A book that only moved to another folder is not downloaded again.
+        for book in books where here.contains(where: { $0.id == book.id && $0.version == book.version && $0.series != book.series }) {
+            do {
+                try JSONEncoder().encode(book).write(to: book.folder.appendingPathComponent("book.json"), options: .atomic)
+                new.append(book.title)
+            } catch {
+                firstError = firstError ?? error
+            }
+        }
         return (new, firstError)
     }
 
@@ -107,11 +119,17 @@ struct AudioBook: Codable, Identifiable {
         }
     }
 
-    /// For the UI test (-test.audioBook YES): three plain pages and a song of the app.
-    private static func writeSample() {
+    /// For the UI test (-test.audioBook YES): three plain pages and a song of the app, once beside the folders and twice in one.
+    private static func writeSamples() {
+        writeSample(id: "sample", series: nil)
+        writeSample(id: "sample-a", series: "Próba kalandjai")
+        writeSample(id: "sample-b", series: "Próba kalandjai")
+    }
+
+    private static func writeSample(id: String, series: String?) {
         let pages = [0.0, 4, 24].enumerated().map { Page(picture: "p\($0).png", start: $1) } // the middle page is long: the test is slow
-        let book = AudioBook(id: "sample", title: "Próba", version: 1, sound: "sound.m4a", pages: pages,
-                             files: ["sound.m4a": "", "p0.png": "", "p1.png": "", "p2.png": ""])
+        let book = AudioBook(id: id, title: "Próba", version: 1, sound: "sound.m4a", pages: pages,
+                             files: ["sound.m4a": "", "p0.png": "", "p1.png": "", "p2.png": ""], series: series)
         guard !book.isComplete, let song = Bundle.main.url(forResource: "music1", withExtension: "m4a") else { return }
         try? FileManager.default.createDirectory(at: book.folder, withIntermediateDirectories: true)
         try? FileManager.default.copyItem(at: song, to: book.soundURL)
