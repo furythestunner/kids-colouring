@@ -3969,11 +3969,1017 @@
   "script": [],
   "state": "baseline"
  },
+ "mascot_cat_dance": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k1576",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "first pose left side",
+       "first pose right side, holding brush"
+      ],
+      "ears": [
+       "first pose head top left",
+       "first pose head top right"
+      ],
+      "eyes": [
+       "first pose head left",
+       "first pose head right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "first pose left paw",
+       "first pose brush paw"
+      ],
+      "hidden": {},
+      "legs": [
+       "first pose bottom left",
+       "first pose bottom right"
+      ],
+      "tails": [
+       "low left in the lower-row poses"
+      ],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown top of head",
+     "two pointed ears beside crown",
+     "head",
+     "paintbrush with rainbow tip on one side",
+     "paw holding brush",
+     "blue cape behind",
+     "snowflake clasp on chest",
+     "outstretched paw on other side",
+     "two feet at bottom",
+     "purple-patched tail or raised foot low on the left in some poses"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "sheet of 32 poses of a crowned white cat with cape and brush, hopping and kicking",
+    "strange": [],
+    "unsure": [
+     "low left purple-patched shape in rows 3 and 4: tail or raised foot"
+    ],
+    "white_painted": [],
+    "worst": "in the lower rows the low left purple shape is hard to tell apart as tail or raised foot",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k927e",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "left side",
+       "right side at brush"
+      ],
+      "ears": [
+       "top left",
+       "top right"
+      ],
+      "eyes": [
+       "head left",
+       "head right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "tails": "behind the cape in several poses"
+      },
+      "legs": [
+       "bottom left",
+       "bottom right"
+      ],
+      "tails": [
+       "lower left"
+      ],
+      "who": "kitten, the same figure repeated in 32 poses (places within one pose)",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 32,
+    "off_model": [],
+    "outline": [
+     "per pose: crown top centre",
+     "ears top left and top right",
+     "paintbrush right",
+     "arm and paw holding the brush right",
+     "legs bottom",
+     "tail lower left (seen mainly in rows 3 and 4)",
+     "cape lower left and right",
+     "free arm left"
+    ],
+    "questions": {
+     "crown": "yes",
+     "puppet": "no"
+    },
+    "seen": "A sprite sheet: 32 small poses (4 rows of 8) of a white and lilac kitten with a yellow crown, blue cape, snowflake brooch and rainbow paintbrush.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The purple tail shows clearly in the lower rows and is hardly seen in the upper rows, so it may pop in and out during the movement",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc1190e",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "c09b84322de08de2b2612eb19b3fab562ab44e3338345414112394cde151fe7a",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "cat:scene",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
+ },
+ "mascot_cat_jump": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "keb85",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "first pose left side",
+       "first pose right side, holding brush"
+      ],
+      "ears": [
+       "first pose head top left",
+       "first pose head top right"
+      ],
+      "eyes": [
+       "first pose head left",
+       "first pose head right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "first pose left paw",
+       "first pose brush paw"
+      ],
+      "hidden": {
+       "tails": "behind the body and cape"
+      },
+      "legs": [
+       "first pose bottom left",
+       "first pose bottom right"
+      ],
+      "tails": [],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown top of head",
+     "two pointed ears beside crown",
+     "head",
+     "paintbrush with rainbow tip on one side",
+     "paw holding brush",
+     "blue cape behind",
+     "snowflake clasp on chest",
+     "outstretched paw on other side",
+     "two feet at bottom"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "sheet of 32 poses of a white cat with a crown, blue cape and paintbrush, dancing",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the brush and the paw around it are crowded and hard to read at real size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b956ff5",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "d2b10b2a701f769d12fbdf134c260f593613687fca55bf2045cfd98a0169ea15",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "cat:scene",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
+ },
+ "mascot_cat_turn": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kc490",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "first pose left side",
+       "first pose right side, holding brush"
+      ],
+      "ears": [
+       "first pose head top left",
+       "first pose head top right"
+      ],
+      "eyes": [
+       "first pose head left",
+       "first pose head right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "first pose left paw",
+       "first pose brush paw"
+      ],
+      "hidden": {
+       "tails": "behind the cape in most views"
+      },
+      "legs": [
+       "first pose bottom left",
+       "first pose bottom right"
+      ],
+      "tails": [],
+      "who": "cat",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown",
+     "ears",
+     "head",
+     "paintbrush (not seen in the third and fourth views)",
+     "paws",
+     "cape",
+     "feet"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "eight views of the crowned cat turning around, with blue cape and brush",
+    "strange": [],
+    "unsure": [
+     "brush missing in views 3 and 4: may be hidden behind the body",
+     "seventh view: brush stands straight across the face"
+    ],
+    "white_painted": [],
+    "worst": "the paintbrush disappears in the third and fourth views of the turn",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kcd63",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": false,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "left",
+       "right at brush"
+      ],
+      "ears": [
+       "top left",
+       "top right"
+      ],
+      "eyes": [
+       "left",
+       "right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "tails": "behind the body and cape"
+      },
+      "legs": [
+       "bottom left",
+       "bottom right"
+      ],
+      "tails": [],
+      "who": "pose 1, front",
+      "wings": []
+     },
+     {
+      "arms": [
+       "left",
+       "right at brush"
+      ],
+      "ears": [
+       "top left",
+       "top right"
+      ],
+      "eyes": [
+       "left",
+       "right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "bottom left",
+       "bottom right"
+      ],
+      "tails": [
+       "lower left"
+      ],
+      "who": "pose 2, three quarter front",
+      "wings": []
+     },
+     {
+      "arms": [
+       "right at brush"
+      ],
+      "ears": [
+       "top"
+      ],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "arms": "one is behind the body or cape",
+       "eyes": "none drawn although muzzle and whiskers show",
+       "legs": "one is behind the other"
+      },
+      "legs": [
+       "bottom"
+      ],
+      "tails": [
+       "lower centre"
+      ],
+      "who": "pose 3, side turning away",
+      "wings": []
+     },
+     {
+      "arms": [
+       "right"
+      ],
+      "ears": [
+       "top right"
+      ],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "none drawn, head turned away",
+       "tails": "under the cape"
+      },
+      "legs": [
+       "bottom left",
+       "bottom right"
+      ],
+      "tails": [],
+      "who": "pose 4, back three quarter",
+      "wings": []
+     },
+     {
+      "arms": [
+       "left at brush",
+       "right"
+      ],
+      "ears": [
+       "top left",
+       "top right"
+      ],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "head turned away",
+       "tails": "under the cape"
+      },
+      "legs": [
+       "bottom left",
+       "bottom right"
+      ],
+      "tails": [],
+      "who": "pose 5, back",
+      "wings": []
+     },
+     {
+      "arms": [
+       "left at brush"
+      ],
+      "ears": [
+       "top left"
+      ],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "arms": "one is behind the body",
+       "eyes": "head turned away",
+       "tails": "under the cape"
+      },
+      "legs": [
+       "bottom left",
+       "bottom right"
+      ],
+      "tails": [],
+      "who": "pose 6, back three quarter",
+      "wings": []
+     },
+     {
+      "arms": [
+       "at brush"
+      ],
+      "ears": [
+       "top"
+      ],
+      "eyes": [
+       "left of the brush"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "arms": "one is behind the body",
+       "eyes": "one on the far side",
+       "legs": "one is behind the other",
+       "tails": "under the cape"
+      },
+      "legs": [
+       "bottom"
+      ],
+      "tails": [],
+      "who": "pose 7, side",
+      "wings": []
+     },
+     {
+      "arms": [
+       "right at brush"
+      ],
+      "ears": [
+       "top left",
+       "top right"
+      ],
+      "eyes": [
+       "left",
+       "right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "arms": "one is behind the body",
+       "tails": "under the cape"
+      },
+      "legs": [
+       "bottom left",
+       "bottom right"
+      ],
+      "tails": [],
+      "who": "pose 8, three quarter front",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 8,
+    "off_model": [],
+    "outline": [
+     "per view: crown top",
+     "ears top",
+     "paintbrush moving from right to left",
+     "arms at the sides",
+     "cape back and sides",
+     "legs bottom",
+     "tail lower side in some views"
+    ],
+    "questions": {
+     "crown": "yes",
+     "puppet": "no"
+    },
+    "seen": "A sprite sheet: 8 views of the crowned kitten with blue cape and rainbow paintbrush, turning all the way round.",
+    "strange": [
+     "views 3 and 4: the head turned away shows a muzzle and whiskers but no eye, so the face reads as a blank or wrongly turned head (row of views, 3rd and 4th from the left)"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The turned-away heads in views 3 and 4 have a muzzle and whiskers low on a blank head with no eye",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc1190e",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "15483fdd7aabdef6e71a5937111d09af2950f6ae876094d20d7c295befcb2c45",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "cat:scene",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
+ },
  "mascot_princess": {
   "hash": "f67c6d2d064b7f75f4824425a6314a3289a86980685c73194443a28b3874c713",
   "note": "looked at 2026-12-23, no record kept; not passed by this gate",
   "script": [],
   "state": "baseline"
+ },
+ "mascot_princess_dance": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "keccb",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "first pose left side",
+       "first pose right side, holding brush"
+      ],
+      "ears": [],
+      "eyes": [
+       "first pose face left",
+       "first pose face right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "first pose left hand",
+       "first pose brush hand"
+      ],
+      "hidden": {
+       "ears": "covered by hat and hair"
+      },
+      "legs": [
+       "first pose bottom left",
+       "first pose bottom right"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "bobble on top of hat",
+     "knitted hat",
+     "paintbrush with red tip on one side",
+     "hand holding brush",
+     "two long braids",
+     "red-pink cape",
+     "dress with apron",
+     "free hand on other side",
+     "two boots at bottom"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "sheet of 32 poses of a girl with braids, knitted bobble hat, red cape and paintbrush",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "in some poses of the second row the free arm and hand almost vanish into the cape and dress",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b956ff5",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "1a9c6f66893231ccf431ab4696810d22b51fb8695296a5a652bce8b281127a3b",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:scene",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
+ },
+ "mascot_princess_jump": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k75f9",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "first pose left side",
+       "first pose right side, holding brush"
+      ],
+      "ears": [],
+      "eyes": [
+       "first pose face left",
+       "first pose face right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "first pose left hand",
+       "first pose brush hand"
+      ],
+      "hidden": {
+       "ears": "covered by hat and hair"
+      },
+      "legs": [
+       "first pose bottom left",
+       "first pose bottom right"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "bobble on top of hat",
+     "knitted hat",
+     "paintbrush with red tip on one side",
+     "hand holding brush",
+     "two long braids",
+     "red-pink cape",
+     "dress with apron",
+     "free hand on other side",
+     "two boots at bottom"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "sheet of 32 poses of a girl with braids, bobble hat, red cape and brush, waving and dancing",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the waving hand is tiny and its fingers blur into a blob at real size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b956ff5",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "69ee7dcf5b35a1c8fd7bb1c610a8d31eeb7ef13fa53cce19368f413033c18dc1",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:scene",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
+ },
+ "mascot_princess_turn": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k43b0",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "pose 1 left side",
+       "pose 1 right side"
+      ],
+      "ears": [],
+      "eyes": [
+       "pose 1 face left",
+       "pose 1 face right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "pose 1 left side",
+       "pose 1 right side"
+      ],
+      "hidden": {
+       "ears": "under the hat and hair"
+      },
+      "legs": [
+       "pose 1 bottom left",
+       "pose 1 bottom right"
+      ],
+      "tails": [],
+      "who": "girl, pose 1",
+      "wings": []
+     },
+     {
+      "arms": [
+       "pose 2 left side",
+       "pose 2 right side"
+      ],
+      "ears": [],
+      "eyes": [
+       "pose 2 face left",
+       "pose 2 face right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "pose 2 left side",
+       "pose 2 right side"
+      ],
+      "hidden": {
+       "ears": "under the hat and hair"
+      },
+      "legs": [
+       "pose 2 bottom left",
+       "pose 2 bottom right"
+      ],
+      "tails": [],
+      "who": "girl, pose 2",
+      "wings": []
+     },
+     {
+      "arms": [
+       "pose 3 near side"
+      ],
+      "ears": [],
+      "eyes": [
+       "pose 3 face"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "pose 3 near side"
+      ],
+      "hidden": {
+       "arms": "one is behind the body",
+       "ears": "under the hat or hair",
+       "hands": "one is behind the body"
+      },
+      "legs": [
+       "pose 3 bottom front",
+       "pose 3 bottom back"
+      ],
+      "tails": [],
+      "who": "girl, pose 3",
+      "wings": []
+     },
+     {
+      "arms": [
+       "pose 4 left side",
+       "pose 4 right side"
+      ],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [
+       "pose 4 left side",
+       "pose 4 right side"
+      ],
+      "hidden": {
+       "ears": "under the hat and hair",
+       "eyes": "seen from behind"
+      },
+      "legs": [
+       "pose 4 bottom left",
+       "pose 4 bottom right"
+      ],
+      "tails": [],
+      "who": "girl, pose 4",
+      "wings": []
+     },
+     {
+      "arms": [
+       "pose 5 left side",
+       "pose 5 right side"
+      ],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [
+       "pose 5 left side",
+       "pose 5 right side"
+      ],
+      "hidden": {
+       "ears": "under the hat and hair",
+       "eyes": "seen from behind"
+      },
+      "legs": [
+       "pose 5 bottom left",
+       "pose 5 bottom right"
+      ],
+      "tails": [],
+      "who": "girl, pose 5",
+      "wings": []
+     },
+     {
+      "arms": [
+       "pose 6 left side",
+       "pose 6 right side"
+      ],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [
+       "pose 6 left side",
+       "pose 6 right side"
+      ],
+      "hidden": {
+       "ears": "under the hat and hair",
+       "eyes": "seen from behind"
+      },
+      "legs": [
+       "pose 6 bottom left",
+       "pose 6 bottom right"
+      ],
+      "tails": [],
+      "who": "girl, pose 6",
+      "wings": []
+     },
+     {
+      "arms": [
+       "pose 7 near side"
+      ],
+      "ears": [],
+      "eyes": [
+       "pose 7 face"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "pose 7 near side"
+      ],
+      "hidden": {
+       "arms": "one is behind the body",
+       "ears": "under the hat or hair",
+       "hands": "one is behind the body"
+      },
+      "legs": [
+       "pose 7 bottom front",
+       "pose 7 bottom back"
+      ],
+      "tails": [],
+      "who": "girl, pose 7",
+      "wings": []
+     },
+     {
+      "arms": [
+       "pose 8 left side",
+       "pose 8 right side"
+      ],
+      "ears": [],
+      "eyes": [
+       "pose 8 face left",
+       "pose 8 face right"
+      ],
+      "fingers_per_hand": [],
+      "hands": [
+       "pose 8 left side",
+       "pose 8 right side"
+      ],
+      "hidden": {
+       "ears": "under the hat and hair"
+      },
+      "legs": [
+       "pose 8 bottom left",
+       "pose 8 bottom right"
+      ],
+      "tails": [],
+      "who": "girl, pose 8",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 8,
+    "off_model": [],
+    "outline": [
+     "pompom on hat, top of each pose",
+     "striped bobble hat, head",
+     "paintbrush held up in a raised hand (right of pose 1, 2, 8; left of pose 4, 5, 6; by the face in pose 7)",
+     "other hand held out to the side",
+     "two red braids",
+     "pink cape or skirt flaring out",
+     "two brown boots at the bottom"
+    ],
+    "questions": {
+     "crown": "no",
+     "puppet": "no"
+    },
+    "seen": "A girl in a bobble hat, with red braids, a pink cape and a paintbrush, shown turning round in eight poses in a row",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The poses are very small on the sheet, so the faces and hands are hard to read, above all in the side views",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bd1294d",
+  "canary": "found",
+  "date": "2026-12-29",
+  "gate": 1,
+  "hash": "8ee79009c8a20b7f347b89d59f752c549e42939306c006a6709874fa32c4b6a3",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:scene",
+  "warn": [
+   "crown",
+   "puppet"
+  ],
+  "white": []
  },
  "menu_aquarium": {
   "hash": "c9625579c5bf82d29a54f64d06f43d642a13ebffe187ccef727c537c437b2d39",

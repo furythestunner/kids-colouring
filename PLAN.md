@@ -78,8 +78,10 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - The back button is always top right (left-handed mode: top left on the colouring screen, with the colours).
 - Also: undo, eraser, gallery (autosave), save to Photos, sounds. Parent lock: easy sum behind the small gear.
 - Green check ("Kész") under the bin: saves and plays a random party (runner, parade, jumper, balloons,
-  fireworks, rainbow, peekaboo, spin, wave, dance) starring the app's two rigged mascots (Hóhercegnő cica and Téli hercegnő
-  with the knitted hat; sliced `Assets.xcassets/mascot_*` layers with moving head, cape, legs, tail and braids (the arms stay still, 2026-12-22); the eyes blink with a
+  fireworks, rainbow, peekaboo, spin, wave, dance, show) starring the app's two mascots, Hóhercegnő cica and Téli hercegnő with the
+  knitted hat. Dancing, turning around, jumping and waving are drawn picture by picture (2026-12-29, Balázs: Nano Banana drawings with
+  computed pictures between them; `MascotDancer.swift`, sheets `mascot_*_dance|jump|turn`, made with `tools/mascot_moves/`); in "show" the
+  two dance together. Balloons, rainbow and peekaboo, and the welcome screen, use the rigged puppets (sliced `Assets.xcassets/mascot_*` layers with moving head, cape, legs, tail and braids (the arms stay still, 2026-12-22); the eyes blink with a
   closed-eyes head layer `*_head_blink`; legs step, the cat's tail and the princess's braids swing;
   `tools/slice_mascot.py` and `tools/make_blink.py` make the layers, `tools/render_puppet.py` draws a pose to check
   for cuts) and pastel cartoon confetti, stars,
