@@ -1563,9 +1563,17 @@ final class ScreenshotTests: XCTestCase {
         shot("152-treasure-done")
         XCUIDevice.shared.orientation = .portrait
         pause(1.5)
+        // The first tap may be lost: the iPad still turns on a slow cloud Mac, or the party takes it (a tap closes it).
+        // A second lost tap is a real fault.
+        let empty = NSPredicate(format: "value == '0'")
         next.tap()
-        XCTAssertTrue(board.waitForExistence(timeout: 5), "no next treasure board")
-        XCTAssertEqual(shelf.value as? String, "0", "the shelf keeps the old things")
+        if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: empty, object: shelf)], timeout: 6) != .completed {
+            shot("152b-treasure-tap-lost")
+            next.tap()
+        }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: empty, object: shelf)], timeout: 6), .completed,
+                       "the shelf keeps the old things")
+        XCTAssertTrue(board.exists, "no next treasure board")
         shot("153-treasure-portrait")
         for id in ["scratch-mode-picture", "back"] {
             let button = app.buttons[id].firstMatch
