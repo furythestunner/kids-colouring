@@ -244,26 +244,10 @@ struct HomeView: View {
         }
     }
 
-    /// The books that read themselves aloud, one card each: the first picture, with a speaker in the corner.
+    /// The books that read themselves aloud, in their folders, and the songs.
     private var bookPage: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 24)], spacing: 28) {
-                ForEach(books) { book in
-                    FolderCard(title: book.title, tint: HomeTab.stories.colour, id: "audio-book-\(book.id)",
-                               action: { router.go(.audioBook(book.id)) }) {
-                        Color.clear
-                            .overlay { Image(uiImage: book.picture(0) ?? UIImage()).resizable().scaledToFill() }
-                            .clipped()
-                            .overlay(alignment: .topTrailing) {
-                                IconGlyph(symbol: "speaker.wave.2.fill", size: 36)
-                                    .frame(width: 52, height: 52)
-                                    .background(Circle().fill(.white))
-                                    .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 3))
-                                    .padding(10)
-                            }
-                    }
-                }
-            }
+            AudioBookGrid(home: books)
             .padding(.horizontal, 20)
             .padding(.top, 20)
             .padding(.bottom, 10 + Self.stripHeight)

@@ -44,7 +44,7 @@ struct AudioBookView: View {
                         .scaledToFit()
                         .clipShape(shape)
                         .overlay(shape.strokeBorder(Cartoon.ink, lineWidth: 4))
-                        .rotation3DEffect(.degrees(n < page ? -90 : 0), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.4)
+                        .pageTurn(n < page ? 1 : 0)
                         .opacity(n < page - 1 || n > page + 1 ? 0 : 1)
                         .zIndex(Double(-n))
                 }

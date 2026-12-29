@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Test picker
+        run: python3 -I tools/test_ci_plan.py
       - uses: astral-sh/setup-uv@v6
       - name: Flood-fill gate
         run: uv run --python 3.12 --with pillow --with numpy --with scipy python -I tools/sheet_floodcheck.py --self-test

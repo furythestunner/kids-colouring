@@ -233,6 +233,11 @@ struct HeartBadge: View {
 }
 
 extension View {
+    /// A page of a book on its way over the left edge: 0 lies flat, 1 is turned. Without perspective on purpose: with it the
+    /// free edge comes towards the child first, so the page grew by a tenth before it turned, a jump (Balázs, 2026-12-29).
+    /// The page gets a little darker instead.
+    func pageTurn(_ turned: Double) -> some View { modifier(PageTurn(turned: turned)) }
+
     /// A picture that fills a `.tile` button: round corners and the outline on top (the picture covers the tile's own).
     func tilePicture() -> some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -243,4 +248,21 @@ extension View {
 extension ButtonStyle where Self == CartoonButtonStyle {
     /// A white tile (sheet, picture, letter): 22 radius, 6 px edge.
     static var tile: CartoonButtonStyle { CartoonButtonStyle(fill: .white, radius: 22, edge: 6) }
+}
+
+/// See `View.pageTurn`. Animatable, so the page is gone in the very frame its turn ends: left on its edge, it showed as a
+/// thin line along the next page.
+private struct PageTurn: ViewModifier, Animatable {
+    var turned: Double
+    var animatableData: Double {
+        get { turned }
+        set { turned = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .brightness(-0.18 * turned)
+            .rotation3DEffect(.degrees(-89 * turned), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0)
+            .opacity(turned > 0.99 ? 0 : 1)
+    }
 }

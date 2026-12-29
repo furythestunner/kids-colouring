@@ -1568,7 +1568,18 @@ final class ScreenshotTests: XCTestCase {
     func testColourMix() {
         let recipes = ["narancssárga": ["red", "yellow"], "zöld": ["yellow", "blue"], "lila": ["red", "blue"], "rózsaszín": ["red", "white"],
                        "világossárga": ["yellow", "white"], "világoskék": ["blue", "white"], "bordó": ["red", "black"],
-                       "olajzöld": ["yellow", "black"], "sötétkék": ["blue", "black"], "szürke": ["white", "black"]]
+                       "olajzöld": ["yellow", "black"], "sötétkék": ["blue", "black"], "szürke": ["white", "black"],
+                       // three different paints
+                       "barna": ["red", "yellow", "blue"], "barackszínű": ["red", "yellow", "white"], "rozsdabarna": ["red", "yellow", "black"],
+                       "halványlila": ["red", "blue", "white"], "sötétlila": ["red", "blue", "black"], "mályvaszínű": ["red", "white", "black"],
+                       "mentazöld": ["yellow", "blue", "white"], "sötétzöld": ["yellow", "blue", "black"], "homokszínű": ["yellow", "white", "black"],
+                       "szürkéskék": ["blue", "white", "black"],
+                       // two doses of one paint
+                       "narancspiros": ["red", "yellow", "red"], "málnaszínű": ["red", "blue", "red"], "ibolyakék": ["blue", "red", "blue"],
+                       "sötét rózsaszín": ["red", "white", "red"], "halvány rózsaszín": ["white", "red", "white"], "meggypiros": ["red", "black", "red"],
+                       "sötétbordó": ["black", "red", "black"], "almazöld": ["yellow", "blue", "yellow"], "kékeszöld": ["blue", "yellow", "blue"],
+                       "krémszínű": ["white", "yellow", "white"], "mustársárga": ["yellow", "black", "yellow"], "égszínkék": ["blue", "white", "blue"],
+                       "halványkék": ["white", "blue", "white"], "tengerkék": ["blue", "black", "blue"], "sötétszürke": ["black", "white", "black"]]
         openMenu("colour-mix")
         let target = app.descendants(matching: .any)["mix-target"]
         XCTAssertTrue(target.waitForExistence(timeout: 5), "no asked colour")
@@ -1579,6 +1590,7 @@ final class ScreenshotTests: XCTestCase {
             while filled() != value && Date() < deadline { pause(0.3) }
             XCTAssertEqual(filled(), value, why)
         }
+        app.buttons["mix-level-0"].tap()   // the level is remembered
         pause(0.5)
         shot("86-mix-start")
         // Red twice stays red: no painting needs it.
@@ -1604,6 +1616,20 @@ final class ScreenshotTests: XCTestCase {
         }
         wait(for: "0", "no next painting after the party")
         shot("90-mix-next")
+        // The harder levels take three doses. Two colours each.
+        for level in 1...2 {
+            app.buttons["mix-level-\(level)"].tap()
+            wait(for: "0", "level \(level) did not start a new painting")
+            for n in 1...2 {
+                guard let pots = recipes[target.label], pots.count == 3 else { return XCTFail("level \(level): \(target.label)") }
+                mix(pots)
+                if n == 1 { shot("91-mix-level\(level)-pouring") }
+                wait(for: "\(n)", "level \(level): colour \(n) did not fill its part")
+                pause(1.6)
+            }
+            shot("92-mix-level\(level)")
+        }
+        app.buttons["mix-level-0"].tap()
     }
 
     /// Sticker scene: a finished drawing is cut out, pulled onto the background, scaled, mirrored and pulled back;
@@ -2216,6 +2242,17 @@ final class ScreenshotTests: XCTestCase {
         shot("151-tab-stories-portrait")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
+        // The folder: its two books inside, not on the tab.
+        XCTAssertFalse(app.buttons["audio-book-sample-a"].exists, "a book of the folder lies on the tab too")
+        app.buttons["book-series-Próba kalandjai"].tap()
+        XCTAssertTrue(app.buttons["audio-book-sample-a"].waitForExistence(timeout: 5), "the folder is empty")
+        XCTAssertTrue(app.buttons["audio-book-sample-b"].exists, "the second book is not in the folder")
+        XCTAssertFalse(app.buttons["audio-book-sample"].exists, "a book without a folder is in the folder")
+        pause(0.8)
+        shot("150b-book-folder")
+        app.buttons["back"].tap()
+        XCTAssertTrue(book.waitForExistence(timeout: 5), "Back does not lead out of the folder")
+        pause(0.8)
         book.tap()
         let page = app.descendants(matching: .any)["audio-page"].firstMatch
         XCTAssertTrue(page.waitForExistence(timeout: 5), "the audio book did not open")
