@@ -58,12 +58,15 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 - Voice (parent switch): pixel marks, numbers, letters and words; the dot game is silent, no numbers spoken (Balázs, 2026-12-15). While drawing it never cuts a number
   off, at most one waits, and the same word is not repeated within 2 s; the Hang button under "back" opens a small panel with
   two switches: music, and effects with the drawing voice (each remembered; the Hang icon shows "off" only when both are off). Stuck for 12 s: the next dot or number hops once, silently.
-- Background music: 18 soft tracks of 40 to 90 s (felt piano, harp, nylon guitar, kalimba, flute), made with Stable
-  Audio 3 Medium on Balázs's PC; some play the public-domain tunes "Boci boci tarka" and "Twinkle Twinkle"
-  (notes in tools/music-sources.md; AAC files music1 to music18 in Colouring/Sounds). They play in random
-  order (all songs once before a repeat; the same tune on another instrument never follows itself), quiet, quieter while the voice speaks; parent switch and volume. The silent switch mutes all sound.
-  Licence: Stability AI Community License (free under 1M USD yearly revenue, outputs belong to us); the app is
-  family use only. The older synthesised songs (tools/make_music.py) are no longer used.
+- Background music: soft instrumental tracks (felt piano, harp, nylon guitar, vibraphone) in random order, all songs once
+  before a repeat, quiet, quieter while the voice speaks; parent switch and volume. The silent switch mutes all sound. Every
+  tune exists once, on one set of instruments (Balázs, 2026-12-29). Two sources:
+  - ElevenLabs music (Balázs approved the first 6 by ear, 2026-12-29), downloaded from the private themes repo
+    (`Model/MusicPack.swift`, `music.json`, `music/`; `tools/publish_music.py` writes them, scripts and prompts in
+    `tools/elevenlabs_music/`). Never in this public repo. `replaces` in `music.json` turns off older tracks; no release needed.
+  - 12 older tracks in the app (Colouring/Sounds, music1 to music14, notes in tools/music-sources.md), made with Stable Audio
+    3 Medium (Stability AI Community License, free under 1M USD yearly revenue, outputs belong to us). They play offline and
+    are replaced one by one.
 - Button sounds (offline fallback): tap, erase, undo and success (twinkle) are Stable Audio effects (wav in Colouring/Sounds); the other fallback effects are synthesised (`tools/make_sounds.py`).
 - Sound pack (ElevenLabs, picked by ear by Balázs, 2026-12-25 and 2026-12-28): Tools: pencil, crayon, marker, brush, roller, spray, glitter, rainbow and eraser sound
   while the finger moves; stamp, sticker, bucket, mosaic and single-tap eraser sound once; picking a tool plays a short piece of its
