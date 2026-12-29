@@ -14,7 +14,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
 
 ## App
 - Welcome screen (2026-12-21, issue 150): on every launch, about 5 s: a rainbow draws over the cream paper, a paint ring with
-  "Gyere, játsszunk!" in the middle splashes in, both rigged mascots rise from the bottom corners, wave and blink; then the
+  "Gyere, játsszunk!" in the middle splashes in, both mascots rise from the bottom corners and wave; then the
   view zooms into the ring and the home opens out of it. A tap skips the greeting. No buttons, prices, ads or links; works
   offline (`Screens/WelcomeView.swift`; UI tests start with `-test.noWelcome YES`).
 - Flow: game first, then the picture (changed 2026-12-14, Balázs and his partner): the home screen shows one big card per game
@@ -81,10 +81,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   fireworks, rainbow, peekaboo, spin, wave, dance, show) starring the app's two mascots, Hóhercegnő cica and Téli hercegnő with the
   knitted hat. Dancing, turning around, jumping and waving are drawn picture by picture (2026-12-29, Balázs: Nano Banana drawings with
   computed pictures between them; `MascotDancer.swift`, sheets `mascot_*_dance|jump|turn`, made with `tools/mascot_moves/`); in "show" the
-  two dance together. A full turn has 16 drawings. Balloons, rainbow and peekaboo, and the welcome screen, use the rigged puppets (sliced `Assets.xcassets/mascot_*` layers with moving head, cape, legs, tail and braids (the arms stay still, 2026-12-22); the eyes blink with a
-  closed-eyes head layer `*_head_blink`; legs step, the cat's tail and the princess's braids swing;
-  `tools/slice_mascot.py` and `tools/make_blink.py` make the layers, `tools/render_puppet.py` draws a pose to check
-  for cuts) and pastel cartoon confetti, stars,
+  two dance together. A full turn has 16 drawings. Since 2026-12-29 the balloons, rainbow and peekaboo parties
+  and the welcome screen use them too. The old puppet (sliced `mascot_*` layers, `tools/slice_mascot.py`)
+  only stands still in the maze and in the test preview. Around the mascots: pastel cartoon confetti, stars,
   hearts, snowflakes and balloons (`Celebration.swift`). After the party the picture closes (back to the sheets).
   Pictures with a known word (built-in and simple themes): first a word card; the letters light up, the
   voice reads the word, the child taps the first letter, then the party.

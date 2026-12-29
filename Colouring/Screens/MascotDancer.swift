@@ -54,6 +54,11 @@ struct MascotStep {
         let up = 0.5 - 0.5 * cos(max(0, t) * 2 * .pi * 1.4)
         return MascotStep(move: .dance, cell: 16 + Int((up * 8).rounded()))
     }
+
+    /// Hangs in the air with the free hand up, under the balloons.
+    static func hang(_ t: Double) -> MascotStep {
+        MascotStep(move: .jump, cell: 12 + Int(((0.5 + 0.5 * sin(t * 3)) * 4).rounded()))
+    }
 }
 
 struct MascotDancerView: View {
@@ -84,7 +89,7 @@ struct MascotDancerView: View {
     }
 }
 
-/// The decoded sheets of the running party. They are big (a dance sheet is about 29 MB in memory), so they are decoded
+/// The decoded sheets of the running party (or the welcome screen). They are big (a dance sheet is about 29 MB in memory), so they are decoded
 /// in the background when the party is made and thrown away when it ends.
 @MainActor
 enum MascotSheets {
