@@ -296,7 +296,7 @@ struct CelebrationOverlay: View {
         }
         .ignoresSafeArea()
         .onAppear { MascotSheets.preload(party.mascots, party.kind.moves) }
-        .onDisappear { MascotSheets.clear() }
+        .onDisappear { MascotSheets.release(party.mascots, party.kind.moves) }
         .contentShape(Rectangle())
         .onTapGesture {
             if Date().timeIntervalSince(party.start) > 0.7 { onDone() }
@@ -496,8 +496,13 @@ struct CelebrationOverlay: View {
         let bunchColours: [Color] = [
             Cartoon.delete, Cartoon.selected, Cartoon.back, Cartoon.mirror, Cartoon.done
         ]
-        // The raised free hand holds the strings.
-        let hand = CGPoint(x: 96, y: 352)
+        // The raised free hand holds the strings; it swings with the mascot, which tilts around its feet at (160, 494.5).
+        let tilt = sway * 6.5
+        let turn = CGFloat(tilt * .pi / 180)
+        let hand = CGPoint(
+            x: 160 + (96 - 160) * cos(turn) - (352 - 494.5) * sin(turn),
+            y: 494.5 + (96 - 160) * sin(turn) + (352 - 494.5) * cos(turn)
+        )
         return ZStack {
             ForEach(party.sparks.indices, id: \.self) { i in
                 let b = party.sparks[i]
@@ -520,7 +525,7 @@ struct CelebrationOverlay: View {
                     balloonView(colour: bunchColours[k % bunchColours.count], size: 84)
                         .position(x: 120 + tops[k].x, y: 325 + tops[k].y)
                 }
-                MascotDancerView(mascot: party.mascots[0], size: 225, step: .hang(t), tilt: sway * 6.5)
+                MascotDancerView(mascot: party.mascots[0], size: 225, step: .hang(t), tilt: tilt)
                     .position(x: 160, y: 382)
             }
             .frame(width: 320, height: 490)

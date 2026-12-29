@@ -177,19 +177,26 @@ struct MascotDancerView: View {
 }
 
 /// The decoded sheets of the running party (or the welcome screen). They are big (a dance sheet is about 29 MB in memory), so they are decoded
-/// in the background when the party is made and thrown away when it ends.
+/// in the background when the party is made and thrown away when no view uses them any more: the welcome screen and the menu
+/// greeting change places in one update, in either order.
 @MainActor
 enum MascotSheets {
     private static var ready: [String: UIImage] = [:]
     private static var loading: Set<String> = []
+    private static var users: [String: Int] = [:]
 
     static func preload(_ mascots: [Mascot], _ moves: [MascotMove]) {
-        for m in mascots { for v in moves { _ = image(m, v) } }
+        for m in mascots {
+            for v in moves {
+                users[name(m, v), default: 0] += 1
+                _ = image(m, v)
+            }
+        }
     }
 
     /// Nil until it is decoded (about a tenth of a second); the party draws again at every frame, so it then shows.
     static func image(_ mascot: Mascot, _ move: MascotMove) -> UIImage? {
-        let name = "\(mascot.rawValue)_\(move.rawValue)"
+        let name = Self.name(mascot, move)
         if let image = ready[name] { return image }
         if loading.insert(name).inserted {
             Task {
@@ -201,8 +208,19 @@ enum MascotSheets {
         return nil
     }
 
-    static func clear() {
-        ready = [:]
-        loading = []
+    /// With the same mascots and moves as `preload`, when the view goes away.
+    static func release(_ mascots: [Mascot], _ moves: [MascotMove]) {
+        for m in mascots {
+            for v in moves {
+                let name = Self.name(m, v)
+                users[name] = users[name].flatMap { $0 > 1 ? $0 - 1 : nil }
+            }
+        }
+        ready = ready.filter { users[$0.key] != nil }
+        loading = loading.filter { users[$0] != nil }
+    }
+
+    private static func name(_ mascot: Mascot, _ move: MascotMove) -> String {
+        "\(mascot.rawValue)_\(move.rawValue)"
     }
 }

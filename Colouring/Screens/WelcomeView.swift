@@ -33,7 +33,7 @@ struct WelcomeView: View {
             if t > 0.5, leaveAt == nil, t < greetEnd { leaveAt = t }
         }
         .onAppear { MascotSheets.preload(Mascot.allCases, [.dance]) }
-        .onDisappear { MascotSheets.clear() }
+        .onDisappear { MascotSheets.release(Mascot.allCases, [.dance]) }
         .task(id: leaveAt) {
             let leave = leaveAt ?? greetEnd
             let wait = leave + zoomLength - Date().timeIntervalSince(start)
