@@ -8,7 +8,11 @@ Makes `mascot_{cat,princess}_{dance,jump,turn}` in `Assets.xcassets` (played by 
 4. `python prep.py cells in`: same height, feet on one line.
 5. `python mids.py 0` (to 3, in parallel): 3 computed pictures between two drawings (RIFE). Reads `in/`, writes `mid/`.
    Needs PyTorch and, in a folder `rv/`, the files `IFNet_HDv3.py`, `refine.py`, `warplayer.py` and `flownet.pkl` from the PyPI package
-   `vsrife` 2.0.0, with an empty `__init__.py`. A pair in `SKIP` moves too far and just changes. Turns get none: they ghost.
+   `vsrife` 2.0.0, with an empty `__init__.py`. A pair in `SKIP` moves too far and just changes. Turns get none: they ghost, so they have 16 drawings.
+   The drawings in between (22.5, 67.5 ... degrees) were made from `guides/*_turn_between.jpg`; `turns.py` cuts them and puts the 16 in order.
 6. `python atlas.py in mid ../../Colouring/Assets.xcassets`: the sheets.
+
+The brush toss (`mascot_*_toss`, `mascot_*_brush`): `toss.py` cuts its 8 poses and the two brushes, then `mids.py 0 toss` (to 3) and `atlas.py`.
+The paw positions that `toss.py` prints are in `MascotStep.paws` in the app.
 
 A new move: a new sheet, then a new case in `MascotMove`. Then the picture gate.

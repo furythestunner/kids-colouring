@@ -37,8 +37,8 @@ struct MenuGreetingView: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onAppear { MascotSheets.preload([greeting.mascot], MascotMove.allCases) }
-        .onDisappear { MascotSheets.clear() }
+        .onAppear { MascotSheets.preload([greeting.mascot], [.dance, .jump, .turn]) }
+        .onDisappear { MascotSheets.release([greeting.mascot], [.dance, .jump, .turn]) }
         .task {
             let left = MenuGreeting.length - Date().timeIntervalSince(greeting.start)
             do {

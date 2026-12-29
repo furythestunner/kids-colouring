@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The welcome screen when the app opens (issue 150): Balázs's mockup picture (rainbow band, paint ring, snowflakes
 /// and sparkles on cream paper, asset `welcome_bg`) with "Gyere, játsszunk!" in the middle of the ring. Both
-/// mascots (the rigged puppets of the celebration party) rise from the bottom corners, wave hello and blink. Then the
+/// mascots (the drawn moves of the celebration party) rise from the bottom corners and wave hello. Then the
 /// view zooms into the middle of the ring: a round hole grows from there and the home screen opens out of it.
 /// A tap skips the greeting. No buttons, nothing to buy, no links.
 struct WelcomeView: View {
@@ -32,6 +32,8 @@ struct WelcomeView: View {
             let t = Date().timeIntervalSince(start)
             if t > 0.5, leaveAt == nil, t < greetEnd { leaveAt = t }
         }
+        .onAppear { MascotSheets.preload(Mascot.allCases, [.dance]) }
+        .onDisappear { MascotSheets.release(Mascot.allCases, [.dance]) }
         .task(id: leaveAt) {
             let leave = leaveAt ?? greetEnd
             let wait = leave + zoomLength - Date().timeIntervalSince(start)
@@ -122,32 +124,18 @@ struct WelcomeView: View {
         .opacity(opacity)
     }
 
+    /// Rises with a small lean, then waves with the free hand and sways a little.
     private func mascotView(_ mascot: Mascot, size: CGFloat, t: Double, phase: Double, enter: Double) -> some View {
-        MascotPuppetView(mascot: mascot, size: size, pose: greetPose(mascot, t: t, phase: phase, enter: enter))
+        let rising = max(0, 1 - (t - enter) / 0.8)
+        return MascotDancerView(
+            mascot: mascot, size: size, step: .wave(max(0, t - enter - 0.5) * 0.8),
+            tilt: sin((t + phase) * 2.4) * 2.2 + rising * 5
+        )
     }
 
     /// How far below its place the mascot is: it rises with a small overshoot.
     private func mascotRise(_ t: Double, enter: Double, size: CGFloat) -> CGFloat {
         (1 - CGFloat(easeOutBack((t - enter) / 0.8))) * size * 1.2
-    }
-
-    /// Greeting without moving the arms: the layers tear at any arm angle that is not 0 (iPad photos, 2026-12-21), so
-    /// the mascots only breathe: a small bob, a slow sway of the whole body and the head, and blinking.
-    private func greetPose(_ mascot: Mascot, t: Double, phase: Double, enter: Double) -> PuppetPose {
-        let p = t + phase
-        let rising = max(0, 1 - (t - enter) / 0.8)
-        return PuppetPose(
-            bodyTilt: sin(p * 2.4) * 2.2 + rising * 5,
-            headTilt: sin(p * 3.4) * 4.0,
-            blink: isBlinking(p),
-            bob: CGFloat(sin(p * 5.0)) * 0.012
-        )
-    }
-
-    private func isBlinking(_ p: Double) -> Bool {
-        let first = max(0, p + 0.6).truncatingRemainder(dividingBy: 2.7)
-        let second = max(0, p + 1.9).truncatingRemainder(dividingBy: 4.1)
-        return first < 0.13 || second < 0.11
     }
 
     // MARK: Easing
