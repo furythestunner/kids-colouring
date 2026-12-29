@@ -2430,8 +2430,8 @@ final class ScreenshotTests: XCTestCase {
     func testScreensPuzzle() {
         openMenu("memory-game")
         app.buttons["memory-level-3"].tap()
-        _ = app.descendants(matching: .any)["memory-card-11"].waitForExistence(timeout: 40)
-        both("s50-memory-12")
+        _ = app.descendants(matching: .any)["memory-card-19"].waitForExistence(timeout: 40)
+        both("s50-memory-20")
         app.buttons["memory-level-0"].tap()
         goHome()
         openMenu("puzzle-game")
