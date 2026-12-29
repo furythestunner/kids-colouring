@@ -433,7 +433,7 @@ struct PuzzleBoardView: View {
     private func drop(_ i: Int, at p: CGPoint, home: CGPoint, reach: CGFloat) {
         guard let art, !finished, !placed.contains(i), hypot(p.x - home.x, p.y - home.y) <= reach else { return }
         withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) { _ = placed.insert(i) }
-        Sound.dot(placed.count - 1)
+        PackSound.pieceIn.play(else: .pop)
         guard placed.count == art.pieces.count else { return }
         finishing = Task {
             // The last piece slides in first, then the picture shows without its cut lines.

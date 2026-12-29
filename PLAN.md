@@ -165,7 +165,7 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   subject to many small things). All have a full background: 38 own scenes (`scene_*`, made with FLUX, prompts in `tools/scene_pictures.txt`) and the 7 theme sheets
   that have one (`Model/ColouredSheet.swift` paints each sheet once and keeps a small copy in Caches; a theme that is not on the iPad leaves its places empty).
   The pieces have knobs and lie beside a pale copy of the picture. The button with the small picture hides the pale copy and shows it again at any time (only the
-  cut lines stay; remembered). Near its place a piece snaps in, elsewhere it glides back. 9, 12, 16, 20 or 24 pieces (small grid
+  cut lines stay; remembered). Near its place a piece snaps in with the same wooden click as in the grown-ups' jigsaw (Balázs, 2026-12-29), elsewhere it glides back. 9, 12, 16, 20 or 24 pieces (small grid
   buttons, remembered). All in: party, then again or next. Stuck for 12 s: one piece hops. No score, no timer.
 - Jigsaw for grown-ups (2026-12-22, `Screens/JigsawView.swift`, `Screens/JigsawBoard.swift`, `Model/JigsawGame.swift`): the small white button with many tiny
   squares in the "Kirakó" list, behind the parents' sum. 48, 108 or 192 pieces (remembered); 15 pictures of its own (photo, painting, illustration; made with
