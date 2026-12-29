@@ -260,7 +260,7 @@ final class ScreenshotTests: XCTestCase {
         app.swipeUp()
         app.swipeUp()
         pause(1.5)
-        XCTAssertLessThanOrEqual(app.buttons["railway"].frame.maxY, app.buttons["parent"].frame.minY, "the last card stays behind the parents' strip")
+        XCTAssertLessThanOrEqual(app.buttons["dress-up"].frame.maxY, app.buttons["parent"].frame.minY, "the last card stays behind the parents' strip")
         shot("02a2-tab-games-scrolled")
 
         let canvas = openSheet(mode: "mode-free")
@@ -1836,6 +1836,45 @@ final class ScreenshotTests: XCTestCase {
         shot("125-balloon-digits")
     }
 
+    /// The dress-up game: a tap and a drag put a garment on, one of the same kind takes its place, a tap on her takes it
+    /// off, the tick sends her out and she comes back by herself; the outfit is still there the next time.
+    func testDressUp() {
+        openMenu("dress-up")
+        let girl = app.descendants(matching: .any)["dress-girl"].firstMatch
+        XCTAssertTrue(girl.waitForExistence(timeout: 5), "no girl")
+        func worn() -> Set<String> { Set((girl.value as? String ?? "").split(separator: ",").map(String.init)) }
+        func on(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { girl.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+        shot("100-dress-start")
+        app.buttons["dress-dresssummer"].tap()
+        app.buttons["dress-hatstraw"].tap()
+        pause(0.5)
+        XCTAssertEqual(worn(), ["dresssummer", "hatstraw"], "a tap puts it on")
+        app.buttons["dress-rain"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: on(0.5, 0.6))
+        pause(0.5)
+        XCTAssertEqual(worn(), ["rain", "hatstraw"], "a drag puts it on in place of the dress")
+        on(0.5, 0.12).tap()
+        pause(0.5)
+        XCTAssertEqual(worn(), ["rain"], "a tap on the hat takes it off")
+        app.buttons["dress-wellies"].tap()
+        app.buttons["dress-weather-rain"].tap()
+        pause(1)
+        shot("101-dress-rain")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        shot("102-dress-portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        app.buttons["dress-done"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["dress-outside"].firstMatch.waitForExistence(timeout: 5), "she does not go out")
+        pause(1.5)
+        shot("103-dress-outside")
+        XCTAssertTrue(app.buttons["dress-done"].waitForExistence(timeout: 20), "she does not come back")
+        goHome()
+        openMenu("dress-up")
+        XCTAssertTrue(girl.waitForExistence(timeout: 5), "no girl the second time")
+        XCTAssertEqual(worn(), ["rain", "wellies"], "the outfit is not kept")
+    }
+
     /// The drawn railway: a shaky line becomes a track, a bunny gets on the train, the train stops at a tree (also on a
     /// turned iPad), a line of the same colour that touches the track is joined to it,
     /// undo and bin work, and everything is still there the next time.
@@ -2350,7 +2389,7 @@ final class ScreenshotTests: XCTestCase {
     func testScreensGames() {
         app.buttons["tab-games"].tap()
         both("s40-home-games")
-        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story", "sticker-scene", "aquarium", "scribble-pet", "railway"].enumerated() {
+        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story", "sticker-scene", "aquarium", "scribble-pet", "railway", "dress-up"].enumerated() {
             openMenu(id)
             pause(1)
             both("s4\(i + 1)-\(id)")

@@ -104,6 +104,8 @@ struct RootView: View {
                         BalloonGameView()
                     case .railway:
                         RailwayView()
+                    case .dressUp:
+                        DressUpView()
                     case .stickerScene:
                         StickerSceneView()
                     case .aquarium:
