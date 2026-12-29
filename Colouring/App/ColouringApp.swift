@@ -138,7 +138,7 @@ struct RootView: View {
         // Home: jumps straight to the main menu from deep screens, left of the Back button (top right).
         // The drawing screen has its own Home button in its function column.
         .overlay(alignment: .topTrailing) {
-            if router.path.count >= 2, !showsOwnHome {
+            if router.path.count >= 2, !showsOwnHome, !router.levelsOpen {
                 RoundIconButton(symbol: "house.fill", fill: .white, label: "Főoldal") { Speech.stop(); router.home() }
                     .accessibilityIdentifier("home")
                     .padding(.trailing, 28 + 72 + 16)

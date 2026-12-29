@@ -13,6 +13,7 @@ struct MemoryView: View {
 
     /// Columns and rows per level (for a wide space).
     static let levels: [(cols: Int, rows: Int)] = [(4, 2), (4, 3), (4, 4), (5, 4)]
+    private static let captions = levels.map { "\($0.cols * $0.rows) kártya" }
 
     private struct Job: Hashable {
         var level: Int
@@ -27,6 +28,7 @@ struct MemoryView: View {
     @State private var pictures: [(theme: Theme, sheet: SheetInfo)] = []
     /// The coloured pictures, as they get ready. Until then a card shows the line drawing.
     @State private var coloured: [Int: UIImage] = [:]
+    @State private var levelsOpen = false
     @State private var open: [Int] = []
     @State private var done: Set<Int> = []
     @State private var party: Celebration?
@@ -40,12 +42,7 @@ struct MemoryView: View {
             AppBackground()
             VStack(spacing: 14) {
                 HStack(spacing: 12) {
-                    ForEach(Self.levels.indices, id: \.self) { i in
-                        let grid = Self.levels[i]
-                        GridLevelButton(cols: grid.cols, rows: grid.rows, selected: level == i,
-                                        label: "\(grid.cols * grid.rows) kártya") { level = i }
-                            .accessibilityIdentifier("memory-level-\(i)")
-                    }
+                    LevelButton(id: "memory-level", level: level, captions: Self.captions, open: $levelsOpen)
                     Spacer(minLength: 0)
                     RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                         .accessibilityIdentifier("back")
@@ -65,6 +62,9 @@ struct MemoryView: View {
                 }
                 .id(party.id)
             }
+        }
+        .levelPanel(id: "memory-level", level: level, captions: Self.captions, open: $levelsOpen, pick: { level = $0 }) { i in
+            LevelArt.cards(cols: Self.levels[i].cols, rows: Self.levels[i].rows)
         }
         .toolbar(.hidden, for: .navigationBar)
         .task(id: Job(level: level, round: round)) { await deal() }

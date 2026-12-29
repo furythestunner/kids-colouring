@@ -29,34 +29,27 @@ struct ScratchTools: View {
     }
 }
 
-/// How wide the mark is (three dots), and whether the cover grows back: the snail slowly, the bunny faster.
-/// A second tap on the snail or the bunny turns it off.
+/// The level (does the cover grow back: no, slowly, fast), and how wide the mark is (three dots; not a level).
 struct ScratchChoices: View {
     @AppStorage(ScratchSettings.sizeKey) private var size = 1
     @AppStorage(ScratchSettings.growthKey) private var growth = 0
+    @Binding var levelsOpen: Bool
+
+    static let captions = ["Nem nő vissza", "Lassan visszanő", "Gyorsan visszanő"]
 
     private static let dots: [CGFloat] = [12, 22, 36]
     private static let names = ["Kicsi", "Közepes", "Nagy"]
 
     var body: some View {
         HStack(spacing: 14) {
+            LevelButton(id: "scratch-growth", level: growth, captions: Self.captions, open: $levelsOpen)
+                .padding(.trailing, 14)
             ForEach(Self.dots.indices, id: \.self) { i in
                 button(on: size == i, label: Self.names[i], id: "scratch-size-\(i)") {
                     size = i
                 } picture: {
                     Circle().fill(Cartoon.ink).frame(width: Self.dots[i], height: Self.dots[i])
                 }
-            }
-            Spacer().frame(width: 6)
-            button(on: growth == 1, label: "Lassan visszanő", id: "scratch-growth-1") {
-                growth = growth == 1 ? 0 : 1
-            } picture: {
-                ObjectPicture(emoji: "🐌", size: 46)
-            }
-            button(on: growth == 2, label: "Gyorsan visszanő", id: "scratch-growth-2") {
-                growth = growth == 2 ? 0 : 2
-            } picture: {
-                ObjectPicture(emoji: "🐰", size: 46)
             }
         }
     }
@@ -72,5 +65,15 @@ struct ScratchChoices: View {
         .buttonStyle(CartoonButtonStyle(fill: on ? Cartoon.selected : .white, radius: 20, selected: on))
         .accessibilityLabel(label)
         .accessibilityIdentifier(id)
+    }
+}
+
+extension View {
+    /// The level panel of the two scratch games.
+    func scratchLevels(open: Binding<Bool>, growth: Binding<Int>) -> some View {
+        levelPanel(id: "scratch-growth", level: growth.wrappedValue, captions: ScratchChoices.captions, open: open,
+                   pick: { growth.wrappedValue = $0 }) { i in
+            LevelArt.scratch(growth: i)
+        }
     }
 }

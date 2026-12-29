@@ -634,7 +634,7 @@ final class ScreenshotTests: XCTestCase {
         scrollTo(card, in: app)
         card.tap()
         XCTAssertTrue(app.buttons["count-0"].waitForExistence(timeout: 5), "no things to count")
-        app.buttons["count-level-0"].tap()
+        pickLevel("count-level-0")
         shot("70-count-game-start")
         var total = 0
         while app.buttons["count-\(total)"].exists { total += 1 }
@@ -657,10 +657,10 @@ final class ScreenshotTests: XCTestCase {
         sleep(6)
         XCTAssertTrue(app.buttons["count-0"].waitForExistence(timeout: 5), "no next round")
         // The biggest level still works, and the choice goes back to the smallest.
-        app.buttons["count-level-2"].tap()
+        pickLevel("count-level-2")
         pause(0.5)
         shot("73-count-game-10")
-        app.buttons["count-level-0"].tap()
+        pickLevel("count-level-0")
         pause(0.5)
         XCTAssertFalse(app.buttons["count-3"].exists, "at most 3 things on the first level")
         app.buttons["back"].firstMatch.tap()
@@ -713,18 +713,18 @@ final class ScreenshotTests: XCTestCase {
         // They are painted one by one, in no fixed order, and a debug build needs seconds for each: wait for the first.
         let coloured = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'puzzle-sheet-' AND value == 'coloured'"))
         XCTAssertTrue(coloured.firstMatch.waitForExistence(timeout: 60), "no tile got its colours")
-        app.buttons["puzzle-group-0"].tap()
+        pickLevel("puzzle-group-0")
         let easy = app.buttons["puzzle-sheet-0"].label
-        app.buttons["puzzle-group-2"].tap()
+        pickLevel("puzzle-group-2")
         pause(0.5)
         XCTAssertNotEqual(app.buttons["puzzle-sheet-0"].label, easy, "the hard group must show other pictures")
         shot("94b-puzzle-hard")
-        app.buttons["puzzle-group-0"].tap()
+        pickLevel("puzzle-group-0")
         shot("94-puzzle-pick")
         app.buttons["puzzle-surprise"].tap()
-        let level = app.buttons["puzzle-level-0"]
-        XCTAssertTrue(level.waitForExistence(timeout: 5), "no level buttons")
-        level.tap()
+        let level = app.buttons["puzzle-level-open"]
+        XCTAssertTrue(level.waitForExistence(timeout: 5), "no level button")
+        pickLevel("puzzle-level-0")
         let board = app.descendants(matching: .any)["puzzle-board"].firstMatch
         XCTAssertTrue(board.waitForExistence(timeout: 40), "no puzzle board") // the colouring is slow in a debug build
         pause(0.5)
@@ -756,11 +756,11 @@ final class ScreenshotTests: XCTestCase {
         let next = app.buttons["puzzle-next"]
         XCTAssertTrue(next.waitForExistence(timeout: 10), "no next button after the party")
         shot("98-puzzle-done")
-        app.buttons["puzzle-level-4"].tap()
+        pickLevel("puzzle-level-4")
         XCTAssertTrue(piece(23).waitForExistence(timeout: 40), "no 24 pieces on the hardest level")
         pause(0.5)
         shot("99-puzzle-24")
-        app.buttons["puzzle-level-0"].tap()
+        pickLevel("puzzle-level-0")
     }
 
     /// From the menu to the pictures of the grown-up puzzle, through the parents' sum.
@@ -785,7 +785,7 @@ final class ScreenshotTests: XCTestCase {
         openJigsaws()
         let first = app.buttons["jigsaw-sheet-0"]
         XCTAssertTrue(first.waitForExistence(timeout: 10), "no pictures for the grown-up puzzle")
-        app.buttons["jigsaw-level-0"].tap()
+        pickLevel("jigsaw-level-0")
         pause(3)
         let sheet = first.label
         first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
@@ -846,7 +846,7 @@ final class ScreenshotTests: XCTestCase {
         openJigsaws()
         let first = app.buttons["jigsaw-sheet-0"]
         XCTAssertTrue(first.waitForExistence(timeout: 10), "no pictures for the grown-up puzzle")
-        app.buttons["jigsaw-level-0"].tap()
+        pickLevel("jigsaw-level-0")
         pause(4)
         shot("121-jigsaw-pick")
         let sheet = first.label
@@ -936,7 +936,7 @@ final class ScreenshotTests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         pause(1)
         app.buttons["back"].firstMatch.tap()
-        app.buttons["jigsaw-level-2"].tap()
+        pickLevel("jigsaw-level-2")
         first.tap()
         XCTAssertTrue(board.waitForExistence(timeout: 90), "no board with 192 pieces")
         pause(1)
@@ -964,9 +964,9 @@ final class ScreenshotTests: XCTestCase {
         let home = app.buttons["memory-game"]
         scrollTo(home, in: app)
         home.tap()
-        let level = app.buttons["memory-level-0"]
-        XCTAssertTrue(level.waitForExistence(timeout: 5), "no level buttons")
-        level.tap()
+        let level = app.buttons["memory-level-open"]
+        XCTAssertTrue(level.waitForExistence(timeout: 5), "no level button")
+        pickLevel("memory-level-0")
         func card(_ i: Int) -> XCUIElement { app.descendants(matching: .any)["memory-card-\(i)"].firstMatch }
         XCTAssertTrue(card(7).waitForExistence(timeout: 10), "no eight cards")
         pause(0.5)
@@ -993,11 +993,11 @@ final class ScreenshotTests: XCTestCase {
         let closed = NSPredicate(format: "value == 'closed'")
         expectation(for: closed, evaluatedWith: card(0))
         waitForExpectations(timeout: 15)
-        app.buttons["memory-level-3"].tap()
+        pickLevel("memory-level-3")
         XCTAssertTrue(card(19).waitForExistence(timeout: 5), "no 20 cards on the hardest level")
         pause(0.5)
         shot("104-memory-20")
-        app.buttons["memory-level-0"].tap()
+        pickLevel("memory-level-0")
     }
 
     /// What comes next: a wrong lantern changes nothing, the right ones fill the string, a new pattern comes.
@@ -1008,7 +1008,7 @@ final class ScreenshotTests: XCTestCase {
         home.tap()
         let string = app.descendants(matching: .any)["next-string"].firstMatch
         XCTAssertTrue(string.waitForExistence(timeout: 5), "no lantern string")
-        app.buttons["next-level-0"].tap()
+        pickLevel("next-level-0")
         pause(0.8)
         shot("111-next-start")
         func choice(_ value: String) -> XCUIElement? {
@@ -1037,10 +1037,10 @@ final class ScreenshotTests: XCTestCase {
         shot("113-next-lit")
         while string.label == first && Date() < deadline { pause(1.0) }
         XCTAssertNotEqual(string.label, first, "no next pattern")
-        app.buttons["next-level-2"].tap()
+        pickLevel("next-level-2")
         pause(0.8)
         shot("114-next-shapes")
-        app.buttons["next-level-0"].tap()
+        pickLevel("next-level-0")
     }
 
     /// Maze: the cat does not jump over walls; led along the right way it reaches the princess, and a new maze comes.
@@ -1051,9 +1051,9 @@ final class ScreenshotTests: XCTestCase {
         let home = app.buttons["maze-game"]
         scrollTo(home, in: app)
         home.tap()
-        let level = app.buttons["maze-level-0"]
-        XCTAssertTrue(level.waitForExistence(timeout: 5), "no level buttons")
-        level.tap()
+        let level = app.buttons["maze-level-open"]
+        XCTAssertTrue(level.waitForExistence(timeout: 5), "no level button")
+        pickLevel("maze-level-0")
         let board = app.descendants(matching: .any)["maze-board"].firstMatch
         let cat = app.descendants(matching: .any)["maze-cat"].firstMatch
         let wayText = app.descendants(matching: .any)["maze-way"].firstMatch
@@ -1096,11 +1096,11 @@ final class ScreenshotTests: XCTestCase {
         func isNew() -> Bool { wayText.value as? String != first || cat.value as? String != end }
         while !isNew(), Date() < deadline { pause(0.5) }
         XCTAssertTrue(isNew(), "no new maze after the party")
-        app.buttons["maze-level-3"].tap()
+        pickLevel("maze-level-3")
         pause(0.5)
         XCTAssertEqual(board.value as? String, "13x9", "the hardest maze is 13 by 9")
         shot("108-maze-13x9")
-        app.buttons["maze-level-0"].tap()
+        pickLevel("maze-level-0")
     }
 
     func testLearning() {
@@ -1528,11 +1528,11 @@ final class ScreenshotTests: XCTestCase {
             pause(0.3)
             shot("70-scratch-tool-\(i + 1)-\(tool)")
         }
-        // The cover grows back where nobody rubs; the same button turns it off again.
-        app.buttons["scratch-growth-2"].tap()
+        // The cover grows back where nobody rubs; the first level turns it off again.
+        pickLevel("scratch-growth-2")
         pause(14)
         shot("70-scratch-grown")
-        app.buttons["scratch-growth-2"].tap()
+        pickLevel("scratch-growth-0")
         app.buttons["scratch-tool-night"].tap()
         app.buttons["scratch-size-1"].tap()
     }
@@ -1636,7 +1636,7 @@ final class ScreenshotTests: XCTestCase {
             while filled() != value && Date() < deadline { pause(0.3) }
             XCTAssertEqual(filled(), value, why)
         }
-        app.buttons["mix-level-0"].tap()   // the level is remembered
+        pickLevel("mix-level-0")   // the level is remembered
         pause(0.5)
         shot("86-mix-start")
         // Red twice stays red: no painting needs it.
@@ -1664,7 +1664,7 @@ final class ScreenshotTests: XCTestCase {
         shot("90-mix-next")
         // The harder levels take three doses. Two colours each.
         for level in 1...2 {
-            app.buttons["mix-level-\(level)"].tap()
+            pickLevel("mix-level-\(level)")
             wait(for: "0", "level \(level) did not start a new painting")
             for n in 1...2 {
                 guard let pots = recipes[target.label], pots.count == 3 else { return XCTFail("level \(level): \(target.label)") }
@@ -1675,7 +1675,7 @@ final class ScreenshotTests: XCTestCase {
             }
             shot("92-mix-level\(level)")
         }
-        app.buttons["mix-level-0"].tap()
+        pickLevel("mix-level-0")
     }
 
     /// Sticker scene: a finished drawing is cut out, pulled onto the background, scaled, mirrored and pulled back;
@@ -1968,12 +1968,20 @@ final class ScreenshotTests: XCTestCase {
         let letters = app.buttons["balloon-level-0"]
         XCTAssertTrue(letters.waitForExistence(timeout: 5), "no level buttons")
         letters.tap()
-        // The speed button goes round: three taps come back to the first speed.
-        let speed = app.buttons["balloon-speed"]
-        var speeds: [String] = []
-        for _ in 0..<3 { speeds.append(speed.value as? String ?? ""); speed.tap(); pause(0.3) }
-        XCTAssertEqual(Set(speeds).count, 3, "three speeds")
-        XCTAssertEqual(speed.value as? String, speeds[0], "the fourth speed is the first again")
+        // Three speeds; a tap beside the panel changes nothing.
+        let speed = app.buttons["balloon-speed-open"]
+        for i in [2, 1, 0] {
+            let before = speed.value as? String
+            pickLevel("balloon-speed-\(i)", shot: i == 2 ? "120b-balloon-speeds" : nil)
+            if i != 2 { XCTAssertNotEqual(speed.value as? String, before, "another speed must show on the button") }
+        }
+        let kept = speed.value as? String
+        speed.tap()
+        XCTAssertTrue(app.buttons["balloon-speed-1"].waitForExistence(timeout: 3), "no speed cards")
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        pause(0.4)
+        XCTAssertFalse(app.buttons["balloon-speed-1"].exists, "a tap beside the panel must close it")
+        XCTAssertEqual(speed.value as? String, kept, "a tap beside the panel must not change the speed")
         let target = app.descendants(matching: .any)["balloon-target"].firstMatch
         XCTAssertTrue(target.waitForExistence(timeout: 5), "no asked letter")
         let first = target.label
@@ -2587,18 +2595,18 @@ final class ScreenshotTests: XCTestCase {
     /// Puzzle and memory with the most pieces, then the parents' screens, each lying and standing.
     func testScreensPuzzle() {
         openMenu("memory-game")
-        app.buttons["memory-level-3"].tap()
+        pickLevel("memory-level-3")
         _ = app.descendants(matching: .any)["memory-card-19"].waitForExistence(timeout: 40)
         both("s50-memory-20")
-        app.buttons["memory-level-0"].tap()
+        pickLevel("memory-level-0")
         goHome()
         openMenu("puzzle-game")
         both("s51-puzzle-pick")
         app.buttons["puzzle-surprise"].tap()
-        app.buttons["puzzle-level-4"].tap()
+        pickLevel("puzzle-level-4")
         _ = app.descendants(matching: .any)["puzzle-piece-23"].waitForExistence(timeout: 40)
         both("s52-puzzle-24")
-        app.buttons["puzzle-level-0"].tap()
+        pickLevel("puzzle-level-0")
         goHome()
         app.buttons["parent"].tap()
         both("s53-parent-sum")
@@ -2798,6 +2806,19 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// Short settle time before a screenshot (the old one-second waits were longer than the animations).
+    /// Opens the level panel ("maze-level-3" is a card behind the button "maze-level-open") and takes a card.
+    private func pickLevel(_ id: String, shot name: String? = nil) {
+        let open = app.buttons[String(id.prefix(while: { !$0.isNumber })) + "open"].firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "no level button for \(id)")
+        open.tap()
+        let card = app.buttons[id].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "no level card \(id)")
+        pause(0.3)
+        if let name { shot(name) }
+        card.tap()
+        pause(0.4)
+    }
+
     private func pause(_ seconds: TimeInterval) {
         Thread.sleep(forTimeInterval: seconds)
     }
