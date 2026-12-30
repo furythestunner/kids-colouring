@@ -36,6 +36,10 @@ on:
         description: "iPad for the tests above (for example iPad mini (5th generation), 768 x 1024 points like the child's). Empty: the first one."
         type: string
         default: ""
+      ios:
+        description: "iPadOS for the tests above (for example 17.5, close to the child's 17.7; it downloads about 7 GB). Empty: the newest one."
+        type: string
+        default: ""
 
 # A newer run cancels the older one on the same branch (on main: the newer build holds the older changes). A label other than "screens" must not cancel.
 concurrency:
@@ -137,9 +141,15 @@ jobs:
       - name: Pick an iPad simulator
         env:
           DEVICE: ${{ matrix.device }}
+          IOS: ${{ inputs.ios }}
         run: |
           UDID=""
-          if [ -n "$DEVICE" ]; then
+          if [ -n "$IOS" ]; then
+            xcodebuild -downloadPlatform iOS -buildVersion "$IOS" | tail -n 3
+            RUNTIME=$(xcrun simctl list runtimes available -j | jq -r --arg v "$IOS" '[.runtimes[] | select(.name | startswith("iOS " + $v))][-1].identifier')
+            UDID=$(xcrun simctl create "Kid iPad" "${DEVICE:-iPad (10th generation)}" "$RUNTIME")
+          fi
+          if [ -z "$UDID" ] && [ -n "$DEVICE" ]; then
             RUNTIME=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.name | startswith("iOS"))][-1].identifier')
             UDID=$(xcrun simctl create "Kid iPad" "$DEVICE" "$RUNTIME" || true)
             [ -n "$UDID" ] || echo "::warning::No simulator for $DEVICE on $RUNTIME, using the first iPad."
