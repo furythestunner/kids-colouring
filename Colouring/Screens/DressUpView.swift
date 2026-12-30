@@ -1,14 +1,22 @@
 import SwiftUI
 
 /// "Öltöztető": the princess stands in her room and the child dresses her from the tray. A tap (or a drag onto her) puts a
-/// garment on, another one of the same kind takes its place, a tap on what she wears takes it off. Three buttons choose
-/// the weather in the window. The green tick sends her out into that weather as she is: any outfit is right.
-/// The outfit and the weather stay for the next time. No score, no timer; the voice speaks only when she goes out.
+/// garment on, another one of the same kind takes its place, a tap on what she wears takes it off. A coat goes over a dress
+/// or trousers. She starts in her room; three buttons change the whole background to sun, rain or snow outside, a second tap
+/// on the same one brings the room back. The green tick sends her out as she is (any outfit is right), keeps the picture in
+/// Kész rajzok; then she stands in the background, and the next girl, who looks different, waits to be dressed. The round
+/// arrow undresses the girl without a picture; when she wears nothing it sends the girls in the background away.
+/// An unfinished outfit, the girls and the weather stay for the next time. No score, no timer; the voice speaks only when she goes out.
 struct DressUpView: View {
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var store: ArtworkStore
     /// The ids of what she wears, with commas.
     @AppStorage("dress.outfit") private var outfit = ""
-    @AppStorage("dress.weather") private var weatherName = Weather.sun.rawValue
+    /// Which girl gets dressed now, and the finished ones (DressFriend).
+    @AppStorage("dress.look") private var look = 0
+    @AppStorage("dress.friends") private var friendsText = ""
+    /// Empty: she is in her room.
+    @AppStorage("dress.weather") private var weatherName = ""
 
     enum Weather: String, CaseIterable {
         case sun, rain, snow
@@ -37,11 +45,12 @@ struct DressUpView: View {
     @State private var hop = false
     @State private var trip: Task<Void, Never>?
 
-    private var weather: Weather { Weather(rawValue: weatherName) ?? .sun }
-    private var worn: [DressGarment] {
-        let ids = outfit.split(separator: ",").map(String.init)
-        return DressClothes.all.filter { ids.contains($0.id) }
-    }
+    private var weather: Weather? { Weather(rawValue: weatherName) }
+    /// Out of the room she always has weather.
+    private var sky: Weather { weather ?? .sun }
+    private var sceneryName: String { weather == nil && !outside ? "dress_room_sun" : "dress_out_\(sky.rawValue)" }
+    private var worn: [DressGarment] { DressClothes.named(outfit) }
+    private var friends: [DressFriend] { DressFriend.read(friendsText) }
 
     /// Where things are on a lying (1080 x 810) and on a standing iPad (810 x 1080).
     private struct Layout {
@@ -49,11 +58,17 @@ struct DressUpView: View {
         let girl: CGPoint, girlSize: CGFloat
         let tray: CGRect, rows: Int
         let done: CGPoint
+        /// Where the finished girls stand, the oldest first.
+        let friends: [CGPoint]
+
+        static let friendSize: CGFloat = 340
 
         static let lying = Layout(size: CGSize(width: 1080, height: 810), girl: CGPoint(x: 540, y: 300), girlSize: 620,
-                                  tray: CGRect(x: 24, y: 600, width: 936, height: 192), rows: 2, done: CGPoint(x: 1018, y: 696))
+                                  tray: CGRect(x: 24, y: 600, width: 936, height: 192), rows: 2, done: CGPoint(x: 1018, y: 696),
+                                  friends: [CGPoint(x: 290, y: 372), CGPoint(x: 790, y: 372), CGPoint(x: 128, y: 392), CGPoint(x: 952, y: 392)])
         static let standing = Layout(size: CGSize(width: 810, height: 1080), girl: CGPoint(x: 405, y: 400), girlSize: 760,
-                                     tray: CGRect(x: 24, y: 772, width: 660, height: 290), rows: 3, done: CGPoint(x: 746, y: 917))
+                                     tray: CGRect(x: 24, y: 772, width: 660, height: 290), rows: 3, done: CGPoint(x: 746, y: 917),
+                                     friends: [CGPoint(x: 196, y: 500), CGPoint(x: 614, y: 500), CGPoint(x: 86, y: 545), CGPoint(x: 724, y: 545)])
 
         /// The part of the screen where a dropped garment lands on her.
         var dropZone: CGRect {
@@ -69,12 +84,12 @@ struct DressUpView: View {
             ZStack {
                 scenery
                     .frame(width: layout.size.width, height: layout.size.height)
+                background(layout)
+                // While she gets dressed it falls behind her, and there is no confetti yet.
+                if !outside, let weather, weather != .sun { falling(weather, layout) }
                 girl(layout)
                 if outside {
-                    DressWeather(weather: weather)
-                        .frame(width: Self.scenerySize, height: Self.scenerySize)
-                        .frame(width: layout.size.width, height: layout.size.height)
-                        .allowsHitTesting(false)
+                    falling(sky, layout)
                     Color.clear
                         .contentShape(Rectangle())
                         .onTapGesture { goHome() }
@@ -110,6 +125,10 @@ struct DressUpView: View {
                     ForEach(Weather.allCases, id: \.self) { weatherButton($0) }
                 }
                 Spacer()
+                if !outside, !worn.isEmpty || !friends.isEmpty {
+                    RoundIconButton(symbol: "arrow.counterclockwise", fill: .white, label: "Újrakezdés") { again() }
+                        .accessibilityIdentifier("dress-again")
+                }
                 RoundIconButton(symbol: "chevron.backward", fill: Cartoon.back, label: "Vissza") { router.tapBack() }
                     .accessibilityIdentifier("back")
             }
@@ -119,6 +138,7 @@ struct DressUpView: View {
         .toolbar(.hidden, for: .navigationBar)
         .onDisappear {
             trip?.cancel()
+            if outside { next() }
             Speech.stop()
         }
     }
@@ -129,7 +149,7 @@ struct DressUpView: View {
         let on = weather == w
         return Button {
             Sound.tap.play()
-            withAnimation(.easeInOut(duration: 0.4)) { weatherName = w.rawValue }
+            withAnimation(.easeInOut(duration: 0.4)) { weatherName = on ? "" : w.rawValue }
         } label: {
             Image(w.icon)
                 .resizable()
@@ -159,38 +179,47 @@ struct DressUpView: View {
     private static let scenerySize: CGFloat = 1240
 
     private var scenery: some View {
-        Image("dress_\(outside ? "out" : "room")_\(weather.rawValue)")
+        Image(sceneryName)
             .resizable()
             .frame(width: Self.scenerySize, height: Self.scenerySize)
-            .id("\(outside)-\(weather.rawValue)")
+            .id(sceneryName)
             .transition(.opacity)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
 
-    // MARK: The girl
+    private func falling(_ weather: Weather, _ layout: Layout) -> some View {
+        DressWeather(weather: weather)
+            .frame(width: Self.scenerySize, height: Self.scenerySize)
+            .frame(width: layout.size.width, height: layout.size.height)
+            .allowsHitTesting(false)
+    }
 
-    /// What lies over her and her shoes, from the bottom to the top.
-    private static let over: [DressGarment.Slot] = [.feet, .body, .back, .neck, .face, .hat]
+    // MARK: The girls
+
+    /// The finished ones, smaller and further away.
+    private func background(_ layout: Layout) -> some View {
+        ZStack {
+            ForEach(Array(zip(friends, layout.friends).enumerated()), id: \.offset) { _, one in
+                DressedGirl(clothes: one.0.clothes, look: one.0.look, size: Layout.friendSize)
+                    .position(one.1)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .frame(width: layout.size.width, height: layout.size.height)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Kész kislányok")
+        .accessibilityValue(friendsText)
+        .accessibilityIdentifier("dress-friends")
+    }
+
     /// What a finger on her takes off first. The box of a hat with a brim holds the glasses too, so they come before it.
-    private static let touch: [DressGarment.Slot] = [.face, .hat, .neck, .feet, .body, .back]
+    private static let touch: [DressGarment.Slot] = [.face, .hat, .neck, .feet, .coat, .body, .back]
 
     private func girl(_ layout: Layout) -> some View {
         let k = layout.girlSize / 1024
-        let clothes = worn
-        return ZStack(alignment: .topLeading) {
-            ForEach(clothes) { g in
-                if let box = g.back { part("dress_\(g.id)_back", box, k) }
-            }
-            let dress = clothes.first { $0.slot == .body }
-            if let dress, let box = dress.girl {
-                part("dress_girl_\(dress.id)", box, k)
-            } else {
-                part("dress_girl", DressClothes.girl, k)
-            }
-            ForEach(Self.over, id: \.self) { tops(clothes, $0, k) }
-        }
-        .frame(width: layout.girlSize, height: layout.girlSize, alignment: .topLeading)
+        return DressedGirl(clothes: worn, look: look, size: layout.girlSize)
         .contentShape(Rectangle())
         .gesture(
             // A tap or a pull on a garment takes it off; where the finger came down decides.
@@ -200,28 +229,17 @@ struct DressUpView: View {
             including: outside ? .none : .all)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Kislány")
-        .accessibilityValue(clothes.map(\.id).joined(separator: ","))
+        .accessibilityValue(worn.map(\.id).joined(separator: ","))
         .accessibilityIdentifier("dress-girl")
         .scaleEffect(x: 1, y: hop ? 1.03 : 1, anchor: .bottom)
         .rotationEffect(.degrees(sway ? 3 : (outside ? -3 : 0)), anchor: UnitPoint(x: 0.5, y: 0.96))
         .position(layout.girl)
     }
 
-    private func tops(_ clothes: [DressGarment], _ slot: DressGarment.Slot, _ k: CGFloat) -> some View {
-        ForEach(clothes.filter { $0.slot == slot }) { g in
-            if let box = g.top { part("dress_\(g.id)_top", box, k) }
-        }
-    }
-
-    private func part(_ name: String, _ box: CGRect, _ k: CGFloat) -> some View {
-        Image(name)
-            .resizable()
-            .frame(width: box.width * k, height: box.height * k)
-            .offset(x: box.minX * k, y: box.minY * k)
-    }
-
     /// Where a tap takes off a dress, a coat or trousers.
     private static let torso = CGRect(x: 280, y: 520, width: 430, height: 340)
+    /// What shows of them below a coat.
+    private static let legs = CGRect(x: 340, y: 860, width: 312, height: 50)
     /// With the torso, where a tap is on her and not on the cape or the wings behind her.
     private static let head = CGRect(x: 300, y: 130, width: 390, height: 390)
 
@@ -229,7 +247,12 @@ struct DressUpView: View {
         let clothes = worn
         for slot in Self.touch {
             guard let g = clothes.first(where: { $0.slot == slot }) else { continue }
-            let front = g.slot == .body ? Self.torso : g.top
+            let front: CGRect?
+            switch g.slot {
+            case .coat: front = Self.torso
+            case .body: front = clothes.contains { $0.slot == .coat } ? Self.legs : Self.torso
+            default: front = g.top
+            }
             let behind = g.back?.contains(p) == true && !Self.torso.contains(p) && !Self.head.contains(p)
             if front?.contains(p) == true || behind { return takeOff(g) }
         }
@@ -243,7 +266,7 @@ struct DressUpView: View {
 
     private static func trayPicture(_ id: String) -> String {
         let slot = DressClothes.all.first { $0.id == id }?.slot
-        return "dress_\(id)_\(slot == .body || slot == .back ? "tray" : "top")"
+        return "dress_\(id)_\(slot == .body || slot == .coat || slot == .back ? "tray" : "top")"
     }
 
     private func tray(_ layout: Layout) -> some View {
@@ -312,6 +335,22 @@ struct DressUpView: View {
         outfit = worn.filter { $0.id != g.id }.map(\.id).joined(separator: ",")
     }
 
+    private func again() {
+        guard !outside else { return }
+        Sound.clear.play()
+        withAnimation(.easeInOut(duration: 0.3)) {
+            if worn.isEmpty { friendsText = "" } else { outfit = "" }
+        }
+    }
+
+    /// The finished girl goes to the background and the next one comes. One who wears nothing yet stays.
+    private func next() {
+        guard !worn.isEmpty else { return }
+        friendsText = DressFriend.write(friends + [DressFriend(look: look, clothes: worn)])
+        look = (look + 1) % DressPiece.looks
+        outfit = ""
+    }
+
     private func bounce() {
         withAnimation(.easeOut(duration: 0.12)) { hop = true }
         withAnimation(.spring(response: 0.3, dampingFraction: 0.45).delay(0.12)) { hop = false }
@@ -320,6 +359,7 @@ struct DressUpView: View {
     private func goOut() {
         guard !outside else { return }
         Sound.fanfare.play()
+        DressPicture.keep(worn, look: look, scenery: "dress_out_\(sky.rawValue)", in: store)
         withAnimation(.easeInOut(duration: 0.6)) { outside = true }
         withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { sway = true }
         trip?.cancel()
@@ -337,6 +377,7 @@ struct DressUpView: View {
         withAnimation(.easeInOut(duration: 0.5)) {
             outside = false
             sway = false
+            next()
         }
     }
 }

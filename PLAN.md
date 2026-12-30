@@ -235,10 +235,12 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   becomes a ring; on a track with ends the train goes back and forth. A line from the end of a track makes it longer. A line or ring that touches a track of its own colour is joined to it, and one train goes over all of it (at a branch it takes another way each time). At most four tracks, then the oldest goes. Eight things
   (animals, tree, flower, house) are pulled out of the tray: a train that passes near one stops, toots, the thing hops and hearts fly. An animal then gets on: the train gets a wagon for it at its end (at most six, fewer on a short track); the tree, flower and house stay. An animal is dragged out of its wagon again. Until the child has moved a thing herself, a bunny comes out of the tray by itself to the first track and shows this. A thing can be moved, or put back into the tray. A tap
   on a train toots. Undo and bin (undo brings all back). No goal, no score, no voice. The tracks and things stay on the iPad for the next time; the bin gives an empty field. On a turned iPad a thing stays beside its track.
-- Dress-up "Öltöztető" (home card, 2026-12-28, `Screens/DressUpView.swift`, `Model/DressClothes.swift`, pictures: `tools/dress_up.py`): the princess stands in her room, all her clothes
-  lie in one tray. A tap or a drag onto her puts a garment on, another one of the same kind takes its place, a tap on what she wears takes it off. Three buttons choose the weather
-  in the window (sun, rain, snow). The green tick sends her out into it as she is, with praise; she comes back by herself or on a tap. No wrong outfit, no score, no timer. The
-  outfit and the weather stay on the iPad for the next time. A new garment: one Nano Banana edit of the same girl, one line in the tool (Balázs: only the girl, not the cat).
+- Dress-up "Öltöztető" (home card, 2026-12-28, `Screens/DressUpView.swift`, `Model/DressPicture.swift`, `Model/DressClothes.swift`, pictures: `tools/dress_up.py`): the princess stands in
+  her room, all her clothes lie in one tray. A tap or a drag onto her puts a garment on, another one of the same kind takes its place, a tap on what she wears takes it off. A coat goes
+  over a dress or trousers. Three buttons (sun, rain, snow) change the whole background; a second tap on the same one brings the room back. The green tick sends her out as she is, with
+  praise, and keeps the picture in Kész rajzok; then she stands in the background (at most four, then the oldest goes) and the next of four girls, with other hair, waits to be dressed
+  (Balázs, 2026-12-30). The round arrow undresses her; when she wears nothing it sends the girls in the background away. No wrong outfit, no score, no timer. An unfinished outfit, the girls
+  and the weather stay on the iPad for the next time. A new garment: one Nano Banana edit of the same girl, one line in the tool (Balázs: only girls, not the cat).
 - Favourites: every sheet card has a heart in its top right corner. A tap fills or empties it. The hearted sheets of a
   folder also show in a row above the grid (a heart there empties it). Kept on the iPad (Model/Favourites.swift, Screens/SheetGridView.swift).
 - Fill barrier: a sheet may have a barrier picture (theme.json "barrier", same size as the sheet). Its black lines stop

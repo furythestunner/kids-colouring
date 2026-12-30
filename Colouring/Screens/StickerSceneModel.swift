@@ -51,7 +51,7 @@ struct SceneFigure: Codable, Identifiable, Hashable {
     var figures: [SceneFigure] { scenes[background] }
 
     func start(store: ArtworkStore, library: ThemeLibrary) {
-        let arts = store.doneArtworks.filter { $0.sheetID != Self.sheetID }
+        let arts = store.doneArtworks.filter { $0.sheetID != Self.sheetID && $0.sheetID != DressPicture.sheetID }
         jobs = [:]
         var offer = Self.always.map(\.art)
         for art in arts {
