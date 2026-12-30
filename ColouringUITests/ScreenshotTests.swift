@@ -2065,9 +2065,19 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(girl.waitForExistence(timeout: 5), "no girl")
         func worn() -> Set<String> { Set((girl.value as? String ?? "").split(separator: ",").map(String.init)) }
         func on(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { girl.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+        /// Opens the right part of the tray, then puts the garment on.
+        func wear(_ id: String, _ shelf: String) {
+            app.buttons["dress-shelf-\(shelf)"].tap()
+            let thing = app.buttons["dress-\(id)"]
+            XCTAssertTrue(thing.waitForExistence(timeout: 3), "no \(id) in the tray")
+            thing.tap()
+            pause(0.3)
+        }
         shot("100-dress-start")
         app.buttons["dress-dresssummer"].tap()
-        app.buttons["dress-hatstraw"].tap()
+        wear("hatstraw", "jewels")
+        shot("100a-dress-jewels")
+        app.buttons["dress-shelf-clothes"].tap()
         pause(0.5)
         XCTAssertEqual(worn(), ["dresssummer", "hatstraw"], "a tap puts it on")
         app.buttons["dress-rain"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: on(0.5, 0.6))
@@ -2080,7 +2090,7 @@ final class ScreenshotTests: XCTestCase {
         pause(0.5)
         XCTAssertEqual(worn(), ["rain", "dungarees"], "the coat must stay on over the trousers")
         shot("100b-dress-coat-trousers")
-        app.buttons["dress-wellies"].tap()
+        wear("wellies", "shoes")
         app.buttons["dress-weather-rain"].tap()
         pause(1)
         shot("101-dress-rain")
@@ -2099,9 +2109,22 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(worn(), [], "the next girl must wait undressed")
         XCTAssertEqual(behind(), ["0:dungarees,rain,wellies"], "the finished girl is not in the background")
         app.buttons["dress-weather-rain"].tap() // back to the room
-        for (id, scarf) in [("gown", "cape"), ("dresswinter", "scarf"), ("tutu", "ballet")] {
-            app.buttons["dress-\(id)"].tap()
-            app.buttons["dress-\(scarf)"].tap()
+        // Trousers, a top, a hairband under a hat and all the jewellery go together; a dress takes the place of the top only.
+        for (id, shelf) in [("jeans", "clothes"), ("sweater", "clothes"), ("hairband", "jewels"), ("hatstraw", "jewels"), ("beads", "jewels"), ("bracelet", "jewels")] {
+            wear(id, shelf)
+        }
+        XCTAssertEqual(worn(), ["jeans", "sweater", "hairband", "hatstraw", "beads", "bracelet"], "all of them must stay on")
+        shot("103b-dress-trousers-jewels")
+        wear("dresssummer", "clothes")
+        XCTAssertEqual(worn(), ["jeans", "dresssummer", "hairband", "hatstraw", "beads", "bracelet"], "the dress takes the place of the jumper")
+        wear("dungarees", "clothes")
+        XCTAssertEqual(worn(), ["dungarees", "hairband", "hatstraw", "beads", "bracelet"], "dungarees take the place of dress and jeans")
+        app.buttons["dress-again"].tap()
+        pause(0.5)
+        for (id, other, shelf) in [("gown", "cape", "shoes"), ("tshirt", "pendant", "jewels"), ("tutu", "ballet", "shoes")] {
+            if id == "tshirt" { wear("leggings", "clothes") }
+            wear(id, "clothes")
+            wear(other, shelf)
             app.buttons["dress-done"].tap()
             let out = app.descendants(matching: .any)["dress-outside"].firstMatch
             XCTAssertTrue(out.waitForExistence(timeout: 5), "she does not go out")
@@ -2110,6 +2133,7 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(app.buttons["dress-done"].waitForExistence(timeout: 5), "a tap does not bring her back")
         }
         XCTAssertEqual(behind().map { $0.prefix(1) }, ["0", "1", "2", "3"], "every girl must look different")
+        app.buttons["dress-shelf-clothes"].tap()
         app.buttons["dress-pyjamas"].tap()
         app.buttons["dress-coat"].tap()
         app.buttons["dress-weather-snow"].tap()

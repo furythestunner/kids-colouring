@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// "Öltöztető": the princess stands in her room and the child dresses her from the tray. A tap (or a drag onto her) puts a
-/// garment on, another one of the same kind takes its place, a tap on what she wears takes it off. A coat goes over a dress
-/// or trousers. She starts in her room; three buttons change the whole background to sun, rain or snow outside, a second tap
+/// garment on, another one of the same kind takes its place, a tap on what she wears takes it off. Trousers, a top, a coat
+/// and jewellery go together. Three buttons on the tray choose what lies in it: clothes, things for the head and jewellery,
+/// shoes with cape and wings. She starts in her room; three buttons change the whole background to sun, rain or snow outside, a second tap
 /// on the same one brings the room back. The green tick sends her out as she is (any outfit is right), keeps the picture in
 /// Kész rajzok; then she stands in the background, and the next girl, who looks different, waits to be dressed. The round
 /// arrow undresses the girl without a picture; when she wears nothing it sends the girls in the background away.
@@ -39,6 +40,7 @@ struct DressUpView: View {
         var moved: Bool
     }
 
+    @State private var shelf = DressGarment.Shelf.clothes
     @GestureState private var drag: Drag?
     @State private var outside = false
     @State private var sway = false
@@ -105,7 +107,7 @@ struct DressUpView: View {
                         .transition(.scale.combined(with: .opacity))
                 }
                 if let drag, drag.moved {
-                    Image(Self.trayPicture(drag.id))
+                    Image(DressClothes.named(drag.id).first?.tray ?? "")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 150, height: 150)
@@ -215,7 +217,7 @@ struct DressUpView: View {
     }
 
     /// What a finger on her takes off first. The box of a hat with a brim holds the glasses too, so they come before it.
-    private static let touch: [DressGarment.Slot] = [.face, .hat, .neck, .feet, .coat, .body, .back]
+    private static let touch: [DressGarment.Slot] = [.wrist, .face, .hat, .band, .neck, .jewel, .feet, .coat, .body, .shirt, .legs, .back]
 
     private func girl(_ layout: Layout) -> some View {
         let k = layout.girlSize / 1024
@@ -250,7 +252,14 @@ struct DressUpView: View {
             let front: CGRect?
             switch g.slot {
             case .coat: front = Self.torso
-            case .body: front = clothes.contains { $0.slot == .coat } ? Self.legs : Self.torso
+            case .body where clothes.contains { $0.slot == .coat }:
+                // With trousers under it too, only the strip of the skirt; what shows below it is the trousers.
+                front = clothes.contains { $0.slot == .legs } ? Self.legs.divided(atDistance: 28, from: .minYEdge).slice : Self.legs
+            case .body: front = Self.torso
+            case .shirt: front = clothes.contains { $0.slot == .coat } ? nil : Self.torso.divided(atDistance: 230, from: .minYEdge).slice
+            case .legs: front = clothes.contains { $0.slot == .coat || $0.slot == .body } ? Self.legs : Self.torso.union(Self.legs)
+            // One on each hand: the body between them does not count.
+            case .wrist: front = g.top.flatMap { abs(p.x - $0.midX) > $0.width / 2 - 60 ? $0 : nil }
             default: front = g.top
             }
             let behind = g.back?.contains(p) == true && !Self.torso.contains(p) && !Self.head.contains(p)
@@ -264,14 +273,15 @@ struct DressUpView: View {
 
     // MARK: Tray
 
-    private static func trayPicture(_ id: String) -> String {
-        let slot = DressClothes.all.first { $0.id == id }?.slot
-        return "dress_\(id)_\(slot == .body || slot == .coat || slot == .back ? "tray" : "top")"
-    }
+    private static let shelfWidth: CGFloat = 92
 
     private func tray(_ layout: Layout) -> some View {
-        let columns = (DressClothes.all.count + layout.rows - 1) / layout.rows
-        let cell = CGSize(width: (layout.tray.width - 12) / CGFloat(columns), height: (layout.tray.height - 12) / CGFloat(layout.rows))
+        let things = DressClothes.all.filter { $0.shelf == shelf }
+        // Every part has cells of the same size, so nothing jumps.
+        let most = DressGarment.Shelf.allCases.map { s in DressClothes.all.filter { $0.shelf == s }.count }.max() ?? 1
+        let columns = (most + layout.rows - 1) / layout.rows
+        let left = layout.tray.minX + Self.shelfWidth
+        let cell = CGSize(width: (layout.tray.maxX - 6 - left) / CGFloat(columns), height: (layout.tray.height - 12) / CGFloat(layout.rows))
         let ids = Set(worn.map(\.id))
         return ZStack {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
@@ -279,17 +289,46 @@ struct DressUpView: View {
                 .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 4))
                 .frame(width: layout.tray.width, height: layout.tray.height)
                 .position(x: layout.tray.midX, y: layout.tray.midY)
-            ForEach(Array(DressClothes.all.enumerated()), id: \.element.id) { i, g in
+            VStack(spacing: 6) {
+                ForEach(DressGarment.Shelf.allCases, id: \.self) { shelfButton($0) }
+            }
+            .padding(10)
+            .frame(width: Self.shelfWidth, height: layout.tray.height)
+            .position(x: layout.tray.minX + Self.shelfWidth / 2, y: layout.tray.midY)
+            ForEach(Array(things.enumerated()), id: \.element.id) { i, g in
                 trayCell(g, on: ids.contains(g.id), size: cell, layout: layout)
-                    .position(x: layout.tray.minX + 6 + (CGFloat(i % columns) + 0.5) * cell.width,
+                    .position(x: left + (CGFloat(i % columns) + 0.5) * cell.width,
                               y: layout.tray.minY + 6 + (CGFloat(i / columns) + 0.5) * cell.height)
             }
         }
     }
 
+    private func shelfButton(_ s: DressGarment.Shelf) -> some View {
+        let on = shelf == s
+        let look: (picture: String, label: String)
+        switch s {
+        case .clothes: look = ("dress_dresssummer_tray", "Ruhák")
+        case .jewels: look = ("dress_hatstraw_top", "Kalapok és ékszerek")
+        case .shoes: look = ("dress_wellies_top", "Cipők, köpeny, szárny")
+        }
+        return Button {
+            Sound.tap.play()
+            shelf = s
+        } label: {
+            Image(look.picture)
+                .resizable()
+                .scaledToFit()
+                .padding(6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .buttonStyle(CartoonButtonStyle(fill: on ? Cartoon.selected : Color(rgb: 0xE3F1FC), radius: 18, selected: on))
+        .accessibilityLabel(look.label)
+        .accessibilityIdentifier("dress-shelf-\(s.rawValue)")
+    }
+
     private func trayCell(_ g: DressGarment, on: Bool, size: CGSize, layout: Layout) -> some View {
         let held = drag?.id == g.id
-        return Image(Self.trayPicture(g.id))
+        return Image(g.tray)
             .resizable()
             .scaledToFit()
             .padding(7)
@@ -325,7 +364,7 @@ struct DressUpView: View {
     private func putOn(_ g: DressGarment) {
         guard !outside else { return }
         Sound.pop.play()
-        outfit = (worn.filter { $0.slot != g.slot } + [g]).map(\.id).joined(separator: ",")
+        outfit = (worn.filter { !g.takesPlace(of: $0) } + [g]).map(\.id).joined(separator: ",")
         bounce()
     }
 
