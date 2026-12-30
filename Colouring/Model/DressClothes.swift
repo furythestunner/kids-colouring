@@ -4,7 +4,7 @@ import Foundation
 
 /// One garment of the dress-up game (Öltöztető). The boxes say where its pictures lie on the 1024 x 1024 girl.
 struct DressGarment: Identifiable {
-    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet, held, bag }
+    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet, held, bag, hair, tint }
 
     let id: String
     let slot: Slot
@@ -13,12 +13,15 @@ struct DressGarment: Identifiable {
     /// behind her. The tray shows `_top`; for a garment for the body, a coat or the back it shows `_tray`.
     let top: CGRect?
     let back: CGRect?
+    /// A hairstyle: `dress_<id>_front` over her head (top) and `_back` behind her.
     /// `dress_girl_<id>` in place of the girl: she already wears it. Then the shoes, then `top`.
     let girl: CGRect?
 }
 
 enum DressClothes {
-    static let girl = CGRect(x: 269, y: 131, width: 453, height: 858)
+    static let girl = CGRect(x: 269, y: 131, width: 454, height: 858)
+    /// The ribbons of a hairstyle, `dress_<id>_tie`.
+    static let ties: [String: CGRect] = ["hairbraids": CGRect(x: 320, y: 596, width: 352, height: 17), "hairpigtails": CGRect(x: 312, y: 181, width: 369, height: 56)]
     static let all: [DressGarment] = [
         DressGarment(id: "dresswinter", slot: .body, title: "Zöld ruha", top: CGRect(x: 294, y: 800, width: 404, height: 84), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
         DressGarment(id: "dresssummer", slot: .body, title: "Sárga ruha", top: CGRect(x: 334, y: 800, width: 324, height: 74), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
@@ -51,17 +54,17 @@ enum DressClothes {
         DressGarment(id: "roundglasses", slot: .face, title: "Kerek szemüveg", top: CGRect(x: 336, y: 312, width: 320, height: 131), back: nil, girl: nil),
         DressGarment(id: "starglasses", slot: .face, title: "Csillagos szemüveg", top: CGRect(x: 338, y: 290, width: 315, height: 145), back: nil, girl: nil),
         DressGarment(id: "cateyeglasses", slot: .face, title: "Lila szemüveg", top: CGRect(x: 329, y: 318, width: 334, height: 117), back: nil, girl: nil),
-        DressGarment(id: "scarf", slot: .neck, title: "Sál", top: CGRect(x: 388, y: 489, width: 219, height: 177), back: nil, girl: nil),
+        DressGarment(id: "scarf", slot: .neck, title: "Sál", top: CGRect(x: 388, y: 488, width: 219, height: 178), back: nil, girl: nil),
         DressGarment(id: "beads", slot: .jewel, title: "Gyöngysor", top: CGRect(x: 422, y: 511, width: 148, height: 106), back: nil, girl: nil),
         DressGarment(id: "pendant", slot: .jewel, title: "Szíves nyaklánc", top: CGRect(x: 443, y: 516, width: 106, height: 157), back: nil, girl: nil),
         DressGarment(id: "starneck", slot: .jewel, title: "Csillagos nyaklánc", top: CGRect(x: 445, y: 517, width: 102, height: 169), back: nil, girl: nil),
         DressGarment(id: "bracelet", slot: .wrist, title: "Karkötő", top: CGRect(x: 302, y: 679, width: 387, height: 49), back: nil, girl: nil),
         DressGarment(id: "bangles", slot: .wrist, title: "Arany karkötők", top: CGRect(x: 304, y: 665, width: 384, height: 64), back: nil, girl: nil),
-        DressGarment(id: "cape", slot: .back, title: "Köpeny", top: CGRect(x: 387, y: 519, width: 219, height: 94), back: CGRect(x: 175, y: 498, width: 643, height: 386), girl: nil),
-        DressGarment(id: "bluecape", slot: .back, title: "Csillagos köpeny", top: CGRect(x: 384, y: 520, width: 226, height: 77), back: CGRect(x: 273, y: 502, width: 446, height: 408), girl: nil),
+        DressGarment(id: "cape", slot: .back, title: "Köpeny", top: CGRect(x: 386, y: 519, width: 219, height: 92), back: CGRect(x: 175, y: 498, width: 643, height: 386), girl: nil),
+        DressGarment(id: "bluecape", slot: .back, title: "Csillagos köpeny", top: CGRect(x: 385, y: 519, width: 227, height: 78), back: CGRect(x: 273, y: 502, width: 446, height: 408), girl: nil),
         DressGarment(id: "wings", slot: .back, title: "Pillangószárny", top: nil, back: CGRect(x: 75, y: 322, width: 842, height: 533), girl: nil),
         DressGarment(id: "fairywings", slot: .back, title: "Tündérszárny", top: nil, back: CGRect(x: 65, y: 268, width: 863, height: 581), girl: nil),
-        DressGarment(id: "backpack", slot: .back, title: "Hátizsák", top: CGRect(x: 384, y: 521, width: 224, height: 183), back: CGRect(x: 358, y: 501, width: 277, height: 250), girl: nil),
+        DressGarment(id: "backpack", slot: .back, title: "Hátizsák", top: CGRect(x: 384, y: 521, width: 224, height: 183), back: CGRect(x: 358, y: 501, width: 276, height: 250), girl: nil),
         DressGarment(id: "boots", slot: .feet, title: "Bundás csizma", top: CGRect(x: 356, y: 885, width: 280, height: 105), back: nil, girl: nil),
         DressGarment(id: "wellies", slot: .feet, title: "Gumicsizma", top: CGRect(x: 352, y: 854, width: 288, height: 139), back: nil, girl: nil),
         DressGarment(id: "sneakers", slot: .feet, title: "Tornacipő", top: CGRect(x: 356, y: 909, width: 280, height: 84), back: nil, girl: nil),
@@ -79,5 +82,21 @@ enum DressClothes {
         DressGarment(id: "wand", slot: .held, title: "Varázspálca", top: CGRect(x: 640, y: 371, width: 238, height: 444), back: nil, girl: nil),
         DressGarment(id: "teddy", slot: .held, title: "Maci", top: CGRect(x: 640, y: 689, width: 205, height: 263), back: nil, girl: nil),
         DressGarment(id: "bouquet", slot: .held, title: "Virágcsokor", top: CGRect(x: 629, y: 502, width: 239, height: 316), back: nil, girl: nil),
+        DressGarment(id: "hairbraids", slot: .hair, title: "Copfok", top: CGRect(x: 299, y: 131, width: 394, height: 268), back: CGRect(x: 295, y: 299, width: 402, height: 377), girl: nil),
+        DressGarment(id: "hairbob", slot: .hair, title: "Félhosszú haj", top: CGRect(x: 287, y: 131, width: 418, height: 267), back: CGRect(x: 275, y: 299, width: 441, height: 225), girl: nil),
+        DressGarment(id: "hairloose", slot: .hair, title: "Hosszú haj", top: CGRect(x: 297, y: 131, width: 397, height: 268), back: CGRect(x: 261, y: 299, width: 470, height: 404), girl: nil),
+        DressGarment(id: "haircurly", slot: .hair, title: "Göndör haj", top: CGRect(x: 243, y: 131, width: 500, height: 268), back: CGRect(x: 239, y: 299, width: 510, height: 228), girl: nil),
+        DressGarment(id: "hairbuns", slot: .hair, title: "Kontyok", top: CGRect(x: 256, y: 116, width: 480, height: 283), back: nil, girl: nil),
+        DressGarment(id: "hairpigtails", slot: .hair, title: "Két lófarok", top: CGRect(x: 182, y: 131, width: 629, height: 268), back: nil, girl: nil),
+        DressGarment(id: "hairshort", slot: .hair, title: "Rövid haj", top: CGRect(x: 299, y: 131, width: 394, height: 268), back: nil, girl: nil),
+        DressGarment(id: "tintred", slot: .tint, title: "Vörös haj", top: nil, back: nil, girl: nil),
+        DressGarment(id: "tintbrown", slot: .tint, title: "Barna haj", top: nil, back: nil, girl: nil),
+        DressGarment(id: "tintblonde", slot: .tint, title: "Szőke haj", top: nil, back: nil, girl: nil),
+        DressGarment(id: "tintblack", slot: .tint, title: "Fekete haj", top: nil, back: nil, girl: nil),
+        DressGarment(id: "tintpink", slot: .tint, title: "Rózsaszín haj", top: nil, back: nil, girl: nil),
+        DressGarment(id: "tintpurple", slot: .tint, title: "Lila haj", top: nil, back: nil, girl: nil),
+        DressGarment(id: "tintblue", slot: .tint, title: "Kék haj", top: nil, back: nil, girl: nil),
     ]
+    /// What the grey hair is multiplied with.
+    static let tints: [String: UInt32] = ["tintred": 0xF0785E, "tintbrown": 0x905A3E, "tintblonde": 0xFFDA74, "tintblack": 0x543E47, "tintpink": 0xFF8DC5, "tintpurple": 0xAB7CE5, "tintblue": 0x63ABF2]
 }

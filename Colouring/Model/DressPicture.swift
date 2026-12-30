@@ -8,6 +8,8 @@ struct DressPiece: Identifiable {
     let box: CGRect
     /// Only these rows of the girl show; nil shows the whole picture.
     var rows: ClosedRange<CGFloat>?
+    /// Grey hair is multiplied with this colour.
+    var tint: UInt32?
 
     var id: String { name }
 
@@ -16,13 +18,20 @@ struct DressPiece: Identifiable {
     /// And above this one a top (WAIST in the tool).
     private static let waist: CGFloat = 690
 
-    /// The girls: number 0 is the girl of the first pictures, the others have other hair and skin (LOOKS in tools/dress_up.py).
-    static let looks = 4
+    /// The girls: the hair each one comes with. Number 3 has darker skin, and pictures of her own (`_3`).
+    private static let own = [("hairbraids", "tintred"), ("hairbob", "tintbrown"), ("hairpigtails", "tintblonde"), ("haircurly", "tintblack")]
+    static var looks: Int { own.count }
+
+    /// Her hairstyle and its colour: what was chosen in the tray, or else her own.
+    static func hair(_ clothes: [DressGarment], look: Int) -> (style: String, tint: String) {
+        (clothes.first { $0.slot == .hair }?.id ?? own[look].0, clothes.first { $0.slot == .tint }?.id ?? own[look].1)
+    }
+
     /// Shoes that show her foot have a picture of their own for the girl with another skin.
     private static let feet: Set<String> = ["ballet", "sandals"]
 
     static func all(_ clothes: [DressGarment], look: Int) -> [DressPiece] {
-        let other = look == 0 ? "" : "_\(look)"
+        let other = look == 3 ? "_3" : ""
         func worn(_ slot: DressGarment.Slot) -> DressGarment? { clothes.first { $0.slot == slot } }
         var pieces: [DressPiece] = []
         func add(_ g: DressGarment?, back: Bool = false) {
@@ -39,6 +48,15 @@ struct DressPiece: Identifiable {
         }
         let dress = worn(.body), coat = worn(.coat), legs = worn(.legs), shirt = worn(.shirt)
         add(worn(.back), back: true)
+        let hair = Self.hair(clothes, look: look)
+        let style = DressClothes.named(hair.style).first, tint = DressClothes.tints[hair.tint]
+        func ribbons() {
+            if let box = DressClothes.ties[hair.style] { pieces.append(DressPiece(name: "dress_\(hair.style)_tie", box: box)) }
+        }
+        if let box = style?.back {
+            pieces.append(DressPiece(name: "dress_\(hair.style)_back", box: box, tint: tint))
+            ribbons()
+        }
         // What shows on her legs under a coat or a dress.
         let under = legs ?? (dress?.top == nil ? dress : nil)
         if let over = coat ?? (legs == nil ? nil : dress), under != nil || dress != nil {
@@ -50,6 +68,10 @@ struct DressPiece: Identifiable {
             add(shirt)
         } else {
             girl(coat ?? dress ?? shirt ?? legs)
+        }
+        if let box = style?.top {
+            pieces.append(DressPiece(name: "dress_\(hair.style)_front", box: box, tint: tint))
+            if style?.back == nil { ribbons() }
         }
         add(worn(.feet))
         if let dress, let coat, let skirt = dress.top, let edge = coat.top {
@@ -97,6 +119,20 @@ enum DressPicture {
         StickerBook.add(ArtworkMeta.doneSticker(meta.id)) // it stays in Kész rajzok when she paints on it later
     }
 
+    /// The picture of a piece, hair in its colour.
+    private static func picture(_ piece: DressPiece) -> UIImage? {
+        guard let image = UIImage(named: piece.name), let tint = piece.tint else { return UIImage(named: piece.name) }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { ctx in
+            let all = CGRect(origin: .zero, size: image.size)
+            image.draw(in: all)
+            UIColor(Color(rgb: tint)).setFill()
+            ctx.fill(all, blendMode: .multiply)
+            image.draw(in: all, blendMode: .destinationIn, alpha: 1)
+        }
+    }
+
     /// The size of a sheet, always lying, with the whole girl in the middle.
     private static func render(_ clothes: [DressGarment], look: Int, scenery: String) -> CGImage? {
         let paper = BlankPaper.lineArt, size = CGSize(width: 1024, height: 768), side: CGFloat = 1176, tall: CGFloat = 740
@@ -113,7 +149,7 @@ enum DressPicture {
                 if let rows = piece.rows {
                     ctx.cgContext.clip(to: CGRect(x: 0, y: rows.lowerBound, width: 1024, height: rows.upperBound - rows.lowerBound))
                 }
-                UIImage(named: piece.name)?.draw(in: piece.box)
+                picture(piece)?.draw(in: piece.box)
                 ctx.cgContext.restoreGState()
             }
         }.cgImage
@@ -137,6 +173,7 @@ struct DressedGirl: View {
         let k = size / 1024, box = piece.box, rows = piece.rows ?? box.minY...box.maxY
         return Image(piece.name)
             .resizable()
+            .colorMultiply(piece.tint.map { Color(rgb: $0) } ?? .white)
             .frame(width: box.width * k, height: box.height * k)
             .mask(alignment: .top) {
                 Rectangle()
@@ -185,11 +222,12 @@ extension DressGarment {
         return one(.body, .legs) && (slot == .body ? top : other.top) == nil
     }
 
-    /// Its picture in the tray.
+    /// Its picture in the tray. Hair has none: the tray shows her head with it, and a blob of paint for a colour.
     var tray: String {
         switch slot {
         case .body, .coat, .legs, .shirt, .back, .wrist, .held, .bag: return "dress_\(id)_tray"
         case .hat, .band, .face, .neck, .jewel, .feet: return "dress_\(id)_top"
+        case .hair, .tint: return ""
         }
     }
 
@@ -198,6 +236,7 @@ extension DressGarment {
         switch slot {
         case .body, .coat, .legs, .shirt: return .clothes
         case .hat, .band: return .hats
+        case .hair, .tint: return .hair
         case .face: return .glasses
         case .neck, .jewel, .wrist: return .jewels
         case .feet: return .shoes
@@ -209,6 +248,6 @@ extension DressGarment {
 
     /// In the order of the buttons above the tray.
     enum Shelf: String, CaseIterable {
-        case clothes, shoes, hats, glasses, jewels, back, bags, held
+        case clothes, shoes, hair, hats, glasses, jewels, back, bags, held
     }
 }

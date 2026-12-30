@@ -2116,15 +2116,16 @@ final class ScreenshotTests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
         app.buttons["dress-done"].tap()
-        // Right after a turn the simulator can miss a tap: one more try, not more.
+        // Right after a turn the simulator can miss a tap (one more try), or be so slow that she is out and back between two looks.
         let outside = app.descendants(matching: .any)["dress-outside"].firstMatch
-        if !outside.waitForExistence(timeout: 5) { app.buttons["dress-done"].tap() }
-        XCTAssertTrue(outside.waitForExistence(timeout: 5), "she does not go out")
+        let friends = app.descendants(matching: .any)["dress-friends"].firstMatch
+        func behind() -> [String] { (friends.value as? String ?? "").split(separator: "|").map(String.init) }
+        func wentOut() -> Bool { outside.waitForExistence(timeout: 5) || !behind().isEmpty }
+        if !wentOut() { app.buttons["dress-done"].tap() }
+        XCTAssertTrue(wentOut(), "she does not go out")
         pause(1.5)
         shot("103-dress-outside")
         XCTAssertTrue(app.buttons["dress-done"].waitForExistence(timeout: 20), "she does not come back")
-        let friends = app.descendants(matching: .any)["dress-friends"].firstMatch
-        func behind() -> [String] { (friends.value as? String ?? "").split(separator: "|").map(String.init) }
         XCTAssertEqual(worn(), [], "the next girl must wait undressed")
         XCTAssertEqual(behind(), ["0:dungarees,rain,wellies"], "the finished girl is not in the background")
         app.buttons["dress-weather-rain"].tap() // back to the room
@@ -2153,6 +2154,13 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(worn(), ["jeans", "dresssummer", "hairband", "hatstraw", "beads", "bracelet"], "the dress takes the place of the jumper")
         wear("dungarees", "clothes")
         XCTAssertEqual(worn(), ["dungarees", "hairband", "hatstraw", "beads", "bracelet"], "dungarees take the place of dress and jeans")
+        // A hairstyle and a colour go together; another one takes the place of the first, a second tap, or a tap on her own, brings her own hair back.
+        for id in ["hairloose", "hairbuns", "tintblue", "tintpink"] { wear(id, "hair") }
+        XCTAssertEqual(worn(), ["dungarees", "hairband", "hatstraw", "beads", "bracelet", "hairbuns", "tintpink"], "one hairstyle and one hair colour")
+        shot("103d-dress-hair")
+        wear("tintpink", "hair")
+        wear("hairbob", "hair")
+        XCTAssertEqual(worn(), ["dungarees", "hairband", "hatstraw", "beads", "bracelet"], "she must get her own hair back")
         app.buttons["dress-again"].tap()
         pause(0.5)
         for (id, other, shelf) in [("gown", "cape", "back"), ("tshirt", "balloon", "held"), ("tutu", "ballet", "shoes")] {
@@ -2170,6 +2178,8 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["dress-shelf-clothes"].tap()
         app.buttons["dress-pyjamas"].tap()
         app.buttons["dress-coat"].tap()
+        wear("hairloose", "hair")
+        wear("tintpurple", "hair")
         app.buttons["dress-weather-snow"].tap()
         pause(1)
         shot("104-dress-friends")
@@ -2184,7 +2194,7 @@ final class ScreenshotTests: XCTestCase {
         goHome()
         openMenu("dress-up")
         XCTAssertTrue(girl.waitForExistence(timeout: 5), "no girl the second time")
-        XCTAssertEqual(worn(), ["pyjamas", "coat"], "the outfit is not kept")
+        XCTAssertEqual(worn(), ["pyjamas", "coat", "hairloose", "tintpurple"], "the outfit is not kept")
         XCTAssertEqual(behind().count, 4, "the finished girls are not kept")
         app.buttons["dress-again"].tap()
         pause(0.5)
