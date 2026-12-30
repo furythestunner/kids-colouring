@@ -5205,8 +5205,8 @@
   "answers": [
    {
     "background": true,
-    "bg_kind": "snowy meadow",
-    "card": "k2943",
+    "bg_kind": "snowy landscape",
+    "card": "k8ed8",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -5222,66 +5222,7 @@
       ],
       "ears": [],
       "eyes": [
-       "D5",
-       "E5"
-      ],
-      "fingers_per_hand": [],
-      "hands": [],
-      "hidden": {},
-      "legs": [],
-      "tails": [],
-      "who": "snowman",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "cloud C2",
-     "cloud B3",
-     "cloud D3",
-     "left tree crown B4",
-     "left trunk B6",
-     "right tree crown E4",
-     "right trunk E5",
-     "hill line A5",
-     "ground line C5",
-     "snowman D6"
-    ],
-    "questions": {
-     "asset": "yes"
-    },
-    "seen": "a winter landscape with two snowy trees, a small snowman and three clouds",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the snowman is very small and stands in front of the right tree trunk, so it looks crowded there",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": true,
-    "bg_kind": "winter landscape",
-    "card": "k88ee",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [
-       "D7",
-       "E7"
-      ],
-      "ears": [],
-      "eyes": [
-       "D6",
+       "E6",
        "E6"
       ],
       "fingers_per_hand": [],
@@ -5299,29 +5240,31 @@
     "objects": 6,
     "off_model": [],
     "outline": [
-     "clouds B2, C1, D2",
-     "left snow-capped tree A4-B6",
-     "right snow-capped tree D4-E6",
-     "hill lines A5-F6",
-     "snowman D6-E7"
+     "top cloud C2",
+     "left cloud B2",
+     "right cloud E2",
+     "right tree with snow cap E3-F5",
+     "snowman E6-E7",
+     "left tree with snow cap A3-B5",
+     "hill lines A4-F6"
     ],
     "questions": {
      "asset": "yes"
     },
-    "seen": "A winter landscape with two snow-capped trees, three clouds, snowy hills and a small snowman",
+    "seen": "a snowy landscape with two snow-capped trees, three clouds, hills and a small snowman",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the small snowman overlaps the foot of the right tree and floats on the snow with no ground line",
+    "worst": "the snowman is very small and thin-lined, so its face and twig arms are hard to see at real size",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b40a3ec",
+  "batch": "b00b6d2",
   "canary": "found",
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "gate": 1,
-  "hash": "0a8d2b0461c23e15e57e49cabf2c3fb7abf8353f1695268b603693e85ce3160a",
+  "hash": "4d08fee8ccf7f03b64a49114284f1f9a86fac43f6c83bca8dc7f51d5f0418b2b",
   "looker": "claude-sonnet-5-6",
   "round": 1,
   "script": [],

@@ -40,7 +40,7 @@ struct DressPiece: Identifiable {
         if let dress, let coat {
             // Below the coat: her legs, in trousers when she wears them.
             girl(dress.top == nil ? dress : nil, rows: hem...1024)
-            girl(coat, rows: 0...hem)
+            girl(coat, rows: 0...hem + 6) // a little under the hem piece, or a thin gap shows
         } else {
             girl(coat ?? dress)
         }

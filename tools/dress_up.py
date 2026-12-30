@@ -447,8 +447,8 @@ def outside(weather):
     if i == 1:
         for x, y, w in ((400, 905, 120), (850, 930, 105)):
             s += f'<ellipse cx="{x}" cy="{y}" rx="{w}" ry="{w * .17:.0f}" fill="#9CC7EA" stroke="{INK}" stroke-width="3.5"/>'
-    if i == 2:  # a snowman
-        s += at(880, 850, 1, f'<circle cy="14" r="62" fill="#fff" stroke="{INK}" stroke-width="3.5"/><circle cy="-78" r="44" fill="#fff" stroke="{INK}" stroke-width="3.5"/>'
+    if i == 2:  # a snowman, below the feet of the girls in the background
+        s += at(880, 940, 1, f'<circle cy="14" r="62" fill="#fff" stroke="{INK}" stroke-width="3.5"/><circle cy="-78" r="44" fill="#fff" stroke="{INK}" stroke-width="3.5"/>'
                 + f'<circle cx="-15" cy="-86" r="5" fill="{INK}"/><circle cx="15" cy="-86" r="5" fill="{INK}"/>' + P("M0 -76L30 -68L0 -64Z", "#F9AE62", 3)
                 + L("M-22 -62Q0 -44 22 -62") + L("M-60 0L-96 -34M-84 -24L-100 -20M60 0L96 -34M84 -24L100 -20", INK, 6) + L("M-34 -44Q0 -24 34 -44", INK, 17) + L("M-34 -44Q0 -24 34 -44", "#EF7C78", 10)
                 + "".join(f'<circle cy="{y}" r="5" fill="{INK}"/>' for y in (-6, 16, 38)))
