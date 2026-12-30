@@ -61,7 +61,7 @@ struct DressPiece: Identifiable {
             add(dress)
         }
         add(coat)
-        for slot in [DressGarment.Slot.back, .wrist, .jewel, .neck, .face, .band, .hat] { add(worn(slot)) }
+        for slot in [DressGarment.Slot.back, .bag, .wrist, .jewel, .neck, .face, .band, .hat, .held] { add(worn(slot)) }
         return pieces
     }
 }
@@ -70,6 +70,23 @@ struct DressPiece: Identifiable {
 enum DressPicture {
     /// It is a drawing on blank paper with this sheet id. It is no figure for the sticker scene.
     static let sheetID = "dress-up"
+
+    /// Something of this picture is drawn at the point, or a finger's width beside it. `box` says where it lies on the girl.
+    static func shows(_ name: String, in box: CGRect, at p: CGPoint) -> Bool {
+        let reach: CGFloat = 16, side = 5
+        let near = CGRect(x: p.x - reach, y: p.y - reach, width: reach * 2, height: reach * 2)
+        guard near.intersects(box), let image = UIImage(named: name),
+              let ctx = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let cg = image.cgImage
+        else { return false }
+        let k = CGFloat(side) / near.width
+        ctx.interpolationQuality = .medium
+        // The context counts from the bottom.
+        ctx.draw(cg, in: CGRect(x: (box.minX - near.minX) * k, y: (near.maxY - box.maxY) * k, width: box.width * k, height: box.height * k))
+        guard let bytes = ctx.data?.assumingMemoryBound(to: UInt8.self) else { return false }
+        return (0..<side * side).contains { bytes[$0 * 4 + 3] > 40 }
+    }
 
     @MainActor static func keep(_ clothes: [DressGarment], look: Int, scenery: String, in store: ArtworkStore) {
         guard !clothes.isEmpty, let paint = render(clothes, look: look, scenery: scenery) else { return }
@@ -171,7 +188,7 @@ extension DressGarment {
     /// Its picture in the tray.
     var tray: String {
         switch slot {
-        case .body, .coat, .legs, .shirt, .back, .wrist: return "dress_\(id)_tray"
+        case .body, .coat, .legs, .shirt, .back, .wrist, .held, .bag: return "dress_\(id)_tray"
         case .hat, .band, .face, .neck, .jewel, .feet: return "dress_\(id)_top"
         }
     }
@@ -180,12 +197,18 @@ extension DressGarment {
     var shelf: Shelf {
         switch slot {
         case .body, .coat, .legs, .shirt: return .clothes
-        case .hat, .band, .face, .neck, .jewel, .wrist: return .jewels
-        case .feet, .back: return .shoes
+        case .hat, .band: return .hats
+        case .face: return .glasses
+        case .neck, .jewel, .wrist: return .jewels
+        case .feet: return .shoes
+        case .back: return .back
+        case .held: return .held
+        case .bag: return .bags
         }
     }
 
+    /// In the order of the buttons above the tray.
     enum Shelf: String, CaseIterable {
-        case clothes, jewels, shoes
+        case clothes, shoes, hats, glasses, jewels, back, bags, held
     }
 }

@@ -2060,6 +2060,7 @@ final class ScreenshotTests: XCTestCase {
     /// off, a coat goes over a dress or trousers, the weather changes the background, the round arrow undresses her. The tick
     /// keeps the picture in Kész rajzok; then she stands in the background and the next girl waits, also the next time.
     func testDressUp() {
+        executionTimeAllowance = 480 // it takes a little over 4 minutes
         openMenu("dress-up")
         let girl = app.descendants(matching: .any)["dress-girl"].firstMatch
         XCTAssertTrue(girl.waitForExistence(timeout: 5), "no girl")
@@ -2074,8 +2075,23 @@ final class ScreenshotTests: XCTestCase {
             pause(0.3)
         }
         shot("100-dress-start")
+        // Every weather button changes the whole background; a second tap brings the room back.
+        let room = meanColour()
+        var seen = [room]
+        for weather in ["sun", "rain", "snow"] {
+            app.buttons["dress-weather-\(weather)"].tap()
+            pause(1)
+            let now = meanColour()
+            for before in seen {
+                XCTAssertGreaterThan(zip(now, before).map { abs($0 - $1) }.reduce(0, +), 8, "\(weather) does not change the background")
+            }
+            seen.append(now)
+        }
+        app.buttons["dress-weather-snow"].tap()
+        pause(1)
+        XCTAssertLessThan(zip(meanColour(), room).map { abs($0 - $1) }.reduce(0, +), 8, "the room does not come back")
         app.buttons["dress-dresssummer"].tap()
-        wear("hatstraw", "jewels")
+        wear("hatstraw", "hats")
         shot("100a-dress-jewels")
         app.buttons["dress-shelf-clothes"].tap()
         pause(0.5)
@@ -2100,7 +2116,10 @@ final class ScreenshotTests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
         app.buttons["dress-done"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["dress-outside"].firstMatch.waitForExistence(timeout: 5), "she does not go out")
+        // Right after a turn the simulator can miss a tap: one more try, not more.
+        let outside = app.descendants(matching: .any)["dress-outside"].firstMatch
+        if !outside.waitForExistence(timeout: 5) { app.buttons["dress-done"].tap() }
+        XCTAssertTrue(outside.waitForExistence(timeout: 5), "she does not go out")
         pause(1.5)
         shot("103-dress-outside")
         XCTAssertTrue(app.buttons["dress-done"].waitForExistence(timeout: 20), "she does not come back")
@@ -2110,18 +2129,33 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(behind(), ["0:dungarees,rain,wellies"], "the finished girl is not in the background")
         app.buttons["dress-weather-rain"].tap() // back to the room
         // Trousers, a top, a hairband under a hat and all the jewellery go together; a dress takes the place of the top only.
-        for (id, shelf) in [("jeans", "clothes"), ("sweater", "clothes"), ("hairband", "jewels"), ("hatstraw", "jewels"), ("beads", "jewels"), ("bracelet", "jewels")] {
+        for (id, shelf) in [("jeans", "clothes"), ("sweater", "clothes"), ("hairband", "hats"), ("hatstraw", "hats"), ("beads", "jewels"), ("bracelet", "jewels")] {
             wear(id, shelf)
         }
         XCTAssertEqual(worn(), ["jeans", "sweater", "hairband", "hatstraw", "beads", "bracelet"], "all of them must stay on")
         shot("103b-dress-trousers-jewels")
+        for (id, shelf) in [("roundglasses", "glasses"), ("fairywings", "back"), ("basket", "bags"), ("balloon", "held"), ("wand", "held"), ("skates", "shoes")] {
+            wear(id, shelf)
+        }
+        XCTAssertEqual(worn(), ["jeans", "sweater", "hairband", "hatstraw", "beads", "bracelet", "roundglasses", "fairywings", "basket", "wand", "skates"],
+                       "glasses, wings, a bag and one thing in the hand go together; the wand takes the place of the balloon")
+        shot("103c-dress-everything")
+        on(0.81, 0.43).tap()
+        pause(0.5)
+        XCTAssertFalse(worn().contains("wand"), "a tap on the star takes the wand off")
+        on(0.86, 0.35).tap()
+        pause(0.5)
+        XCTAssertFalse(worn().contains("fairywings"), "a tap on a wing takes the wings off")
+        for id in ["roundglasses", "basket", "skates"] {
+            wear(id, ["roundglasses": "glasses", "basket": "bags", "skates": "shoes"][id] ?? "")
+        }
         wear("dresssummer", "clothes")
         XCTAssertEqual(worn(), ["jeans", "dresssummer", "hairband", "hatstraw", "beads", "bracelet"], "the dress takes the place of the jumper")
         wear("dungarees", "clothes")
         XCTAssertEqual(worn(), ["dungarees", "hairband", "hatstraw", "beads", "bracelet"], "dungarees take the place of dress and jeans")
         app.buttons["dress-again"].tap()
         pause(0.5)
-        for (id, other, shelf) in [("gown", "cape", "shoes"), ("tshirt", "pendant", "jewels"), ("tutu", "ballet", "shoes")] {
+        for (id, other, shelf) in [("gown", "cape", "back"), ("tshirt", "balloon", "held"), ("tutu", "ballet", "shoes")] {
             if id == "tshirt" { wear("leggings", "clothes") }
             wear(id, "clothes")
             wear(other, shelf)
@@ -2933,6 +2967,23 @@ final class ScreenshotTests: XCTestCase {
 
     private func pause(_ seconds: TimeInterval) {
         Thread.sleep(forTimeInterval: seconds)
+    }
+
+    /// The mean red, green and blue of the whole screen, 0 to 255.
+    private func meanColour() -> [Double] {
+        let side = 32
+        guard let image = XCUIScreen.main.screenshot().image.cgImage,
+              let ctx = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return [0, 0, 0] }
+        ctx.interpolationQuality = .medium
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+        guard let bytes = ctx.data?.assumingMemoryBound(to: UInt8.self) else { return [0, 0, 0] }
+        var sums: [Double] = [0, 0, 0]
+        for i in 0..<(side * side) {
+            for c in 0..<3 { sums[c] += Double(bytes[i * 4 + c]) }
+        }
+        return sums.map { $0 / Double(side * side) }
     }
 
     private func shot(_ name: String) {

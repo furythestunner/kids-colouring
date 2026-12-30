@@ -32,29 +32,42 @@ TABLE = REPO / "Colouring" / "Model" / "DressClothes.swift"
 GARMENTS = [
     ("girl_dress_winter", "body", "Zöld ruha"), ("girl_dress_summer", "body", "Sárga ruha"),
     ("girl_gown", "body", "Báli ruha"), ("girl_tutu", "body", "Tütü"),
+    ("girl_dotdress", "body", "Pöttyös ruha"), ("girl_rainbowdress", "body", "Szivárványos ruha"),
     ("girl_dungarees", "body", "Kertésznadrág"), ("girl_pyjamas", "body", "Pizsama"),
-    ("girl_jeans", "legs", "Farmernadrág"), ("girl_leggings", "legs", "Leggings"),
-    ("girl_sweater", "shirt", "Pulóver"), ("girl_tshirt", "shirt", "Csíkos póló"),
-    ("girl_rain", "body", "Esőkabát"), ("girl_coat", "body", "Télikabát"),
+    ("girl_jeans", "legs", "Farmernadrág"), ("girl_leggings", "legs", "Leggings"), ("girl_redpants", "legs", "Piros nadrág"),
+    ("girl_sweater", "shirt", "Pulóver"), ("girl_tshirt", "shirt", "Csíkos póló"), ("girl_hoodie", "shirt", "Kapucnis felső"),
+    ("girl_rain", "body", "Esőkabát"), ("girl_coat", "body", "Télikabát"), ("girl_pinkcoat", "body", "Rózsaszín kabát"),
     ("girl_hat_knit", "hat", "Bojtos sapka"), ("girl_hat_straw", "hat", "Szalmakalap"),
     ("girl_wreath", "hat", "Virágkoszorú"), ("girl_rainhat", "hat", "Esőkalap"), ("girl_bunny", "hat", "Nyuszifül"),
-    ("girl_hairband", "band", "Hajpánt"),
-    ("girl_sunglasses", "face", "Napszemüveg"), ("girl_scarf", "neck", "Sál"),
-    ("girl_beads", "jewel", "Gyöngysor"), ("girl_pendant", "jewel", "Szíves nyaklánc"), ("girl_bracelet", "wrist", "Karkötő"),
-    ("girl_cape", "back", "Köpeny"), ("girl_wings", "back", "Pillangószárny"),
+    ("girl_crown", "hat", "Korona"), ("girl_cap", "hat", "Baseballsapka"), ("girl_cowboy", "hat", "Cowboykalap"),
+    ("girl_catears", "hat", "Cicafül"), ("girl_hairband", "band", "Hajpánt"),
+    ("girl_sunglasses", "face", "Napszemüveg"), ("girl_roundglasses", "face", "Kerek szemüveg"),
+    ("girl_starglasses", "face", "Csillagos szemüveg"), ("girl_cateyeglasses", "face", "Lila szemüveg"),
+    ("girl_scarf", "neck", "Sál"),
+    ("girl_beads", "jewel", "Gyöngysor"), ("girl_pendant", "jewel", "Szíves nyaklánc"), ("girl_starneck", "jewel", "Csillagos nyaklánc"),
+    ("girl_bracelet", "wrist", "Karkötő"), ("girl_bangles", "wrist", "Arany karkötők"),
+    ("girl_cape", "back", "Köpeny"), ("girl_bluecape", "back", "Csillagos köpeny"), ("girl_wings", "back", "Pillangószárny"),
+    ("girl_fairywings", "back", "Tündérszárny"), ("girl_backpack", "back", "Hátizsák"),
     ("girl_boots", "feet", "Bundás csizma"), ("girl_wellies", "feet", "Gumicsizma"),
     ("girl_sneakers", "feet", "Tornacipő"), ("girl_ballet", "feet", "Balettcipő"), ("girl_sandals", "feet", "Szandál"),
+    ("girl_maryjanes", "feet", "Piros cipő"), ("girl_skates", "feet", "Görkorcsolya"),
+    ("girl_bunnyslippers", "feet", "Nyuszis papucs"), ("girl_partyshoes", "feet", "Csillogó cipő"),
+    ("girl_handbag", "bag", "Szíves táska"), ("girl_basket", "bag", "Kosár"), ("girl_starbag", "bag", "Csillagos táska"),
+    ("girl_suitcase", "bag", "Bőrönd"),
+    ("girl_balloon", "held", "Lufi"), ("girl_wand", "held", "Varázspálca"), ("girl_teddy", "held", "Maci"),
+    ("girl_bouquet", "held", "Virágcsokor"),
 ]
 BARE = {"girl_tutu"}  # leaves her arms and legs bare
 OPEN = {"girl_rainhat": 7, "girl_sunglasses": 5}  # points of her fringe and eyelashes that touch the edge
 STRIPED = {"girl_dungarees", "girl_tshirt"}  # white stripes look like the white shirt of the base girl
 WHITE = STRIPED | {"girl_leggings"}  # white parts that are no windows
 FINE = ("band", "jewel", "wrist")  # thin things with a line of their own
+CLEAR = {"girl_roundglasses", "girl_cateyeglasses"}  # glasses to see through: only the frame, thin too
 TROUSERS = {"girl_dungarees", "girl_pyjamas"}  # boots go over them; a skirt or a coat goes over the boots
 FOOT = {"girl_ballet", "girl_sandals"}  # shoes that show the bare foot
 WORN = ("body", "legs", "shirt")  # the whole girl who wears it is a picture
-COATS = {"girl_rain", "girl_coat"}  # go over a dress or trousers: a slot of their own in the app
-TONGUE = {"girl_sneakers"}  # shoes whose tongue stands above the opening
+COATS = {"girl_rain", "girl_coat", "girl_pinkcoat"}  # go over a dress or trousers: a slot of their own in the app
+TONGUE = {"girl_sneakers", "girl_skates", "girl_bunnyslippers"}  # shoes with a tongue or ears above the opening
 SIZE = 1024
 HEM = 800  # above this line a skirt or a coat never meets the shoes
 WAIST = 690  # above this line a top never meets the trousers
@@ -86,7 +99,7 @@ def cut(raw_folder):
     def load(name):
         return Image.open(raw_folder / f"{name}.png").convert("RGB").resize((SIZE, SIZE), Image.LANCZOS)
 
-    def figure(im, ref=None):
+    def figure(im, ref=None, everywhere=False):
         """Not background. The small white windows closed in by hair and arms are background too (in a garment picture
         only where the base picture has background there)."""
         white = np.asarray(im).min(2) > 244
@@ -97,7 +110,7 @@ def cut(raw_folder):
                 continue
             part = lab[box] == i
             y = (box[0].start + box[0].stop) / 2
-            if part.sum() > 60 and 480 < y < 800 and (ref is None or (~ref[box])[part].mean() > 0.6):
+            if part.sum() > 60 and (everywhere or 480 < y < 800) and (ref is None or (~ref[box])[part].mean() > 0.6):
                 out.add(i)
         return nd.binary_erosion(~np.isin(lab, list(out)))
 
@@ -131,6 +144,11 @@ def cut(raw_folder):
             for x, y in WREATH_HAIR:
                 near = (row - y) ** 2 + (col - x) ** 2 < 170
                 a[near & (r > 95) & (r - g > 28) & (b < 155) & (b < g + 25)] = (143, 184, 125)
+        elif name == "alone_redpants":  # as dark as the trousers she wears
+            worn_, cloth = np.asarray(load("girl_redpants")).astype(int), (r - g > 60)
+            legs = worn_[760:900, 390:600]
+            legs = np.median(legs[legs[..., 0] - legs[..., 1] > 60], axis=0)
+            a[cloth] = np.clip(a[cloth] * (legs / np.median(a[cloth], axis=0)), 0, 255)
         elif name in EDGE_FLOWERS:
             columns, (y0, y1), (sx, sy) = EDGE_FLOWERS[name]
             lab, _ = nd.label((r > g - 12) & (a.max(2) > 150))
@@ -158,16 +176,40 @@ def cut(raw_folder):
         m = nd.binary_dilation(biggest(nd.binary_opening(m, iterations=5), 0.04, 500), iterations=2) & figure(im, girl)
         if slot == "back":
             return a, m
-        if slot in FINE:
+        if slot in ("held", "bag"):  # beside her, with a line all around; her hand stays on top of it
+            m = nd.binary_closing((raw > 24) & figure(im, girl), iterations=2) & ~nd.binary_erosion(girl, iterations=2)
+            spots, _ = nd.label(nd.binary_opening(skin_of(a) & m))  # her fingers, which moved a little
+            close = nd.binary_dilation(girl, iterations=14)
+            for i, box in enumerate(nd.find_objects(spots), 1):
+                part = spots[box] == i
+                if part.sum() < 700 and close[box][part].all():
+                    m &= ~nd.binary_dilation(spots == i, iterations=2)
+            holes, _ = nd.label(~m)
+            for i, box in enumerate(nd.find_objects(holes), 1):  # small white parts of the thing itself
+                part = holes[box] == i
+                if part.sum() < 400 and a[box][part].min(1).mean() < 246:
+                    m[box] |= part
+            if name in ("girl_bouquet", "girl_basket"):  # background between the stems and beside her hand
+                gap = (a.min(2) > 232) & (np.indices(m.shape)[0] < (768 if name == "girl_basket" else SIZE))
+                m &= ~nd.binary_dilation(gap)
+            m |= nd.binary_dilation(m, iterations=3) & figure(im, girl) & ~nd.binary_erosion(girl, iterations=4) & (a.max(2) < 130)
+            return a, biggest(m, 0.03, 200)
+        if slot in FINE or name in CLEAR:
             # Its colours, without the shadow it throws; then its line around them, drawn again where it lay on a line of hers.
             bright = a.max(2) - a.min(2)
             m = (raw > 40) & (bright > 55) & (a.max(2) > 130)
             if slot == "band":  # pink, not her hair, whose shine moved
                 m = (a[..., 2] > a[..., 1] - 4) & (a[..., 0] - a[..., 1] > 40) & (a[..., 0] > 185) & (raw > 25)
             row, col = np.indices(m.shape)
+            if name in CLEAR:  # blue or purple, not her nose
+                m = (raw > 25) & (a[..., 2] - a[..., 1] > 24) & (a[..., 2] > a[..., 0] - 5) & (a[..., 2] > 110)
+            if name == "girl_bangles":  # gold, with the light on it, not her skin
+                m = (a[..., 0] - a[..., 2] > 88) & (a[..., 0] - a[..., 1] < 75) & (raw > 18)
+                m |= (raw > 14) & (a[..., 1] > 224) & (a[..., 0] - a[..., 2] > 18) & nd.binary_dilation(m, iterations=7)
+                m = nd.binary_closing(m, iterations=3) & (a.max(2) > 150)
             if name == "girl_beads":  # the two half beads behind her neck
                 m &= ~((row < 527) & (abs(col - 497) < 60) & (a[..., 2] > 130))
-            m = biggest(nd.binary_opening(m), 0, 12)
+            m = biggest(m if name in CLEAR else nd.binary_opening(m), 0, 12)
             pale = nd.binary_closing(m, iterations=4) & (a.max(2) > 175) & ~m  # the light on a bead
             m |= nd.binary_opening(pale)
             holes, _ = nd.label(~m)
@@ -175,8 +217,12 @@ def cut(raw_folder):
                 if (holes[box] == i).sum() < 200:
                     m[box] |= holes[box] == i
             core = m
-            ball = np.hypot(*np.ogrid[-5:6, -5:6]) <= {"girl_pendant": 3.4, "girl_bracelet": 3.2}.get(name, 4.6)
+            if name == "girl_starneck":  # the silver chain has no colour of its own
+                chain = biggest(nd.binary_closing((raw > 48) & (a.min(2) < 228) & (row < 612) & (row > 512) & (abs(col - 497) < 62), iterations=2), 0.05, 40)
+            ball = np.hypot(*np.ogrid[-5:6, -5:6]) <= {"girl_pendant": 3.4, "girl_bracelet": 3.2, "girl_bangles": 3.2}.get(name, 4.6)
             m = nd.binary_dilation(core, ball)
+            if name == "girl_starneck":
+                return a, m | chain
             line = (74, 45, 20) if name == "girl_pendant" else OUTLINE
             a = np.where((m & ~nd.binary_dilation(core) & ((a.max(2) > 95) | (raw < 40)))[..., None], line, a)
             return a, m
@@ -195,6 +241,9 @@ def cut(raw_folder):
             rim |= skin | (m & (r > 150) & (r - b > 22))
         elif slot in WORN:  # below the hem and in the neck
             rim |= skin & ((row > 825) | ((row < 600) & (abs(col - 496) < 60)))
+        elif name == "girl_bunnyslippers":  # her sock shows in them
+            foot = nd.binary_closing(m & (g > b + 3) & (r > 130), iterations=2)
+            rim |= nd.binary_dilation(nd.binary_opening(foot, iterations=2), iterations=3) & m & (b <= g + 3)
         elif slot == "feet" and name not in FOOT:
             rim |= skin & (row < 900)
         # From the outside in, up to the line of the garment.
@@ -241,6 +290,17 @@ def cut(raw_folder):
             dot(x - 6, y - 7, 4.5, "#FFFFFFD0")
         return ring.resize((200, 170), Image.LANCZOS)
 
+    def bangle():
+        from PIL import ImageDraw
+        k = 4
+        ring = Image.new("RGBA", (200 * k, 190 * k))
+        pen = ImageDraw.Draw(ring)
+        for y in (62, 0):  # two gold rings, the upper one last
+            for grow, colour in ((0, OUTLINE), (5, (251, 211, 92)), (17, (224, 168, 60)), (22, OUTLINE), (27, (0, 0, 0, 0))):
+                pen.ellipse([(6 + grow) * k, (y + 6 + grow) * k, (194 - grow) * k, (y + 122 - grow) * k], fill=colour)
+            pen.arc([(6 + 11) * k, (y + 6 + 11) * k, (194 - 11) * k, (y + 122 - 11) * k], 105, 150, fill=(255, 245, 205), width=5 * k)
+        return ring.resize((200, 190), Image.LANCZOS)
+
     def save(name, image):
         folder = CATALOGUE / f"{name}.imageset"
         folder.mkdir(exist_ok=True)
@@ -270,33 +330,37 @@ def cut(raw_folder):
         if slot == "back":
             cream = (a.max(2) > 185) & (a.max(2) - a.min(2) < 60)  # her shirt around the bow
             top = m & nd.binary_erosion(girl, iterations=2) & ~nd.binary_dilation(cream, iterations=2)
+            if raw == "girl_backpack":  # with the grey buckles
+                top = nd.binary_closing(m & nd.binary_erosion(girl, iterations=2) & ((a[..., 0] - a[..., 2] > 60) | (a.max(2) < 215)), iterations=2)
             top = biggest(nd.binary_opening(top, iterations=2), 0.1)
+            if raw == "girl_bluecape":  # with its stars
+                top = nd.binary_fill_holes(nd.binary_closing(top, iterations=5))
             back = m & ~nd.binary_erosion(girl, iterations=5)
             back = layer(Image.fromarray(a.astype("uint8")), back)
-        if slot in WORN or slot == "back":
+        if slot in WORN + ("back", "held", "bag"):
             alone = f"alone_{key}"
             if (raw_folder / f"{alone}.png").exists():  # the same garment without her, for the tray
                 im = repaired(alone, load(alone))
-                whole = layer(im, figure(im, np.ones_like(girl) if raw in WHITE else None))
+                whole = layer(im, figure(im, np.ones_like(girl) if raw in WHITE else None, everywhere=slot in ("back", "held", "bag")))
                 small = whole.crop(whole.getbbox())
                 save(f"{id_}_tray", small.resize((small.width // 2, small.height // 2), Image.LANCZOS))
-                if key == "wings":  # drawn where she wears them, so they serve behind her too
+                if key.endswith("wings"):  # drawn where she wears them, so they serve behind her too
                     back = whole
             else:
                 print("missing", alone)
         if slot == "body":  # only the hem lies over her shoes, the rest is on the picture of the girl who wears it
             y, x = np.ogrid[-12:13, -12:13]
             top = nd.binary_opening(m, x * x + y * y <= 150)  # no stubs of her legs under the hem
-        if key == "wings" or raw in TROUSERS or slot == "legs":
+        if key.endswith("wings") or raw in TROUSERS or slot == "legs":
             front = None
-        elif raw in BARE or slot in FINE:  # its own line, lilac for the tutu
+        elif raw in BARE or raw in CLEAR or slot in FINE + ("held", "bag"):  # its own line, lilac for the tutu
             front = layer(Image.fromarray(a.astype("uint8")), top)
         else:
             front = outlined(a, top)
         if slot in WORN and front:
             front.paste((0, 0, 0, 0), (0, 0, SIZE, WAIST if slot == "shirt" else HEM))
-        if slot == "wrist":  # one closed ring of the same beads
-            save(f"{id_}_tray", bead_ring())
+        if slot == "wrist":  # both hands are too far apart for a small picture
+            save(f"{id_}_tray", bead_ring() if key == "bracelet" else bangle())
         pictures = {"top": front, "back": back}
         entry = [f'id: "{key}"', f"slot: .{'coat' if raw in COATS else slot}", f'title: "{title}"']
         for part, picture in pictures.items():
@@ -311,7 +375,7 @@ def cut(raw_folder):
 
 /// One garment of the dress-up game (Öltöztető). The boxes say where its pictures lie on the 1024 x 1024 girl.
 struct DressGarment: Identifiable {
-    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet }
+    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet, held, bag }
 
     let id: String
     let slot: Slot
