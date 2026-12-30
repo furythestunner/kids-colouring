@@ -77,7 +77,7 @@ struct DressPiece: Identifiable {
         }
         if let socks = worn(.socks), let box = socks.top {
             // Trousers hide the upper part of them.
-            let long = coat == nil && dress?.top != nil ? nil : (legs ?? (dress?.top == nil ? dress : nil))
+            let long = legs ?? (dress?.top == nil ? dress : nil)
             pieces.append(DressPiece(name: "dress_\(socks.id)_top", box: box, rows: long == nil ? nil : ankle...1024))
         }
         add(worn(.feet))
@@ -199,23 +199,31 @@ struct DressFriend {
     /// The background holds this many; the next one takes the place of the oldest (her picture stays in Kész rajzok).
     static let most = 4
 
-    /// Where the child put her, as a part of the screen's width and height; nil: she stands on the next free spot.
+    /// Her own number, 0 to 3, and the spot where she stands until the child moves her.
+    let stand: Int
+    /// Where the child put her, as a part of the screen's width and height.
     let place: CGPoint?
 
-    /// Kept as text: "look:id,id|look:id:x,y".
+    /// Kept as text: "look:id,id:stand" or "look:id,id:stand:x,y", with | between the girls.
     static func read(_ text: String) -> [DressFriend] {
-        text.split(separator: "|").compactMap { one in
-            let parts = one.split(separator: ":", maxSplits: 2)
+        var taken = Set<Int>()
+        return text.split(separator: "|").suffix(most).compactMap { one in
+            let parts = one.split(separator: ":")
             guard parts.count >= 2, let look = Int(parts[0]), (0..<DressPiece.looks).contains(look) else { return nil }
-            let at = parts.count == 3 ? parts[2].split(separator: ",").compactMap { Double($0) } : []
-            return DressFriend(look: look, clothes: DressClothes.named(String(parts[1])), place: at.count == 2 ? CGPoint(x: at[0], y: at[1]) : nil)
+            // Older versions kept no number: then the first free one.
+            let kept = parts.count > 2 ? Int(parts[2]).flatMap { (0..<most).contains($0) && !taken.contains($0) ? $0 : nil } : nil
+            guard let stand = kept ?? (0..<most).first(where: { !taken.contains($0) }) else { return nil }
+            taken.insert(stand)
+            let at = parts.count > 3 ? parts[3].split(separator: ",").compactMap { Double($0) } : []
+            return DressFriend(look: look, clothes: DressClothes.named(String(parts[1])), stand: stand,
+                               place: at.count == 2 ? CGPoint(x: at[0], y: at[1]) : nil)
         }
     }
 
     static func write(_ friends: [DressFriend]) -> String {
         friends.suffix(most).map { one in
             let at = one.place.map { String(format: ":%.3f,%.3f", locale: Locale(identifier: "en_US_POSIX"), $0.x, $0.y) } ?? ""
-            return "\(one.look):\(one.clothes.map(\.id).joined(separator: ","))\(at)"
+            return "\(one.look):\(one.clothes.map(\.id).joined(separator: ",")):\(one.stand)\(at)"
         }.joined(separator: "|")
     }
 }

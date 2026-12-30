@@ -26,6 +26,7 @@ import SwiftUI
 struct DressUpView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var store: ArtworkStore
+    @Environment(\.scenePhase) private var phase
     @StateObject private var room = DressRoom()
 
     enum Weather: String, CaseIterable {
@@ -104,16 +105,16 @@ struct DressUpView: View {
             CGRect(x: girl.x - girlSize * 0.36, y: 0, width: girlSize * 0.72, height: tray.minY)
         }
 
-        /// Where the finished girls stand: where the child put them, or else on the first free spot.
+        /// Where the finished girls stand: where the child put them, or else on their own spot.
         func places(_ all: [DressFriend]) -> [CGPoint] {
-            let put = all.map { $0.place.map { spot(CGPoint(x: $0.x * size.width, y: $0.y * size.height)) } }
-            var free = friends.filter { f in !put.contains { $0.map { hypot($0.x - f.x, $0.y - f.y) < 90 } ?? false } }
-            return put.enumerated().map { i, p in p ?? (free.isEmpty ? friends[i % friends.count] : free.removeFirst()) }
+            all.map { $0.place.map { spot(CGPoint(x: $0.x * size.width, y: $0.y * size.height)) } ?? friends[$0.stand] }
         }
 
-        /// The nearest point where a finished girl is still in sight, above the tray.
+        /// The nearest point where a finished girl is in sight: above the tray, and beside the girl who gets dressed.
         func spot(_ p: CGPoint) -> CGPoint {
-            CGPoint(x: min(max(p.x, 70), size.width - 70), y: min(max(p.y, 190), tray.minY - 200))
+            let side = girlSize * 0.3
+            let x = abs(p.x - girl.x) < side ? girl.x + (p.x < girl.x ? -side : side) : p.x
+            return CGPoint(x: min(max(x, 70), size.width - 70), y: min(max(p.y, 190), tray.minY - 200))
         }
 
         func overBin(_ p: CGPoint) -> Bool { hypot(p.x - bin.x, p.y - bin.y) < 80 }
@@ -181,6 +182,9 @@ struct DressUpView: View {
             .padding(.top, 20)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onChange(of: phase) { _, now in
+            if now == .background { goHome() } // iPadOS may close the app before she comes back
+        }
         .onDisappear {
             trip?.cancel()
             if outside { next() }
@@ -245,7 +249,7 @@ struct DressUpView: View {
     /// The finished ones, smaller and further away.
     private func background(_ layout: Layout) -> some View {
         ZStack {
-            ForEach(Array(zip(friends, layout.places(friends)).enumerated()), id: \.offset) { i, one in
+            ForEach(Array(zip(friends, layout.places(friends)).enumerated()), id: \.element.0.stand) { i, one in
                 let held = hold?.friend == i ? hold : nil
                 DressedGirl(clothes: one.0.clothes, look: one.0.look, size: Layout.friendSize)
                     .scaleEffect(held.map { layout.overBin($0.at) } == true ? 0.6 : 1)
@@ -267,8 +271,7 @@ struct DressUpView: View {
     private static let touch: [DressGarment.Slot] = [.wrist, .held, .bag, .face, .hat, .band, .neck, .jewel, .feet, .socks, .back, .coat, .body, .shirt, .legs]
 
     private func girl(_ layout: Layout) -> some View {
-        let k = layout.girlSize / 1024
-        return DressedGirl(clothes: worn, look: look, size: layout.girlSize)
+        DressedGirl(clothes: worn, look: look, size: layout.girlSize)
         .allowsHitTesting(false) // the stage over her takes the finger
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Kislány")
@@ -328,7 +331,7 @@ struct DressUpView: View {
         var spots = layout.places(friends)
         spots[i] = layout.spot(CGPoint(x: spots[i].x + to.x - from.x, y: spots[i].y + to.y - from.y))
         var all = zip(friends, spots).map {
-            DressFriend(look: $0.look, clothes: $0.clothes, place: CGPoint(x: $1.x / layout.size.width, y: $1.y / layout.size.height))
+            DressFriend(look: $0.look, clothes: $0.clothes, stand: $0.stand, place: CGPoint(x: $1.x / layout.size.width, y: $1.y / layout.size.height))
         }
         if layout.overBin(to) {
             Sound.clear.play()
@@ -555,7 +558,15 @@ struct DressUpView: View {
     /// The finished girl goes to the background and the next one comes. One who wears nothing yet stays.
     private func next() {
         guard !worn.isEmpty else { return }
-        friendsText = DressFriend.write(friends + [DressFriend(look: look, clothes: worn, place: nil)])
+        let others = Array(friends.suffix(DressFriend.most - 1))
+        // The first spot where nobody stands, or else the one with the most room.
+        let layout = Layout.lying, places = layout.places(others)
+        let space = layout.friends.map { spot in places.map { hypot($0.x - spot.x, $0.y - spot.y) }.min() ?? 1000 }
+        let best = space.firstIndex { $0 > 90 } ?? space.indices.max { space[$0] < space[$1] } ?? 0
+        let numbers = (0..<DressFriend.most).filter { n in !others.contains { $0.stand == n } }
+        let stand = numbers.contains(best) ? best : numbers[0], at = layout.friends[best]
+        let place = stand == best ? nil : CGPoint(x: at.x / layout.size.width, y: at.y / layout.size.height)
+        friendsText = DressFriend.write(others + [DressFriend(look: look, clothes: worn, stand: stand, place: place)])
         look = (look + 1) % DressPiece.looks
         outfit = ""
     }
