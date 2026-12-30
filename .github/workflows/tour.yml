@@ -145,8 +145,15 @@ jobs:
         run: |
           UDID=""
           if [ -n "$IOS" ]; then
-            xcodebuild -downloadPlatform iOS -buildVersion "$IOS" | tail -n 3
-            RUNTIME=$(xcrun simctl list runtimes available -j | jq -r --arg v "$IOS" '[.runtimes[] | select(.name | startswith("iOS " + $v))][-1].identifier')
+            # The first try can say "Unable to connect to simulator" on a fresh Mac.
+            for try in 1 2 3; do
+              xcrun simctl list runtimes > /dev/null || true
+              xcodebuild -downloadPlatform iOS -buildVersion "$IOS" 2>&1 | tr '\r' '\n' | tail -n 3 || true
+              RUNTIME=$(xcrun simctl list runtimes available -j | jq -r --arg v "$IOS" '[.runtimes[] | select(.name | startswith("iOS " + $v))][-1].identifier // empty')
+              [ -n "$RUNTIME" ] && break
+              sleep 20
+            done
+            [ -n "$RUNTIME" ] || { echo "::error::iOS $IOS could not be downloaded."; exit 1; }
             UDID=$(xcrun simctl create "Kid iPad" "${DEVICE:-iPad (10th generation)}" "$RUNTIME")
           fi
           if [ -z "$UDID" ] && [ -n "$DEVICE" ]; then
