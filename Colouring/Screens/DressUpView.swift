@@ -205,6 +205,8 @@ struct DressUpView: View {
             ForEach(Array(zip(friends, layout.friends).enumerated()), id: \.offset) { _, one in
                 DressedGirl(clothes: one.0.clothes, look: one.0.look, size: Layout.friendSize)
                     .position(one.1)
+                    // A balloon floats behind the others, not in front of a face.
+                    .zIndex(one.0.clothes.contains { $0.id == "balloon" } ? -1 : 0)
                     .transition(.scale.combined(with: .opacity))
             }
         }
