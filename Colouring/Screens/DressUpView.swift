@@ -217,7 +217,7 @@ struct DressUpView: View {
     }
 
     /// What a finger on her takes off first. The box of a hat with a brim holds the glasses too, so they come before it.
-    private static let touch: [DressGarment.Slot] = [.wrist, .held, .bag, .face, .hat, .band, .neck, .jewel, .feet, .coat, .body, .shirt, .legs, .back]
+    private static let touch: [DressGarment.Slot] = [.wrist, .held, .bag, .face, .hat, .band, .neck, .jewel, .feet, .back, .coat, .body, .shirt, .legs]
 
     private func girl(_ layout: Layout) -> some View {
         let k = layout.girlSize / 1024
@@ -260,10 +260,15 @@ struct DressUpView: View {
             case .legs: front = clothes.contains { $0.slot == .coat || $0.slot == .body } ? Self.legs : Self.torso.union(Self.legs)
             // One on each hand: the body between them does not count.
             case .wrist: front = g.top.flatMap { abs(p.x - $0.midX) > $0.width / 2 - 60 ? $0 : nil }
+            // Their boxes are large and mostly empty: only what is drawn counts.
+            case .held, .bag, .back: front = g.top.flatMap { DressPicture.shows("dress_\(g.id)_top", in: $0, at: p) ? $0 : nil }
             default: front = g.top
             }
-            let behind = g.back?.contains(p) == true && !Self.torso.contains(p) && !Self.head.contains(p)
-            if front?.contains(p) == true || behind { return takeOff(g) }
+            if front?.contains(p) == true { return takeOff(g) }
+        }
+        // Last what shows of a cape or wings behind her.
+        if let g = clothes.first(where: { $0.slot == .back }), g.back?.contains(p) == true, !Self.torso.contains(p), !Self.head.contains(p) {
+            return takeOff(g)
         }
         if DressClothes.girl.contains(p) {
             Sound.giggle.play()

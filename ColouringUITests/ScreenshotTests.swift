@@ -2136,8 +2136,14 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(worn(), ["jeans", "sweater", "hairband", "hatstraw", "beads", "bracelet", "roundglasses", "fairywings", "basket", "wand", "skates"],
                        "glasses, wings, a bag and one thing in the hand go together; the wand takes the place of the balloon")
         shot("103c-dress-everything")
-        for id in ["roundglasses", "fairywings", "basket", "wand", "skates"] {
-            wear(id, ["roundglasses": "glasses", "fairywings": "back", "basket": "bags", "wand": "held", "skates": "shoes"][id] ?? "")
+        on(0.81, 0.43).tap()
+        pause(0.5)
+        XCTAssertFalse(worn().contains("wand"), "a tap on the star takes the wand off")
+        on(0.86, 0.35).tap()
+        pause(0.5)
+        XCTAssertFalse(worn().contains("fairywings"), "a tap on a wing takes the wings off")
+        for id in ["roundglasses", "basket", "skates"] {
+            wear(id, ["roundglasses": "glasses", "basket": "bags", "skates": "shoes"][id] ?? "")
         }
         wear("dresssummer", "clothes")
         XCTAssertEqual(worn(), ["jeans", "dresssummer", "hairband", "hatstraw", "beads", "bracelet"], "the dress takes the place of the jumper")
