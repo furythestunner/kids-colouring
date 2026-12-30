@@ -17,8 +17,6 @@ struct DressPiece: Identifiable {
     private static let hem: CGFloat = 800
     /// And above this one a top (WAIST in the tool).
     private static let waist: CGFloat = 690
-    /// Trousers end here, below it socks show.
-    private static let ankle: CGFloat = 905
 
     /// The girls: the hair each one comes with. Number 3 has darker skin, and pictures of her own (`_3`).
     private static let own = [("hairbraids", "tintred"), ("hairbob", "tintbrown"), ("hairpigtails", "tintblonde"), ("haircurly", "tintblack")]
@@ -76,9 +74,11 @@ struct DressPiece: Identifiable {
             if style?.back == nil { ribbons() }
         }
         if let socks = worn(.socks), let box = socks.top {
+            pieces.append(DressPiece(name: "dress_\(socks.id)_top", box: box))
             // Trousers hide the upper part of them.
-            let long = legs ?? (dress?.top == nil ? dress : nil)
-            pieces.append(DressPiece(name: "dress_\(socks.id)_top", box: box, rows: long == nil ? nil : ankle...1024))
+            if let long = legs ?? dress, let end = DressClothes.hems[long.id] {
+                pieces.append(DressPiece(name: "dress_\(long.id)_hem", box: end))
+            }
         }
         add(worn(.feet))
         if let dress, let coat, let skirt = dress.top, let edge = coat.top {

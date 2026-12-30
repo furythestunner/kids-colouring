@@ -22,6 +22,8 @@ enum DressClothes {
     static let girl = CGRect(x: 269, y: 131, width: 454, height: 858)
     /// The ribbons of a hairstyle, `dress_<id>_tie`.
     static let ties: [String: CGRect] = ["hairbraids": CGRect(x: 320, y: 596, width: 352, height: 17), "hairpigtails": CGRect(x: 312, y: 181, width: 369, height: 56)]
+    /// The turned-up ends of trousers, `dress_<id>_hem`: they lie over socks.
+    static let hems: [String: CGRect] = ["dungarees": CGRect(x: 377, y: 868, width: 237, height: 67), "pyjamas": CGRect(x: 381, y: 868, width: 230, height: 64), "jeans": CGRect(x: 383, y: 868, width: 227, height: 70), "leggings": CGRect(x: 389, y: 868, width: 214, height: 60), "redpants": CGRect(x: 381, y: 868, width: 230, height: 69)]
     static let all: [DressGarment] = [
         DressGarment(id: "dresswinter", slot: .body, title: "Zöld ruha", top: CGRect(x: 294, y: 800, width: 404, height: 84), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
         DressGarment(id: "dresssummer", slot: .body, title: "Sárga ruha", top: CGRect(x: 334, y: 800, width: 324, height: 74), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
@@ -37,6 +39,10 @@ enum DressClothes {
         DressGarment(id: "sweater", slot: .shirt, title: "Pulóver", top: CGRect(x: 304, y: 690, width: 383, height: 66), back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
         DressGarment(id: "tshirt", slot: .shirt, title: "Csíkos póló", top: CGRect(x: 382, y: 690, width: 228, height: 62), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
         DressGarment(id: "hoodie", slot: .shirt, title: "Kapucnis felső", top: CGRect(x: 306, y: 690, width: 380, height: 64), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
+        DressGarment(id: "starsweater", slot: .shirt, title: "Csillagos pulóver", top: CGRect(x: 304, y: 690, width: 383, height: 71), back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
+        DressGarment(id: "rainbowsweater", slot: .shirt, title: "Szivárványos pulóver", top: CGRect(x: 303, y: 690, width: 386, height: 74), back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 859)),
+        DressGarment(id: "bearsweater", slot: .shirt, title: "Macis pulóver", top: CGRect(x: 305, y: 690, width: 382, height: 67), back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
+        DressGarment(id: "snowsweater", slot: .shirt, title: "Hópelyhes pulóver", top: CGRect(x: 303, y: 690, width: 385, height: 66), back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
         DressGarment(id: "rain", slot: .coat, title: "Esőkabát", top: CGRect(x: 356, y: 800, width: 280, height: 68), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
         DressGarment(id: "coat", slot: .coat, title: "Télikabát", top: CGRect(x: 343, y: 800, width: 306, height: 77), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
         DressGarment(id: "pinkcoat", slot: .coat, title: "Rózsaszín kabát", top: CGRect(x: 353, y: 800, width: 285, height: 65), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
@@ -65,6 +71,10 @@ enum DressClothes {
         DressGarment(id: "wings", slot: .back, title: "Pillangószárny", top: nil, back: CGRect(x: 75, y: 322, width: 842, height: 533), girl: nil),
         DressGarment(id: "fairywings", slot: .back, title: "Tündérszárny", top: nil, back: CGRect(x: 65, y: 268, width: 863, height: 581), girl: nil),
         DressGarment(id: "backpack", slot: .back, title: "Hátizsák", top: CGRect(x: 384, y: 521, width: 224, height: 183), back: CGRect(x: 358, y: 501, width: 276, height: 250), girl: nil),
+        DressGarment(id: "stripesocks", slot: .socks, title: "Szivárványos zokni", top: CGRect(x: 360, y: 879, width: 271, height: 110), back: nil, girl: nil),
+        DressGarment(id: "starsocks", slot: .socks, title: "Csillagos zokni", top: CGRect(x: 360, y: 879, width: 271, height: 110), back: nil, girl: nil),
+        DressGarment(id: "heartsocks", slot: .socks, title: "Szíves zokni", top: CGRect(x: 360, y: 879, width: 271, height: 110), back: nil, girl: nil),
+        DressGarment(id: "frogsocks", slot: .socks, title: "Békás zokni", top: CGRect(x: 360, y: 879, width: 271, height: 110), back: nil, girl: nil),
         DressGarment(id: "boots", slot: .feet, title: "Bundás csizma", top: CGRect(x: 356, y: 885, width: 280, height: 105), back: nil, girl: nil),
         DressGarment(id: "wellies", slot: .feet, title: "Gumicsizma", top: CGRect(x: 352, y: 854, width: 288, height: 139), back: nil, girl: nil),
         DressGarment(id: "sneakers", slot: .feet, title: "Tornacipő", top: CGRect(x: 356, y: 909, width: 280, height: 84), back: nil, girl: nil),

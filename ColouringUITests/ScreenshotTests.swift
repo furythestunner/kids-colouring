@@ -2184,6 +2184,15 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(app.buttons["dress-done"].waitForExistence(timeout: 5), "a tap does not bring her back")
         }
         XCTAssertEqual(behind().map { $0.prefix(1) }, ["0", "1", "2", "3"], "every girl must look different")
+        // Socks go under trousers and shoes; shoes that show her foot take their place.
+        for (id, shelf) in [("starsocks", "shoes"), ("bearsweater", "tops"), ("redpants", "tops")] { wear(id, shelf) }
+        shot("103e-dress-socks")
+        wear("maryjanes", "shoes")
+        XCTAssertEqual(worn(), ["starsocks", "bearsweater", "redpants", "maryjanes"], "socks go with shoes")
+        wear("sandals", "shoes")
+        XCTAssertEqual(worn(), ["bearsweater", "redpants", "sandals"], "sandals take the place of socks")
+        app.buttons["dress-again"].tap()
+        pause(0.5)
         wear("pyjamas", "clothes")
         wear("coat", "clothes")
         wear("hairloose", "hair")
@@ -2205,14 +2214,14 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(worn(), ["pyjamas", "coat", "hairloose", "tintpurple"], "the outfit is not kept")
         XCTAssertEqual(behind().count, 4, "the finished girls are not kept")
         // A finger moves a finished girl; over the bin she goes, and the others stay where they are.
-        let stage = app.descendants(matching: .any)["dress-friends"].firstMatch.frame
-        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { // a point of the lying design, 1080 x 810
-            let k = min(stage.width / 1080, stage.height / 810)
-            return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: stage.midX + (x - 540) * k, dy: stage.midY + (y - 405) * k))
+        let screen = app.frame
+        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { // a point of the lying design, 1080 x 810, in the middle of the screen
+            let k = min(screen.width / 1080, screen.height / 810)
+            return app.coordinate(withNormalizedOffset: CGVector(dx: 0.5 + (x - 540) * k / screen.width, dy: 0.5 + (y - 405) * k / screen.height))
         }
         at(290, 345).press(forDuration: 0.1, thenDragTo: at(230, 300))
         pause(0.5)
-        XCTAssertTrue(behind().first?.split(separator: ":").count == 4, "a finger must move her: \(behind())")
+        XCTAssertTrue(behind().first?.split(separator: ":").count == 4, "a finger must move her: \(behind()), screen \(screen), stage \(friends.frame), worn \(worn())")
         shot("107-dress-moved")
         at(952, 365).press(forDuration: 0.1, thenDragTo: at(1018, 580))
         pause(0.5)
