@@ -13,6 +13,8 @@ struct DressPiece: Identifiable {
 
     /// Above this line a coat covers what she wears under it (HEM in tools/dress_up.py).
     private static let hem: CGFloat = 800
+    /// And above this one a top (WAIST in the tool).
+    private static let waist: CGFloat = 690
 
     /// The girls: number 0 is the girl of the first pictures, the others have other hair and skin (LOOKS in tools/dress_up.py).
     static let looks = 4
@@ -42,9 +44,10 @@ struct DressPiece: Identifiable {
         if let over = coat ?? (legs == nil ? nil : dress), under != nil || dress != nil {
             girl(under, rows: hem...1024)
             girl(over, rows: 0...hem + 6) // a little under the hem piece, or a thin gap shows
-        } else if let shirt, let legs, let waist = shirt.hem, coat == nil {
+        } else if let shirt, let legs, coat == nil {
             girl(legs, rows: waist...1024)
-            girl(shirt, rows: 0...waist)
+            girl(shirt, rows: 0...waist + 6)
+            add(shirt)
         } else {
             girl(coat ?? dress ?? shirt ?? legs)
         }
