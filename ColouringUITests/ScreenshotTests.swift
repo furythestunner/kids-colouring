@@ -2116,15 +2116,16 @@ final class ScreenshotTests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
         app.buttons["dress-done"].tap()
-        // Right after a turn the simulator can miss a tap: one more try, not more.
+        // Right after a turn the simulator can miss a tap (one more try), or be so slow that she is out and back between two looks.
         let outside = app.descendants(matching: .any)["dress-outside"].firstMatch
-        if !outside.waitForExistence(timeout: 5) { app.buttons["dress-done"].tap() }
-        XCTAssertTrue(outside.waitForExistence(timeout: 5), "she does not go out")
+        let friends = app.descendants(matching: .any)["dress-friends"].firstMatch
+        func behind() -> [String] { (friends.value as? String ?? "").split(separator: "|").map(String.init) }
+        func wentOut() -> Bool { outside.waitForExistence(timeout: 5) || !behind().isEmpty }
+        if !wentOut() { app.buttons["dress-done"].tap() }
+        XCTAssertTrue(wentOut(), "she does not go out")
         pause(1.5)
         shot("103-dress-outside")
         XCTAssertTrue(app.buttons["dress-done"].waitForExistence(timeout: 20), "she does not come back")
-        let friends = app.descendants(matching: .any)["dress-friends"].firstMatch
-        func behind() -> [String] { (friends.value as? String ?? "").split(separator: "|").map(String.init) }
         XCTAssertEqual(worn(), [], "the next girl must wait undressed")
         XCTAssertEqual(behind(), ["0:dungarees,rain,wellies"], "the finished girl is not in the background")
         app.buttons["dress-weather-rain"].tap() // back to the room
