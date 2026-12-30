@@ -159,29 +159,26 @@ def cut(raw_folder):
         if slot == "back":
             return a, m
         if slot in FINE:
-            red, green, blue = a[..., 0], a[..., 1], a[..., 2]
-            hair = (red - green > 45) & (green > blue) & (red - blue > 60) & (slot == "band")  # its shine moved under the band
-            m = biggest((raw > 62) & ~hair, 0.02, 60)
+            # Its colours, without the shadow it throws; then its line around them, drawn again where it lay on a line of hers.
+            bright = a.max(2) - a.min(2)
+            m = (raw > 40) & (bright > 55) & (a.max(2) > 130)
+            if slot == "band":  # pink, not her hair, whose shine moved
+                m = (a[..., 2] > a[..., 1] - 4) & (a[..., 0] - a[..., 1] > 40) & (a[..., 0] > 185) & (raw > 25)
+            row, col = np.indices(m.shape)
             if name == "girl_beads":  # the two half beads behind her neck
-                row, col = np.indices(m.shape)
-                m &= ~((row < 527) & (abs(col - 497) < 47)) & (row > 515)
-            # Where its line lies on a line of hers, nothing differs: close these gaps, but not with her skin or shirt.
-            wide = np.pad(m, 9)
-            wide = nd.binary_closing(wide, iterations=8)[9:-9, 9:-9]
-            holes, _ = nd.label(~wide)
+                m &= ~((row < 527) & (abs(col - 497) < 60) & (a[..., 2] > 130))
+            m = biggest(nd.binary_opening(m), 0, 12)
+            pale = nd.binary_closing(m, iterations=4) & (a.max(2) > 175) & ~m  # the light on a bead
+            m |= nd.binary_opening(pale)
+            holes, _ = nd.label(~m)
             for i, box in enumerate(nd.find_objects(holes), 1):
-                if (holes[box] == i).sum() < 400:
-                    wide[box] |= holes[box] == i
-            hers = nd.binary_dilation(~wide | (~m & (raw < 62) & (a.max(2) > 110)), iterations=1) & ~m
-            lab, _ = nd.label(hers | ~wide)
-            m = wide & (lab != lab[0, 0])
-            m = nd.binary_opening(m) | (m & (raw > 62))
-            m = biggest(m, 0.1, 60)
-            rim = m & ~nd.binary_erosion(m, iterations=2)
-            if slot == "band":  # red hair in the soft edge of its line
-                a = np.where((rim & (red - green > 25) & (green >= blue - 6))[..., None], OUTLINE, a)
-            else:  # her shirt in it
-                m &= ~(rim & (raw < 115) & (a.max(2) > 130))
+                if (holes[box] == i).sum() < 200:
+                    m[box] |= holes[box] == i
+            core = m
+            ball = np.hypot(*np.ogrid[-5:6, -5:6]) <= {"girl_pendant": 3.4, "girl_bracelet": 3.2}.get(name, 4.6)
+            m = nd.binary_dilation(core, ball)
+            line = (74, 45, 20) if name == "girl_pendant" else OUTLINE
+            a = np.where((m & ~nd.binary_dilation(core) & ((a.max(2) > 95) | (raw < 40)))[..., None], line, a)
             return a, m
         row, col = np.indices(m.shape)
         r, g, b = base_a[..., 0], base_a[..., 1], base_a[..., 2]

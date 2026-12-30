@@ -217,7 +217,7 @@ struct DressUpView: View {
     }
 
     /// What a finger on her takes off first. The box of a hat with a brim holds the glasses too, so they come before it.
-    private static let touch: [DressGarment.Slot] = [.wrist, .jewel, .face, .hat, .band, .neck, .feet, .coat, .body, .shirt, .legs, .back]
+    private static let touch: [DressGarment.Slot] = [.wrist, .face, .hat, .band, .neck, .jewel, .feet, .coat, .body, .shirt, .legs, .back]
 
     private func girl(_ layout: Layout) -> some View {
         let k = layout.girlSize / 1024
@@ -252,7 +252,10 @@ struct DressUpView: View {
             let front: CGRect?
             switch g.slot {
             case .coat: front = Self.torso
-            case .body: front = clothes.contains { $0.slot == .coat } ? Self.legs : Self.torso
+            case .body where clothes.contains { $0.slot == .coat }:
+                // With trousers under it too, only the strip of the skirt; what shows below it is the trousers.
+                front = clothes.contains { $0.slot == .legs } ? Self.legs.divided(atDistance: 28, from: .minYEdge).slice : Self.legs
+            case .body: front = Self.torso
             case .shirt: front = clothes.contains { $0.slot == .coat } ? nil : Self.torso.divided(atDistance: 230, from: .minYEdge).slice
             case .legs: front = clothes.contains { $0.slot == .coat || $0.slot == .body } ? Self.legs : Self.torso.union(Self.legs)
             // One on each hand: the body between them does not count.
