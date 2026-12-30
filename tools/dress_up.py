@@ -385,6 +385,10 @@ def cut(raw_folder):
             body = figure(bald("girl_tutu") if id_ == "braids" else bare) & (row > 505)
             low = biggest(nd.binary_opening(m & (row > 300) & ~nd.binary_dilation(body, iterations=5 if id_ in ("braids", "loose") else 1)), 0, 80)
             more = nd.binary_dilation(low, iterations=50 if id_ == "loose" else 8) & ((nd.binary_erosion(figure(bare), iterations=5) & (id_ == "loose")) | (m & (id_ == "braids"))) & (row > 380) & ~low
+            if id_ == "loose":  # no window between her hair and her shoulders or arms
+                near_both = nd.binary_dilation(figure(bare) & (row > 480), iterations=16) & nd.binary_dilation(low, iterations=12)
+                gap = nd.binary_closing(low | figure(bare), iterations=9) & near_both & ~figure(bare) & ~low & (row > 480)
+                more |= gap | (nd.binary_dilation(gap, iterations=9) & figure(bare) & (row > 380))
             more |= low & (a.min(2) > 150)  # white specks between the lines
             inside = nd.binary_erosion(low, iterations=2) & (a.max(2) > 130)
             near = nd.distance_transform_edt(~inside, return_distances=False, return_indices=True)

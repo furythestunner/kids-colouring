@@ -10769,10 +10769,9 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k3ca8",
+    "card": "k599b",
     "cut_off": [
-     "Both hair strands are cut flat at the top (A2-B2, E2).",
-     "The grey shapes end in straight square edges at B3-C3 and D3-E3."
+     "grey areas end in straight edges with no outline, at the upper patches and the bottom"
     ],
     "eyes_ok": null,
     "features": [],
@@ -10786,47 +10785,49 @@
       "hidden": {},
       "legs": [],
       "tails": [],
-      "who": "hair pieces",
+      "who": "hair piece",
       "wings": []
      }
     ],
-    "loose_lines": [],
+    "loose_lines": [
+     "grey cut-out scraps reaching from the hair to the middle and below the locks"
+    ],
     "marks": [],
     "merged_areas": [],
     "objects": 1,
     "off_model": [],
     "outline": [
-     "left strand cut flat at the top A2-B2",
-     "right strand cut flat at the top E2-E3",
-     "right grey square-ended band E3",
-     "right wavy lock E4-F7",
-     "right grey zigzag strip D5-E8",
-     "crossing point of the grey bands C5-D5",
-     "left grey zigzag strip C6-B8",
-     "left wavy lock A4-B7",
-     "left grey square-ended band B3-C3"
+     "left hair strand top A1",
+     "right hair strand top E1",
+     "grey square-edged patch upper right E2",
+     "right wavy hair lock E3-F6",
+     "right grey pointed bottom piece E7",
+     "grey patches meeting in the middle C4-D4",
+     "left grey pointed bottom piece B7",
+     "left wavy hair lock A3-B6",
+     "grey patch upper left B2"
     ],
     "questions": {
      "asset": "yes"
     },
-    "seen": "Lower side locks of long hair with broken flat grey bands crossing in an X shape.",
+    "seen": "Two locks of long white hair, left and right, with grey angular patches between them that meet in the middle.",
     "strange": [
-     "Flat smeared grey bands with straight edges cross in an X in the middle (B3-E5); they are not hair.",
-     "Grey zigzag strips with no outline run down to the bottom (B7-B8, D7-E8).",
-     "The hair strands stop with a straight cut at the top."
+     "grey angular streaked patches with straight and fringed edges stick in from both hair locks and meet in the middle",
+     "the bottom of both sides ends in hard-edged grey triangles and squares",
+     "the hair stops with a flat straight edge at the top"
     ],
     "unsure": [],
     "white_painted": [],
-    "worst": "Large grey angular smears cross the picture and do not look like hair or anything else.",
+    "worst": "the large grey fringed cut-out patches between and under the hair locks",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b7409a9",
+  "batch": "b18e8a0",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "f2d57d6117d98bbd44661c15a0c3a2a8ee94984ae7e0eb3b3e2b250537f34d96",
+  "hash": "95a40ec6d68159848d3ec1fca8c9f8ac7f77864112e2071d87b48f0c07338e4f",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
