@@ -7,7 +7,7 @@ Finds two moments, a (early) and b (late), where the music around them is most a
 Plays the start to b, goes back to a in a short crossfade just before a note, then plays to the real end. So the track has no
 fade and no silence in the middle. Writes <name>.wav and prints where the join is and how good it is, against the ordinary
 moments of the same track: under about 10% in one of the three numbers means the join may be heard, so listen to it.
-name=seconds fixes the length of the repeated part: a known tune must come back at the same place of its melody (szancsengo=30
+name is the file name without .mp3; name=seconds fixes the length of the repeated part: a known tune must come back at the same place of its melody (szancsengo=30
 csillagocska=30; hold=30 only joins better). Then run publish_music.py on the output folder. Needs librosa and soundfile.
 """
 import sys
@@ -35,7 +35,7 @@ def features(mono):
     return harmony / (np.linalg.norm(harmony, axis=0) + 1e-6), colour, onset / (onset.std() + 1e-6)
 
 
-def find(mono):
+def find(mono, repeat=None):
     """The best pairs (likeness, a, b) in seconds, each pair at least half a second away from the others."""
     harmony, colour, onset = features(mono)
     second = RATE / HOP
@@ -45,6 +45,8 @@ def find(mono):
     peaks = librosa.util.peak_pick(onset, pre_max=6, post_max=6, pre_avg=20, post_avg=20, delta=0.5, wait=8)
     best = []
     for lag in range(b0 - a1, b1 - a0 + 1):
+        if repeat and abs(lag / second - repeat) > 0.2:
+            continue
         x = np.arange(a0 - width, min(a1 + width, len(onset) - lag))
         x = x[x >= 0]
         same = (harmony[:, x] * harmony[:, x + lag]).sum(0) - 0.25 * np.sqrt(((colour[:, x] - colour[:, x + lag]) ** 2).mean(0)) \
@@ -145,15 +147,15 @@ def extend(f, target, repeat):
     mono = librosa.resample(sound.mean(1), orig_sr=rate, target_sr=RATE)
     flow = Flow(mono)
     options = []
-    for score, a, b in find(mono):
-        if repeat and abs(b - a - repeat) > 0.2:
-            continue
+    for score, a, b in find(mono, repeat):
         late, together = timing(steps, a, b)
         b += late / 1000
         ranks = flow.rank(b, a)
         longer = len(sound) / rate + b - a
         value = score + 0.5 * together + 0.004 * min(longer, 105) + 0.012 * sum(min(r, 30) for r in ranks) - 0.004 * abs(late)
         options.append((value, a, b, score, together, late, *ranks))
+    if not options:
+        return f"{f.stem}: NO JOIN FOUND, no file written"
     best = max(options)
     long, at, back = join(sound, rate, steps, best[1], best[2])
     soundfile.write(target / f"{f.stem}.wav", long, rate, subtype="PCM_16")
@@ -166,6 +168,8 @@ if __name__ == "__main__":
     target.mkdir(exist_ok=True)
     files = sorted(p for p in source.iterdir() if p.suffix in (".mp3", ".wav"))
     repeats = {name: float(value) for name, value in (word.split("=") for word in sys.argv[3:])}
+    if unknown := set(repeats) - {f.stem for f in files}:
+        sys.exit(f"no such track: {', '.join(sorted(unknown))}")
     with ProcessPoolExecutor(3) as pool:
         for line in pool.map(extend, files, [target] * len(files), [repeats.get(f.stem) for f in files]):
             print(line, flush=True)
