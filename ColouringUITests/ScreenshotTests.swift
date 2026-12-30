@@ -2060,6 +2060,7 @@ final class ScreenshotTests: XCTestCase {
     /// off, a coat goes over a dress or trousers, the weather changes the background, the round arrow undresses her. The tick
     /// keeps the picture in Kész rajzok; then she stands in the background and the next girl waits, also the next time.
     func testDressUp() {
+        executionTimeAllowance = 480 // it takes a little over 4 minutes
         openMenu("dress-up")
         let girl = app.descendants(matching: .any)["dress-girl"].firstMatch
         XCTAssertTrue(girl.waitForExistence(timeout: 5), "no girl")
