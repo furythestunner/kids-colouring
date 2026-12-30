@@ -2,8 +2,8 @@ import SwiftUI
 
 /// "Öltöztető": the princess stands in her room and the child dresses her from the tray. A tap (or a drag onto her) puts a
 /// garment on, another one of the same kind takes its place, a tap on what she wears takes it off. Trousers, a top, a coat
-/// and jewellery go together. Three buttons on the tray choose what lies in it: clothes, things for the head and jewellery,
-/// shoes with cape and wings. She starts in her room; three buttons change the whole background to sun, rain or snow outside, a second tap
+/// and jewellery go together. The buttons above the tray choose what lies in it. Hairstyles and hair colours work the same way; without one
+/// she has her own hair. She starts in her room; three buttons change the whole background to sun, rain or snow outside, a second tap
 /// on the same one brings the room back. The green tick sends her out as she is (any outfit is right), keeps the picture in
 /// Kész rajzok; then she stands in the background, and the next girl, who looks different, waits to be dressed. The round
 /// arrow undresses the girl without a picture; when she wears nothing it sends the girls in the background away.
@@ -107,9 +107,7 @@ struct DressUpView: View {
                         .transition(.scale.combined(with: .opacity))
                 }
                 if let drag, drag.moved {
-                    Image(DressClothes.named(drag.id).first?.tray ?? "")
-                        .resizable()
-                        .scaledToFit()
+                    thing(drag.id)
                         .frame(width: 150, height: 150)
                         .position(x: drag.at.x, y: drag.at.y - 30)
                         .allowsHitTesting(false)
@@ -288,7 +286,8 @@ struct DressUpView: View {
         let columns = max((things.count + layout.rows - 1) / layout.rows, 4)
         let left = layout.tray.minX + 6
         let cell = CGSize(width: (layout.tray.width - 12) / CGFloat(columns), height: (layout.tray.height - 12) / CGFloat(layout.rows))
-        let ids = Set(worn.map(\.id))
+        let hair = DressPiece.hair(worn, look: look)
+        let ids = Set(worn.map(\.id) + [hair.style, hair.tint])
         return ZStack {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(Color(rgb: 0xFFFDF8))
@@ -314,6 +313,7 @@ struct DressUpView: View {
         switch s {
         case .clothes: look = ("dress_dresssummer_tray", "Ruhák")
         case .shoes: look = ("dress_wellies_top", "Cipők")
+        case .hair: look = ("dress_hairpigtails_tray", "Frizurák és hajszínek")
         case .hats: look = ("dress_hatstraw_top", "Kalapok")
         case .glasses: look = ("dress_sunglasses_top", "Szemüvegek")
         case .jewels: look = ("dress_beads_top", "Ékszerek és sál")
@@ -325,9 +325,9 @@ struct DressUpView: View {
             Sound.tap.play()
             shelf = s
         } label: {
-            Image(look.picture)
-                .resizable()
-                .scaledToFit()
+            Group {
+                if s == .hair { thing("hairpigtails") } else { Image(look.picture).resizable().scaledToFit() }
+            }
                 .padding(6)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -336,11 +336,33 @@ struct DressUpView: View {
         .accessibilityIdentifier("dress-shelf-\(s.rawValue)")
     }
 
+    /// A garment as it lies in the tray: a hairstyle in the colour of her hair, a hair colour as a blob of paint.
+    @ViewBuilder private func thing(_ id: String) -> some View {
+        if let g = DressClothes.named(id).first {
+            switch g.slot {
+            case .tint:
+                Circle()
+                    .fill(Color(rgb: DressClothes.tints[id] ?? 0xFFFFFF))
+                    .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 4))
+                    .padding(6)
+            case .hair:
+                let tint = DressClothes.tints[DressPiece.hair(worn, look: look).tint] ?? 0xFFFFFF
+                Image(g.tray)
+                    .resizable()
+                    .scaledToFit()
+                    .colorMultiply(Color(rgb: tint))
+                    .overlay {
+                        if DressClothes.ties[id] != nil { Image("\(g.tray)tie").resizable().scaledToFit() }
+                    }
+            default:
+                Image(g.tray).resizable().scaledToFit()
+            }
+        }
+    }
+
     private func trayCell(_ g: DressGarment, on: Bool, size: CGSize, layout: Layout) -> some View {
         let held = drag?.id == g.id
-        return Image(g.tray)
-            .resizable()
-            .scaledToFit()
+        return thing(g.id)
             .padding(7)
             .frame(width: size.width - 6, height: size.height - 6)
             .opacity(held && drag?.moved == true ? 0.3 : 1)

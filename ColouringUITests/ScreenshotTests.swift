@@ -2153,6 +2153,13 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(worn(), ["jeans", "dresssummer", "hairband", "hatstraw", "beads", "bracelet"], "the dress takes the place of the jumper")
         wear("dungarees", "clothes")
         XCTAssertEqual(worn(), ["dungarees", "hairband", "hatstraw", "beads", "bracelet"], "dungarees take the place of dress and jeans")
+        // A hairstyle and a colour go together; another one takes the place of the first, a second tap brings her own hair back.
+        for id in ["hairloose", "hairbuns", "tintblue", "tintpink"] { wear(id, "hair") }
+        XCTAssertEqual(worn(), ["dungarees", "hairband", "hatstraw", "beads", "bracelet", "hairbuns", "tintpink"], "one hairstyle and one hair colour")
+        shot("103d-dress-hair")
+        wear("tintpink", "hair")
+        wear("hairbuns", "hair")
+        XCTAssertEqual(worn(), ["dungarees", "hairband", "hatstraw", "beads", "bracelet"], "she must get her own hair back")
         app.buttons["dress-again"].tap()
         pause(0.5)
         for (id, other, shelf) in [("gown", "cape", "back"), ("tshirt", "balloon", "held"), ("tutu", "ballet", "shoes")] {
@@ -2170,6 +2177,8 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["dress-shelf-clothes"].tap()
         app.buttons["dress-pyjamas"].tap()
         app.buttons["dress-coat"].tap()
+        wear("hairloose", "hair")
+        wear("tintpurple", "hair")
         app.buttons["dress-weather-snow"].tap()
         pause(1)
         shot("104-dress-friends")
@@ -2184,7 +2193,7 @@ final class ScreenshotTests: XCTestCase {
         goHome()
         openMenu("dress-up")
         XCTAssertTrue(girl.waitForExistence(timeout: 5), "no girl the second time")
-        XCTAssertEqual(worn(), ["pyjamas", "coat"], "the outfit is not kept")
+        XCTAssertEqual(worn(), ["pyjamas", "coat", "hairloose", "tintpurple"], "the outfit is not kept")
         XCTAssertEqual(behind().count, 4, "the finished girls are not kept")
         app.buttons["dress-again"].tap()
         pause(0.5)

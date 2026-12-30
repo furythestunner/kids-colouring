@@ -14,9 +14,12 @@ Hats, glasses, scarf and shoes have one picture, _top. A garment for the body is
 (dress_girl_<id>), and _top is only its hem, over the shoes. The cape and the wings lie behind her (_back). The garments for
 the body and the back have a tray picture of their own (_tray), from a raw picture of the garment alone (alone_<id>.png).
 All are cropped; the table says where they lie on the 1024 x 1024 girl.
-The other girls (LOOKS) are the same pictures with other colours for hair and skin: dress_girl_1, dress_girl_<id>_1 and so
-on; shoes that show the foot have one for each skin colour too (dress_<id>_top_3).
-A new garment: one raw picture (two for the body and the back), one line in GARMENTS, run `cut` and `looks`, then the skill
+Her hair is a layer of its own (HAIRS), from pictures of the base girl with another hairstyle (hair_<id>.png): _front over
+her head, _back behind her, and _tie, the ribbons. Hair is grey in the pictures; the app multiplies it with the colour.
+So a girl who wears something is drawn from a second raw picture, bald_<id>.png: the same as girl_<id>.png, but with two
+buns, so that nothing hangs over her shoulders. The girl with darker skin has pictures of her own: dress_girl_<id>_3, and
+dress_<id>_top_3 for shoes that show the foot.
+A new garment: one raw picture (three for the body, two for the back), one line in GARMENTS, run `cut` and `looks`, then the skill
 picture-gate.
 """
 import json
@@ -66,6 +69,7 @@ CLEAR = {"girl_roundglasses", "girl_cateyeglasses"}  # glasses to see through: o
 TROUSERS = {"girl_dungarees", "girl_pyjamas"}  # boots go over them; a skirt or a coat goes over the boots
 FOOT = {"girl_ballet", "girl_sandals"}  # shoes that show the bare foot
 WORN = ("body", "legs", "shirt")  # the whole girl who wears it is a picture
+BALD = {"girl_scarf", "girl_cape", "girl_bluecape", "girl_backpack", "girl_bouquet"}  # her braids hid a part of them
 COATS = {"girl_rain", "girl_coat", "girl_pinkcoat"}  # go over a dress or trousers: a slot of their own in the app
 TONGUE = {"girl_sneakers", "girl_skates", "girl_bunnyslippers"}  # shoes with a tongue or ears above the opening
 SIZE = 1024
@@ -79,8 +83,17 @@ EDGE_FLOWERS = {
 WREATH_HAIR = ((341, 218), (357, 247), (361, 255), (413, 229), (539, 218), (636, 245))  # her hair between the flowers
 OUTLINE = (44, 27, 46)  # the line colour of the Nano Banana girl
 HAIR, SKIN = (224, 112, 88), (254, 214, 184)  # her colours on the raw pictures
-# The other girls, hair and skin (None: as she has it): brown, blonde, black. Number 0 is the girl of the raw pictures.
-LOOKS = [((134, 84, 58), None), ((246, 203, 108), None), ((78, 58, 66), (205, 148, 112))]
+DARK = (205, 148, 112)  # the skin of girl number 3
+# Hairstyles: raw picture (the braids from the garment that hides least of them; None: no more than the short hair of the base girl), name for VoiceOver.
+HAIRS = [("braids", "girl_tutu", "Copfok"), ("bob", "hair_bob", "Félhosszú haj"), ("loose", "hair_loose", "Hosszú haj"),
+         ("curly", "hair_curly", "Göndör haj"), ("buns", "hair_buns", "Kontyok"), ("pigtails", "hair_pigtails", "Két lófarok"),
+         ("short", None, "Rövid haj")]
+# Hair colours: name for VoiceOver.
+TINTS = [("red", HAIR, "Vörös haj"), ("brown", (134, 84, 58), "Barna haj"), ("blonde", (246, 203, 108), "Szőke haj"),
+         ("black", (78, 58, 66), "Fekete haj"), ("pink", (244, 132, 184), "Rózsaszín haj"), ("purple", (160, 116, 214), "Lila haj"),
+         ("blue", (92, 160, 226), "Kék haj")]
+EARS = 365  # above this line her hair lies on her head, below it behind her
+GREY = 238  # her hair colour in the grey pictures; the shine is lighter
 
 
 def key_of(raw):
@@ -99,7 +112,7 @@ def cut(raw_folder):
     def load(name):
         return Image.open(raw_folder / f"{name}.png").convert("RGB").resize((SIZE, SIZE), Image.LANCZOS)
 
-    def figure(im, ref=None, everywhere=False):
+    def figure(im, ref=None, everywhere=False, top=480):
         """Not background. The small white windows closed in by hair and arms are background too (in a garment picture
         only where the base picture has background there)."""
         white = np.asarray(im).min(2) > 244
@@ -110,7 +123,7 @@ def cut(raw_folder):
                 continue
             part = lab[box] == i
             y = (box[0].start + box[0].stop) / 2
-            if part.sum() > 60 and (everywhere or 480 < y < 800) and (ref is None or (~ref[box])[part].mean() > 0.6):
+            if part.sum() > 60 and (everywhere or top < y < 800) and (ref is None or (~ref[box])[part].mean() > 0.6):
                 out.add(i)
         return nd.binary_erosion(~np.isin(lab, list(out)))
 
@@ -118,6 +131,12 @@ def cut(raw_folder):
         o = im.convert("RGBA")
         o.putalpha(Image.fromarray((mask * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(0.8)))
         return o
+
+    def bald(raw):
+        """She wears it (None: only her underwear), with short hair: the buns come off, nothing hangs on her shoulders."""
+        im = np.asarray(repaired(raw, load(raw.replace("girl_", "bald_"))) if raw else load("hair_buns")).copy()
+        im[:430] = np.asarray(base)[:430]
+        return Image.fromarray(im)
 
     def biggest(mask, share, least=0):
         lab, n = nd.label(mask)
@@ -131,8 +150,8 @@ def cut(raw_folder):
         return (r > 225) & (g > 140) & (g < 222) & (b > 110) & (b < 190) & (r - b > 45) & (r - b < 110) & (g > b + 6)  # not the pink of a dress
 
     base = load("base_girl")
-    base_a = np.asarray(base).astype(int)
-    girl = figure(base)
+    braids_a = np.asarray(base).astype(int)
+    girl = braids_girl = figure(base)
 
     def repaired(name, im):
         """Two mistakes of the raw pictures: her hair between the flowers of the wreath becomes a leaf, and the half
@@ -166,7 +185,8 @@ def cut(raw_folder):
 
     def garment(name, slot):
         """The mask of what differs from the base picture, without the rim of hair, skin, sock and shadow around it."""
-        im = repaired(name, load(name))
+        base_a, girl = (bare_a, bare_girl) if name in BALD else (braids_a, braids_girl)
+        im = bald(name) if name in BALD else repaired(name, load(name))
         a = np.asarray(im).astype(int)
         raw = np.abs(a - base_a).max(2)
         if (raw[330:440, 440:560] > 60).mean() > 0.03 and slot != "face":
@@ -315,7 +335,78 @@ def cut(raw_folder):
         x0, y0, x1, y1 = box
         return f"CGRect(x: {x0}, y: {y0}, width: {x1 - x0}, height: {y1 - y0})"
 
-    lines = [f"    static let girl = {cropped('dress_girl', layer(base, girl))}", "    static let all: [DressGarment] = ["]
+    def hair_of(im):
+        """Her hair with its line, and the ribbons in it."""
+        a = np.asarray(im).astype(int)
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        row, col = np.indices(r.shape)
+        face = (row > 330) & np.where(row < 430, abs(col - 496) < 142, figure(bare))
+        # What the dark lines close in is hair or not as a whole: so the shade of the fringe on her skin stays out.
+        lab, _ = nd.label((a.max(2) > 118) & figure(im))
+        red = np.zeros(r.shape, bool)
+        for i, box in enumerate(nd.find_objects(lab), 1):
+            part = lab[box] == i
+            if part.sum() < 25 or box[0].start > 690:
+                continue
+            red_, green, blue = np.median(a[box][part], axis=0)
+            if red_ - green > 62 and green < 160 and green > blue + 5 and not face[box][part].mean() > 0.5:
+                red[box] |= part
+        tie = (b > r + 40) & (b > 130) & (row < 300)  # blue
+        tie |= (r > 215) & (r - g > 70) & (abs(g - b) < 28) & (g > 125) & (row > 570) & (row < 640) & nd.binary_dilation(red, iterations=16)  # pink
+        tie = biggest(nd.binary_opening(tie), 0.3, 60)
+        dark = a.max(2) < 150
+        m = red | tie
+        m |= nd.binary_dilation(m, iterations=22) & dark & (np.abs(a - np.asarray(bare).astype(int)).max(2) > 40) & figure(im)
+        m = biggest(m, 0, 100)
+        m |= nd.binary_dilation(m, iterations=7) & dark & figure(im)
+        holes, _ = nd.label(~m)
+        for i, box in enumerate(nd.find_objects(holes), 1):
+            if (holes[box] == i).sum() < 160:
+                m[box] |= holes[box] == i
+        return a, m, nd.binary_dilation(tie, iterations=2)
+
+    def grey(a, mask):
+        """Hair without its colour: the app multiplies it with one."""
+        ink, way = np.array(OUTLINE, float), np.array(HAIR, float) - OUTLINE
+        share = np.clip(((a - ink) @ way) / (way @ way), 0, 1.35)[..., None]
+        low = np.array([58, 44, 56], float)
+        return layer(Image.fromarray(np.clip(low + share * (GREY - low), 0, 255).astype("uint8")), mask)
+
+    bare = bald(None)
+    bare_a, bare_girl = np.asarray(bare).astype(int), figure(bare)
+    hairs, ties = [], []
+    cap = hair_of(bare)[1]
+    for id_, raw, title in HAIRS:
+        a, m, tie = hair_of(load(raw) if raw else bare)
+        row = np.indices(m.shape)[0]
+        front, back = grey(a, m & ((row < EARS) | cap)), None
+        if raw and raw != "hair_buns" and raw != "hair_pigtails":
+            # Without the line of her shoulders; under her body it goes on, for a garment with narrower shoulders.
+            body = figure(bald("girl_tutu") if id_ == "braids" else bare) & (row > 505)
+            low = biggest(nd.binary_opening(m & (row > 300) & ~nd.binary_dilation(body, iterations=5 if id_ in ("braids", "loose") else 1)), 0, 80)
+            more = nd.binary_dilation(low, iterations=50 if id_ == "loose" else 8) & ((nd.binary_erosion(figure(bare), iterations=5) & (id_ == "loose")) | (m & (id_ == "braids"))) & (row > 380) & ~low
+            more |= low & (a.min(2) > 150)  # white specks between the lines
+            inside = nd.binary_erosion(low, iterations=2) & (a.max(2) > 130)
+            near = nd.distance_transform_edt(~inside, return_distances=False, return_indices=True)
+            a[more] = a[near[0], near[1]][more]
+            back = grey(a, low | more)
+        name = f"dress_hair{id_}"
+        boxes = [cropped(f"{name}_front", front), cropped(f"{name}_back", back) if back else "nil"]
+        whole = grey(a, m)
+        frame = whole.getbbox()
+        ribbon = layer(Image.fromarray(a.astype("uint8")), tie)
+        for part, picture in (("tray", whole), ("traytie", ribbon)):  # the ribbons lie on the grey hair, in the same frame
+            if part == "tray" or tie.any():
+                small = picture.crop(frame)
+                save(f"{name}_{part}", small.resize((small.width // 2, small.height // 2), Image.LANCZOS))
+        if tie.any():
+            ties.append(f'"hair{id_}": {cropped(f"{name}_tie", ribbon)}')
+        hairs.append(f'        DressGarment(id: "hair{id_}", slot: .hair, title: "{title}", top: {boxes[0]}, back: {boxes[1]}, girl: nil),')
+        print("hair", id_, "ok")
+
+    lines = [f"    static let girl = {cropped('dress_girl', layer(bare, figure(bare)))}",
+             "    /// The ribbons of a hairstyle, `dress_<id>_tie`.", f"    static let ties: [String: CGRect] = [{', '.join(ties)}]",
+             "    static let all: [DressGarment] = ["]
     for raw, slot, title in GARMENTS:
         if not (raw_folder / f"{raw}.png").exists():
             print("missing", raw)
@@ -323,10 +414,11 @@ def cut(raw_folder):
         key, id_ = key_of(raw), f"dress_{key_of(raw)}"
         a, m = garment(raw, slot)
         back = girl_box = None
+        girl = bare_girl if raw in BALD else braids_girl
         top = m
         if slot in WORN:
-            im = repaired(raw, load(raw))
-            girl_box = cropped(f"dress_girl_{key}", layer(im, figure(im, girl if raw in WHITE else None)))  # its stripes are no windows
+            im = bald(raw)
+            girl_box = cropped(f"dress_girl_{key}", layer(im, figure(im, girl if raw in WHITE else None, top=630)))  # white stripes and sleeves are no windows
         if slot == "back":
             cream = (a.max(2) > 185) & (a.max(2) - a.min(2) < 60)  # her shirt around the bow
             top = m & nd.binary_erosion(girl, iterations=2) & ~nd.binary_dilation(cream, iterations=2)
@@ -368,14 +460,16 @@ def cut(raw_folder):
         entry.append(f"girl: {girl_box or 'nil'}")
         lines.append(f"        DressGarment({', '.join(entry)}),")
         print(key, "ok")
-    lines.append("    ]")
+    lines += hairs + [f'        DressGarment(id: "tint{id_}", slot: .tint, title: "{title}", top: nil, back: nil, girl: nil),' for id_, _, title in TINTS] + ["    ]"]
+    paint = ", ".join(f'"tint{id_}": 0x{sum(min(255, round(v * 255 / GREY)) << s for v, s in zip(colour, (16, 8, 0))):06X}' for id_, colour, _ in TINTS)
+    lines += ["    /// What the grey hair is multiplied with.", f"    static let tints: [String: UInt32] = [{paint}]"]
     TABLE.write_text("""import Foundation
 
 // Written by tools/dress_up.py: do not edit by hand.
 
 /// One garment of the dress-up game (Öltöztető). The boxes say where its pictures lie on the 1024 x 1024 girl.
 struct DressGarment: Identifiable {
-    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet, held, bag }
+    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet, held, bag, hair, tint }
 
     let id: String
     let slot: Slot
@@ -384,6 +478,7 @@ struct DressGarment: Identifiable {
     /// behind her. The tray shows `_top`; for a garment for the body, a coat or the back it shows `_tray`.
     let top: CGRect?
     let back: CGRect?
+    /// A hairstyle: `dress_<id>_front` over her head (top) and `_back` behind her.
     /// `dress_girl_<id>` in place of the girl: she already wears it. Then the shoes, then `top`.
     let girl: CGRect?
 }
@@ -402,6 +497,7 @@ def looks():
     from PIL import Image
     from scipy import ndimage as nd
 
+    LOOKS = [(3, None, DARK)]
     ink = np.array(OUTLINE, float)
 
     def along(p, colour):
@@ -467,9 +563,7 @@ def looks():
         id_ = key_of(raw)
         places[f"dress_{id_}_top"] = re.search(rf'id: "{id_}".*?top: CGRect\(x: (\d+), y: (\d+)', table).groups()
     for name, (x, y) in places.items():
-        for i, (hair, skin) in enumerate(LOOKS, 1):
-            if skin is None and not name.startswith("dress_girl"):
-                continue
+        for i, hair, skin in LOOKS:
             image = recoloured(name, int(x), int(y), hair, skin)
             new = f"{name}_{i}"
             folder = CATALOGUE / f"{new}.imageset"
