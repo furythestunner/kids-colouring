@@ -10,8 +10,8 @@ The raw folder holds base_girl.png (1024 x 1024, white background) and one pictu
 by Nano Banana with "add this garment, keep everything else exactly the same". The pose does not move, so what differs
 from the base picture is the garment. The raw pictures are not in the repo (project files, dressup/raw/).
 
-Hats, glasses, scarf and shoes have one picture, _top. A garment for the body is a whole girl who wears it
-(dress_girl_<id>), and _top is only its hem, over the shoes. The cape and the wings lie behind her (_back). The garments for
+Hats, glasses, scarf, socks and shoes have one picture, _top. A garment for the body is a whole girl who wears it
+(dress_girl_<id>), and _top is only its hem, over the shoes; the end of trousers (_hem) lies over socks. The cape and the wings lie behind her (_back). The garments for
 the body and the back have a tray picture of their own (_tray), from a raw picture of the garment alone (alone_<id>.png).
 All are cropped; the table says where they lie on the 1024 x 1024 girl.
 Her hair is a layer of its own (HAIRS), from pictures of the base girl with another hairstyle (hair_<id>.png): _front over
@@ -39,6 +39,8 @@ GARMENTS = [
     ("girl_dungarees", "body", "Kertésznadrág"), ("girl_pyjamas", "body", "Pizsama"),
     ("girl_jeans", "legs", "Farmernadrág"), ("girl_leggings", "legs", "Leggings"), ("girl_redpants", "legs", "Piros nadrág"),
     ("girl_sweater", "shirt", "Pulóver"), ("girl_tshirt", "shirt", "Csíkos póló"), ("girl_hoodie", "shirt", "Kapucnis felső"),
+    ("girl_starsweater", "shirt", "Csillagos pulóver"), ("girl_rainbowsweater", "shirt", "Szivárványos pulóver"),
+    ("girl_bearsweater", "shirt", "Macis pulóver"), ("girl_snowsweater", "shirt", "Hópelyhes pulóver"),
     ("girl_rain", "body", "Esőkabát"), ("girl_coat", "body", "Télikabát"), ("girl_pinkcoat", "body", "Rózsaszín kabát"),
     ("girl_hat_knit", "hat", "Bojtos sapka"), ("girl_hat_straw", "hat", "Szalmakalap"),
     ("girl_wreath", "hat", "Virágkoszorú"), ("girl_rainhat", "hat", "Esőkalap"), ("girl_bunny", "hat", "Nyuszifül"),
@@ -51,6 +53,8 @@ GARMENTS = [
     ("girl_bracelet", "wrist", "Karkötő"), ("girl_bangles", "wrist", "Arany karkötők"),
     ("girl_cape", "back", "Köpeny"), ("girl_bluecape", "back", "Csillagos köpeny"), ("girl_wings", "back", "Pillangószárny"),
     ("girl_fairywings", "back", "Tündérszárny"), ("girl_backpack", "back", "Hátizsák"),
+    ("girl_stripesocks", "socks", "Szivárványos zokni"), ("girl_starsocks", "socks", "Csillagos zokni"),
+    ("girl_heartsocks", "socks", "Szíves zokni"), ("girl_frogsocks", "socks", "Békás zokni"),
     ("girl_boots", "feet", "Bundás csizma"), ("girl_wellies", "feet", "Gumicsizma"),
     ("girl_sneakers", "feet", "Tornacipő"), ("girl_ballet", "feet", "Balettcipő"), ("girl_sandals", "feet", "Szandál"),
     ("girl_maryjanes", "feet", "Piros cipő"), ("girl_skates", "feet", "Görkorcsolya"),
@@ -64,6 +68,7 @@ BARE = {"girl_tutu"}  # leaves her arms and legs bare
 OPEN = {"girl_rainhat": 7, "girl_sunglasses": 5}  # points of her fringe and eyelashes that touch the edge
 STRIPED = {"girl_dungarees", "girl_tshirt"}  # white stripes look like the white shirt of the base girl
 WHITE = STRIPED | {"girl_leggings"}  # white parts that are no windows
+SNOW = {"girl_snowsweater"}  # white snowflakes, which are no windows in the picture for the tray
 FINE = ("band", "jewel", "wrist")  # thin things with a line of their own
 CLEAR = {"girl_roundglasses", "girl_cateyeglasses"}  # glasses to see through: only the frame, thin too
 TROUSERS = {"girl_dungarees", "girl_pyjamas"}  # boots go over them; a skirt or a coat goes over the boots
@@ -196,6 +201,16 @@ def cut(raw_folder):
         m = nd.binary_dilation(biggest(nd.binary_opening(m, iterations=5), 0.04, 500), iterations=2) & figure(im, girl)
         if slot == "back":
             return a, m
+        if slot == "socks":  # her feet, up to the line over the cuff
+            row, col = np.indices(m.shape)
+            m, dark = figure(im, girl) & (row > 874), a.max(2) < 110
+            for side in (col < 496, col >= 496):
+                span = np.flatnonzero((m & side)[880])
+                inner = np.arange(span[0] + 14, span[-1] - 13)
+                edge = np.round(np.polyval(np.polyfit(inner, 876 + dark[876:, inner].argmax(0), 2), np.clip(col, inner[0] - 4, inner[-1] + 4)))
+                m &= ~side | (row >= edge)
+                a[side & (row >= edge - 2) & (row < edge + 5)] = OUTLINE  # an even line over the cuff
+            return a, biggest(m, 0.2)
         if slot in ("held", "bag"):  # beside her, with a line all around; her hand stays on top of it
             m = nd.binary_closing((raw > 24) & figure(im, girl), iterations=2) & ~nd.binary_erosion(girl, iterations=2)
             spots, _ = nd.label(nd.binary_opening(skin_of(a) & m))  # her fingers, which moved a little
@@ -372,9 +387,24 @@ def cut(raw_folder):
         low = np.array([58, 44, 56], float)
         return layer(Image.fromarray(np.clip(low + share * (GREY - low), 0, 255).astype("uint8")), mask)
 
+    def turned_up(im, mask):
+        """The ends of the trousers she wears, down to the line over her feet."""
+        a = np.asarray(im).astype(int)
+        row, col = np.indices(mask.shape)
+        areas, _ = nd.label((a.max(2) > 118) & (a[..., 0] - a[..., 2] < 90) & (a[..., 0] >= a[..., 2]) & mask & (row > 900))
+        for side, x in ((col < 496, 415), (col >= 496, 577)):
+            foot = areas == areas[958, x]
+            under = np.flatnonzero(foot.any(0))
+            top = foot.argmax(0)[under]
+            ankle = top < top.min() + 9
+            line = np.polyval(np.polyfit(under[ankle], top[ankle], 2), col)
+            mask = mask & (~side | (row < line - 3))
+        # Without the stubs of the line around her feet.
+        return layer(im, nd.binary_opening(mask & (row > 840), iterations=6) & (row >= 870))
+
     bare = bald(None)
     bare_a, bare_girl = np.asarray(bare).astype(int), figure(bare)
-    hairs, ties = [], []
+    hairs, ties, hems = [], [], []
     cap = hair_of(bare)[1]
     for id_, raw, title in HAIRS:
         a, m, tie = hair_of(load(raw) if raw else bare)
@@ -403,6 +433,7 @@ def cut(raw_folder):
 
     lines = [f"    static let girl = {cropped('dress_girl', layer(bare, figure(bare)))}",
              "    /// The ribbons of a hairstyle, `dress_<id>_tie`.", f"    static let ties: [String: CGRect] = [{', '.join(ties)}]",
+             "    /// The turned-up ends of trousers, `dress_<id>_hem`: they lie over socks.", "    static let hems: [String: CGRect] = [HEMS]",
              "    static let all: [DressGarment] = ["]
     for raw, slot, title in GARMENTS:
         if not (raw_folder / f"{raw}.png").exists():
@@ -415,7 +446,10 @@ def cut(raw_folder):
         top = m
         if slot in WORN:
             im = bald(raw)
-            girl_box = cropped(f"dress_girl_{key}", layer(im, figure(im, girl if raw in WHITE else None, top=630)))  # white stripes and sleeves are no windows
+            seen = figure(im, girl if raw in WHITE else None, top=630)  # white stripes and sleeves are no windows
+            girl_box = cropped(f"dress_girl_{key}", layer(im, seen))
+            if slot == "legs" or raw in TROUSERS:
+                hems.append(f'"{key}": {cropped(f"{id_}_hem", turned_up(im, seen))}')
         if slot == "back":
             cream = (a.max(2) > 185) & (a.max(2) - a.min(2) < 60)  # her shirt around the bow
             top = m & nd.binary_erosion(girl, iterations=2) & ~nd.binary_dilation(cream, iterations=2)
@@ -430,7 +464,7 @@ def cut(raw_folder):
             alone = f"alone_{key}"
             if (raw_folder / f"{alone}.png").exists():  # the same garment without her, for the tray
                 im = repaired(alone, load(alone))
-                whole = layer(im, figure(im, np.ones_like(girl) if raw in WHITE else None, everywhere=slot in ("back", "held", "bag")))
+                whole = layer(im, figure(im, np.ones_like(girl) if raw in WHITE | SNOW else None, everywhere=slot in ("back", "held", "bag")))
                 small = whole.crop(whole.getbbox())
                 save(f"{id_}_tray", small.resize((small.width // 2, small.height // 2), Image.LANCZOS))
                 if key.endswith("wings"):  # drawn where she wears them, so they serve behind her too
@@ -442,7 +476,7 @@ def cut(raw_folder):
             top = nd.binary_opening(m, x * x + y * y <= 150)  # no stubs of her legs under the hem
         if key.endswith("wings") or raw in TROUSERS or slot == "legs":
             front = None
-        elif raw in BARE or raw in CLEAR or slot in FINE + ("held", "bag"):  # its own line, lilac for the tutu
+        elif raw in BARE or raw in CLEAR or slot in FINE + ("held", "bag", "socks"):  # its own line, lilac for the tutu
             front = layer(Image.fromarray(a.astype("uint8")), top)
         else:
             front = outlined(a, top)
@@ -466,7 +500,7 @@ def cut(raw_folder):
 
 /// One garment of the dress-up game (Öltöztető). The boxes say where its pictures lie on the 1024 x 1024 girl.
 struct DressGarment: Identifiable {
-    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet, held, bag, hair, tint }
+    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet, socks, held, bag, hair, tint }
 
     let id: String
     let slot: Slot
@@ -481,7 +515,7 @@ struct DressGarment: Identifiable {
 }
 
 enum DressClothes {
-""" + "\n".join(lines) + "\n}\n", encoding="utf-8")
+""" + "\n".join(lines).replace("HEMS", ", ".join(hems)) + "\n}\n", encoding="utf-8")
 
 
 # ---------- the other girls ----------

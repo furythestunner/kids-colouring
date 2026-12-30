@@ -1137,6 +1137,134 @@
   ],
   "white": []
  },
+ "dress_bearsweater_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ke2c7",
+    "cut_off": [
+     "top of the sweater and both sleeves end in a straight cut A2-F2"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "flat cut top edge A2-F2",
+     "right sleeve end F2",
+     "hem band B3-E3",
+     "left sleeve end A2"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "the bottom part of a brown knitted sweater: hem band and two sleeve ends",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the sweater stops at a straight horizontal cut through the body and sleeves",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b79cdfc",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "e0cac836d1fc719945ecac4ff9c596dfb12d6c33737af208bcab7813637b6672",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "sweater:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_bearsweater_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k6c8b",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B4",
+       "C4"
+      ],
+      "eyes": [
+       "B5",
+       "C5"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "arms": "only a head patch",
+       "legs": "only a head patch"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "bear face patch",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "collar C3",
+     "right shoulder D3",
+     "right sleeve E5",
+     "right cuff E6",
+     "hem band C7",
+     "left cuff A6",
+     "left sleeve A5",
+     "left shoulder B3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a brown knitted sweater with a bear face on the front",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the knit pattern is very busy for colouring",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b79cdfc",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "a2c4201c181d04ad54b3c6dbc5f6b229690bc2b153ea51db289d7cdce0802c0e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "sweater:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_bluecape_back": {
   "answers": [
    {
@@ -2675,6 +2803,62 @@
   ],
   "white": []
  },
+ "dress_dungarees_hem": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k60b5",
+    "cut_off": [
+     "top of the left leg B2",
+     "top of the right leg E2"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left leg flat cut top A2-B2",
+     "left cuff side B3",
+     "left cuff ragged bottom A4-B4",
+     "right leg flat cut top D2-F2",
+     "right cuff side F3",
+     "right cuff ragged bottom E4"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "two blue trouser leg ends with turned-up cuffs, cut flat at the top",
+    "strange": [
+     "both legs stop at a straight flat top",
+     "small stubs stick out under the bottom outline of the cuffs"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the bottom edge of the cuffs is fringed with broken stubs of outline",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba70bec",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "6b525c0afd7be3a031d5c9c9b672e56f3a89838f31523167eaea53d063147c83",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "trouser cuffs:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_dungarees_top": {
   "answers": [
    {
@@ -2933,6 +3117,91 @@
   "script": [],
   "state": "looked",
   "subject": "wings:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_frogsocks_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k53aa",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "A3",
+       "B3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "frog face on left sock",
+      "wings": []
+     },
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "E3",
+       "F3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "frog face on right sock",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left sock ribbed cuff B2",
+     "left sock heel C4",
+     "left sock toe A4",
+     "right sock ribbed cuff E2",
+     "right sock toe F4",
+     "right sock heel D4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pair of green socks with frog faces",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the frog face on the sock is very small at real size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba70bec",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "a37a688dbfd6e3e3e130deddae446c7870f2230bf977d9d28dabafd4541fa600",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "socks:object",
   "warn": [
    "asset"
   ],
@@ -3296,6 +3565,190 @@
   "date": "2026-12-30",
   "gate": 1,
   "hash": "60b035d828736242b07d621af37f7814d43ba613374e1b9e7e232f411bd860a2",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_bearsweater": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k980a",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "C5"
+      ],
+      "ears": [
+       "A4",
+       "C4"
+      ],
+      "eyes": [
+       "A4",
+       "B4"
+      ],
+      "fingers_per_hand": [
+       5,
+       5
+      ],
+      "hands": [
+       "A6",
+       "C6"
+      ],
+      "hidden": {},
+      "legs": [
+       "A7",
+       "B7"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair B1",
+     "right ear C3",
+     "right arm C5",
+     "right hand C6",
+     "right leg B7",
+     "right sock foot B8",
+     "left sock foot A8",
+     "left leg A7",
+     "left hand A6",
+     "left arm A5",
+     "left ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a smiling child with short orange hair, a bear sweater, white shorts and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the fingers of the small hands are uneven and crowded",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b79cdfc",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "3313f81d47d7f46d68bdd5412532a7cffb37a8afd853fd3a71e382243947719f",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_bearsweater_3": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k157b",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "A3",
+       "E3"
+      ],
+      "eyes": [
+       "B3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair C1-D2",
+     "right-side ear E3",
+     "neck C4-D4",
+     "right-side arm in sleeve E4-E6",
+     "right-side hand F6",
+     "sweater hem C6-D6",
+     "right-side shorts leg D7",
+     "right-side foot in sock D8",
+     "left-side foot in sock B8",
+     "left-side shorts leg C7",
+     "left-side hand A6",
+     "left-side arm in sleeve B4-B6",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a brown-skinned child with short orange hair in a brown sweater with a bear face, white shorts and white socks",
+    "strange": [],
+    "unsure": [
+     "finger count on the small hands is hard to read"
+    ],
+    "white_painted": [],
+    "worst": "the brown sweater is close to the skin colour, so neck and hands stand out little from it",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b3ce630",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "417081a4cb600fcc3035276bd97fd0b449eabf2960905a1f7025e1911f3ed9ea",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -8371,6 +8824,194 @@
   ],
   "white": []
  },
+ "dress_girl_rainbowsweater": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k5bdf",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "A3",
+       "E3"
+      ],
+      "eyes": [
+       "B3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair C1-D2",
+     "right-side ear E3",
+     "neck C4-D4",
+     "right-side arm in sleeve E4-E6",
+     "right-side hand F6",
+     "sweater hem C6-D6",
+     "right-side shorts leg D7",
+     "right-side foot in sock D8",
+     "left-side foot in sock B8",
+     "left-side shorts leg C7",
+     "left-side hand A6",
+     "left-side arm in sleeve B4-B6",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a small child with short orange hair in a rainbow striped sweater, white shorts and white socks",
+    "strange": [],
+    "unsure": [
+     "finger count on the small hands is hard to read"
+    ],
+    "white_painted": [],
+    "worst": "the fingers on the small hands are crowded and hard to tell apart",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b3ce630",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "d5799cc2cde162813c8022cbe5fc4e461bed16857ce3973697ccc518657e01a6",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_rainbowsweater_3": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k4ec6",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "A3",
+       "E3"
+      ],
+      "eyes": [
+       "B3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair C1-D2",
+     "right-side ear E3",
+     "neck C4-D4",
+     "right-side arm in sleeve E4-E6",
+     "right-side hand F6",
+     "sweater hem C6-D6",
+     "right-side shorts leg D7",
+     "right-side foot in sock D8",
+     "left-side foot in sock B8",
+     "left-side shorts leg C7",
+     "left-side hand A6",
+     "left-side arm in sleeve B4-B6",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a brown-skinned child with short orange hair in a rainbow striped sweater, white shorts and white socks",
+    "strange": [],
+    "unsure": [
+     "finger count on the small hands is hard to read"
+    ],
+    "white_painted": [],
+    "worst": "the white shorts and socks are very pale and nearly fade into a light background",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b3ce630",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "98822d3618f28133d8a204d2ada43b63314aef3e19025e919e05c7a5d1c6738d",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_girl_redpants": {
   "answers": [
    {
@@ -8727,6 +9368,374 @@
   "date": "2026-12-30",
   "gate": 1,
   "hash": "e5bc7d9e09c80eb79e5f167f1e4a7614967d24171af402a7d755c60f5cc2f2d1",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_snowsweater": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k9f00",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "A3",
+       "E3"
+      ],
+      "eyes": [
+       "B3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair C1-D2",
+     "right-side ear E3",
+     "neck C4-D4",
+     "right-side arm in sleeve E4-E6",
+     "right-side hand F6",
+     "sweater hem C6-D6",
+     "right-side shorts leg D7",
+     "right-side foot in sock D8",
+     "left-side foot in sock B8",
+     "left-side shorts leg C7",
+     "left-side hand A6",
+     "left-side arm in sleeve B4-B6",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a small child with short orange hair in a blue snowflake sweater, white shorts and white socks",
+    "strange": [],
+    "unsure": [
+     "finger count on the small hands is hard to read"
+    ],
+    "white_painted": [],
+    "worst": "the small snowflakes and leaf marks make the sweater very busy",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b3ce630",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "66993e90d7357d26850963db1412abe359167a43470323cfacdf6ce1b3dc3e82",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_snowsweater_3": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k5683",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "A3",
+       "E3"
+      ],
+      "eyes": [
+       "B3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair C1-D2",
+     "right-side ear E3",
+     "neck C4-D4",
+     "right-side arm in sleeve E4-E6",
+     "right-side hand F6",
+     "sweater hem C6-D6",
+     "right-side shorts leg D7",
+     "right-side foot in sock D8",
+     "left-side foot in sock B8",
+     "left-side shorts leg C7",
+     "left-side hand A6",
+     "left-side arm in sleeve B4-B6",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a brown-skinned child with short orange hair in a blue snowflake sweater, white shorts and white socks",
+    "strange": [],
+    "unsure": [
+     "finger count on the small hands is hard to read"
+    ],
+    "white_painted": [],
+    "worst": "the thin leaf marks between the snowflakes almost vanish at real size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b3ce630",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "a5bd5bbb19ae009421eff6dda7bc468fb143292892592de9799beb4d7c2c81b6",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_starsweater": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2e63",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "C5"
+      ],
+      "ears": [
+       "A3",
+       "C3"
+      ],
+      "eyes": [
+       "B3",
+       "C3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "C6"
+      ],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "C7"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair/head B1",
+     "right ear C3",
+     "right sleeve and arm C5",
+     "right hand with fingers C6",
+     "right shorts leg C6",
+     "right sock and foot C8",
+     "left sock and foot B8",
+     "left shorts leg B6",
+     "left hand with fingers A6",
+     "left sleeve and arm A5",
+     "left ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a smiling child with red hair, yellow star sweater, white shorts and socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the small fingers are crowded and hard to read at real size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b58e8d5",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "59232b002d7ad98cfb2e3c9d8a2d324210d1443f8ddb938fdc1974b3511a8035",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_starsweater_3": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kddc8",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "C5"
+      ],
+      "ears": [
+       "A3",
+       "C3"
+      ],
+      "eyes": [
+       "B3",
+       "C3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "C6"
+      ],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "C7"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair/head B1",
+     "right ear C3",
+     "right sleeve and arm C5",
+     "right hand with fingers C6",
+     "right shorts leg C6",
+     "right sock and foot C8",
+     "left sock and foot B8",
+     "left shorts leg B6",
+     "left hand with fingers A6",
+     "left sleeve and arm A5",
+     "left ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a smiling brown-skinned child with red hair, yellow star sweater, white shorts and socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the pink-red cheek patches look muddy on the brown skin",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b58e8d5",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "02043604e3cd3dba8691a965b1fdbae8d8d868f78c9e4f39f97ee3997469bc64",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -11587,6 +12596,56 @@
   ],
   "white": []
  },
+ "dress_heartsocks_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k7b04",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left sock ribbed cuff B2",
+     "left sock heel B4",
+     "left sock toe A4",
+     "right sock ribbed cuff E2",
+     "right sock toe F4",
+     "right sock heel D4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pair of pink socks with red hearts",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the thick dark outline has slightly jagged, soft edges when large",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba70bec",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "3635708f94c245b206a5dd516d426369bf1620f22b8dc772db450cf308598f65",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "socks:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_hoodie_top": {
   "answers": [
    {
@@ -11899,6 +12958,62 @@
   ],
   "white": []
  },
+ "dress_jeans_hem": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kc4f1",
+    "cut_off": [
+     "top of the left leg A2",
+     "top of the right leg F2"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left leg square cut top A2-B2",
+     "left cuff side B3",
+     "left cuff fringed bottom B4",
+     "right leg square cut top D2-F2",
+     "right cuff side F3",
+     "right cuff fringed bottom E4"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "two short blue trouser ends with light cuffs, cut off at the top",
+    "strange": [
+     "legs end in a hard straight edge at the top",
+     "ragged dark bits hang below both cuffs"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the legs are chopped square at the top and look like a cut-out fragment",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba70bec",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "dd05b84922d4cc3e1022ea0eeb4065ae415eb87174c6b839fedcbcc89cfa8d69",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "trouser cuffs:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_jeans_tray": {
   "answers": [
    {
@@ -11981,6 +13096,62 @@
   "script": [],
   "state": "looked",
   "subject": "jeans:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_leggings_hem": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kc784",
+    "cut_off": [
+     "top of the left piece B2",
+     "top of the right piece E2"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left piece flat cut top A2-B2",
+     "left piece side B3",
+     "left piece ragged bottom A4-B4",
+     "right piece flat cut top D2-F2",
+     "right piece side F3",
+     "right piece ragged bottom E4"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "two purple lower pieces with white dots and a band, cut flat at the top",
+    "strange": [
+     "both pieces stop at a straight flat top with dots sliced in half",
+     "bottom edge is stepped and ragged"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the top of each purple piece is sliced straight through the white dots",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "ba70bec",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "2756dfc0b69e12fcb8df18e9acdc59c602ececd4af9654d13d494bd67e1c92c3",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "trouser cuffs:object",
   "warn": [
    "asset"
   ],
@@ -12657,6 +13828,61 @@
   ],
   "white": []
  },
+ "dress_pyjamas_hem": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k194b",
+    "cut_off": [
+     "top of the left piece",
+     "top of the right piece"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left piece, flat cut top",
+     "left cuff",
+     "right cuff",
+     "right piece, flat cut top"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "two light blue sleeve or trouser ends with a yellow star each",
+    "strange": [
+     "both pieces end in a straight hard cut at the top with no outline"
+    ],
+    "unsure": [
+     "the flat top may be intended if this layer sits under another piece"
+    ],
+    "white_painted": [],
+    "worst": "the pieces are sliced flat at the top and the bottom outline is ragged",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b43ae5c",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "52d3890985b26a9c37c354f9e472dbf43f630a27371a548bec19678e44e327a4",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "trouser cuffs:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_pyjamas_top": {
   "answers": [
    {
@@ -13035,6 +14261,136 @@
   ],
   "white": []
  },
+ "dress_rainbowsweater_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k728b",
+    "cut_off": [
+     "whole top of the sweater, cut straight across sleeves and body"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "lower strip of a striped sweater",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "flat cut top edge",
+     "right sleeve cuff (right)",
+     "ribbed hem (bottom)",
+     "left sleeve cuff (left)"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "the bottom strip of a purple and blue sweater with two cuffs, sliced flat at the top",
+    "strange": [
+     "the sweater stops in a straight line across the top"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the hem has a jagged stair-step white edge and the whole top is cut flat",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b21ea4d",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "3be86b4c25ca2c12d6003d1177cb1570099fde4b723067cb4095e23e66c14bf8",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "sweater:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_rainbowsweater_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k10c2",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "rainbow sweater",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "collar C1-D1",
+     "right shoulder",
+     "right sleeve",
+     "right cuff",
+     "ribbed hem",
+     "left cuff",
+     "left sleeve",
+     "left shoulder"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a rainbow striped sweater",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the thin lines at the inner back of the collar are crowded",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b21ea4d",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "20d80d77394bd5fd9275893c515b92602e59a10a06df7b10ee12c5848060fb27",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "sweater:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_rainhat_top": {
   "answers": [
    {
@@ -13080,6 +14436,61 @@
   "script": [],
   "state": "looked",
   "subject": "hat:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_redpants_hem": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kc38a",
+    "cut_off": [
+     "top of the left cuff",
+     "top of the right cuff"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left cuff, flat cut top",
+     "left cuff band",
+     "right cuff band",
+     "right cuff, flat cut top"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "two red ribbed cuffs (sleeve or trouser ends), side by side",
+    "strange": [
+     "both pieces end in a straight hard cut at the top with no outline"
+    ],
+    "unsure": [
+     "the flat top may be intended if this layer sits under another piece"
+    ],
+    "white_painted": [],
+    "worst": "the top edges are flat square cuts without an outline",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b43ae5c",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "729ac46e518ef574ad56630190b54abfbe67c27ad58e4d184791adff1aef756f",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "trouser cuffs:object",
   "warn": [
    "asset"
   ],
@@ -13751,6 +15162,137 @@
   ],
   "white": []
  },
+ "dress_snowsweater_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k36d9",
+    "cut_off": [
+     "whole top of the sweater, cut straight across the sleeves, body and snowflakes"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "lower strip of a blue sweater",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "flat cut top edge",
+     "right sleeve cuff (right)",
+     "ribbed hem (bottom)",
+     "left sleeve cuff (left)"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "the bottom strip of a blue snowflake sweater with two sleeve cuffs, sliced flat at the top",
+    "strange": [
+     "the sweater stops in a straight line across the top; snowflakes are sliced in half"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "straight horizontal cut through the sweater and its snowflakes",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b21ea4d",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "3ebf7cfc2064fbf070e8d53b7a01e5d1be606a595970fa21eb3c3df4b9a1f98a",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "sweater:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_snowsweater_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k9eb8",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "sweater",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "collar (top middle)",
+     "right shoulder",
+     "right sleeve",
+     "right cuff",
+     "body side",
+     "bottom ribbed hem",
+     "left cuff",
+     "left sleeve",
+     "left shoulder"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a blue knitted sweater with white snowflakes",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the busy knit texture and leaf marks get very fine at small size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bf7392e",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "2dba012873d63512e78bbb765d7ef5ec7ab08fc9af8a962b121fb8ef74bbcbd0",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "sweater:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_starbag_top": {
   "answers": [
    {
@@ -14070,6 +15612,238 @@
   "script": [],
   "state": "looked",
   "subject": "necklace:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_starsocks_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kd113",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left sock ribbed top",
+     "left heel",
+     "left toe cap",
+     "right toe cap",
+     "right heel",
+     "right sock ribbed top"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pair of blue socks with yellow stars",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "some stars are clipped by the sock edge and look like odd shapes",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b43ae5c",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "9bc19bb96060b4970ddcbe417c6d51417ade688073ea1d7993e55b0432c1c09a",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "socks:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_starsweater_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kb806",
+    "cut_off": [
+     "sleeves and body stop at a straight line at the top (A2-F2)"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "sweater bottom",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "flat cut top edge A2-F2",
+     "right sleeve cuff F2",
+     "ribbed hem B3-E3",
+     "left sleeve cuff A2"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "the bottom strip of a yellow sweater: hem and two sleeve cuffs, cut flat at the top",
+    "strange": [
+     "the whole upper part of the sweater is missing; the picture ends in a straight horizontal cut A2-F2"
+    ],
+    "unsure": [
+     "the flat cut may be on purpose if this is a layer drawn over another picture"
+    ],
+    "white_painted": [],
+    "worst": "a straight cut top edge and a jagged, stair-stepped hem outline; it does not read as a whole garment",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8a322e",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "4ade776cab1cab5a22718afafcb04253757c114ce0da71a75e67fb6966fd5797",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "sweater:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_starsweater_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2026",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "sweater",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "round collar C1-D1",
+     "right shoulder E2",
+     "right sleeve F3",
+     "right cuff F5",
+     "ribbed hem C6-D6",
+     "left cuff A5",
+     "left sleeve A3",
+     "left shoulder B2"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a yellow sweater with a white star",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "tiny stray-looking dashes on the sleeves and lower body that read as specks",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8a322e",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "d6ecac994cc2d7b2afa4b48d86ec32f65385c1d6f1678e3d793718d62224a1b2",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "sweater:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_stripesocks_top": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k7808",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left sock ribbed top",
+     "left heel",
+     "left toe",
+     "right toe",
+     "right heel",
+     "right sock ribbed top"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pair of rainbow striped socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the top outline of the socks is slightly jagged and soft",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b43ae5c",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "306ea32746cbb902b7be112e685eb89447e77d14d2a8b848c891f19bbb07ed2c",
+  "looker": "claude-sonnet-5-6",
+  "round": 1,
+  "script": [],
+  "state": "looked",
+  "subject": "socks:object",
   "warn": [
    "asset"
   ],
