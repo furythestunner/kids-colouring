@@ -66,9 +66,11 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   - ElevenLabs music (Balázs approved the first 6 by ear, 2026-12-29), downloaded from the private themes repo
     (`Model/MusicPack.swift`, `music.json`, `music/`; `tools/publish_music.py` writes them, scripts and prompts in
     `tools/elevenlabs_music/`). Never in this public repo. `replaces` in `music.json` turns off older tracks; no release needed.
+    21 tracks of 81 to 106 s: `tools/loop_music.py` repeats a part inside the one-minute take with a hidden join (Balázs, 2026-12-30:
+    one minute is too short, and the repeat must not be noticed).
   - 12 older tracks in the app (Colouring/Sounds, music1 to music14, notes in tools/music-sources.md), made with Stable Audio
-    3 Medium (Stability AI Community License, free under 1M USD yearly revenue, outputs belong to us). They play until the new
-    music is on the iPad; then only music1 and music4 still play (2026-12-29).
+    3 Medium (Stability AI Community License, free under 1M USD yearly revenue, outputs belong to us). They play only until
+    the new music is on the iPad (2026-12-30).
 - Button sounds (offline fallback): tap, erase, undo and success (twinkle) are Stable Audio effects (wav in Colouring/Sounds); the other fallback effects are synthesised (`tools/make_sounds.py`).
 - Sound pack (ElevenLabs, picked by ear by Balázs, 2026-12-25 and 2026-12-28): Tools: pencil, crayon, marker, brush, roller, spray, glitter, rainbow and eraser sound
   while the finger moves; stamp, sticker, bucket, mosaic and single-tap eraser sound once; picking a tool plays a short piece of its
