@@ -2,7 +2,8 @@
 """Makes the pictures of the dress-up game (dress_*) and its garment table, Colouring/Model/DressClothes.swift.
 
   python3 tools/dress_up.py cut <raw folder>       garments and the girl (needs pillow, numpy, scipy)
-  python3 tools/dress_up.py scenes <out folder>    six SVG backgrounds (1240 x 1240) and two weather icons; `scenes.js` there
+  python3 tools/dress_up.py looks                  the other girls, from the pictures `cut` made (needs imagequant too)
+  python3 tools/dress_up.py scenes <out folder>    four SVG backgrounds (1240 x 1240) and two weather icons; `scenes.js` there
                                                    renders them to PNG (Playwright), then copy them into the asset catalogue
 
 The raw folder holds base_girl.png (1024 x 1024, white background) and one picture per garment: the same picture, edited
@@ -13,7 +14,10 @@ Hats, glasses, scarf and shoes have one picture, _top. A garment for the body is
 (dress_girl_<id>), and _top is only its hem, over the shoes. The cape and the wings lie behind her (_back). The garments for
 the body and the back have a tray picture of their own (_tray), from a raw picture of the garment alone (alone_<id>.png).
 All are cropped; the table says where they lie on the 1024 x 1024 girl.
-A new garment: one raw picture (two for the body and the back), one line in GARMENTS, run `cut`, then the skill picture-gate.
+The other girls (LOOKS) are the same pictures with other colours for hair and skin: dress_girl_1, dress_girl_<id>_1 and so
+on; shoes that show the foot have one for each skin colour too (dress_<id>_top_3).
+A new garment: one raw picture (two for the body and the back), one line in GARMENTS, run `cut` and `looks`, then the skill
+picture-gate.
 """
 import json
 import math
@@ -42,6 +46,7 @@ OPEN = {"girl_rainhat": 7, "girl_sunglasses": 5}  # points of her fringe and eye
 STRIPED = {"girl_dungarees"}  # its white stripes look like the white shirt of the base girl
 TROUSERS = {"girl_dungarees", "girl_pyjamas"}  # boots go over them; a skirt or a coat goes over the boots
 FOOT = {"girl_ballet", "girl_sandals"}  # shoes that show the bare foot
+COATS = {"girl_rain", "girl_coat"}  # go over a dress or trousers: a slot of their own in the app
 TONGUE = {"girl_sneakers"}  # shoes whose tongue stands above the opening
 SIZE = 1024
 HEM = 800  # above this line a skirt or a coat never meets the shoes
@@ -52,6 +57,9 @@ EDGE_FLOWERS = {
 }
 WREATH_HAIR = ((341, 218), (357, 247), (361, 255), (413, 229), (539, 218), (636, 245))  # her hair between the flowers
 OUTLINE = (44, 27, 46)  # the line colour of the Nano Banana girl
+HAIR, SKIN = (224, 112, 88), (254, 214, 184)  # her colours on the raw pictures
+# The other girls, hair and skin (None: as she has it): brown, blonde, black. Number 0 is the girl of the raw pictures.
+LOOKS = [((134, 84, 58), None), ((246, 203, 108), None), ((78, 58, 66), (205, 148, 112))]
 
 
 def key_of(raw):
@@ -238,7 +246,7 @@ def cut(raw_folder):
         if slot == "body" and front:
             front.paste((0, 0, 0, 0), (0, 0, SIZE, HEM))
         pictures = {"top": front, "back": back}
-        entry = [f'id: "{key}"', f"slot: .{slot}", f'title: "{title}"']
+        entry = [f'id: "{key}"', f"slot: .{'coat' if raw in COATS else slot}", f'title: "{title}"']
         for part, picture in pictures.items():
             entry.append(f"{part}: {cropped(f'{id_}_{part}', picture) if picture else 'nil'}")
         entry.append(f"girl: {girl_box or 'nil'}")
@@ -251,13 +259,13 @@ def cut(raw_folder):
 
 /// One garment of the dress-up game (Öltöztető). The boxes say where its pictures lie on the 1024 x 1024 girl.
 struct DressGarment: Identifiable {
-    enum Slot: String, CaseIterable { case body, hat, face, neck, back, feet }
+    enum Slot: String, CaseIterable { case body, coat, hat, face, neck, back, feet }
 
     let id: String
     let slot: Slot
     let title: String
     /// `dress_<id>_top` over the girl and her shoes (of a skirt or a coat only the hem, of trousers nothing), `_back`
-    /// behind her. The tray shows `_top`; for a garment for the body or the back it shows `_tray`.
+    /// behind her. The tray shows `_top`; for a garment for the body, a coat or the back it shows `_tray`.
     let top: CGRect?
     let back: CGRect?
     /// `dress_girl_<id>` in place of the girl: she already wears it. Then the shoes, then `top`.
@@ -266,6 +274,91 @@ struct DressGarment: Identifiable {
 
 enum DressClothes {
 """ + "\n".join(lines) + "\n}\n", encoding="utf-8")
+
+
+# ---------- the other girls ----------
+
+def looks():
+    import re
+
+    import imagequant
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage as nd
+
+    ink = np.array(OUTLINE, float)
+
+    def along(p, colour):
+        """How far each point is on the way from the line colour to this colour, and how far beside that way."""
+        way = np.array(colour) - ink
+        share = ((p - ink) @ way) / (way @ way)
+        return share, np.linalg.norm(p - ink - share[..., None] * way, axis=-1)
+
+    def recoloured(name, x0, y0, hair, skin):
+        a = np.asarray(Image.open(CATALOGUE / f"{name}.imageset" / f"{name}@2x.png").convert("RGBA")).astype(float)
+        p, seen = a[..., :3].copy(), a[..., 3] > 60
+        r, g, b = p[..., 0], p[..., 1], p[..., 2]
+        row, col = np.indices(seen.shape)
+        row, col = row + y0, col + x0
+        areas, _ = nd.label((p.max(2) > 118) & seen)  # what the dark lines close in
+        masks = {}
+        for key, colour in (("hair", HAIR), ("skin", SKIN)):
+            share, off = along(p, colour)
+            core = (off < (26 if key == "hair" else 16)) & (share > 0.6)
+            if key == "skin":
+                core |= (off < 60) & (r > 235) & (r - g > 30) & (g > 140) & (r - b > 45) & (g > b + 5) & (abs(col - 496) < 70) & (row > 490) & (row < 600)  # neck
+                core |= (off < 45) & (r > 235) & (r - g > 50) & (g > 120) & (row > 380) & (row < 470)  # cheeks
+            mask = np.zeros(seen.shape, bool)
+            for i, box in enumerate(nd.find_objects(areas), 1):
+                part = areas[box] == i
+                if part.sum() < 12:
+                    continue
+                y, x = row[box][part].mean(), col[box][part].mean()
+                mouth = abs(x - 496) < 60 and 400 < y < 500
+                if not mouth and core[box][part].mean() > 0.45 and (key == "skin" or y < 700):
+                    mask[box] |= part
+            masks[key] = mask
+        if name == "dress_girl_tutu":  # no line between her legs and the thin skirt
+            masks["skin"] |= (row > 822) & (row < 899) & (abs(col - 496) < 120) & (r > 225) & (r - b > 32) & (g > b)
+        elif not name.startswith("dress_girl"):  # the small parts of the foot between the straps
+            masks["skin"] |= (r > 205) & (g > b + 6) & (g < b + 38) & (b > 125) & (r - b > 22) & seen
+        white = (p.max(2) - p.min(2) < 26) & (p.max(2) > 200)  # of her eyes
+        masks["skin"] &= ~nd.binary_dilation(nd.binary_opening(white, iterations=2), iterations=3) | (r - b > 50)
+        away = {key: nd.distance_transform_edt(~m) if m.any() else np.full(seen.shape, 99.0) for key, m in masks.items()}
+        for key, other, old, new in (("hair", "skin", HAIR, hair), ("skin", "hair", SKIN, skin)):
+            if new is None:
+                continue
+            new, mask = np.array(new, float), masks[key]
+            share, off = along(p, old)
+            soft = ~mask & (away[key] < 4) & (away[key] <= away[other]) & (off < 40) & (share > 0)  # the edge of the line
+            painted = new * p / old
+            if key == "hair":  # the shine is a little lighter, not another colour
+                shine = (p - old).mean(-1)[..., None]
+                painted = np.where(shine > 12, new + np.clip(shine, 0, 70) * 0.55, new * np.minimum(p / old, 1.02))
+            a[..., :3][mask] = painted[mask]
+            a[..., :3][soft] = (ink + share[..., None] * (new - ink))[soft]
+        return Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
+
+    table = TABLE.read_text(encoding="utf-8")
+    places = {"dress_girl": re.search(r"girl = CGRect\(x: (\d+), y: (\d+)", table).groups()}
+    for id_, x, y in re.findall(r'id: "(\w+)".*girl: CGRect\(x: (\d+), y: (\d+)', table):
+        places[f"dress_girl_{id_}"] = (x, y)
+    for raw in sorted(FOOT):
+        id_ = key_of(raw)
+        places[f"dress_{id_}_top"] = re.search(rf'id: "{id_}".*?top: CGRect\(x: (\d+), y: (\d+)', table).groups()
+    for name, (x, y) in places.items():
+        for i, (hair, skin) in enumerate(LOOKS, 1):
+            if skin is None and not name.startswith("dress_girl"):
+                continue
+            image = recoloured(name, int(x), int(y), hair, skin)
+            new = f"{name}_{i}"
+            folder = CATALOGUE / f"{new}.imageset"
+            folder.mkdir(exist_ok=True)
+            imagequant.quantize_pil_image(image, dithering_level=0.5, max_colors=256).save(folder / f"{new}@2x.png", optimize=True)
+            (folder / "Contents.json").write_text(json.dumps(
+                {"images": [{"idiom": "universal", "filename": f"{new}@2x.png", "scale": "2x"}],
+                 "info": {"author": "xcode", "version": 1}}, indent=1) + "\n")
+        print(name, "ok")
 
 
 # ---------- backgrounds ----------
@@ -301,38 +394,20 @@ def sun(x, y, s):
     return at(x, y, s, L(rays, "#F2B632", 9) + f'<circle r="36" fill="#FBD562" stroke="{INK}" stroke-width="{3.5 / s}"/>')
 
 
-def drops(points):
-    return "".join(L(f"M{x} {y}l-6 16", "#5F9BD6", 5) for x, y in points)
-
-
-def flake(x, y, r):
-    return L("".join(f"M{x - r * math.cos(a):.1f} {y - r * math.sin(a):.1f}L{x + r * math.cos(a):.1f} {y + r * math.sin(a):.1f}"
-                     for a in (0, math.pi / 3, 2 * math.pi / 3)), "#fff", 4)
-
-
-def window(weather):
-    sky = {"sun": "#BFE1F8", "rain": "#B9C7D6", "snow": "#BFD3EC"}[weather]
-    body = box(0, 0, 230, 230, sky, 0, 0)
-    if weather == "sun":
-        body += sun(62, 58, 0.62) + cloud(174, 178, 0.42)
-    elif weather == "rain":
-        body += cloud(57, 56, 0.42, "#DDE4EC") + cloud(174, 70, 0.42, "#DDE4EC")
-        body += drops([(34, 140), (74, 160), (98, 132), (146, 146), (188, 132), (54, 194), (166, 188), (206, 176)])
-    else:
-        body += P("M-10 190Q110 160 240 186V240H-10Z", "#fff")
-        body += "".join(flake(*q) for q in ((36, 40, 9), (88, 78, 7), (150, 46, 9), (196, 92, 7), (52, 144, 7), (156, 140, 8), (200, 34, 6)))
+def window():
+    body = box(0, 0, 230, 230, "#BFE1F8", 0, 0) + sun(62, 58, 0.62) + cloud(174, 178, 0.42)
     return (f'<svg x="250" y="330" width="230" height="230" viewBox="0 0 230 230">{body}</svg>'
             + L("M365 330V560M250 445H480", INK, 15) + L("M365 330V560M250 445H480", "#F3D9B4", 9) + L("M244 324H486V566H244Z", "#F3D9B4", 14) + L("M251 331H479V559H251Z", INK, 3) + L("M236 316H494V574H236Z")
             + P("M222 300C246 396 242 480 208 556H188V300Z", "#F9B9CB") + P("M508 300C484 396 488 480 522 556H542V300Z", "#F9B9CB")
             + P("M172 288H558V306H172Z", "#C98F62"))
 
 
-def room(weather):
+def room():
     wall = 740
     s = box(0, 0, W, W, "#FBE6D3", 0, 0) + "".join(box(x, 0, 52, wall, "#F8DBC5", 0, 0) for x in range(24, W, 150))
     s += box(-10, wall, W + 20, 600, "#E3B98F") + box(-10, wall - 18, W + 20, 24, "#FFFDF8")
     s += L(f"M-10 {wall + 110}H1250M200 {wall + 8}V{wall + 108}M560 {wall + 8}V{wall + 108}M920 {wall + 8}V{wall + 108}", "#CFA175", 3)
-    s += f'<g transform="translate(0 40)">{window(weather)}</g>'
+    s += f'<g transform="translate(0 40)">{window()}</g>'
     # The wardrobe: it goes on past the right edge of a standing iPad.
     s += box(806, 372, 250, 400, "#C98F62", 18) + box(792, 356, 278, 30, "#DBA871", 12)
     s += box(824, 400, 102, 268, "#DBA871", 10) + box(936, 400, 102, 268, "#DBA871", 10) + box(824, 684, 214, 66, "#DBA871", 10)
@@ -387,12 +462,9 @@ def icon(weather):
 def scenes(out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    names = []
-    for weather in ("sun", "rain", "snow"):
-        for kind, draw in (("room", room), ("out", outside)):
-            name = f"dress_{kind}_{weather}"
-            names.append(name)
-            (out / f"{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {W}" width="{W}" height="{W}">{draw(weather)}</svg>', encoding="utf-8")
+    names = ["dress_room_sun"] + [f"dress_out_{weather}" for weather in ("sun", "rain", "snow")]
+    for name, drawing in zip(names, [room()] + [outside(weather) for weather in ("sun", "rain", "snow")]):
+        (out / f"{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {W}" width="{W}" height="{W}">{drawing}</svg>', encoding="utf-8")
     for weather in ("rain", "snow"):
         (out / f"dress_icon_{weather}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="125" height="125">{icon(weather)}</svg>', encoding="utf-8")
     (out / "scenes.js").write_text("""const {chromium}=require('playwright');const d=__dirname+'/';
@@ -404,6 +476,9 @@ await p.screenshot({path:d+n+'.png',omitBackground:true,clip:{x:0,y:0,width:125,
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("cut", "scenes"):
+    if sys.argv[1:] == ["looks"]:
+        looks()
+    elif len(sys.argv) == 3 and sys.argv[1] in ("cut", "scenes"):
+        {"cut": cut, "scenes": scenes}[sys.argv[1]](sys.argv[2])
+    else:
         sys.exit(__doc__)
-    {"cut": cut, "scenes": scenes}[sys.argv[1]](sys.argv[2])
