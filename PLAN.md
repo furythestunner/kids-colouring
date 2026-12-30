@@ -294,6 +294,8 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   `--backend local` runs FLUX schnell on Balázs's PC (stable-diffusion.cpp, Vulkan, below-normal priority; `--sd-dir`, `--size`, `--threads`): free, no daily limit, about 47 s per 768 px sheet on the RX 9070 XT (2026-12-15). Needs the files in `<sd dir>/bin` and `<sd dir>/models`; the program is for the PC only.
 
 ## Odd cases
+- The iPad does not sleep or lock by itself while the app is on the screen, on every screen (Balázs, 2026-12-30; `keepAwake` in `ColouringApp.swift`).
+  The side button still locks it, and outside the app the iPad's own Auto-Lock works.
 - Download fails: keep current themes, retry next open, no message to the child.
 - Theme removed online: stays on the iPad until the parent deletes it.
 - Every picture autosaves: 1.5 s after the last stroke, at most 10 s after the first unsaved one, and when the app leaves the
