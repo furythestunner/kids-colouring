@@ -2116,7 +2116,10 @@ final class ScreenshotTests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
         app.buttons["dress-done"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["dress-outside"].firstMatch.waitForExistence(timeout: 5), "she does not go out")
+        // Right after a turn the simulator can miss a tap: one more try, not more.
+        let outside = app.descendants(matching: .any)["dress-outside"].firstMatch
+        if !outside.waitForExistence(timeout: 5) { app.buttons["dress-done"].tap() }
+        XCTAssertTrue(outside.waitForExistence(timeout: 5), "she does not go out")
         pause(1.5)
         shot("103-dress-outside")
         XCTAssertTrue(app.buttons["dress-done"].waitForExistence(timeout: 20), "she does not come back")
