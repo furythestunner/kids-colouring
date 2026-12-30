@@ -38,6 +38,8 @@ GARMENTS = [
     ("girl_dotdress", "body", "Pöttyös ruha"), ("girl_rainbowdress", "body", "Szivárványos ruha"),
     ("girl_dungarees", "body", "Kertésznadrág"), ("girl_pyjamas", "body", "Pizsama"),
     ("girl_jeans", "legs", "Farmernadrág"), ("girl_leggings", "legs", "Leggings"), ("girl_redpants", "legs", "Piros nadrág"),
+    ("girl_denimskirt", "legs", "Farmerszoknya"), ("girl_tartanskirt", "legs", "Kockás szoknya"),
+    ("girl_tulleskirt", "legs", "Tüllszoknya"), ("girl_starskirt", "legs", "Csillagos szoknya"),
     ("girl_sweater", "shirt", "Pulóver"), ("girl_tshirt", "shirt", "Csíkos póló"), ("girl_hoodie", "shirt", "Kapucnis felső"),
     ("girl_starsweater", "shirt", "Csillagos pulóver"), ("girl_rainbowsweater", "shirt", "Szivárványos pulóver"),
     ("girl_bearsweater", "shirt", "Macis pulóver"), ("girl_snowsweater", "shirt", "Hópelyhes pulóver"),
@@ -72,6 +74,7 @@ SNOW = {"girl_snowsweater"}  # white snowflakes, which are no windows in the pic
 FINE = ("band", "jewel", "wrist")  # thin things with a line of their own
 CLEAR = {"girl_roundglasses", "girl_cateyeglasses"}  # glasses to see through: only the frame, thin too
 TROUSERS = {"girl_dungarees", "girl_pyjamas"}  # boots go over them; a skirt or a coat goes over the boots
+SKIRTS = {"girl_denimskirt", "girl_tartanskirt", "girl_tulleskirt", "girl_starskirt"}  # in the slot of the trousers, with a hem over the shoes
 FOOT = {"girl_ballet", "girl_sandals"}  # shoes that show the bare foot
 WORN = ("body", "legs", "shirt")  # the whole girl who wears it is a picture
 BALD = {"girl_scarf", "girl_cape", "girl_bluecape", "girl_backpack", "girl_bouquet"}  # her braids hid a part of them
@@ -448,7 +451,7 @@ def cut(raw_folder):
             im = bald(raw)
             seen = figure(im, girl if raw in WHITE else None, top=630)  # white stripes and sleeves are no windows
             girl_box = cropped(f"dress_girl_{key}", layer(im, seen))
-            if slot == "legs" or raw in TROUSERS:
+            if (slot == "legs" and raw not in SKIRTS) or raw in TROUSERS:
                 hems.append(f'"{key}": {cropped(f"{id_}_hem", turned_up(im, seen))}')
         if slot == "back":
             cream = (a.max(2) > 185) & (a.max(2) - a.min(2) < 60)  # her shirt around the bow
@@ -471,10 +474,10 @@ def cut(raw_folder):
                     back = whole
             else:
                 print("missing", alone)
-        if slot == "body":  # only the hem lies over her shoes, the rest is on the picture of the girl who wears it
+        if slot == "body" or raw in SKIRTS:  # only the hem lies over her shoes, the rest is on the picture of the girl who wears it
             y, x = np.ogrid[-12:13, -12:13]
             top = nd.binary_opening(m, x * x + y * y <= 150)  # no stubs of her legs under the hem
-        if key.endswith("wings") or raw in TROUSERS or slot == "legs":
+        if key.endswith("wings") or raw in TROUSERS or (slot == "legs" and raw not in SKIRTS):
             front = None
         elif raw in BARE or raw in CLEAR or slot in FINE + ("held", "bag", "socks"):  # its own line, lilac for the tutu
             front = layer(Image.fromarray(a.astype("uint8")), top)

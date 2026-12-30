@@ -47,6 +47,7 @@ struct DressPiece: Identifiable {
             }
         }
         let dress = worn(.body), coat = worn(.coat), legs = worn(.legs), shirt = worn(.shirt)
+        let skirt = legs?.skirt == true ? legs : nil, trousers = skirt == nil ? legs : nil
         add(worn(.back), back: true)
         let hair = Self.hair(clothes, look: look)
         let style = DressClothes.named(hair.style).first, tint = DressClothes.tints[hair.tint]
@@ -58,8 +59,8 @@ struct DressPiece: Identifiable {
             ribbons()
         }
         // What shows on her legs under a coat or a dress.
-        let under = legs ?? (dress?.top == nil ? dress : nil)
-        if let over = coat ?? (legs == nil ? nil : dress), under != nil || dress != nil {
+        let under = trousers ?? (dress?.top == nil ? dress : nil)
+        if let over = coat ?? (trousers == nil ? nil : dress), under != nil || dress != nil || skirt != nil {
             girl(under, rows: hem...1024)
             girl(over, rows: 0...hem + 6) // a little under the hem piece, or a thin gap shows
         } else if let shirt, let legs, coat == nil {
@@ -81,13 +82,14 @@ struct DressPiece: Identifiable {
             }
         }
         add(worn(.feet))
-        if let dress, let coat, let skirt = dress.top, let edge = coat.top {
+        let wide = dress ?? skirt
+        if let wide, let coat, let hem = wide.top, let edge = coat.top {
             // A skirt is wider than the coat: it goes under it and shows a little below it.
-            let bottom = max(skirt.maxY, edge.maxY + 26)
-            pieces.append(DressPiece(name: "dress_\(dress.id)_top", box: CGRect(
-                x: edge.minX + edge.width * 0.05, y: bottom - skirt.height, width: edge.width * 0.9, height: skirt.height)))
+            let bottom = max(hem.maxY, edge.maxY + 26)
+            pieces.append(DressPiece(name: "dress_\(wide.id)_top", box: CGRect(
+                x: edge.minX + edge.width * 0.05, y: bottom - hem.height, width: edge.width * 0.9, height: hem.height)))
         } else {
-            add(dress)
+            add(wide)
         }
         add(coat)
         for slot in [DressGarment.Slot.back, .bag, .wrist, .jewel, .neck, .face, .band, .hat, .held] { add(worn(slot)) }
@@ -237,12 +239,15 @@ extension DressClothes {
 }
 
 extension DressGarment {
-    /// She cannot wear both: two of the same kind, a top and a dress, or trousers and one with trousers of its own.
+    /// A skirt lies with the trousers and takes their place; its hem goes over her shoes.
+    var skirt: Bool { slot == .legs && top != nil }
+
+    /// She cannot wear both: two of the same kind, a top or a skirt and a dress, or trousers and one with trousers of its own.
     func takesPlace(of other: DressGarment) -> Bool {
         func one(_ a: Slot, _ b: Slot) -> Bool { (slot, other.slot) == (a, b) || (slot, other.slot) == (b, a) }
         if slot == other.slot || one(.body, .shirt) { return true }
         if one(.socks, .feet), DressPiece.feet.contains(slot == .feet ? id : other.id) { return true } // her toes show in them
-        return one(.body, .legs) && (slot == .body ? top : other.top) == nil
+        return one(.body, .legs) && (skirt || other.skirt || (slot == .body ? top : other.top) == nil)
     }
 
     /// Its picture in the tray. Hair has none: the tray shows her head with it, and a blob of paint for a colour.

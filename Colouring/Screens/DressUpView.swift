@@ -435,7 +435,7 @@ struct DressUpView: View {
         let look: (picture: String, label: String)
         switch s {
         case .clothes: look = ("dress_dresssummer_tray", "Ruhák")
-        case .tops: look = ("dress_sweater_tray", "Pulcsik és nadrágok")
+        case .tops: look = ("dress_sweater_tray", "Pulcsik, nadrágok és szoknyák")
         case .shoes: look = ("dress_wellies_top", "Zoknik és cipők")
         case .hair: look = ("", "Frizurák és hajszínek")
         case .hats: look = ("dress_hatstraw_top", "Kalapok")

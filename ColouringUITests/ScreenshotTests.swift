@@ -2060,7 +2060,7 @@ final class ScreenshotTests: XCTestCase {
     /// off, a coat goes over a dress or trousers, the weather changes the background, the round arrow undresses her. The tick
     /// keeps the picture in Kész rajzok; then she stands in the background and the next girl waits, also the next time.
     func testDressUp() {
-        executionTimeAllowance = 480 // it takes a little over 4 minutes
+        executionTimeAllowance = 480 // it takes about 5 minutes
         openMenu("dress-up")
         let girl = app.descendants(matching: .any)["dress-girl"].firstMatch
         XCTAssertTrue(girl.waitForExistence(timeout: 5), "no girl")
@@ -2191,6 +2191,15 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(worn(), ["starsocks", "bearsweater", "redpants", "maryjanes"], "socks go with shoes")
         wear("sandals", "shoes")
         XCTAssertEqual(worn(), ["bearsweater", "redpants", "sandals"], "sandals take the place of socks")
+        // A skirt takes the place of trousers, goes under a coat, and a dress takes its place.
+        wear("tartanskirt", "tops")
+        XCTAssertEqual(worn(), ["tartanskirt", "bearsweater", "sandals"], "a skirt takes the place of trousers")
+        shot("103f-dress-skirt")
+        wear("coat", "clothes")
+        XCTAssertEqual(worn(), ["tartanskirt", "bearsweater", "coat", "sandals"], "a coat goes over a skirt")
+        shot("103g-dress-skirt-coat")
+        wear("gown", "clothes")
+        XCTAssertEqual(worn(), ["gown", "coat", "sandals"], "a dress takes the place of skirt and jumper")
         app.buttons["dress-again"].tap()
         pause(0.5)
         wear("pyjamas", "clothes")
