@@ -139,14 +139,12 @@ struct AudioBookView: View {
         guard let player, player.play() else { return }
         playing = true
         Music.held = true
-        UIApplication.shared.isIdleTimerDisabled = true // nobody touches the screen for minutes
     }
 
     private func pause() {
         guard playing else { return }
         playing = false
         player?.pause()
-        UIApplication.shared.isIdleTimerDisabled = false
         Music.held = false
     }
 

@@ -29,6 +29,7 @@ struct ColouringApp: App {
                 .environmentObject(sync)
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
+                        keepAwake()
                         Speech.refreshVoice()
                         SoundBank.shared.reactivateSession()
                         sync.run(library: library)
@@ -42,6 +43,7 @@ struct ColouringApp: App {
                     }
                 }
                 .task {
+                    keepAwake()
                     sync.run(library: library)
                     Music.start()
                 }
@@ -49,6 +51,10 @@ struct ColouringApp: App {
                 .statusBarHidden(true)
         }
     }
+
+    /// The iPad does not sleep or lock by itself while the app is on the screen (Balázs, 2026-12-30). iOS ignores this
+    /// once the app is left, so the iPad's own Auto-Lock works everywhere else.
+    private func keepAwake() { UIApplication.shared.isIdleTimerDisabled = true }
 }
 
 struct RootView: View {
