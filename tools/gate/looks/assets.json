@@ -10523,6 +10523,179 @@
   ],
   "white": []
  },
+ "dress_hairbuns_front": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k1495",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown C-D2",
+     "right bun E-F2",
+     "right side lock E4",
+     "right pointed tips E5",
+     "fringe points B-D4",
+     "left pointed tips B5",
+     "left side lock B4",
+     "left bun A-B2"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A hair wig with fringe and two round buns",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The crossing curved lines inside the buns look a bit busy, like a ball of yarn",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8391ad",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "0aca2c5611149966ba3097070e296e78f553d84e094f79f7457053a2e56dcff3",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_haircurly_back": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k1da8",
+    "cut_off": [
+     "top of left piece A-B1",
+     "top of right piece E-F1",
+     "inner lower tip of left piece C6",
+     "inner lower tip of right piece D6"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left piece flat-cut top A-B1",
+     "left pointed lock B2",
+     "left inner curl B3",
+     "left lower strip ending C6",
+     "left curly outer edge A2-A5",
+     "right piece flat-cut top E-F1",
+     "right curly outer edge F2-F5",
+     "right lower strip ending D6",
+     "right inner curl E3",
+     "right pointed lock E2"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "Two curly side pieces of hair or cloud, left and right, with a gap between",
+    "strange": [
+     "both pieces are sliced flat at the top",
+     "the inner lower tips fade out in a ragged edge (C6, D6)"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The top of both curly pieces is a hard straight cut through the curls and locks",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8391ad",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "f0f249455db0a53b7cb212db3c62f5e7a5a607319215e67307bc61f97b2823ec",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_haircurly_front": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kb919",
+    "cut_off": [
+     "lower left hair end A5, cut flat",
+     "lower right hair end F5, cut flat"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown with step B-E2",
+     "right side lock E3",
+     "right curl F4",
+     "right flat-cut end F5",
+     "right pointed tip E5",
+     "fringe points B-D4",
+     "left pointed tip B5",
+     "left flat-cut end A5",
+     "left curl A4",
+     "left side lock B3"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "A short hair wig with fringe and a curl at each side",
+    "strange": [
+     "the lower ends on both sides stop at a straight horizontal edge (A5, F5)"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "Both outer ends of the hair are sliced off flat, leaving a straight edge with open outlines",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b8391ad",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "84dce22858e231a2bead0f1de5be7962bd991eb22eec9999051c262e381f1199",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_haircurly_tray": {
   "answers": [
    {
