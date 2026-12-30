@@ -2153,12 +2153,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(worn(), ["jeans", "dresssummer", "hairband", "hatstraw", "beads", "bracelet"], "the dress takes the place of the jumper")
         wear("dungarees", "clothes")
         XCTAssertEqual(worn(), ["dungarees", "hairband", "hatstraw", "beads", "bracelet"], "dungarees take the place of dress and jeans")
-        // A hairstyle and a colour go together; another one takes the place of the first, a second tap brings her own hair back.
+        // A hairstyle and a colour go together; another one takes the place of the first, a second tap, or a tap on her own, brings her own hair back.
         for id in ["hairloose", "hairbuns", "tintblue", "tintpink"] { wear(id, "hair") }
         XCTAssertEqual(worn(), ["dungarees", "hairband", "hatstraw", "beads", "bracelet", "hairbuns", "tintpink"], "one hairstyle and one hair colour")
         shot("103d-dress-hair")
         wear("tintpink", "hair")
-        wear("hairbuns", "hair")
+        wear("hairbob", "hair")
         XCTAssertEqual(worn(), ["dungarees", "hairband", "hatstraw", "beads", "bracelet"], "she must get her own hair back")
         app.buttons["dress-again"].tap()
         pause(0.5)

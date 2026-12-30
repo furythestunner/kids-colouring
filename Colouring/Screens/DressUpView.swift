@@ -403,7 +403,9 @@ struct DressUpView: View {
     private func putOn(_ g: DressGarment) {
         guard !outside else { return }
         Sound.pop.play()
-        outfit = (worn.filter { !g.takesPlace(of: $0) } + [g]).map(\.id).joined(separator: ",")
+        let own = DressPiece.hair([], look: look)  // back to her own hair: nothing she wears, so the outfit stays empty
+        let added = g.id == own.style || g.id == own.tint ? [] : [g]
+        outfit = (worn.filter { !g.takesPlace(of: $0) } + added).map(\.id).joined(separator: ",")
         bounce()
     }
 
