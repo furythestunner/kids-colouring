@@ -216,7 +216,7 @@ def cut(raw_folder):
         top = m
         if slot == "body":
             im = repaired(raw, load(raw))
-            girl_box = cropped(f"dress_girl_{key}", layer(im, figure(im)))
+            girl_box = cropped(f"dress_girl_{key}", layer(im, figure(im, girl if raw in STRIPED else None)))  # its stripes are no windows
         if slot == "back":
             cream = (a.max(2) > 185) & (a.max(2) - a.min(2) < 60)  # her shirt around the bow
             top = m & nd.binary_erosion(girl, iterations=2) & ~nd.binary_dilation(cream, iterations=2)
@@ -321,7 +321,11 @@ def looks():
         if name == "dress_girl_tutu":  # no line between her legs and the thin skirt
             masks["skin"] |= (row > 822) & (row < 899) & (abs(col - 496) < 120) & (r > 225) & (r - b > 32) & (g > b)
         elif not name.startswith("dress_girl"):  # the small parts of the foot between the straps
-            masks["skin"] |= (r > 205) & (g > b + 6) & (g < b + 38) & (b > 125) & (r - b > 22) & seen
+            for i in range(1, areas.max() + 1):
+                part = areas == i
+                red, green, blue = np.median(p[part], axis=0)
+                if red > 205 and blue + 4 < green < blue + 45 and red > blue + 18:
+                    masks["skin"] |= part
         white = (p.max(2) - p.min(2) < 26) & (p.max(2) > 200)  # of her eyes
         masks["skin"] &= ~nd.binary_dilation(nd.binary_opening(white, iterations=2), iterations=3) | (r - b > 50)
         away = {key: nd.distance_transform_edt(~m) if m.any() else np.full(seen.shape, 99.0) for key, m in masks.items()}
