@@ -225,6 +225,22 @@ def cut(raw_folder):
         line = smooth & ~nd.binary_erosion(smooth, iterations=5)
         return layer(Image.fromarray(np.where(line[..., None], OUTLINE, art).astype("uint8")), smooth)
 
+    def bead_ring():
+        from PIL import ImageDraw
+        k, colours = 4, ("#EF4E57", "#4C9FEA", "#FBE04F", "#F973B0", "#F2623C", "#9FDB6C", "#A866E8", "#5ADCEB", "#F6A040")
+        ring = Image.new("RGBA", (200 * k, 170 * k))
+        pen = ImageDraw.Draw(ring)
+
+        def dot(x, y, radius, fill):
+            pen.ellipse([(x - radius) * k, (y - radius) * k, (x + radius) * k, (y + radius) * k], fill=fill)
+
+        spots = [(100 + 72 * math.cos(w), 85 + 56 * math.sin(w)) for w in (2 * math.pi * i / 12 for i in range(12))]
+        for i, (x, y) in sorted(enumerate(spots), key=lambda s: s[1][1]):  # the front beads last
+            dot(x, y, 23, OUTLINE)
+            dot(x, y, 18.5, colours[i % 9])
+            dot(x - 6, y - 7, 4.5, "#FFFFFFD0")
+        return ring.resize((200, 170), Image.LANCZOS)
+
     def save(name, image):
         folder = CATALOGUE / f"{name}.imageset"
         folder.mkdir(exist_ok=True)
@@ -279,8 +295,8 @@ def cut(raw_folder):
             front = outlined(a, top)
         if slot in WORN and front:
             front.paste((0, 0, 0, 0), (0, 0, SIZE, WAIST if slot == "shirt" else HEM))
-        if slot == "wrist":  # both hands are too far apart for a small picture
-            save(f"{id_}_tray", front.crop((0, 0, SIZE // 2, SIZE)).crop(front.crop((0, 0, SIZE // 2, SIZE)).getbbox()))
+        if slot == "wrist":  # one closed ring of the same beads
+            save(f"{id_}_tray", bead_ring())
         pictures = {"top": front, "back": back}
         entry = [f'id: "{key}"', f"slot: .{'coat' if raw in COATS else slot}", f'title: "{title}"']
         for part, picture in pictures.items():
