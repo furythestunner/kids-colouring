@@ -65,12 +65,12 @@ struct DressUpView: View {
 
         static let friendSize: CGFloat = 340
 
-        static let lying = Layout(size: CGSize(width: 1080, height: 810), girl: CGPoint(x: 540, y: 300), girlSize: 620,
+        static let lying = Layout(size: CGSize(width: 1080, height: 810), girl: CGPoint(x: 540, y: 270), girlSize: 560,
                                   tray: CGRect(x: 24, y: 600, width: 936, height: 192), rows: 2, done: CGPoint(x: 1018, y: 696),
-                                  friends: [CGPoint(x: 290, y: 372), CGPoint(x: 790, y: 372), CGPoint(x: 128, y: 392), CGPoint(x: 952, y: 392)])
-        static let standing = Layout(size: CGSize(width: 810, height: 1080), girl: CGPoint(x: 405, y: 400), girlSize: 760,
+                                  friends: [CGPoint(x: 290, y: 345), CGPoint(x: 790, y: 345), CGPoint(x: 128, y: 365), CGPoint(x: 952, y: 365)])
+        static let standing = Layout(size: CGSize(width: 810, height: 1080), girl: CGPoint(x: 405, y: 366), girlSize: 690,
                                      tray: CGRect(x: 24, y: 772, width: 660, height: 290), rows: 3, done: CGPoint(x: 746, y: 917),
-                                     friends: [CGPoint(x: 196, y: 500), CGPoint(x: 614, y: 500), CGPoint(x: 86, y: 545), CGPoint(x: 724, y: 545)])
+                                     friends: [CGPoint(x: 196, y: 470), CGPoint(x: 614, y: 470), CGPoint(x: 86, y: 515), CGPoint(x: 724, y: 515)])
 
         /// The part of the screen where a dropped garment lands on her.
         var dropZone: CGRect {
@@ -217,7 +217,7 @@ struct DressUpView: View {
     }
 
     /// What a finger on her takes off first. The box of a hat with a brim holds the glasses too, so they come before it.
-    private static let touch: [DressGarment.Slot] = [.wrist, .face, .hat, .band, .neck, .jewel, .feet, .coat, .body, .shirt, .legs, .back]
+    private static let touch: [DressGarment.Slot] = [.wrist, .held, .bag, .face, .hat, .band, .neck, .jewel, .feet, .coat, .body, .shirt, .legs, .back]
 
     private func girl(_ layout: Layout) -> some View {
         let k = layout.girlSize / 1024
@@ -273,15 +273,14 @@ struct DressUpView: View {
 
     // MARK: Tray
 
-    private static let shelfWidth: CGFloat = 92
+    /// The buttons of the parts stand on the upper edge of the tray, like the tabs of a folder.
+    private static let shelfHeight: CGFloat = 62
 
     private func tray(_ layout: Layout) -> some View {
         let things = DressClothes.all.filter { $0.shelf == shelf }
-        // Every part has cells of the same size, so nothing jumps.
-        let most = DressGarment.Shelf.allCases.map { s in DressClothes.all.filter { $0.shelf == s }.count }.max() ?? 1
-        let columns = (most + layout.rows - 1) / layout.rows
-        let left = layout.tray.minX + Self.shelfWidth
-        let cell = CGSize(width: (layout.tray.maxX - 6 - left) / CGFloat(columns), height: (layout.tray.height - 12) / CGFloat(layout.rows))
+        let columns = max((things.count + layout.rows - 1) / layout.rows, 4)
+        let left = layout.tray.minX + 6
+        let cell = CGSize(width: (layout.tray.width - 12) / CGFloat(columns), height: (layout.tray.height - 12) / CGFloat(layout.rows))
         let ids = Set(worn.map(\.id))
         return ZStack {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
@@ -289,12 +288,11 @@ struct DressUpView: View {
                 .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Cartoon.ink, lineWidth: 4))
                 .frame(width: layout.tray.width, height: layout.tray.height)
                 .position(x: layout.tray.midX, y: layout.tray.midY)
-            VStack(spacing: 6) {
+            HStack(spacing: 6) {
                 ForEach(DressGarment.Shelf.allCases, id: \.self) { shelfButton($0) }
             }
-            .padding(10)
-            .frame(width: Self.shelfWidth, height: layout.tray.height)
-            .position(x: layout.tray.minX + Self.shelfWidth / 2, y: layout.tray.midY)
+            .frame(width: layout.tray.width - 24, height: Self.shelfHeight)
+            .position(x: layout.tray.midX, y: layout.tray.minY - Self.shelfHeight / 2 - 2)
             ForEach(Array(things.enumerated()), id: \.element.id) { i, g in
                 trayCell(g, on: ids.contains(g.id), size: cell, layout: layout)
                     .position(x: left + (CGFloat(i % columns) + 0.5) * cell.width,
@@ -308,8 +306,13 @@ struct DressUpView: View {
         let look: (picture: String, label: String)
         switch s {
         case .clothes: look = ("dress_dresssummer_tray", "Ruhák")
-        case .jewels: look = ("dress_hatstraw_top", "Kalapok és ékszerek")
-        case .shoes: look = ("dress_wellies_top", "Cipők, köpeny, szárny")
+        case .shoes: look = ("dress_wellies_top", "Cipők")
+        case .hats: look = ("dress_hatstraw_top", "Kalapok")
+        case .glasses: look = ("dress_sunglasses_top", "Szemüvegek")
+        case .jewels: look = ("dress_beads_top", "Ékszerek és sál")
+        case .back: look = ("dress_wings_tray", "Szárnyak és köpenyek")
+        case .bags: look = ("dress_handbag_tray", "Táskák")
+        case .held: look = ("dress_wand_tray", "A kezébe")
         }
         return Button {
             Sound.tap.play()

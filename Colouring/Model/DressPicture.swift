@@ -61,7 +61,7 @@ struct DressPiece: Identifiable {
             add(dress)
         }
         add(coat)
-        for slot in [DressGarment.Slot.back, .wrist, .jewel, .neck, .face, .band, .hat] { add(worn(slot)) }
+        for slot in [DressGarment.Slot.back, .bag, .wrist, .jewel, .neck, .face, .band, .hat, .held] { add(worn(slot)) }
         return pieces
     }
 }
@@ -171,7 +171,7 @@ extension DressGarment {
     /// Its picture in the tray.
     var tray: String {
         switch slot {
-        case .body, .coat, .legs, .shirt, .back, .wrist: return "dress_\(id)_tray"
+        case .body, .coat, .legs, .shirt, .back, .wrist, .held, .bag: return "dress_\(id)_tray"
         case .hat, .band, .face, .neck, .jewel, .feet: return "dress_\(id)_top"
         }
     }
@@ -180,12 +180,18 @@ extension DressGarment {
     var shelf: Shelf {
         switch slot {
         case .body, .coat, .legs, .shirt: return .clothes
-        case .hat, .band, .face, .neck, .jewel, .wrist: return .jewels
-        case .feet, .back: return .shoes
+        case .hat, .band: return .hats
+        case .face: return .glasses
+        case .neck, .jewel, .wrist: return .jewels
+        case .feet: return .shoes
+        case .back: return .back
+        case .held: return .held
+        case .bag: return .bags
         }
     }
 
+    /// In the order of the buttons above the tray.
     enum Shelf: String, CaseIterable {
-        case clothes, jewels, shoes
+        case clothes, shoes, hats, glasses, jewels, back, bags, held
     }
 }
