@@ -363,10 +363,8 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k6bca",
-    "cut_off": [
-     "all four pieces stop abruptly"
-    ],
+    "card": "kca6a",
+    "cut_off": [],
     "eyes_ok": null,
     "features": [],
     "figures": [
@@ -379,44 +377,40 @@
       "hidden": {},
       "legs": [],
       "tails": [],
-      "who": "strap fragments",
+      "who": "backpack strap pieces",
       "wings": []
      }
     ],
-    "loose_lines": [
-     "small spike above the top left piece B1",
-     "small spikes on the outer side of the lower pieces"
-    ],
+    "loose_lines": [],
     "marks": [],
     "merged_areas": [],
     "objects": 4,
     "off_model": [],
     "outline": [
-     "top left arc B2",
-     "top right arc E2",
-     "lower right piece E7",
-     "lower left piece A7"
+     "top left arched strap piece",
+     "top right arched strap piece",
+     "bottom right hooked strap piece",
+     "bottom left hooked strap piece"
     ],
     "questions": {
      "asset": "yes"
     },
-    "seen": "Four small yellow curved scraps at the corners.",
+    "seen": "four small yellow curved pieces with dark outlines at the four corners, like bits of backpack straps",
     "strange": [
-     "four disconnected fragments that do not read as any object",
-     "broken, fringed cut edges on every piece"
+     "the four pieces are separate scraps with small spikes on the outlines; alone they do not read as a thing"
     ],
     "unsure": [],
     "white_painted": [],
-    "worst": "Only ragged cut-off scraps float in empty space and look like nothing.",
+    "worst": "the top pieces have ragged spikes on top and a frayed, faded lower edge",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b54e543",
+  "batch": "b3fe695",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "f576dbb0ae2b038beaaaa9339fb1da098cb029edfb873ca5d3393715de2cf285",
+  "hash": "d29b0d3980fbc460a40a49766d51e95a77728e5319b6d4ad45bcd0c67033a4fd",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -432,10 +426,8 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kbbfd",
-    "cut_off": [
-     "strap tops stop abruptly"
-    ],
+    "card": "k8acd",
+    "cut_off": [],
     "eyes_ok": null,
     "features": [],
     "figures": [
@@ -448,45 +440,40 @@
       "hidden": {},
       "legs": [],
       "tails": [],
-      "who": "pair of backpack straps",
+      "who": "backpack straps",
       "wings": []
      }
     ],
-    "loose_lines": [
-     "ragged outline scraps at the strap tops and lower tips"
-    ],
+    "loose_lines": [],
     "marks": [],
     "merged_areas": [],
     "objects": 2,
     "off_model": [],
     "outline": [
-     "left strap top B2",
-     "left buckle A6",
-     "left strap end A8",
-     "right strap top E2",
-     "right buckle E6",
-     "right strap end F8"
+     "left strap top",
+     "left strap buckle",
+     "left strap tail end",
+     "right strap top",
+     "right strap buckle",
+     "right strap tail end"
     ],
     "questions": {
      "asset": "yes"
     },
-    "seen": "Two separate yellow straps with buckles.",
-    "strange": [
-     "the two straps float with nothing joining them",
-     "jagged notched cut edges at the top and lower ends of both straps"
-    ],
+    "seen": "two yellow backpack straps with buckles",
+    "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "The straps have jagged, pixelated cut-out edges, unlike a clean drawing.",
+    "worst": "the strap tail ends have a ragged bite-like notch and stair-stepped outlines",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b54e543",
+  "batch": "b3fe695",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "87cc8f60d21e9bfe1dddb6db878938870409ed91222e3459e5959f90be735066",
+  "hash": "fb3fedfeae12b930474a49da2b4784b93220266780ec8909bdb4c2532a5bc7ac",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -1155,12 +1142,8 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k67fa",
-    "cut_off": [
-     "collar arcs stop at both ends",
-     "cape panels have straight or jagged cut inner edges",
-     "stars are sliced at the edge of the middle piece"
-    ],
+    "card": "k25ec",
+    "cut_off": [],
     "eyes_ok": null,
     "features": [],
     "figures": [
@@ -1183,34 +1166,31 @@
     "objects": 5,
     "off_model": [],
     "outline": [
-     "left collar arc B2",
-     "right collar arc D2",
-     "right cape panel D4-E6",
-     "middle cone-shaped piece C5-C6",
-     "left cape panel A4-B6"
+     "left collar arc",
+     "right collar arc",
+     "right cape panel with side flap",
+     "middle cone-shaped piece",
+     "left cape panel with side flap"
     ],
     "questions": {
      "asset": "yes"
     },
-    "seen": "separate dark blue pieces with yellow stars, like parts of a wizard cape, with gaps between them",
-    "strange": [
-     "the pieces are not joined to each other",
-     "a separate cone-shaped piece floats in the middle bottom"
-    ],
+    "seen": "pieces of a dark blue starry cape: two collar arcs, two side panels and a small middle piece",
+    "strange": [],
     "unsure": [
-     "the gaps may be on purpose if this is an overlay layer worn on a figure"
+     "the notched inner edges of the side panels may be a rough cut-out"
     ],
     "white_painted": [],
-    "worst": "the cape is in five loose pieces with notched, cut edges and does not read as a cape on its own",
-    "worst_is_mistake": true,
+    "worst": "the panels have jagged notched cut edges and pointed tips, and the middle piece has a flat, chopped top",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bcebd66",
+  "batch": "b3fe695",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "c7e79053885493de25115f1b8895d8bf945e46308ee01025b4c5da06b536ecfa",
+  "hash": "fab237c1cdfeb3ad0702a4f460f98724cb7b19d33828950a57a5fca8886d1e7a",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -1226,11 +1206,8 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k7b73",
-    "cut_off": [
-     "left star is cut by the outline A3",
-     "both flaps end in ragged cut edges A2 to F3"
-    ],
+    "card": "k008f",
+    "cut_off": [],
     "eyes_ok": null,
     "features": [],
     "figures": [
@@ -1243,7 +1220,7 @@
       "hidden": {},
       "legs": [],
       "tails": [],
-      "who": "cape tie",
+      "who": "neckerchief",
       "wings": []
      }
     ],
@@ -1253,34 +1230,31 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "notched top edge of right flap D2",
-     "right flap tip F3",
-     "right bow tail D4",
-     "left bow tail B4",
-     "left flap tip A3",
-     "notched top edge of left flap B2",
-     "knot C3"
+     "left scarf end",
+     "top edge of left side",
+     "knot",
+     "top edge of right side",
+     "right scarf end",
+     "right bow tail",
+     "left bow tail"
     ],
     "questions": {
-     "asset": "yes"
+     "asset": "no"
     },
-    "seen": "a dark blue starry bow with two long side flaps, the neck tie of a cape",
-    "strange": [
-     "left flap: a star is sliced by the edge, leaving a yellow scrap A3",
-     "flap edges are ragged and stair-stepped, ending in thin spikes A3 and F3"
-    ],
+    "seen": "a dark blue neckerchief with yellow stars, tied in a bow",
+    "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "rough pixelated cut-out with sliced stars; it reads like a bat or bird shape more than a tie",
-    "worst_is_mistake": true,
+    "worst": "the leftmost star is only a clipped sliver with a yellow fringe at the edge, and the outline is stair-stepped",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b0e0c66",
+  "batch": "b3fe695",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "ef84e9bd56fdefdb9eeac8a4473d0c89d01a894dcafb7e9203c09eed7daf3dc2",
+  "hash": "5d8283965442c5245daa2b72796812fce3ea92ffe62f60d20e853aacd82a8c0b",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -1410,11 +1384,9 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k17cc",
+    "card": "k38ea",
     "cut_off": [
-     "stems stop and restart after a gap A5-A7",
-     "pink flower left petals A3",
-     "left leaf A5"
+     "stems stop below the bouquet and restart lower left after a gap"
     ],
     "eyes_ok": null,
     "features": [],
@@ -1432,47 +1404,42 @@
       "wings": []
      }
     ],
-    "loose_lines": [
-     "small dark scrap left of the yellow flower A4"
-    ],
+    "loose_lines": [],
     "marks": [],
     "merged_areas": [],
     "objects": 2,
     "off_model": [],
     "outline": [
-     "top leaf sprig B2",
-     "red flower B3",
-     "right upper leaf sprig C3",
-     "blue flower C4",
-     "right lower leaf sprig C4",
-     "orange flower C5",
-     "bottom leaf B5",
-     "cut stem base A5",
-     "yellow flower B4",
-     "pink flower A3",
-     "separate stem ends A7"
+     "leaf sprig top",
+     "dark pink flower",
+     "right upper leaf sprig",
+     "blue flower",
+     "right lower leaf sprig",
+     "orange flower",
+     "bottom leaf",
+     "loose stem ends bottom left",
+     "left leaf",
+     "light pink flower"
     ],
     "questions": {
      "asset": "yes"
     },
-    "seen": "a bouquet of flowers with the stem ends floating apart below it",
+    "seen": "a bunch of flowers with leaves; the stem ends are separate below, with a gap",
     "strange": [
-     "stem ends are a separate piece with a wide gap below the bouquet A6-A8",
-     "pink flower has a flat sliced left side A3",
-     "left leaf is sliced to a fragment A5"
+     "the stem ends at the bottom left are not joined to the bouquet"
     ],
     "unsure": [],
     "white_painted": [],
-    "worst": "the bouquet is broken in two, with the stem ends floating on their own",
+    "worst": "the stem ends float apart from the bouquet, with a notched cut edge on top (perhaps a gap left for a hand)",
     "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b0e0c66",
+  "batch": "b3fe695",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "edec015f376fc8e887f0e93c253bf448bdeec055087f490cdee95e0568bedd3b",
+  "hash": "77953320b06ccf2ba23369adcad50c645b5abcd7e967fa439f459b8dd3b4073b",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -1870,95 +1837,46 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k57a2",
-    "cut_off": [
-     "top collar scraps B2 and D2",
-     "inner edges of the left panel B3-B4",
-     "inner edges of the right panel E3-E4"
-    ],
+    "card": "k304e",
+    "cut_off": [],
     "eyes_ok": null,
     "features": [],
     "figures": [],
-    "loose_lines": [
-     "separate cone-shaped scrap at the bottom middle C5"
-    ],
+    "loose_lines": [],
     "marks": [],
     "merged_areas": [],
-    "objects": 5,
+    "objects": 1,
     "off_model": [],
     "outline": [
-     "top right collar scrap D2",
-     "right side flap E3-F5",
-     "right lower red panel E4-E5",
-     "small cone-shaped piece C5",
-     "left lower red panel B4-B5",
-     "left side flap A4-B3",
-     "top left collar scrap B2"
+     "right-side collar tab D2",
+     "right-side cape edge E3-F5",
+     "right-side cream corner F5",
+     "right-side lower cape panel E5-E6",
+     "middle trapezoid piece C-D6",
+     "left-side lower cape panel B5-B6",
+     "left-side cream corner A5",
+     "left-side cape edge A4-B3",
+     "left-side collar tab C2"
     ],
     "questions": {
-     "asset": "yes"
+     "asset": "no"
     },
-    "seen": "scattered red and pink fragments, like pieces of a cape or costume with the middle removed",
-    "strange": [
-     "the pieces are not joined to each other",
-     "ragged bites with no outline along the inner edges of both side panels",
-     "a lone cone-shaped piece at the bottom middle",
-     "the two top scraps end with no outline"
+    "seen": "the two sides of a pink cape with cream corners, with a gap where a body goes, and a small pink piece between them at the bottom",
+    "strange": [],
+    "unsure": [
+     "the hand-shaped gaps and the separate middle piece look like a layer meant to sit behind a doll; alone they could look like a mistake"
     ],
-    "unsure": [],
     "white_painted": [],
-    "worst": "the garment is broken into ragged separate scraps that do not read as anything",
-    "worst_is_mistake": true,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k0dba",
-    "cut_off": [
-     "both shoulder pieces B2 and D2",
-     "inner edges of both side flaps B4 and E4",
-     "top of the middle cone C5"
-    ],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [],
-    "loose_lines": [
-     "small cone piece floating at the bottom middle C5"
-    ],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 5,
-    "off_model": [],
-    "outline": [
-     "right shoulder scrap D2",
-     "right side flap E4",
-     "middle cone C5",
-     "left side flap A4",
-     "left shoulder scrap B2"
-    ],
-    "questions": {
-     "asset": "yes"
-    },
-    "seen": "Separate red and pink scraps of a cape: two shoulder pieces, two side flaps and a small cone in the middle, with nothing joining them",
-    "strange": [
-     "the garment is in five separate pieces B2, D2, A4, C5, E4",
-     "the small cone C5 cannot be explained on its own",
-     "jagged bites in the inner edges of both side flaps B4, E4",
-     "shoulder scraps end in faded cut edges B2, D2"
-    ],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the cape is only ragged cut-out scraps and does not read as a garment",
-    "worst_is_mistake": true,
+    "worst": "hand-shaped holes are bitten out of the cape, which looks odd when it is shown alone",
+    "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "becf686",
+  "batch": "b33704d",
   "canary": "found",
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "gate": 1,
-  "hash": "ac4864b590f9df9dc1908175a21c8d0d5c36ce0df43f705ac889877c64c71818",
+  "hash": "71bda867777e764917e545f98b3f8b8b835e95d22df963fc1b7ef5268730491b",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -1974,7 +1892,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k85f9",
+    "card": "k0059",
     "cut_off": [],
     "eyes_ok": null,
     "features": [],
@@ -1985,64 +1903,33 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "left blunt stub at the top",
-     "right blunt stub at the top",
-     "right side flap",
-     "right hanging end",
-     "left hanging end",
-     "left side flap",
-     "knot in the middle"
+     "knot C-D3",
+     "right-side top stub D2",
+     "right-side long end F3",
+     "right-side hanging tail D4-D5",
+     "left-side hanging tail C4-C5",
+     "left-side long end A3",
+     "left-side top stub B2"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a pink neckerchief tied with a knot, two long side flaps and two short hanging ends",
+    "seen": "a pink tied neckerchief or bow with two side wings and two hanging tails",
     "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the two top ends of the neck band stop in small square stubs, and the outline is stair-stepped when large",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k6409",
-    "cut_off": [],
-    "eyes_ok": null,
-    "features": [],
-    "figures": [],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "left neck stub B3",
-     "right neck stub D3",
-     "right long wing-shaped end E3-F4",
-     "right lower tail D4-D5",
-     "left lower tail B4-B5",
-     "left long end A4-B3",
-     "knot C3"
+    "unsure": [
+     "the two small flat-topped stubs on the upper edge at B2 and D2 may be left over from cutting out"
     ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a pink tied neckerchief or bow with two long side ends and two short tails",
-    "strange": [],
-    "unsure": [],
     "white_painted": [],
-    "worst": "the edges are stair-stepped and jagged when seen large",
+    "worst": "the edges are blurry and stair-stepped, and two flat-cut stubs stick up from the top",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b7a0f95",
+  "batch": "b33704d",
   "canary": "found",
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "gate": 1,
-  "hash": "44bfa449de7c4673e29f10513f5dc72c531b5b7a1e5233f96f745636c83b8d74",
+  "hash": "0b626f9bb4fc79e851ff5120c6c8687d5c2d6b3671d8a7a4ffebfca1ce9775e3",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -3056,7 +2943,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k241d",
+    "card": "k6bdb",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -3068,14 +2955,14 @@
      {
       "arms": [
        "B5",
-       "D5"
+       "E5"
       ],
       "ears": [
        "B3",
-       "D3"
+       "E3"
       ],
       "eyes": [
-       "B3",
+       "C3",
        "D3"
       ],
       "fingers_per_hand": [
@@ -3084,15 +2971,15 @@
       ],
       "hands": [
        "A6",
-       "E6"
+       "F6"
       ],
       "hidden": {},
       "legs": [
-       "B7",
+       "C7",
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -3102,35 +2989,35 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top B1",
-     "right ear D3",
-     "right braid D4",
-     "right sleeve D5",
-     "right hand E6",
-     "right leg and sock D7",
-     "left leg and sock B7",
-     "left hand A6",
-     "left sleeve B5",
-     "left braid B4",
-     "left ear B3"
+     "hair C1-D1",
+     "right-side ear E3",
+     "right-side arm E5",
+     "right-side hand F6",
+     "right-side leg and sock D7-D8",
+     "left-side leg and sock C7-C8",
+     "left-side hand A6",
+     "left-side arm B5",
+     "left-side ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a red-haired girl with two braids in a white shirt, shorts and socks",
+    "seen": "a standing child with short red hair and light skin in a white T-shirt, white shorts and white socks",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "the hands seem to show only four fingers each"
+    ],
     "white_painted": [],
-    "worst": "the small hands have crowded, uneven fingers",
+    "worst": "the white shirt, shorts and socks are very plain and pale against a white ground",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b7b717a",
+  "batch": "b33704d",
   "canary": "found",
-  "date": "2026-12-28",
+  "date": "2026-12-30",
   "gate": 1,
-  "hash": "820468c9f4d68b0f6d8fa5391f165c5dc2352e450ee15e20d3de3e4fd8c72037",
+  "hash": "3153eac2fe9ba829c4fb3aaa4dd27f657c2ddf33f94d35c0acac170e6e9e1e04",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -3334,7 +3221,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k38c4",
+    "card": "k48db",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -3345,15 +3232,15 @@
     "figures": [
      {
       "arms": [
-       "B6",
-       "E6"
+       "B5",
+       "E5"
       ],
       "ears": [
-       "A3",
+       "B3",
        "E3"
       ],
       "eyes": [
-       "B3",
+       "C3",
        "D3"
       ],
       "fingers_per_hand": [
@@ -3362,15 +3249,15 @@
       ],
       "hands": [
        "A6",
-       "E6"
+       "F6"
       ],
       "hidden": {},
       "legs": [
-       "B8",
-       "D8"
+       "C7",
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -3380,39 +3267,35 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "top of head with hair C1",
-     "ear E3",
-     "braid E4-E5",
-     "braid end E6",
-     "arm with sleeve E6",
-     "hand E6",
-     "shirt hem D6",
-     "shorts D7",
-     "leg with sock D8",
-     "leg with sock B8",
-     "hand A6",
-     "arm with sleeve B6",
-     "braid end A6",
-     "braid A4-A5",
-     "ear A3"
+     "hair C1-D1",
+     "right-side ear E3",
+     "right-side arm E5",
+     "right-side hand F6",
+     "right-side leg and sock D7-D8",
+     "left-side leg and sock C7-C8",
+     "left-side hand A6",
+     "left-side arm B5",
+     "left-side ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "A girl with two dark braids and brown skin in a white T-shirt, white shorts and white socks.",
+    "seen": "a standing child with short red hair and brown skin in a white T-shirt, white shorts and white socks",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "the hands seem to show only four fingers each"
+    ],
     "white_painted": [],
-    "worst": "The plait lines inside the dark braids have low contrast and are hard to see.",
+    "worst": "the small fingers are crowded and hard to tell apart",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b684d18",
+  "batch": "b33704d",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "992fc246209e72b906f8047aa41b31bfb4103ccc7bc1c9a851494b1ef13bc1bf",
+  "hash": "60b035d828736242b07d621af37f7814d43ba613374e1b9e7e232f411bd860a2",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -3428,7 +3311,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kccc5",
+    "card": "kb65c",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -3440,14 +3323,14 @@
      {
       "arms": [
        "B5",
-       "D5"
+       "E5"
       ],
       "ears": [
        "B3",
-       "D3"
+       "E3"
       ],
       "eyes": [
-       "B3",
+       "C3",
        "D3"
       ],
       "fingers_per_hand": [
@@ -3456,15 +3339,15 @@
       ],
       "hands": [
        "A6",
-       "E6"
+       "F6"
       ],
       "hidden": {},
       "legs": [
-       "B7",
+       "C7",
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -3474,37 +3357,38 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top B1",
-     "right ear D3",
-     "right braid D4",
-     "right sleeve with fur cuff D5",
-     "right hand E6",
+     "hair C1-D1",
+     "right-side ear E3",
+     "fur collar D4",
+     "right-side sleeve and fur cuff E5",
+     "right-side hand F6",
      "fur hem D7",
-     "right leg and sock D8",
-     "left leg and sock B8",
-     "fur hem B7",
-     "left hand A6",
-     "left sleeve with fur cuff B5",
-     "left braid B4",
-     "left ear B3"
+     "right-side leg and sock D8",
+     "left-side leg and sock C8",
+     "left-side hand A6",
+     "left-side sleeve and fur cuff B5",
+     "fur collar C4",
+     "left-side ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a red-haired girl with braids in a red coat with white fur trim",
+    "seen": "a child with short red hair in a red coat with white fur collar, cuffs and hem, white buttons and white socks",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "the hands seem to show only four fingers each"
+    ],
     "white_painted": [],
-    "worst": "the braid ends are squeezed behind the sleeves and barely readable",
+    "worst": "the fur hem is split unevenly at the front opening, one side hanging a little lower",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b7b717a",
+  "batch": "b33704d",
   "canary": "found",
-  "date": "2026-12-28",
+  "date": "2026-12-30",
   "gate": 1,
-  "hash": "9add92c0c8d8e71456b2d153970e4f38187cd97aa993e2a7d681b6898c2c4b3a",
+  "hash": "576a529db9753b9d2c052c077fa441b9074f9ad90ee3be657d9550f4865fb20f",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -3707,7 +3591,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k425f",
+    "card": "ka431",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -3718,16 +3602,16 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "A5",
+       "F5"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "A3",
+       "F3"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "B3",
+       "E3"
       ],
       "fingers_per_hand": [
        4,
@@ -3739,11 +3623,11 @@
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "C8",
+       "D8"
       ],
       "tails": [],
-      "who": "girl with two braids",
+      "who": "child",
       "wings": []
      }
     ],
@@ -3753,39 +3637,36 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair and head C1",
-     "right-side ear E3",
-     "right-side braid E4",
-     "right-side arm and cuff or sleeve E5",
+     "hair and head C1-D2",
+     "right-side ear F3",
+     "right-side shoulder and sleeve E5",
+     "right-side arm F5",
      "right-side hand F6",
-     "coat hem D6",
-     "right-side leg D7",
-     "right-side sock foot D8",
-     "left-side sock foot B8",
-     "left-side leg C7",
-     "coat hem B6",
+     "coat hem with fur trim B7-E7",
+     "right-side leg and sock D7-D8",
+     "left-side leg and sock B7-C8",
      "left-side hand A6",
-     "left-side arm B5",
-     "left-side braid B4",
-     "left-side ear B3"
+     "left-side arm A5",
+     "left-side sleeve B5",
+     "left-side ear A3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "dark-haired girl with braids in a red winter coat with white fur trim and white socks",
+    "seen": "a smiling small child with short orange hair, a red winter coat with white fur trim and four buttons and white socks, standing with arms out",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the thin neck is nearly covered by the big fur collar and looks squeezed",
+    "worst": "the fingers are small and crowded, so the hands are hard to read",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b6cd023",
+  "batch": "b0ac685",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "6c0baf89c41dce9738e666f41a45841b8a9cd631f6cb4b6f8472372fd7105efb",
+  "hash": "17ef2f83c756950667456eed97bb5e47cd350a1ab6fd1dcba6cc706757df940c",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -3801,7 +3682,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k816c",
+    "card": "k2ebc",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -3812,8 +3693,8 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "A5",
+       "F5"
       ],
       "ears": [
        "A3",
@@ -3824,8 +3705,8 @@
        "E3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
        "A6",
@@ -3833,11 +3714,11 @@
       ],
       "hidden": {},
       "legs": [
-       "B8",
-       "E8"
+       "C8",
+       "D8"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -3847,37 +3728,36 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "top of head with hair C1",
-     "right fringe and ear E3/F3",
-     "right braid E4-F5",
-     "right sleeve and arm E5",
-     "right hand F6",
-     "dress hem E7",
-     "right leg and sock E8",
-     "left leg and sock B8",
-     "dress hem left B7",
-     "left hand A6",
-     "left arm and sleeve B5",
-     "left braid A4-B5",
-     "left ear A3"
+     "hair and head C1-D2",
+     "right-side ear F3",
+     "right-side shoulder and sleeve E5",
+     "right-side arm F5",
+     "right-side hand F6",
+     "dress hem B7-E7",
+     "right-side leg and sock D7-D8",
+     "left-side leg and sock B7-C8",
+     "left-side hand A6",
+     "left-side arm A5",
+     "left-side sleeve B5",
+     "left-side ear A3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a smiling girl with ginger braids, a red dotted dress, white socks, standing with arms slightly out",
+    "seen": "a smiling small child with short orange hair, a red dress with white dots and white socks, standing with arms out",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the ginger hair and red dress are close warm tones where the braids meet the sleeves",
+    "worst": "the white dots are cut off unevenly along the dress edges and seams",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b09df40",
+  "batch": "b0ac685",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "e6aa09a1a0f2c646599ff40d136a9e80811bd10aa76c89e1f0ea8536dc320246",
+  "hash": "54ada600acbb80019b6e0d883af61cb899dbc2b07f3a46b2881ff48dcef305d9",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -4077,99 +3957,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "ka8fc",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [
-       "B5",
-       "E5"
-      ],
-      "ears": [
-       "A3",
-       "F3"
-      ],
-      "eyes": [
-       "B3",
-       "E3"
-      ],
-      "fingers_per_hand": [
-       5,
-       5
-      ],
-      "hands": [
-       "A6",
-       "F6"
-      ],
-      "hidden": {},
-      "legs": [
-       "B8",
-       "E8"
-      ],
-      "tails": [],
-      "who": "girl",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "top of head with hair C1",
-     "right fringe and ear E3/F3",
-     "right braid E4-F5",
-     "right sleeve and arm E5",
-     "right hand F6",
-     "dress hem E7",
-     "right leg and sock E8",
-     "left leg and sock B8",
-     "dress hem left B7",
-     "left hand A6",
-     "left arm and sleeve B5",
-     "left braid A4-B5",
-     "left ear A3"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a smiling girl with dark braids, a red dotted dress, white socks, standing with arms slightly out",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the fingers are small and crowded, hard to tell apart at real size",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "b09df40",
-  "canary": "found",
-  "date": "2026-12-30",
-  "gate": 1,
-  "hash": "109b023dfaf1497f54b4fc1efe80624f0d9861241707a972e8a8f84a84be6c68",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
-  "state": "looked",
-  "subject": "girl:person",
-  "warn": [
-   "asset"
-  ],
-  "white": []
- },
- "dress_girl_dresssummer": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k6a1c",
+    "card": "kbaf7",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -4192,8 +3980,8 @@
        "E3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
        "A6",
@@ -4201,11 +3989,11 @@
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "C8",
+       "D8"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -4215,38 +4003,127 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top C1-D1",
+     "hair and head C1-D2",
      "right-side ear F3",
-     "right-side braid E4-F5",
+     "right-side shoulder and sleeve E5",
      "right-side arm F5",
      "right-side hand F6",
-     "right-side white sleeve E5",
-     "yellow skirt B6-E7",
-     "legs with socks C7-D7",
-     "right-side foot D8",
-     "left-side foot C8",
+     "dress hem B7-E7",
+     "right-side leg and sock D7-D8",
+     "left-side leg and sock B7-C8",
      "left-side hand A6",
      "left-side arm A5",
-     "left-side braid A4-B5",
+     "left-side sleeve B5",
      "left-side ear A3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "A smiling girl with red braids in a yellow flowered pinafore dress and white socks",
+    "seen": "a smiling small child with short orange hair, a red dress with white dots and white socks, standing with arms out",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "The chest flower at the left is cut in half by the waist seam",
+    "worst": "the thin fold strokes at the lower dress look like dark slits",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b9f3ec7",
+  "batch": "b0ac685",
   "canary": "found",
-  "date": "2026-12-28",
+  "date": "2026-12-30",
   "gate": 1,
-  "hash": "90375da14151b58e44db7fc80d67c62607157604f2e29ceff07f9a59ba482a61",
+  "hash": "8509f679548987ea7c52e5160e6f9d3858ff792e478af798852cc603793ae478",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_dresssummer": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k6d98",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "F5"
+      ],
+      "ears": [
+       "A3",
+       "F3"
+      ],
+      "eyes": [
+       "B3",
+       "E3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C8",
+       "D8"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair and head C1-D2",
+     "right-side ear F3",
+     "right-side shoulder and sleeve E5",
+     "right-side arm F5",
+     "right-side hand F6",
+     "skirt hem B7-E7",
+     "right-side leg and sock D7-D8",
+     "left-side leg and sock B7-C8",
+     "left-side hand A6",
+     "left-side arm A5",
+     "left-side sleeve B5",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a smiling small child with short orange hair, a yellow pinafore with white flowers over a white T-shirt and white socks, standing with arms out",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the double neckline lines of the T-shirt and pinafore are tight and busy",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b0ac685",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "d982bf0ce085a5beab71db2b36174cc6c6ae54d77dc360440ff021cc91f54b41",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -4450,7 +4327,98 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kd2b0",
+    "card": "ke19f",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "A5",
+       "F5"
+      ],
+      "ears": [
+       "A3",
+       "F3"
+      ],
+      "eyes": [
+       "B3",
+       "E3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C8",
+       "D8"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair and head C1-D2",
+     "right-side ear F3",
+     "right-side shoulder and sleeve E5",
+     "right-side arm F5",
+     "right-side hand F6",
+     "skirt hem B7-E7",
+     "right-side leg and sock D7-D8",
+     "left-side leg and sock B7-C8",
+     "left-side hand A6",
+     "left-side arm A5",
+     "left-side sleeve B5",
+     "left-side ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a smiling small child with short orange hair, a yellow pinafore with white flowers over a white T-shirt and white socks, standing with arms out",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the flower on the left of the bib is cut in half at the waist seam",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b0ac685",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "23e52336d96920c7aa405d1e8ce727794d90abadbd7d12f6bff6c888181b141b",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_dresswinter": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k7887",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -4477,8 +4445,8 @@
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "B6",
+       "E6"
       ],
       "hidden": {},
       "legs": [
@@ -4486,7 +4454,7 @@
        "D7"
       ],
       "tails": [],
-      "who": "girl with two braids",
+      "who": "child with short red hair and light skin in a green dress with an apron and flowers",
       "wings": []
      }
     ],
@@ -4496,131 +4464,36 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair and head C1",
+     "hair and head C1-D1",
      "right-side ear E3",
-     "right-side braid E4",
-     "right-side arm and cuff or sleeve E5",
-     "right-side hand F6",
-     "dress hem D6",
-     "right-side leg D7",
-     "right-side sock foot D8",
-     "left-side sock foot B8",
-     "left-side leg C7",
-     "dress hem B6",
-     "left-side hand A6",
-     "left-side arm B5",
-     "left-side braid B4",
+     "long sleeve E5",
+     "dress skirt E7",
+     "long sleeve B5",
+     "right-side arm and hand E6",
+     "right-side leg and foot D8",
+     "left-side leg and foot C8",
+     "left-side arm and hand B6",
      "left-side ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "dark-haired girl with braids in a yellow flower pinafore, white top and white socks",
+    "seen": "child with short red hair and light skin in a green dress with an apron and flowers",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "hands B6 and E6: the fingers are small and crowded; they read as four per hand and may be hard to tell apart"
+    ],
     "white_painted": [],
-    "worst": "the thin wispy braid tips below the pink ties are busy and irregular",
+    "worst": "the apron flowers are very small and busy at real size",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b6cd023",
+  "batch": "ba30f31",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "7282e8f7087078feb3bff67c054b5bed7b9982217063db57fe2285664ce29f50",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
-  "state": "looked",
-  "subject": "girl:person",
-  "warn": [
-   "asset"
-  ],
-  "white": []
- },
- "dress_girl_dresswinter": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k1622",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [
-       "B5",
-       "E5"
-      ],
-      "ears": [
-       "B3",
-       "E3"
-      ],
-      "eyes": [
-       "B3",
-       "D3"
-      ],
-      "fingers_per_hand": [
-       4,
-       4
-      ],
-      "hands": [
-       "A6",
-       "F6"
-      ],
-      "hidden": {},
-      "legs": [
-       "C7",
-       "D7"
-      ],
-      "tails": [],
-      "who": "girl",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "head C1",
-     "right braid E4",
-     "right ear E3",
-     "right arm E5",
-     "right hand F6",
-     "skirt E6",
-     "right leg D7",
-     "left leg C7",
-     "skirt B6",
-     "left hand A6",
-     "left arm B5",
-     "left braid B4",
-     "left ear B3"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a girl with two red braids in a teal dress with a flowered apron and white socks",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the hands are small and the fingers are thin and hard to tell apart",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "be88096",
-  "canary": "found",
-  "date": "2026-12-29",
-  "gate": 1,
-  "hash": "c40fa30045e2d6dfa9ec37f2fa20dd79982dfbfb49f1200ee656ce13eecaeeed",
+  "hash": "770e69dcf4397b20446ca7767d9bdba0aa320d243b051f85a2fdea5e88b610c4",
   "looker": "claude-sonnet-5-6",
   "round": 1,
   "script": [],
@@ -4818,7 +4691,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k1012",
+    "card": "k4469",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -4830,31 +4703,31 @@
      {
       "arms": [
        "B5",
-       "D5"
+       "E5"
       ],
       "ears": [
        "B3",
-       "D3"
+       "E3"
       ],
       "eyes": [
-       "B3",
-       "C3"
+       "C3",
+       "D3"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "D6"
+       "B6",
+       "E6"
       ],
       "hidden": {},
       "legs": [
-       "B7",
-       "C7"
+       "C7",
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child with short red hair and darker skin in a green dress with an apron and flowers",
       "wings": []
      }
     ],
@@ -4864,36 +4737,36 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head with fringe C1",
-     "right ear D3",
-     "right braid D4",
-     "right arm D5",
-     "right hand with fingers D6",
-     "dress skirt C6",
-     "right leg and foot D7",
-     "left leg and foot B7",
-     "left hand with fingers A6",
-     "left arm B5",
-     "left braid B4",
-     "left ear B3"
+     "hair and head C1-D1",
+     "right-side ear E3",
+     "long sleeve E5",
+     "dress skirt E7",
+     "long sleeve B5",
+     "right-side arm and hand E6",
+     "right-side leg and foot D8",
+     "left-side leg and foot C8",
+     "left-side arm and hand B6",
+     "left-side ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a smiling brown-skinned girl with dark braids in a green dress with a flowered apron",
+    "seen": "child with short red hair and darker skin in a green dress with an apron and flowers",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "hands B6 and E6: the fingers are small and crowded; they read as four per hand and may be hard to tell apart"
+    ],
     "white_painted": [],
-    "worst": "the dark braids lose their plait lines against the dark hair colour",
+    "worst": "the thin crossed lacing on the bodice almost merges into a dark patch at real size",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bb4b034",
+  "batch": "ba30f31",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "f8044fe0ef7955ec3ae3e75762cd000f7f4031b2b6256b05df6a97ccbbd93442",
+  "hash": "1a792c65d2899bff22ca4748b1bb07ac2491910655e8e033ad9a40f0177bd736",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -4909,7 +4782,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kebde",
+    "card": "k4acc",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -4921,31 +4794,33 @@
      {
       "arms": [
        "B5",
-       "D5"
+       "E5"
       ],
       "ears": [
        "B3",
-       "D3"
+       "E3"
       ],
       "eyes": [
-       "B3",
-       "C3"
+       "C3",
+       "D3"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "D6"
+       "B6",
+       "E6"
       ],
-      "hidden": {},
+      "hidden": {
+       "legs": "mostly behind the clothes, only the lower ends and feet show"
+      },
       "legs": [
-       "B7",
-       "C7"
+       "C7",
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child with short red hair and light skin in blue dungarees and a striped shirt",
       "wings": []
      }
     ],
@@ -4955,36 +4830,36 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head with fringe C1",
-     "right ear D3",
-     "right braid D4",
-     "right arm D5",
-     "right hand with fingers D6",
-     "dungarees with rolled cuffs C6",
-     "right leg and foot D7",
-     "left leg and foot B7",
-     "left hand with fingers A6",
-     "left arm B5",
-     "left braid B4",
-     "left ear B3"
+     "hair and head C1-D1",
+     "right-side ear E3",
+     "striped sleeve E4-E5",
+     "dungaree legs C6-D7",
+     "striped sleeve B4-B5",
+     "right-side arm and hand E6",
+     "right-side leg and foot D8",
+     "left-side leg and foot C8",
+     "left-side arm and hand B6",
+     "left-side ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a smiling girl with red braids in blue dungarees over a pink striped shirt, in white socks",
+    "seen": "child with short red hair and light skin in blue dungarees and a striped shirt",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "hands B6 and E6: the fingers are small and crowded; they read as four per hand and may be hard to tell apart"
+    ],
     "white_painted": [],
-    "worst": "the strap clips on the dungarees are tiny and busy",
+    "worst": "the white socks or shoes are very plain shapes that do not clearly read as shoes",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bb4b034",
+  "batch": "ba30f31",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "995e9007d4a4979c2997c3f1a2cf00b7552280cbb82a90457f58b351fff9b62e",
+  "hash": "9632067a755e358512d2b49fddba8ed1e4493feaa9ccef1d95831c949fbad02b",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -5182,7 +5057,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k3a48",
+    "card": "k518e",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -5194,31 +5069,33 @@
      {
       "arms": [
        "B5",
-       "D5"
+       "E5"
       ],
       "ears": [
-       "A3",
-       "D3"
+       "B3",
+       "E3"
       ],
       "eyes": [
-       "B3",
+       "C3",
        "D3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
-       "A6",
+       "B6",
        "E6"
       ],
-      "hidden": {},
+      "hidden": {
+       "legs": "mostly behind the clothes, only the lower ends and feet show"
+      },
       "legs": [
-       "B8",
-       "D8"
+       "C7",
+       "D7"
       ],
       "tails": [],
-      "who": "girl with dark brown braids",
+      "who": "child with short red hair and darker skin in blue dungarees and a striped shirt",
       "wings": []
      }
     ],
@@ -5228,36 +5105,36 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head with fringe C1",
-     "right-side ear D3",
-     "right-side braid D4",
-     "right arm and sleeve D5",
-     "right hand E6",
-     "striped shirt and blue dungarees D6",
-     "right leg and foot D8",
-     "left leg and foot B8",
-     "left hand A6",
-     "left arm and sleeve B5",
-     "left-side braid A4",
-     "left-side ear A3"
+     "hair and head C1-D1",
+     "right-side ear E3",
+     "striped sleeve E4-E5",
+     "dungaree legs C6-D7",
+     "striped sleeve B4-B5",
+     "right-side arm and hand E6",
+     "right-side leg and foot D8",
+     "left-side leg and foot C8",
+     "left-side arm and hand B6",
+     "left-side ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a smiling girl with two braids in striped shirt and blue dungarees",
+    "seen": "child with short red hair and darker skin in blue dungarees and a striped shirt",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "hands B6 and E6: the fingers are small and crowded; they read as four per hand and may be hard to tell apart"
+    ],
     "white_painted": [],
-    "worst": "the small, crowded fingers of the hands",
+    "worst": "the finger lines on both small hands are crowded and hard to read",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bacd889",
+  "batch": "ba30f31",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "fa8852633e94a420846a1c7ee907a884ec23bd7aeacbbb93a7a88db06c261707",
+  "hash": "2c023a4cb783cce988f48ac2d856aa2d87b4bd0eec782adba97223fe7db21c0b",
   "looker": "claude-sonnet-5-6",
   "round": 1,
   "script": [],
@@ -5273,7 +5150,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kd9cf",
+    "card": "kad62",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -5284,32 +5161,34 @@
     "figures": [
      {
       "arms": [
-       "A5",
-       "F5"
+       "B5",
+       "E5"
       ],
       "ears": [
-       "A3",
-       "F3"
-      ],
-      "eyes": [
        "B3",
        "E3"
       ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "B6",
+       "E6"
       ],
-      "hidden": {},
+      "hidden": {
+       "legs": "mostly behind the clothes, only the lower ends and feet show"
+      },
       "legs": [
        "C7",
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child with short red hair and light skin in a pink dress with puffed sleeves",
       "wings": []
      }
     ],
@@ -5319,37 +5198,36 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top C1-D1",
-     "right-side ear F3",
-     "right-side braid E4-F5",
-     "right-side arm F5",
-     "right-side hand F6",
-     "right-side puff sleeve E5",
-     "wide pink skirt A7-F7",
-     "right-side foot D8",
-     "left-side foot C8",
-     "left-side hand A6",
-     "left-side arm A5",
-     "left-side braid A4-B5",
-     "left-side ear A3"
+     "hair and head C1-D1",
+     "right-side ear E3",
+     "puffed sleeve E4",
+     "dress skirt E7",
+     "puffed sleeve B4",
+     "right-side arm and hand E6",
+     "right-side leg and foot D8",
+     "left-side leg and foot C8",
+     "left-side arm and hand B6",
+     "left-side ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "A smiling girl with red braids in a long pink dress with puff sleeves",
+    "seen": "child with short red hair and light skin in a pink dress with puffed sleeves",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "hands B6 and E6: the fingers are small and crowded; they read as four per hand and may be hard to tell apart"
+    ],
     "white_painted": [],
-    "worst": "The long hem hides the legs, so only small stubby feet show under the dress",
+    "worst": "only a tiny bit of leg shows between the dress hem and the socks, so the feet look almost stuck to the dress",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b9f3ec7",
+  "batch": "ba30f31",
   "canary": "found",
-  "date": "2026-12-28",
+  "date": "2026-12-30",
   "gate": 1,
-  "hash": "07bbc5d456c4c9cec736e55d11c1b3af4d93b82f74428f48b647ceff9dc6bae5",
+  "hash": "b7896f51b274598f3b284b7b199f0ff0222140b1fc24e96414ab4ec721a596ca",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -5553,176 +5431,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "ka6cb",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [
-       "B6",
-       "E6"
-      ],
-      "ears": [
-       "A4",
-       "E4"
-      ],
-      "eyes": [
-       "B4",
-       "D4"
-      ],
-      "fingers_per_hand": [
-       4,
-       4
-      ],
-      "hands": [
-       "A7",
-       "F7"
-      ],
-      "hidden": {},
-      "legs": [
-       "B8",
-       "D8"
-      ],
-      "tails": [],
-      "who": "girl",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "top of hair C1",
-     "right ear E4",
-     "right braid E5-E6",
-     "right puff sleeve E6",
-     "right arm E6",
-     "right hand F7",
-     "dress skirt, right side E7",
-     "dress hem C7",
-     "right foot D8",
-     "left foot B8",
-     "left hand A7",
-     "left arm A6",
-     "left puff sleeve or shoulder B6",
-     "left braid A5-A6",
-     "left ear A4"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "A smiling brown-skinned girl with dark braids, a pink dress and white socks.",
-    "strange": [],
-    "unsure": [
-     "The pale area between the dress hem and the socks (B8, D8) may read as legs in the wrong skin colour; it is probably the sock."
-    ],
-    "white_painted": [],
-    "worst": "The pale shading at the top of the socks looks like light skin next to the brown arms and face.",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k2333",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [
-       "B5",
-       "D5"
-      ],
-      "ears": [
-       "A3",
-       "D3"
-      ],
-      "eyes": [
-       "B3",
-       "D3"
-      ],
-      "fingers_per_hand": [
-       5,
-       5
-      ],
-      "hands": [
-       "A6",
-       "E6"
-      ],
-      "hidden": {},
-      "legs": [
-       "B8",
-       "D8"
-      ],
-      "tails": [],
-      "who": "girl with dark brown braids",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "head with fringe C1",
-     "right-side ear D3",
-     "right-side braid D4",
-     "right arm and sleeve D5",
-     "right hand E6",
-     "a pink dress with puffed sleeves D6",
-     "right leg and foot D8",
-     "left leg and foot B8",
-     "left hand A6",
-     "left arm and sleeve B5",
-     "left-side braid A4",
-     "left-side ear A3"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a smiling girl with two braids in a pink dress with puffed sleeves",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the feet are very pale, so socks or bare feet is not clear below the dress",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "bacd889",
-  "canary": "found",
-  "date": "2026-12-30",
-  "gate": 1,
-  "hash": "611be0179d56c7130955c52fc83081b8ee04d358ada45d53f113ece4eb7021da",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
-  "state": "looked",
-  "subject": "girl:person",
-  "warn": [
-   "asset"
-  ],
-  "white": []
- },
- "dress_girl_hoodie": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k5b5c",
+    "card": "kb66b",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -5745,8 +5454,8 @@
        "E3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
        "A6",
@@ -5754,11 +5463,11 @@
       ],
       "hidden": {},
       "legs": [
-       "B8",
-       "E8"
+       "C7",
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -5768,37 +5477,130 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "top of head with hair C1",
-     "right fringe and ear E3/F3",
-     "right braid E4-F5",
-     "right sleeve and arm E5",
-     "right hand F6",
-     "hoodie hem E6",
-     "right leg and sock E8",
-     "left leg and sock B8",
-     "left trouser leg B7",
-     "left hand A6",
-     "left arm and sleeve B5",
-     "left braid A4-B5",
-     "left ear A3"
+     "hair C1",
+     "right-hand ear F3",
+     "puff sleeve E4",
+     "dress skirt D6",
+     "puff sleeve B4",
+     "right-hand arm E5",
+     "right-hand hand F6",
+     "right-hand leg D7",
+     "right-hand foot D8",
+     "left-hand foot C8",
+     "left-hand leg C7",
+     "left-hand hand A6",
+     "left-hand arm B5",
+     "left-hand ear A3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a smiling girl with ginger braids, a yellow hoodie, white shorts, white socks, standing with arms slightly out",
+    "seen": "a smiling child with short red hair in a pink dress and white socks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the white shorts and white socks are very pale against a light background",
+    "worst": "only a very short bit of leg and foot shows under the long dress",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b09df40",
+  "batch": "bc809a3",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "6fa5eec9d2d6f08360481cfa9237b848b34b2310fcc51beeb936a3385f8a7ce8",
+  "hash": "5965c2738f044a0af9a5c5377e226598f408e0c2caa2d31ca05a0deafb229e9a",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_hoodie": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k4f0c",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "A3",
+       "F3"
+      ],
+      "eyes": [
+       "B3",
+       "E3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair C1",
+     "right-hand ear F3",
+     "hoodie C5",
+     "shorts C6",
+     "right-hand arm E5",
+     "right-hand hand F6",
+     "right-hand leg D7",
+     "right-hand foot D8",
+     "left-hand foot C8",
+     "left-hand leg C7",
+     "left-hand hand A6",
+     "left-hand arm B5",
+     "left-hand ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a smiling child with short red hair in a yellow hoodie, pale shorts and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the small fingers are cramped and hard to tell apart at real size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc809a3",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "18b61cd320694d792bcc5f8605012ec7afdb2f474c974eb0db292314e61d2fa9",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -6002,7 +5804,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "ke21d",
+    "card": "k7d88",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -6025,8 +5827,8 @@
        "E3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
        "A6",
@@ -6038,7 +5840,7 @@
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -6048,39 +5850,37 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair and head C1",
-     "right ear F3",
-     "right braid F4",
-     "hood collar D4",
-     "right sleeve E5",
-     "right hand F6",
-     "sweatshirt hem D6",
-     "right leg in shorts D7",
-     "right sock foot E8",
-     "left sock foot B8",
-     "left leg in shorts B7",
-     "left hand A6",
-     "left sleeve B5",
-     "left braid A4",
-     "left ear A3"
+     "hair C1",
+     "right-hand ear F3",
+     "hoodie C5",
+     "shorts C6",
+     "right-hand arm E5",
+     "right-hand hand F6",
+     "right-hand leg D7",
+     "right-hand foot D8",
+     "left-hand foot C8",
+     "left-hand leg C7",
+     "left-hand hand A6",
+     "left-hand arm B5",
+     "left-hand ear A3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a girl with dark braids in a yellow hoodie, white shorts and socks",
+    "seen": "a brown-skinned smiling child with red hair in a yellow hoodie, pale shorts and white socks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the dark braid segments are hard to see against the dark outline",
+    "worst": "the bare strip between shorts and socks looks a little like a brown band on the legs",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b9c1ede",
+  "batch": "bc809a3",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "756453b69590394369844b1981f97440932276f5a732771ae4df15315d79b698",
+  "hash": "016f7bbab11c4e9a57f890060d5a14239e29b1200c210d190ad9e90e010cfa50",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -6096,7 +5896,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k39cc",
+    "card": "kcf02",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -6107,32 +5907,32 @@
     "figures": [
      {
       "arms": [
-       "A6",
-       "C6"
+       "B5",
+       "E5"
       ],
       "ears": [
        "A3",
-       "C3"
+       "F3"
       ],
       "eyes": [
-       "A3",
-       "B3"
+       "B3",
+       "E3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
        "A6",
-       "C6"
+       "F6"
       ],
       "hidden": {},
       "legs": [
-       "A7",
-       "B7"
+       "C7",
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -6142,37 +5942,38 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair and head B1",
-     "right-side ear C3",
-     "right-side braid C4",
-     "right-side short sleeve C5",
-     "right-side arm and hand C6",
-     "right-side jeans leg B7",
-     "right-side foot B8",
-     "left-side foot A8",
-     "left-side jeans leg A7",
-     "left-side arm and hand A6",
-     "left-side short sleeve A5",
-     "left-side braid A4",
-     "left-side ear A3"
+     "hair C1",
+     "right-hand ear F3",
+     "T-shirt sleeve E4",
+     "jeans C6",
+     "T-shirt sleeve B4",
+     "right-hand arm E5",
+     "right-hand hand F6",
+     "right-hand leg D7",
+     "right-hand foot D8",
+     "left-hand foot C8",
+     "left-hand leg C7",
+     "left-hand hand A6",
+     "left-hand arm B5",
+     "left-hand ear A3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a smiling girl with two red braids, white T-shirt, rolled jeans and white socks",
+    "seen": "a light-skinned smiling child with red hair in a white T-shirt, blue jeans and white socks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the fingers are small and crowded, hard to tell apart at real size",
+    "worst": "the white T-shirt is very plain and pale against a light background",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b044f25",
+  "batch": "bc809a3",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "d927948b7d2b042ee04d8b696c0f3a28944b9677ad2ff126ee27e79b77265558",
+  "hash": "ff71c79d4322399f06b000297a7abcaa48ef4811e9b60e0b4be36a297c154177",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -6454,7 +6255,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k23b9",
+    "card": "k0e82",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -6466,86 +6267,7 @@
      {
       "arms": [
        "B5",
-       "D5"
-      ],
-      "ears": [
-       "A3",
-       "D3"
-      ],
-      "eyes": [
-       "B3",
-       "D3"
-      ],
-      "fingers_per_hand": [
-       4,
-       4
-      ],
-      "hands": [
-       "A6",
-       "E6"
-      ],
-      "hidden": {},
-      "legs": [
-       "B7",
-       "D7"
-      ],
-      "tails": [],
-      "who": "girl",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "hair and head C1",
-     "right-side ear D3",
-     "right braid D4",
-     "right sleeve D5",
-     "right arm D5",
-     "right hand E6",
-     "T-shirt bottom C6",
-     "right leg D7",
-     "right sock and foot D8",
-     "left sock and foot B8",
-     "left leg B7",
-     "left hand A6",
-     "left arm B5",
-     "left sleeve B5",
-     "left braid A4",
-     "left ear A3"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a smiling girl with two dark brown braids, white T-shirt, rolled-up blue jeans, white socks, standing",
-    "strange": [],
-    "unsure": [
-     "finger count on the small hands: looks like four per hand, hard to tell"
-    ],
-    "white_painted": [],
-    "worst": "the small fingers are crowded and hard to tell apart",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k77ef",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [
-       "A6",
-       "F6"
+       "E5"
       ],
       "ears": [
        "A3",
@@ -6569,7 +6291,7 @@
        "D7"
       ],
       "tails": [],
-      "who": "girl with dark brown braids",
+      "who": "child",
       "wings": []
      }
     ],
@@ -6579,40 +6301,38 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair dome top of head C1-D1",
-     "right ear F3",
-     "right braid with pink tie and tuft E4-F5",
-     "right sleeve E5",
-     "right arm and hand F6",
-     "white T-shirt hem D6",
-     "right rolled-up blue jeans leg with cuff D7",
-     "right sock foot D8",
-     "left sock foot B8",
-     "left rolled-up blue jeans leg with cuff C7",
-     "left arm and hand A6",
-     "left sleeve B5",
-     "left braid with pink tie and tuft A4-B5",
-     "left ear A3"
+     "hair C1",
+     "right-hand ear F3",
+     "T-shirt sleeve E4",
+     "jeans C6",
+     "T-shirt sleeve B4",
+     "right-hand arm E5",
+     "right-hand hand F6",
+     "right-hand leg D7",
+     "right-hand foot D8",
+     "left-hand foot C8",
+     "left-hand leg C7",
+     "left-hand hand A6",
+     "left-hand arm B5",
+     "left-hand ear A3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "standing smiling girl, dark braids, white T-shirt, blue jeans, white socks",
+    "seen": "a brown-skinned smiling child with red hair in a white T-shirt, blue jeans and white socks",
     "strange": [],
-    "unsure": [
-     "fingers at A6 and F6 are small and hard to count; there may be only four on each hand"
-    ],
+    "unsure": [],
     "white_painted": [],
-    "worst": "the short fly seam and crotch lines on the jeans at C6-D6 are thin and busy",
+    "worst": "the thin pocket and fly stitching on the jeans almost vanishes at real size",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b77fcf8",
+  "batch": "bc809a3",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "4d9bbe25e4482d42012ec0159df790c93ffbb57211796f7ae6914c0627cacfe4",
+  "hash": "3025623194b2aedcf2a2d48b52873077f719cb481976c2c4282b92b972eba3bc",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -6628,7 +6348,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k4064",
+    "card": "kc138",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -6640,23 +6360,23 @@
      {
       "arms": [
        "B5",
-       "D5"
+       "E5"
       ],
       "ears": [
        "A3",
-       "D3"
+       "E3"
       ],
       "eyes": [
        "B3",
        "D3"
       ],
       "fingers_per_hand": [
-       4,
-       4
+       5,
+       5
       ],
       "hands": [
        "A6",
-       "E6"
+       "F6"
       ],
       "hidden": {},
       "legs": [
@@ -6664,7 +6384,7 @@
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -6674,119 +6394,37 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair and head C1",
-     "right-side ear D3",
-     "right braid D4",
-     "right sleeve D5",
-     "right arm D5",
-     "right hand E6",
-     "T-shirt bottom C6",
+     "hair top C1-D1",
+     "right ear E3",
+     "right shoulder E5",
+     "right arm E5-E6",
+     "right hand F6",
      "right leg D7",
-     "right sock and foot D8",
-     "left sock and foot B8",
+     "right foot D8",
+     "left foot B8",
      "left leg B7",
      "left hand A6",
-     "left arm B5",
-     "left sleeve B5",
-     "left braid A4",
+     "left arm A6-B5",
+     "left shoulder B5",
      "left ear A3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a smiling girl with two red braids, white T-shirt, purple dotted leggings, white socks, standing",
+    "seen": "a child with short orange hair and light skin, a cream T-shirt, purple dotted trousers and white socks",
     "strange": [],
-    "unsure": [
-     "finger count on the small hands: looks like four per hand, hard to tell"
-    ],
+    "unsure": [],
     "white_painted": [],
-    "worst": "the neck is very short and thin under the big head",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   },
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k8f9b",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [
-       "A6",
-       "F6"
-      ],
-      "ears": [
-       "A3",
-       "F3"
-      ],
-      "eyes": [
-       "B3",
-       "E3"
-      ],
-      "fingers_per_hand": [
-       4,
-       4
-      ],
-      "hands": [
-       "A6",
-       "F6"
-      ],
-      "hidden": {},
-      "legs": [
-       "C7",
-       "D7"
-      ],
-      "tails": [],
-      "who": "girl with red braids",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "hair dome top of head C1-D1",
-     "right ear F3",
-     "right braid with pink tie and tuft E4-F5",
-     "right sleeve E5",
-     "right arm and hand F6",
-     "white T-shirt hem D6",
-     "right dotted purple leggings leg with cuff D7",
-     "right sock foot D8",
-     "left sock foot B8",
-     "left dotted purple leggings leg with cuff C7",
-     "left arm and hand A6",
-     "left sleeve B5",
-     "left braid with pink tie and tuft A4-B5",
-     "left ear A3"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "standing smiling girl, red braids, white T-shirt, purple dotted leggings, white socks",
-    "strange": [],
-    "unsure": [
-     "fingers at A6 and F6 are small and hard to count; there may be only four on each hand"
-    ],
-    "white_painted": [],
-    "worst": "the small fingers at A6 and F6 are crowded and hard to tell apart",
+    "worst": "the two short white-ended lines at the trouser waist look a little like a stray mark",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b77fcf8",
+  "batch": "b329ebe",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "02cfe136f59c175f8778eb883edb1a243806413807f30e1583e38ea74d07cd56",
+  "hash": "7725828f2437a96a97db23651f55fdab6e39b6944a51bbf8edee1e2110a0abc8",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -7150,102 +6788,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k2a34",
-    "cut_off": [],
-    "eyes_ok": {
-     "complete": true,
-     "match": true,
-     "round": true
-    },
-    "features": [],
-    "figures": [
-     {
-      "arms": [
-       "B5",
-       "D5"
-      ],
-      "ears": [
-       "A3",
-       "D3"
-      ],
-      "eyes": [
-       "B3",
-       "C3"
-      ],
-      "fingers_per_hand": [
-       4,
-       4
-      ],
-      "hands": [
-       "A6",
-       "E6"
-      ],
-      "hidden": {},
-      "legs": [
-       "B7",
-       "C7"
-      ],
-      "tails": [],
-      "who": "girl",
-      "wings": []
-     }
-    ],
-    "loose_lines": [],
-    "marks": [],
-    "merged_areas": [],
-    "objects": 1,
-    "off_model": [],
-    "outline": [
-     "hair/head C1",
-     "right-side ear D3",
-     "right-side braid D4",
-     "braid tie and tuft D5",
-     "right-side arm D5",
-     "right-side hand E6",
-     "shirt hem C6",
-     "right-side leg D7",
-     "right-side foot D8",
-     "left-side foot B8",
-     "left-side leg B7",
-     "left-side hand A6",
-     "left-side arm B5",
-     "braid tie and tuft A5",
-     "left-side braid B4",
-     "left-side ear A3"
-    ],
-    "questions": {
-     "asset": "no"
-    },
-    "seen": "a standing girl with dark brown braids, a cream T-shirt, purple dotted trousers and cream socks",
-    "strange": [],
-    "unsure": [],
-    "white_painted": [],
-    "worst": "the short crotch line in the trousers, with its white ends, looks like a small separate mark",
-    "worst_is_mistake": false,
-    "wrong_colours": []
-   }
-  ],
-  "batch": "ba39010",
-  "canary": "found",
-  "date": "2026-12-30",
-  "gate": 1,
-  "hash": "bc1c238f4613c629e8c5835c0d09b0dd94638658065f03ac3302e686002d36b6",
-  "looker": "claude-sonnet-5-6",
-  "round": 0,
-  "script": [],
-  "state": "looked",
-  "subject": "girl:person",
-  "warn": [
-   "asset"
-  ],
-  "white": []
- },
- "dress_girl_pinkcoat": {
-  "answers": [
-   {
-    "background": false,
-    "bg_kind": "",
-    "card": "k8cb6",
+    "card": "kff18",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -7261,11 +6804,11 @@
       ],
       "ears": [
        "A3",
-       "F3"
+       "E3"
       ],
       "eyes": [
        "B3",
-       "E3"
+       "D3"
       ],
       "fingers_per_hand": [
        5,
@@ -7277,11 +6820,11 @@
       ],
       "hidden": {},
       "legs": [
-       "C7",
+       "B7",
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -7291,39 +6834,129 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair and head C1",
-     "right ear F3",
-     "right braid F4",
-     "coat collar D4",
-     "right sleeve E5",
+     "hair top C1-D1",
+     "right ear E3",
+     "right shoulder E5",
+     "right arm E5-E6",
      "right hand F6",
-     "coat hem D7",
-     "right leg E8",
-     "right sock foot E8",
-     "left sock foot B8",
-     "left leg B8",
+     "right leg D7",
+     "right foot D8",
+     "left foot B8",
+     "left leg B7",
      "left hand A6",
-     "left sleeve B5",
-     "left braid A4",
+     "left arm A6-B5",
+     "left shoulder B5",
      "left ear A3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a girl with red braids in a long pink puffer coat and socks",
+    "seen": "a child with short orange hair, darker skin, a cream T-shirt, purple dotted trousers and white socks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the double front seam and the buttons make the coat closure busy",
+    "worst": "the fingers are small and crowded, hard to tell apart at real size",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b9c1ede",
+  "batch": "b329ebe",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "748702f4a33f1bd1e31f6705875147f7c8c1783fc8c85a25b18f49a72b8a3c36",
+  "hash": "309f3576526b64dacb4a033e7bec8f6b094d760b3ed5b57dcc8a5a0f7d490e70",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_pinkcoat": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ke8ff",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "A3",
+       "E3"
+      ],
+      "eyes": [
+       "B3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       5,
+       5
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "B7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top C1-D1",
+     "right ear E3",
+     "right shoulder E5",
+     "right arm E5-E6",
+     "right hand F6",
+     "right leg D7",
+     "right foot D8",
+     "left foot B8",
+     "left leg B7",
+     "left hand A6",
+     "left arm A6-B5",
+     "left shoulder B5",
+     "left ear A3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a child with short orange hair and light skin in a long pink puffer coat and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the neck is only a narrow sliver squeezed between the chin and the coat collar",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b329ebe",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "2624bc10754c78e83eaebf439c7f12481d8f9be3a2ca973bf373cd1614573d1a",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -7526,7 +7159,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k1ec5",
+    "card": "k1f7e",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -7542,11 +7175,11 @@
       ],
       "ears": [
        "A3",
-       "F3"
+       "E3"
       ],
       "eyes": [
        "B3",
-       "E3"
+       "D3"
       ],
       "fingers_per_hand": [
        5,
@@ -7558,11 +7191,11 @@
       ],
       "hidden": {},
       "legs": [
-       "C8",
-       "D8"
+       "B7",
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -7572,38 +7205,37 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top of head C1",
-     "left ear A3",
-     "right ear F3",
-     "left braid A4-A5",
-     "right braid F4-F5",
-     "right coat sleeve E5",
+     "hair top C1-D1",
+     "right ear E3",
+     "right shoulder E5",
+     "right arm E5-E6",
      "right hand F6",
-     "coat hem D7",
-     "right leg with sock D8",
-     "left leg with sock C8",
-     "coat left edge B7",
+     "right leg D7",
+     "right foot D8",
+     "left foot B8",
+     "left leg B7",
      "left hand A6",
-     "left coat sleeve B5",
-     "coat collar C4"
+     "left arm A6-B5",
+     "left shoulder B5",
+     "left ear A3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a dark-haired girl with two braids in a pink puffer coat and white socks",
+    "seen": "a child with short orange hair and darker skin in a long pink puffer coat and white socks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the dark braids have inner lines that are hard to see against the dark hair colour",
+    "worst": "the many short quilt strokes on the coat are thin and fussy at real size",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b1a9aba",
+  "batch": "b329ebe",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "3e78a8260fd7fbff7ef8fffbc8915ca627abd59f4f3b973c5546fcd9a55041ff",
+  "hash": "8b05fe9f6d1e765b0db58630f58ac24be3d23d3ed11b99baa4ea4620a6582d7a",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -7619,7 +7251,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k44bf",
+    "card": "ke427",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -7630,16 +7262,16 @@
     "figures": [
      {
       "arms": [
-       "A5",
-       "F5"
+       "B5",
+       "E5"
       ],
       "ears": [
        "A3",
-       "F3"
+       "E3"
       ],
       "eyes": [
        "B3",
-       "E3"
+       "D3"
       ],
       "fingers_per_hand": [
        5,
@@ -7651,11 +7283,11 @@
       ],
       "hidden": {},
       "legs": [
-       "C7",
+       "B7",
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -7666,36 +7298,36 @@
     "off_model": [],
     "outline": [
      "hair top C1-D1",
-     "right-side ear F3",
-     "right-side braid E4-F5",
-     "right-side arm F5",
-     "right-side hand F6",
-     "right-side pyjama sleeve with cuff E5-F6",
-     "pyjama trouser legs C7-E7",
-     "right-side foot D8",
-     "left-side foot C8",
-     "left-side hand A6",
-     "left-side arm A5",
-     "left-side braid A4-B5",
-     "left-side ear A3"
+     "right ear E3",
+     "right shoulder E5",
+     "right arm E5-E6",
+     "right hand F6",
+     "right leg D7",
+     "right foot D8",
+     "left foot B8",
+     "left leg B7",
+     "left hand A6",
+     "left arm A6-B5",
+     "left shoulder B5",
+     "left ear A3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "A smiling girl with red braids in blue pyjamas with yellow stars",
+    "seen": "a child with short orange hair in light blue pyjamas with yellow stars and white socks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "Several stars are sliced in half at the seams and edges of the pyjamas",
+    "worst": "many stars are cut off at the seams and edges, which makes the pattern busy",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b9f3ec7",
+  "batch": "b329ebe",
   "canary": "found",
-  "date": "2026-12-28",
+  "date": "2026-12-30",
   "gate": 1,
-  "hash": "9a9ed7e7a6144a080971766471f8d83d5e5b81ec7a42f5853f8849f1372ddc89",
+  "hash": "51a1464104624bcda466fed4d5d29d3fc212eab4441e537d0bb592b558bb5d1b",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -7897,7 +7529,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k4575",
+    "card": "ka95d",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -7909,11 +7541,11 @@
      {
       "arms": [
        "B5",
-       "E5"
+       "D5"
       ],
       "ears": [
-       "A3",
-       "E3"
+       "B3",
+       "D3"
       ],
       "eyes": [
        "B3",
@@ -7925,7 +7557,7 @@
       ],
       "hands": [
        "A6",
-       "F6"
+       "E6"
       ],
       "hidden": {},
       "legs": [
@@ -7933,7 +7565,7 @@
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -7943,36 +7575,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair and head C1",
-     "right-side ear E3",
-     "right-side braid E5",
-     "right-side arm and sleeve E5",
-     "right-side hand F6",
-     "pyjama top and trousers D6",
-     "right-side leg and sock D7",
-     "left-side leg and sock B7",
-     "left-side hand A6",
-     "left-side arm and sleeve B5",
-     "left-side braid A5",
-     "left-side ear A3"
+     "hair and head top C1",
+     "ear D3",
+     "eyelashes D3",
+     "cheek and chin C3",
+     "neck C4",
+     "shoulder D5",
+     "arm D5",
+     "hand E6",
+     "pyjama top hem D6",
+     "trouser leg and cuff D7",
+     "leg and sock foot D8",
+     "leg and sock foot B8",
+     "hand A6",
+     "arm B5",
+     "shoulder B5",
+     "ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a girl with dark braids in blue star pyjamas",
+    "seen": "A child with short red hair in blue star pyjamas and pale socks, standing with arms held out",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "many stars are cut in half at the seams and edges, which looks busy",
+    "worst": "the small hands: the fingers are short and crowded, hard to tell apart",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "ba28c2f",
+  "batch": "be74430",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "8deb0089a21819e99e221e92f163b839cd5ed4ce8d500a4d080b9d209e77f6c1",
+  "hash": "27f583ef4b1c04ba4fb6dadca65fa75194d1a432b2c8bc485fe6dc7a25a756a4",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -7988,7 +7624,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kf2f7",
+    "card": "k2937",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -7999,32 +7635,32 @@
     "figures": [
      {
       "arms": [
-       "A5",
-       "C5"
+       "B5",
+       "D5"
       ],
       "ears": [
-       "A3",
-       "C3"
+       "B3",
+       "D3"
       ],
       "eyes": [
        "B3",
-       "C3"
+       "D3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
        "A6",
-       "C6"
+       "E6"
       ],
       "hidden": {},
       "legs": [
        "B7",
-       "C7"
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -8034,36 +7670,41 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top B1",
-     "right ear C3",
-     "right braid C4",
-     "right arm C5",
-     "right hand C6",
-     "coat hem C6",
-     "right leg C7",
-     "left leg B7",
-     "left hand A6",
-     "left arm A5",
-     "left braid A4",
-     "left ear A3"
+     "hair and head top C1",
+     "ear D3",
+     "eyelashes D3",
+     "cheek and chin C3",
+     "neck C4",
+     "shoulder D5",
+     "arm D5",
+     "hand E6",
+     "hood D4",
+     "sleeve cuff E6",
+     "coat hem D7",
+     "leg and sock foot D8",
+     "leg and sock foot B8",
+     "hand A6",
+     "arm B5",
+     "shoulder B5",
+     "ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a red-haired girl with two braids in a blue hooded coat and white socks",
+    "seen": "A light-skinned child with red hair in a long blue hooded coat with buttons and pockets",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the small hands have cramped, uneven fingers",
+    "worst": "the folded hood makes small lumpy shapes and thin slivers under the chin",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b6ef8c9",
+  "batch": "be74430",
   "canary": "found",
-  "date": "2026-12-28",
+  "date": "2026-12-30",
   "gate": 1,
-  "hash": "98c02d95ef3c0c648a3d18df0bcecf1e174552fa00ce045bf0bec098ca0f1024",
+  "hash": "ffc3506d1a7f993dfeba7670fda72a1c6321de2e6c8e8fd5b6ce43e78f6cf72c",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -8261,7 +7902,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k06e2",
+    "card": "k90ee",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -8273,11 +7914,11 @@
      {
       "arms": [
        "B5",
-       "E5"
+       "D5"
       ],
       "ears": [
-       "A3",
-       "E3"
+       "B3",
+       "D3"
       ],
       "eyes": [
        "B3",
@@ -8289,7 +7930,7 @@
       ],
       "hands": [
        "A6",
-       "F6"
+       "E6"
       ],
       "hidden": {},
       "legs": [
@@ -8297,7 +7938,7 @@
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -8307,36 +7948,41 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair and head C1",
-     "right-side ear E3",
-     "right-side braid E5",
-     "right-side arm and sleeve E5",
-     "right-side hand F6",
-     "coat hem D6",
-     "right-side leg and sock D7",
-     "left-side leg and sock B7",
-     "left-side hand A6",
-     "left-side arm and sleeve B5",
-     "left-side braid A5",
-     "left-side ear A3"
+     "hair and head top C1",
+     "ear D3",
+     "eyelashes D3",
+     "cheek and chin C3",
+     "neck C4",
+     "shoulder D5",
+     "arm D5",
+     "hand E6",
+     "hood D4",
+     "sleeve cuff E6",
+     "coat hem D7",
+     "leg and sock foot D8",
+     "leg and sock foot B8",
+     "hand A6",
+     "arm B5",
+     "shoulder B5",
+     "ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a girl with dark braids in a blue raincoat and white socks",
+    "seen": "A brown-skinned child with red hair in a long blue hooded coat with buttons and pockets",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the dark hair and dark outline blend, so the braid plaits are hard to read",
+    "worst": "the buttons sit left of the front opening line with no buttonholes, so the closing looks flat",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "ba28c2f",
+  "batch": "be74430",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "5af7e920de5a1ed68eb2988c2be7c18982e2d7947bcc655c7d298c347d8ff837",
+  "hash": "857fa0b0ca551a7d7a9442520ce8fa10f848df0633648e841efd3cd43aa5e474",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -8352,7 +7998,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k2799",
+    "card": "k1350",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -8364,31 +8010,31 @@
      {
       "arms": [
        "B5",
-       "E5"
+       "D5"
       ],
       "ears": [
-       "A3",
-       "F3"
+       "B3",
+       "D3"
       ],
       "eyes": [
        "B3",
-       "E3"
+       "D3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
        "A6",
-       "F6"
+       "E6"
       ],
       "hidden": {},
       "legs": [
-       "C8",
-       "D8"
+       "B7",
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -8398,39 +8044,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top of head C1",
-     "left ear A3",
-     "right ear F3",
-     "left braid A4-A5",
-     "right braid F4-F5",
-     "right sleeve E5",
-     "right arm E5",
-     "right hand F6",
-     "dress skirt D6",
-     "right leg with sock D8",
-     "left leg with sock C8",
-     "skirt left edge B6",
-     "left hand A6",
-     "left arm B5",
-     "left sleeve B5"
+     "hair and head top C1",
+     "ear D3",
+     "eyelashes D3",
+     "cheek and chin C3",
+     "neck C4",
+     "shoulder D5",
+     "arm D5",
+     "hand E6",
+     "sleeve D5",
+     "dress hem D7",
+     "leg and sock foot D8",
+     "leg and sock foot B8",
+     "hand A6",
+     "arm B5",
+     "shoulder B5",
+     "ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a red-haired girl with two braids in a rainbow pinafore dress and white socks",
+    "seen": "A light-skinned child with red hair in a rainbow striped pinafore dress over a white T-shirt, with socks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the white T-shirt and cream socks are very pale and nearly fade into a light background",
+    "worst": "the pinafore straps are thin and blend into the top red stripe of the dress",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b1a9aba",
+  "batch": "be74430",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "4212aa50fec7a4ebac9cd6343b39df647366a08481f60fad881a518e87285e05",
+  "hash": "d6d424dc929505298248d9f44e40981c703e61740c4e0efce3238157b5b01b9e",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -8634,7 +8281,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k6704",
+    "card": "k4e81",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -8645,24 +8292,24 @@
     "figures": [
      {
       "arms": [
-       "B6",
-       "E6"
+       "B5",
+       "D5"
       ],
       "ears": [
-       "A3",
-       "E3"
+       "B3",
+       "D3"
       ],
       "eyes": [
        "B3",
        "D3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
        "A6",
-       "F6"
+       "E6"
       ],
       "hidden": {},
       "legs": [
@@ -8670,7 +8317,7 @@
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -8680,34 +8327,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top of head C1",
-     "right-side ear E3",
-     "right-side braid E5",
-     "right-side arm and hand F6",
-     "top hem / clothing side E6",
-     "right leg and white sock foot D8",
-     "left leg and white sock foot B8",
-     "left-side arm and hand A6",
-     "left-side braid A5",
-     "left-side ear A3"
+     "hair and head top C1",
+     "ear D3",
+     "eyelashes D3",
+     "cheek and chin C3",
+     "neck C4",
+     "shoulder D5",
+     "arm D5",
+     "hand E6",
+     "sleeve D5",
+     "dress hem D7",
+     "leg and sock foot D8",
+     "leg and sock foot B8",
+     "hand A6",
+     "arm B5",
+     "shoulder B5",
+     "ear B3"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a smiling girl with two dark braids, in a rainbow pinafore dress over a white shirt, standing with arms out",
+    "seen": "A brown-skinned child with red hair in a rainbow striped pinafore dress over a white T-shirt, with socks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the thin shoulder straps of the dress differ slightly in shade from each other",
+    "worst": "the narrow shading strip down the right side of the dress cuts across every stripe and reads as a second edge",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "be2fa41",
+  "batch": "be74430",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "0caeb50f14f532a6b9511730753fb7af52e97938affa068e2d1da7234bbb72ad",
+  "hash": "573e40c286193be21c816cf8f22d3fb2ccbbfff82c0fc3b971c9f93a934534c4",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -8723,7 +8376,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k0251",
+    "card": "k7550",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -8734,24 +8387,24 @@
     "figures": [
      {
       "arms": [
-       "B6",
-       "E6"
+       "A5",
+       "D5"
       ],
       "ears": [
        "A3",
-       "E3"
+       "D3"
       ],
       "eyes": [
        "B3",
        "D3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
        "A6",
-       "F6"
+       "D6"
       ],
       "hidden": {},
       "legs": [
@@ -8759,7 +8412,7 @@
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -8769,34 +8422,39 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top of head C1",
-     "right-side ear E3",
-     "right-side braid E5",
-     "right-side arm and hand F6",
-     "top hem / clothing side E6",
-     "right leg and white sock foot D8",
-     "left leg and white sock foot B8",
-     "left-side arm and hand A6",
-     "left-side braid A5",
-     "left-side ear A3"
+     "hair and head, top C1",
+     "right ear D3",
+     "right arm D5",
+     "right hand E6",
+     "right side of top D5",
+     "right trouser leg D7",
+     "right foot D8",
+     "left foot B8",
+     "left trouser leg B7",
+     "left hand A6",
+     "left arm B5",
+     "left ear A3",
+     "neck C4"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a smiling girl with two ginger braids, in a white T-shirt and red trousers, standing with arms out",
+    "seen": "a smiling child with short red hair, cream T-shirt, red trousers and white socks",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "hands are small and the finger count is hard to read (it looks like four per hand)"
+    ],
     "white_painted": [],
-    "worst": "the fingers of the hands are small and crowded",
+    "worst": "the hands are small with crowded, stubby fingers",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "be2fa41",
+  "batch": "b088ef9",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "9bc469ef7fa74efaf52244fe56663a964ab4a3fd499c5733dbc0dfa7581389bd",
+  "hash": "ef3b3f01c33b7cd6967d46b1ace8fe8e826f14772de100ac1dce32fffdf7ab1a",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -8990,7 +8648,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k1665",
+    "card": "k8f93",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -9001,24 +8659,24 @@
     "figures": [
      {
       "arms": [
-       "B6",
-       "E6"
+       "A5",
+       "D5"
       ],
       "ears": [
        "A3",
-       "E3"
+       "D3"
       ],
       "eyes": [
        "B3",
        "D3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
        "A6",
-       "F6"
+       "D6"
       ],
       "hidden": {},
       "legs": [
@@ -9026,7 +8684,7 @@
        "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -9036,34 +8694,39 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top of head C1",
-     "right-side ear E3",
-     "right-side braid E5",
-     "right-side arm and hand F6",
-     "top hem / clothing side E6",
-     "right leg and white sock foot D8",
-     "left leg and white sock foot B8",
-     "left-side arm and hand A6",
-     "left-side braid A5",
-     "left-side ear A3"
+     "hair and head, top C1",
+     "right ear D3",
+     "right arm D5",
+     "right hand E6",
+     "right side of top D5",
+     "right trouser leg D7",
+     "right foot D8",
+     "left foot B8",
+     "left trouser leg B7",
+     "left hand A6",
+     "left arm B5",
+     "left ear A3",
+     "neck C4"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a smiling girl with two black braids, in a white T-shirt and red trousers, standing with arms out",
+    "seen": "a smiling brown-skinned child with red hair, cream T-shirt, red ribbed trousers and white socks",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "hands are small and the finger count is hard to read (it looks like four per hand)"
+    ],
     "white_painted": [],
-    "worst": "the braid ends are small ragged tufts",
+    "worst": "the thin ribbing lines on the trousers are busy and disappear at small size",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "be2fa41",
+  "batch": "b088ef9",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "07d03af9121c136f6b990d4c7608772321cea7444e024f5b527abce2f78bf525",
+  "hash": "e5bc7d9e09c80eb79e5f167f1e4a7614967d24171af402a7d755c60f5cc2f2d1",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -9079,7 +8742,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k1d95",
+    "card": "k47d2",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -9090,7 +8753,7 @@
     "figures": [
      {
       "arms": [
-       "B5",
+       "A5",
        "D5"
       ],
       "ears": [
@@ -9099,7 +8762,7 @@
       ],
       "eyes": [
        "B3",
-       "C3"
+       "D3"
       ],
       "fingers_per_hand": [
        4,
@@ -9107,15 +8770,15 @@
       ],
       "hands": [
        "A6",
-       "E6"
+       "D6"
       ],
       "hidden": {},
       "legs": [
        "B7",
-       "C7"
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -9125,40 +8788,39 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair/head C1",
-     "right-side ear D3",
-     "right-side braid D4",
-     "braid tie and tuft D5",
-     "right-side arm D5",
-     "right-side hand E6",
-     "sweater hem C6",
-     "right-side leg D7",
-     "right-side foot D8",
-     "left-side foot B8",
-     "left-side leg B7",
-     "left-side hand A6",
-     "left-side arm B5",
-     "braid tie and tuft A5",
-     "left-side braid B4",
-     "left-side ear A3"
+     "hair and head, top C1",
+     "right ear D3",
+     "right arm D5",
+     "right hand E6",
+     "right side of top D5",
+     "right trouser leg D7",
+     "right foot D8",
+     "left foot B8",
+     "left trouser leg B7",
+     "left hand A6",
+     "left arm B5",
+     "left ear A3",
+     "neck C4"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a standing girl with red braids, a mint sweater with a pink heart, cream leggings and socks",
+    "seen": "a smiling light-skinned child with red hair, mint sweater with a pink heart, cream shorts and socks",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "hands are small and the finger count is hard to read (it looks like four per hand)"
+    ],
     "white_painted": [],
-    "worst": "the bands of bare skin between leggings and socks look a little like stripes on the clothes",
+    "worst": "the cream shorts and socks are very pale and nearly vanish into a white or cream background",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "ba39010",
+  "batch": "b088ef9",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "b8cd2b74e60b1778924579f53f33ec021b3fef4de189b9039331cb17eaf26e20",
+  "hash": "254b98ba95924698a5269d447786f04926079180bb982730de4be86153e6f588",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -9364,7 +9026,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k6ebe",
+    "card": "k8bd8",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -9375,7 +9037,7 @@
     "figures": [
      {
       "arms": [
-       "B5",
+       "A5",
        "D5"
       ],
       "ears": [
@@ -9384,7 +9046,7 @@
       ],
       "eyes": [
        "B3",
-       "C3"
+       "D3"
       ],
       "fingers_per_hand": [
        4,
@@ -9392,15 +9054,15 @@
       ],
       "hands": [
        "A6",
-       "E6"
+       "D6"
       ],
       "hidden": {},
       "legs": [
        "B7",
-       "C7"
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -9410,40 +9072,39 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair/head C1",
-     "right-side ear D3",
-     "right-side braid D4",
-     "braid tie and tuft D5",
-     "right-side arm D5",
-     "right-side hand E6",
-     "sweater hem C6",
-     "right-side leg D7",
-     "right-side foot D8",
-     "left-side foot B8",
-     "left-side leg B7",
-     "left-side hand A6",
-     "left-side arm B5",
-     "braid tie and tuft A5",
-     "left-side braid B4",
-     "left-side ear A3"
+     "hair and head, top C1",
+     "right ear D3",
+     "right arm D5",
+     "right hand E6",
+     "right side of top D5",
+     "right trouser leg D7",
+     "right foot D8",
+     "left foot B8",
+     "left trouser leg B7",
+     "left hand A6",
+     "left arm B5",
+     "left ear A3",
+     "neck C4"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a standing girl with dark brown braids, a mint sweater with a pink heart, cream leggings and socks",
+    "seen": "a smiling brown-skinned child with red hair, mint sweater with a pink heart, cream shorts and socks",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "hands are small and the finger count is hard to read (it looks like four per hand)"
+    ],
     "white_painted": [],
-    "worst": "the fingers are small and crowded, hard to tell apart",
+    "worst": "the bare strip of leg between shorts and socks is very narrow and reads like a stripe on the clothing",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "ba39010",
+  "batch": "b088ef9",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "48bd8b0c5a29081812d73dc9e816b40bc9f8c5bc66784c3dacfbba767898dafc",
+  "hash": "e86d1f6a23458b609873af456a9781187e2d5bbf434120848ea85c330ccca628",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -9459,7 +9120,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k4296",
+    "card": "k2585",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -9471,19 +9132,19 @@
      {
       "arms": [
        "A5",
-       "C5"
+       "D5"
       ],
       "ears": [
        "A3",
-       "C3"
+       "D3"
       ],
       "eyes": [
        "B3",
-       "B3"
+       "D3"
       ],
       "fingers_per_hand": [
-       5,
-       5
+       4,
+       4
       ],
       "hands": [
        "A6",
@@ -9492,10 +9153,10 @@
       "hidden": {},
       "legs": [
        "B7",
-       "B7"
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -9505,40 +9166,39 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top B1",
-     "right ear C3",
-     "right braid C4",
-     "right sleeve C5",
-     "right arm C5",
-     "right hand D6",
-     "shirt hem C6",
-     "right leg of shorts B6",
-     "right sock and foot C8",
-     "left sock and foot A8",
-     "left leg of shorts A6",
+     "hair and head, top C1",
+     "right ear D3",
+     "right arm D5",
+     "right hand E6",
+     "right side of top D5",
+     "right trouser leg D7",
+     "right foot D8",
+     "left foot B8",
+     "left trouser leg B7",
      "left hand A6",
-     "left arm A5",
-     "left sleeve A5",
-     "left braid A4",
-     "left ear A3"
+     "left arm B5",
+     "left ear A3",
+     "neck C4"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "standing girl with red hair in two braids, red and white striped T-shirt, white shorts and white socks, no shoes",
+    "seen": "a smiling child with red hair, red and white striped T-shirt, cream shorts and socks",
     "strange": [],
-    "unsure": [],
+    "unsure": [
+     "hands are small and the finger count is hard to read (it looks like four per hand)"
+    ],
     "white_painted": [],
-    "worst": "the white socks and pale shorts almost disappear on a white background",
+    "worst": "the many thin shirt stripes make the picture busy, mostly on the short sleeves",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bcd2ed2",
+  "batch": "b088ef9",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "4ccaad5622a6a5c81db405ef16b876f7e5adfa4161bb8bef214aedeb8d0bee93",
+  "hash": "d427d18899e47e4712eb640aeed52d0e1732352903b82d68af4de314625b9675",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -9744,7 +9404,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k0219",
+    "card": "k490f",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -9755,16 +9415,16 @@
     "figures": [
      {
       "arms": [
-       "A5",
-       "C5"
+       "B5",
+       "E5"
       ],
       "ears": [
-       "A3",
-       "C3"
+       "B3",
+       "E3"
       ],
       "eyes": [
-       "B3",
-       "B3"
+       "C3",
+       "D3"
       ],
       "fingers_per_hand": [
        5,
@@ -9772,15 +9432,15 @@
       ],
       "hands": [
        "A6",
-       "D6"
+       "F6"
       ],
       "hidden": {},
       "legs": [
-       "B7",
-       "B7"
+       "C7",
+       "D7"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "boy",
       "wings": []
      }
     ],
@@ -9790,40 +9450,36 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top B1",
-     "right ear C3",
-     "right braid C4",
-     "right sleeve C5",
-     "right arm C5",
-     "right hand D6",
-     "shirt hem C6",
-     "right leg of shorts B6",
-     "right sock and foot C8",
-     "left sock and foot A8",
-     "left leg of shorts A6",
+     "hair and head C1-D1",
+     "right ear E3",
+     "neck D4",
+     "right arm E5",
+     "right hand F6",
+     "striped shirt and shorts C5-D7",
+     "right leg and sock foot D7-D8",
+     "left leg and sock foot C7-C8",
      "left hand A6",
-     "left arm A5",
-     "left sleeve A5",
-     "left braid A4",
-     "left ear A3"
+     "left arm B5",
+     "left ear B3",
+     "T-shirt sleeves B5 and E5"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "standing girl with black hair in two braids, red and white striped T-shirt, white shorts and white socks, no shoes",
+    "seen": "a boy with short red hair in a red and white striped T-shirt, white shorts and socks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the dark braid ends merge into small shapes that are hard to read next to the arms",
+    "worst": "the small fly lines on the shorts look like two loose strokes",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bcd2ed2",
+  "batch": "b6d55dc",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "03e92552eb24e27116df5523b270fc4ee687b6e21d73c0e504ba6573acc87790",
+  "hash": "3509d2cf58f6d846e326c69a9d0b65a73e45a56314474738ed08daa6914f111c",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -9839,7 +9495,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k402c",
+    "card": "k0c5c",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -9850,16 +9506,16 @@
     "figures": [
      {
       "arms": [
-       "A5",
-       "C5"
+       "B5",
+       "E5"
       ],
       "ears": [
-       "A3",
-       "C3"
+       "B3",
+       "E3"
       ],
       "eyes": [
-       "B3",
-       "C3"
+       "C3",
+       "D3"
       ],
       "fingers_per_hand": [
        5,
@@ -9867,12 +9523,12 @@
       ],
       "hands": [
        "A6",
-       "C6"
+       "F6"
       ],
       "hidden": {},
       "legs": [
-       "B7",
-       "C7"
+       "C7",
+       "D7"
       ],
       "tails": [],
       "who": "girl",
@@ -9885,36 +9541,36 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top B1",
-     "right ear C3",
-     "right braid C4",
-     "right arm C5",
-     "right hand C6",
-     "tutu C6",
-     "right leg C7",
-     "left leg B7",
+     "hair and head C1-D1",
+     "right ear E3",
+     "neck D4",
+     "right arm E5",
+     "right hand F6",
+     "tutu skirt B6-E6",
+     "right leg and sock foot D7-D8",
+     "left leg and sock foot C7-C8",
      "left hand A6",
-     "left arm A5",
-     "left braid A4",
-     "left ear A3"
+     "left arm B5",
+     "left ear B3",
+     "straps and bodice C5-D5"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a red-haired girl with two braids in a lilac ballet dress with a tutu and white socks",
+    "seen": "a girl with short red hair in a lilac ballet dress and white socks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the see-through lower frill of the tutu makes a faint doubled hem over the legs",
+    "worst": "the fingers are small and crowded, so they are hard to tell apart at real size",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b6ef8c9",
+  "batch": "b6d55dc",
   "canary": "found",
-  "date": "2026-12-28",
+  "date": "2026-12-30",
   "gate": 1,
-  "hash": "831c92750a35f300ae8f15d3f3cbc876fd95c6ce35513e769de0f22c70c2a7bc",
+  "hash": "3e0e967f98b2ff023b0f4833a5965335ac4ce68080a711a1f8336dd280a90a4a",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -10118,7 +9774,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k5e6d",
+    "card": "k57b3",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -10129,32 +9785,32 @@
     "figures": [
      {
       "arms": [
-       "A4",
-       "C4"
+       "B5",
+       "E5"
       ],
       "ears": [
-       "A3",
-       "C3"
+       "B3",
+       "E3"
       ],
       "eyes": [
-       "B3",
-       "C3"
+       "C3",
+       "D3"
       ],
       "fingers_per_hand": [
-       4,
-       4
+       5,
+       5
       ],
       "hands": [
        "A6",
-       "C6"
+       "F6"
       ],
       "hidden": {},
       "legs": [
-       "B7",
-       "C7"
+       "C7",
+       "D7"
       ],
       "tails": [],
-      "who": "girl in a lilac ballet dress",
+      "who": "girl",
       "wings": []
      }
     ],
@@ -10164,39 +9820,36 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "hair top with fringe B1-C2",
-     "right ear (viewer right) C3",
-     "right braid with pink tie C3-C5",
-     "right arm C4-C5",
-     "right hand C5-D6",
-     "skirt right side C5-C6",
-     "right leg with white sock C7",
-     "right foot C8",
-     "left foot A8-B8",
-     "left leg with white sock B7",
-     "skirt left side A5-A6",
-     "left hand A5-A6",
-     "left arm A4-A5",
-     "left braid with pink tie A3-A5",
-     "left ear A3"
+     "hair and head C1-D1",
+     "right ear E3",
+     "neck D4",
+     "right arm E5",
+     "right hand F6",
+     "tutu skirt B6-E6",
+     "right leg and sock foot D7-D8",
+     "left leg and sock foot C7-C8",
+     "left hand A6",
+     "left arm B5",
+     "left ear B3",
+     "straps and bodice C5-D5"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a dark-haired girl with brown skin, two braids, a lilac ballet dress and white socks",
+    "seen": "a girl with brown skin and short red hair in a lilac ballet dress and white socks",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the dark braids have low contrast, so their plaiting is hard to see",
+    "worst": "the see-through bottom frill of the skirt is pale and faint over the legs",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b21f20b",
+  "batch": "b6d55dc",
   "canary": "found",
   "date": "2026-12-30",
   "gate": 1,
-  "hash": "ed5731d2076c7cd6129ac0d4dcc72a4c938cee69f9e6ecf40216fb26cefd469b",
+  "hash": "509deb6d7bfdb1782a2b9090ed9087005207373a9e5bc54ed6193a660f8b52ae",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],
@@ -10429,6 +10082,1093 @@
   "script": [],
   "state": "looked",
   "subject": "headband:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairbob_back": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kb218",
+    "cut_off": [
+     "straight flat top edge on both pieces A2-B2 and E2-F2",
+     "inner bottom ends stop with a ragged edge and no closing line C6 and D6"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left piece top A2-B2",
+     "left inner curl B3",
+     "left lower feathery tips A5-C6",
+     "right lower feathery tips D6-F5",
+     "right inner curl E3",
+     "right piece top E2-F2"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "the lower ends of a white long hairstyle, in two separate side pieces",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the top is cut off in a straight flat line and the inner bottom ends fade into a ragged pixel edge",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6d55dc",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "fcacfc995ee214338ae34f415e59e11dc61e6521d217a37434de202cd9e456c0",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairbob_front": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k82ec",
+    "cut_off": [
+     "left side lock: flat bottom edge at the outer side A6",
+     "right side lock: flat bottom edge at the outer side F6"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top of the hair C1-D1",
+     "right side lock E4-F6",
+     "right pointed tip E6",
+     "fringe points B4-E4",
+     "left pointed tip B6",
+     "left side lock A4-B6"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "a white short hairstyle with a fringe, without a face",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "both side locks end in a flat, ragged cut at the bottom, where the outer line just stops",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6d55dc",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "a42acafaec5009586cbe247b5478515657c9af90a1bc9da6f17c3f9f02595a91",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairbob_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k6b78",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "bob hair",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown top",
+     "right side hair",
+     "right lower tips",
+     "gap at bottom centre",
+     "left lower tips",
+     "left side hair"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a grey-white bob hairstyle with openings for face and ears",
+    "strange": [],
+    "unsure": [
+     "ragged thin slivers at the very bottom of both hair ends"
+    ],
+    "white_painted": [],
+    "worst": "the lowest hair tips near the bottom gap end in small ragged slivers",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b31adf1",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "6430fc455f90f2e339c7ecc761c072941df478a6314ef6685333ad65e0cc786e",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairbraids_back": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k0ede",
+    "cut_off": [
+     "top of both hair tips ends in a straight cut",
+     "inner side of both tassels sliced off"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "braid pieces",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "grey fleck right of the left braid",
+     "grey fleck left of the right braid"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left hair tip top left",
+     "right hair tip top right",
+     "left braid lower left",
+     "left braid tassel bottom left",
+     "right braid lower right",
+     "right braid tassel bottom right"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "pieces of two grey-white braids and two hair tips, with no head",
+    "strange": [
+     "jagged stair-step cut edge on the inner side of both braid tassels",
+     "small grey scraps beside both braids above the tassels",
+     "hair tips cut flat at the top"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the braid tassels are sliced off with a jagged, fringed edge",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b31adf1",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "6a852de9b267bdc0f6832169eb3add3b098c7f97c83442fb048fb95bf85ea311",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairbraids_front": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ka09d",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "short hair",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown top",
+     "parting bump top right",
+     "right side lock",
+     "fringe points",
+     "left side lock"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a short grey-white hairstyle with a side-parted fringe",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the tips of the two side locks are slightly soft and thin",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b31adf1",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "6547defa10aaa410619883ed9582b1738393129da24ca4467d46fe90a36817af",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairbraids_tie": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2d78",
+    "cut_off": [
+     "the dark outline of each pink piece is missing at its ends"
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "pink slivers",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left pink sliver",
+     "right pink sliver"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "two tiny pink curved slivers far apart",
+    "strange": [
+     "two isolated pink scraps with broken dark edges that cannot be recognised as anything"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the picture is only two small blurry pink scraps with ragged outlines",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b31adf1",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "5b982b876cfa75533b7643d489f3b42fbc93f1f6b7e5b439623ec05f7eb6b0b4",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "ribbons:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairbraids_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k7cfa",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "hair with braids",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "straight diagonal stroke inside of the left braid",
+     "straight diagonal stroke inside of the right braid"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair cap top",
+     "right side lock",
+     "right braid lower right",
+     "left braid lower left",
+     "left side lock"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "a grey-white wig with a fringe and two separate braids",
+    "strange": [
+     "a long straight diagonal line runs beside each braid's lower part and belongs to nothing"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "straight stray strokes stick out next to both braid ends like leftover cut lines",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b31adf1",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "2b0f1a1437620cd262941bf19d35c036fb1fd286f7305283981240ac95ae42b6",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_haircurly_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k5b1f",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B5",
+       "E5"
+      ],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "wig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown B2-E2",
+     "right curls E4-F6",
+     "right ear outline E5",
+     "right lower grey strip D7-E7",
+     "left lower grey strip B7-C7",
+     "left curls A4-B6",
+     "left ear outline B5",
+     "fringe B3-E4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "Curly shoulder-length hair with a fringe and ear openings, without a face.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The lower tips of the grey back hair near the neck have ragged, slightly broken edges (C7, D7).",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7409a9",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "01d2bf480d853ad7a5d29906d86e2248d8c23d85f713d8b578a621f584e3d7c0",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairloose_back": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k3ca8",
+    "cut_off": [
+     "Both hair strands are cut flat at the top (A2-B2, E2).",
+     "The grey shapes end in straight square edges at B3-C3 and D3-E3."
+    ],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "hair pieces",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left strand cut flat at the top A2-B2",
+     "right strand cut flat at the top E2-E3",
+     "right grey square-ended band E3",
+     "right wavy lock E4-F7",
+     "right grey zigzag strip D5-E8",
+     "crossing point of the grey bands C5-D5",
+     "left grey zigzag strip C6-B8",
+     "left wavy lock A4-B7",
+     "left grey square-ended band B3-C3"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "Lower side locks of long hair with broken flat grey bands crossing in an X shape.",
+    "strange": [
+     "Flat smeared grey bands with straight edges cross in an X in the middle (B3-E5); they are not hair.",
+     "Grey zigzag strips with no outline run down to the bottom (B7-B8, D7-E8).",
+     "The hair strands stop with a straight cut at the top."
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "Large grey angular smears cross the picture and do not look like hair or anything else.",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7409a9",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "f2d57d6117d98bbd44661c15a0c3a2a8ee94984ae7e0eb3b3e2b250537f34d96",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairloose_front": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k615f",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "wig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown with a small bump B2-E2",
+     "right side E3-F5",
+     "right small flicked tips F6",
+     "right side lock E6",
+     "fringe B4-E5",
+     "left side lock B6",
+     "left small flicked tips A6"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A short bob hairstyle with a fringe, without a face.",
+    "strange": [],
+    "unsure": [
+     "Short broken ends of the outline at the lower sides (A6, F6)."
+    ],
+    "white_painted": [],
+    "worst": "The outer outline stops bluntly at the bottom of both sides, just above the small flicked tips (A6, F6).",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7409a9",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "7b321ce55f53e8e523be0517093fa90b136f40bc12a2fe8d36d2aaf2e8c91349",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairloose_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k101d",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B5",
+       "E5"
+      ],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "wig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown and fringe B1-E3",
+     "right ear outline E5",
+     "right wavy lock E5-F7",
+     "right grey pointed wedge D6-E7",
+     "left grey pointed wedge B6-C7",
+     "left wavy lock A5-B7",
+     "left ear outline B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "Long wavy hair with a fringe and ear openings, without a face; two grey pointed wedges at the neck.",
+    "strange": [],
+    "unsure": [
+     "Grey pointed wedges at the neck (B6-C7, D6-E7): back hair, but they look like collar flaps."
+    ],
+    "white_painted": [],
+    "worst": "The grey wedges at the neck end in sharp tips that point inward and look a bit like a collar.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7409a9",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "35b78c5f444469eab572f66fce2924e13f42b5d27011ac47bb678ad3a32c67e9",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairpigtails_front": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k5b2e",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "wig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown B2-D2",
+     "right hair band E3",
+     "right pigtail E3-F5",
+     "right side lock E5-E6",
+     "fringe B4-E4",
+     "left side lock B5-B6",
+     "left pigtail A3-B5",
+     "left hair band B3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "Short hair with a fringe and two pigtails, without a face.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "The side locks end in very thin sharp points at the bottom.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b7409a9",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "4441097ea2ccc29fbaed45ddb98a02dcbb85004b2c428049ed9518f9172ec246",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairpigtails_tie": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k110f",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "pair of blue straps",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left blue strap B2",
+     "right blue strap E2"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "two short curved blue strap pieces, mirrored, far apart (tops of backpack straps)",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the two strap pieces float far apart with nothing between them, as expected for an overlay",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b121a4d",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "3758dfc1e9035e87d5857cf78f426a1b2f67154abf6b6711eb0e5370fbe6a8c4",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "ribbons:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairpigtails_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ke57b",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "pigtail wig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown of hair C2",
+     "right hair tie E3",
+     "right pigtail F4",
+     "right side lock E6",
+     "fringe points C4 and D4",
+     "left side lock B6",
+     "left pigtail A4",
+     "left hair tie B3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a white hair wig with a jagged fringe and two tied pigtails",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the hair ties are small and narrow, partly squeezed between pigtail and head",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b121a4d",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "00f5d2e8d96742d4f2dbcd61d101b7cfcecc7226cd713bfd447e1864f90e1f64",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairpigtails_traytie": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k9f93",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "pair of blue straps",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 2,
+    "off_model": [],
+    "outline": [
+     "left blue strap B3",
+     "right blue strap E3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "two very small curved blue strap pieces, mirrored",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the straps are tiny and hard to see at real size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b121a4d",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "f5981a10419c3117c7b099c064c2cfd66b3f1997635e812757045fd2099e8a27",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "ribbons:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairshort_front": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k4aa1",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "short hair wig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown of hair C2",
+     "parting bump D2",
+     "right side lock F6",
+     "fringe points C4, D4 and E3",
+     "left side lock A6"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a larger short white hair wig with a side-swept fringe",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the small spiky ends at the bottom of both side locks look busy",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b121a4d",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "0976089cd1f18fcaf54c06bc6b28c8de6e18e113bf5125da12bc467e5a339d5d",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_hairshort_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k7e88",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "short hair wig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [
+     "short line end at the lower right of the fringe pokes past the side lock into the face opening (F5)"
+    ],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "crown of hair C2",
+     "parting bump D2",
+     "right side lock F6",
+     "inner right fringe tip E5",
+     "fringe points C4 and D4",
+     "left side lock A6"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a short white hair wig with a side-swept jagged fringe",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the thin fringe line at the lower right overshoots into the empty face opening",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b121a4d",
+  "canary": "found",
+  "date": "2026-12-30",
+  "gate": 1,
+  "hash": "4ea7c4871b5a76a76a2764a737fc73f7329339276c086d3fccc7aa5a6bb21fcc",
+  "looker": "claude-sonnet-5-6",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "hair:object",
   "warn": [
    "asset"
   ],
@@ -12624,13 +13364,9 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kf79a",
+    "card": "k33e8",
     "cut_off": [],
-    "eyes_ok": {
-     "complete": null,
-     "match": null,
-     "round": null
-    },
+    "eyes_ok": null,
     "features": [],
     "figures": [
      {
@@ -12652,29 +13388,29 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "upper edge of neck loop B2-E2",
-     "right tip of loop F2",
-     "hanging end E4-E5",
-     "fringe E6",
-     "left tip of loop A2"
+     "scarf loop, left tip (upper left)",
+     "scarf band across the top",
+     "right tip of the loop (upper right)",
+     "hanging end (lower right)",
+     "fringe of five tassels (bottom right)"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a striped pastel scarf with a fringed end",
+    "seen": "a striped pastel scarf (pink, cream, mint) with one hanging end and a pink fringe",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the edge of the outline is stair-stepped along the top of the loop",
+    "worst": "the dark outline is stair-stepped and slightly blurry when shown large",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b21d246",
+  "batch": "bd169c1",
   "canary": "found",
-  "date": "2026-12-28",
+  "date": "2026-12-30",
   "gate": 1,
-  "hash": "d8bce6038bc55275328362071dbcde3205b4b0de0aacb8455e1647904957add9",
+  "hash": "d9cd6c0364544e41191a96a5155984ca4983565b34d10f210ec647f561346603",
   "looker": "claude-sonnet-5-6",
   "round": 0,
   "script": [],

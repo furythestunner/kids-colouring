@@ -222,11 +222,12 @@ extension DressGarment {
         return one(.body, .legs) && (slot == .body ? top : other.top) == nil
     }
 
-    /// Its picture in the tray (a hair colour has none: the tray shows a blob of paint).
+    /// Its picture in the tray. Hair has none: the tray shows her head with it, and a blob of paint for a colour.
     var tray: String {
         switch slot {
-        case .body, .coat, .legs, .shirt, .back, .wrist, .held, .bag, .hair, .tint: return "dress_\(id)_tray"
+        case .body, .coat, .legs, .shirt, .back, .wrist, .held, .bag: return "dress_\(id)_tray"
         case .hat, .band, .face, .neck, .jewel, .feet: return "dress_\(id)_top"
+        case .hair, .tint: return ""
         }
     }
 

@@ -392,15 +392,8 @@ def cut(raw_folder):
             back = grey(a, low | more)
         name = f"dress_hair{id_}"
         boxes = [cropped(f"{name}_front", front), cropped(f"{name}_back", back) if back else "nil"]
-        whole = grey(a, m)
-        frame = whole.getbbox()
-        ribbon = layer(Image.fromarray(a.astype("uint8")), tie)
-        for part, picture in (("tray", whole), ("traytie", ribbon)):  # the ribbons lie on the grey hair, in the same frame
-            if part == "tray" or tie.any():
-                small = picture.crop(frame)
-                save(f"{name}_{part}", small.resize((small.width // 2, small.height // 2), Image.LANCZOS))
         if tie.any():
-            ties.append(f'"hair{id_}": {cropped(f"{name}_tie", ribbon)}')
+            ties.append(f'"hair{id_}": {cropped(f"{name}_tie", layer(Image.fromarray(a.astype("uint8")), tie))}')
         hairs.append(f'        DressGarment(id: "hair{id_}", slot: .hair, title: "{title}", top: {boxes[0]}, back: {boxes[1]}, girl: nil),')
         print("hair", id_, "ok")
 

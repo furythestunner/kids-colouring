@@ -313,7 +313,7 @@ struct DressUpView: View {
         switch s {
         case .clothes: look = ("dress_dresssummer_tray", "Ruhák")
         case .shoes: look = ("dress_wellies_top", "Cipők")
-        case .hair: look = ("dress_hairpigtails_tray", "Frizurák és hajszínek")
+        case .hair: look = ("", "Frizurák és hajszínek")
         case .hats: look = ("dress_hatstraw_top", "Kalapok")
         case .glasses: look = ("dress_sunglasses_top", "Szemüvegek")
         case .jewels: look = ("dress_beads_top", "Ékszerek és sál")
@@ -336,7 +336,21 @@ struct DressUpView: View {
         .accessibilityIdentifier("dress-shelf-\(s.rawValue)")
     }
 
-    /// A garment as it lies in the tray: a hairstyle in the colour of her hair, a hair colour as a blob of paint.
+    /// Her head with a hairstyle, in the colour her hair has now.
+    private func head(_ style: String) -> some View {
+        let part = CGRect(x: 170, y: 100, width: 652, height: 590)
+        let clothes = DressClothes.named("\(style),\(DressPiece.hair(worn, look: look).tint)")
+        return GeometryReader { geo in
+            let k = min(geo.size.width / part.width, geo.size.height / part.height)
+            DressedGirl(clothes: clothes, look: look, size: 1024 * k)
+                .offset(x: -part.minX * k, y: -part.minY * k)
+                .frame(width: part.width * k, height: part.height * k, alignment: .topLeading)
+                .clipShape(RoundedRectangle(cornerRadius: 60 * k, style: .continuous))
+                .frame(width: geo.size.width, height: geo.size.height)
+        }
+    }
+
+    /// A garment as it lies in the tray: a hairstyle on her head, a hair colour as a blob of paint.
     @ViewBuilder private func thing(_ id: String) -> some View {
         if let g = DressClothes.named(id).first {
             switch g.slot {
@@ -346,14 +360,7 @@ struct DressUpView: View {
                     .overlay(Circle().strokeBorder(Cartoon.ink, lineWidth: 4))
                     .padding(6)
             case .hair:
-                let tint = DressClothes.tints[DressPiece.hair(worn, look: look).tint] ?? 0xFFFFFF
-                Image(g.tray)
-                    .resizable()
-                    .scaledToFit()
-                    .colorMultiply(Color(rgb: tint))
-                    .overlay {
-                        if DressClothes.ties[id] != nil { Image("\(g.tray)tie").resizable().scaledToFit() }
-                    }
+                head(id)
             default:
                 Image(g.tray).resizable().scaledToFit()
             }
