@@ -1,6 +1,7 @@
 """Instrumental tracks with ElevenLabs Music v2.5. Standard library only.
   python zene.py check   prints the credit balance, makes nothing
   python zene.py         makes every missing track (out/<id>.mp3), stops at the first error
+  python zene.py <id> .. makes only these, if missing
 A finished track is skipped, so a second run costs nothing for it.
 The key comes from the Windows user variable ELEVENLABS_API_KEY and is never printed."""
 import json, sys, urllib.error, urllib.request, winreg
@@ -27,10 +28,12 @@ TRACKS = [
     ("5-vizi", "Floating, dreamy piece at 80 BPM in 6/8, E flat major. Vibraphone with slow soft tremolo carries the melody over "
                "flowing harp waves and warm nylon guitar. Little fish gliding in clear blue water."),
     # Second round, 2026-12-29: in place of older app tracks (the number is the old one).
-    ("uj1-alom", "Dreamy piece at 66 BPM in 3/4, A flat major. Solo felt piano, a tender singable melody over slow broken chords, a "
-                 "little hush between the phrases. Afternoon nap by the window."),
-    ("uj4-felho", "Airy piece at 76 BPM in 4/4, B flat major. Solo harp, light rising arpeggios and a clear little melody on top. "
-                  "White clouds drifting over a meadow."),
+    ("uj1-alom", "Dreamy piece at 66 BPM in 3/4, A flat major, for a full small ensemble from the first bar. Felt piano carries a "
+                 "tender singable melody, harp plays flowing broken chords, warm nylon guitar adds a counter-melody, soft upright "
+                 "bass holds the ground. Halfway the vibraphone takes over the melody. Afternoon nap by the window."),
+    ("uj4-felho", "Airy piece at 76 BPM in 4/4, B flat major, for a full small ensemble from the first bar. Harp carries a clear little "
+                  "melody, nylon guitar plays rising arpeggios, felt piano adds warm chords, soft upright bass holds the ground. "
+                  "Halfway a soft wooden flute answers the melody. White clouds drifting over a meadow."),
     ("uj8-patak", "Flowing piece at 92 BPM in 6/8, D major. Soft round kalimba plays a rippling little melody, quiet harp answers. A "
                   "small brook running over pebbles."),
     ("uj13-hold", "Quiet night piece at 64 BPM in 4/4, F major. Soft round kalimba with a slow, simple melody, quiet felt piano chords "
@@ -61,7 +64,12 @@ if "check" in sys.argv:
     print({k: info.get(k) for k in ("tier", "character_count", "character_limit", "next_character_count_reset_unix")})
     sys.exit()
 OUT.mkdir(exist_ok=True)
+wanted = sys.argv[1:]
+if set(wanted) - {name for name, _ in TRACKS}:
+    sys.exit("STOP: unknown track")
 for name, prompt in TRACKS:
+    if wanted and name not in wanted:
+        continue
     target = OUT / f"{name}.mp3"
     if target.exists():
         print("skip", name)
