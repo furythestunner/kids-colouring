@@ -33,10 +33,14 @@ GARMENTS = [
     ("girl_dress_winter", "body", "Zöld ruha"), ("girl_dress_summer", "body", "Sárga ruha"),
     ("girl_gown", "body", "Báli ruha"), ("girl_tutu", "body", "Tütü"),
     ("girl_dungarees", "body", "Kertésznadrág"), ("girl_pyjamas", "body", "Pizsama"),
+    ("girl_jeans", "legs", "Farmernadrág"), ("girl_leggings", "legs", "Leggings"),
+    ("girl_sweater", "shirt", "Pulóver"), ("girl_tshirt", "shirt", "Csíkos póló"),
     ("girl_rain", "body", "Esőkabát"), ("girl_coat", "body", "Télikabát"),
     ("girl_hat_knit", "hat", "Bojtos sapka"), ("girl_hat_straw", "hat", "Szalmakalap"),
     ("girl_wreath", "hat", "Virágkoszorú"), ("girl_rainhat", "hat", "Esőkalap"), ("girl_bunny", "hat", "Nyuszifül"),
+    ("girl_hairband", "band", "Hajpánt"),
     ("girl_sunglasses", "face", "Napszemüveg"), ("girl_scarf", "neck", "Sál"),
+    ("girl_beads", "jewel", "Gyöngysor"), ("girl_pendant", "jewel", "Szíves nyaklánc"), ("girl_bracelet", "wrist", "Karkötő"),
     ("girl_cape", "back", "Köpeny"), ("girl_wings", "back", "Pillangószárny"),
     ("girl_boots", "feet", "Bundás csizma"), ("girl_wellies", "feet", "Gumicsizma"),
     ("girl_sneakers", "feet", "Tornacipő"), ("girl_ballet", "feet", "Balettcipő"), ("girl_sandals", "feet", "Szandál"),
@@ -259,7 +263,7 @@ def cut(raw_folder):
 
 /// One garment of the dress-up game (Öltöztető). The boxes say where its pictures lie on the 1024 x 1024 girl.
 struct DressGarment: Identifiable {
-    enum Slot: String, CaseIterable { case body, coat, hat, face, neck, back, feet }
+    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet }
 
     let id: String
     let slot: Slot
@@ -270,6 +274,8 @@ struct DressGarment: Identifiable {
     let back: CGRect?
     /// `dress_girl_<id>` in place of the girl: she already wears it. Then the shoes, then `top`.
     let girl: CGRect?
+    /// Of a top: her trousers show below this line.
+    let hem: CGFloat?
 }
 
 enum DressClothes {
