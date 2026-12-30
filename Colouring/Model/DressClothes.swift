@@ -4,7 +4,7 @@ import Foundation
 
 /// One garment of the dress-up game (Öltöztető). The boxes say where its pictures lie on the 1024 x 1024 girl.
 struct DressGarment: Identifiable {
-    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet, held, bag, hair, tint }
+    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet, socks, held, bag, hair, tint }
 
     let id: String
     let slot: Slot

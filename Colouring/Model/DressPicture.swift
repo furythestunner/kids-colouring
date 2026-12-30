@@ -17,6 +17,8 @@ struct DressPiece: Identifiable {
     private static let hem: CGFloat = 800
     /// And above this one a top (WAIST in the tool).
     private static let waist: CGFloat = 690
+    /// Trousers end here, below it socks show.
+    private static let ankle: CGFloat = 905
 
     /// The girls: the hair each one comes with. Number 3 has darker skin, and pictures of her own (`_3`).
     private static let own = [("hairbraids", "tintred"), ("hairbob", "tintbrown"), ("hairpigtails", "tintblonde"), ("haircurly", "tintblack")]
@@ -28,7 +30,7 @@ struct DressPiece: Identifiable {
     }
 
     /// Shoes that show her foot have a picture of their own for the girl with another skin.
-    private static let feet: Set<String> = ["ballet", "sandals"]
+    static let feet: Set<String> = ["ballet", "sandals"]
 
     static func all(_ clothes: [DressGarment], look: Int) -> [DressPiece] {
         let other = look == 3 ? "_3" : ""
@@ -72,6 +74,11 @@ struct DressPiece: Identifiable {
         if let box = style?.top {
             pieces.append(DressPiece(name: "dress_\(hair.style)_front", box: box, tint: tint))
             if style?.back == nil { ribbons() }
+        }
+        if let socks = worn(.socks), let box = socks.top {
+            // Trousers hide the upper part of them.
+            let long = coat == nil && dress?.top != nil ? nil : (legs ?? (dress?.top == nil ? dress : nil))
+            pieces.append(DressPiece(name: "dress_\(socks.id)_top", box: box, rows: long == nil ? nil : ankle...1024))
         }
         add(worn(.feet))
         if let dress, let coat, let skirt = dress.top, let edge = coat.top {
@@ -192,17 +199,24 @@ struct DressFriend {
     /// The background holds this many; the next one takes the place of the oldest (her picture stays in Kész rajzok).
     static let most = 4
 
-    /// Kept as text: "look:id,id|look:id".
+    /// Where the child put her, as a part of the screen's width and height; nil: she stands on the next free spot.
+    let place: CGPoint?
+
+    /// Kept as text: "look:id,id|look:id:x,y".
     static func read(_ text: String) -> [DressFriend] {
         text.split(separator: "|").compactMap { one in
-            let parts = one.split(separator: ":", maxSplits: 1)
-            guard parts.count == 2, let look = Int(parts[0]), (0..<DressPiece.looks).contains(look) else { return nil }
-            return DressFriend(look: look, clothes: DressClothes.named(String(parts[1])))
+            let parts = one.split(separator: ":", maxSplits: 2)
+            guard parts.count >= 2, let look = Int(parts[0]), (0..<DressPiece.looks).contains(look) else { return nil }
+            let at = parts.count == 3 ? parts[2].split(separator: ",").compactMap { Double($0) } : []
+            return DressFriend(look: look, clothes: DressClothes.named(String(parts[1])), place: at.count == 2 ? CGPoint(x: at[0], y: at[1]) : nil)
         }
     }
 
     static func write(_ friends: [DressFriend]) -> String {
-        friends.suffix(most).map { "\($0.look):\($0.clothes.map(\.id).joined(separator: ","))" }.joined(separator: "|")
+        friends.suffix(most).map { one in
+            let at = one.place.map { String(format: ":%.3f,%.3f", locale: Locale(identifier: "en_US_POSIX"), $0.x, $0.y) } ?? ""
+            return "\(one.look):\(one.clothes.map(\.id).joined(separator: ","))\(at)"
+        }.joined(separator: "|")
     }
 }
 
@@ -219,6 +233,7 @@ extension DressGarment {
     func takesPlace(of other: DressGarment) -> Bool {
         func one(_ a: Slot, _ b: Slot) -> Bool { (slot, other.slot) == (a, b) || (slot, other.slot) == (b, a) }
         if slot == other.slot || one(.body, .shirt) { return true }
+        if one(.socks, .feet), DressPiece.feet.contains(slot == .feet ? id : other.id) { return true } // her toes show in them
         return one(.body, .legs) && (slot == .body ? top : other.top) == nil
     }
 
@@ -226,7 +241,7 @@ extension DressGarment {
     var tray: String {
         switch slot {
         case .body, .coat, .legs, .shirt, .back, .wrist, .held, .bag: return "dress_\(id)_tray"
-        case .hat, .band, .face, .neck, .jewel, .feet: return "dress_\(id)_top"
+        case .hat, .band, .face, .neck, .jewel, .feet, .socks: return "dress_\(id)_top"
         case .hair, .tint: return ""
         }
     }
@@ -234,12 +249,13 @@ extension DressGarment {
     /// The part of the tray it lies in.
     var shelf: Shelf {
         switch slot {
-        case .body, .coat, .legs, .shirt: return .clothes
+        case .body, .coat: return .clothes
+        case .shirt, .legs: return .tops
         case .hat, .band: return .hats
         case .hair, .tint: return .hair
         case .face: return .glasses
         case .neck, .jewel, .wrist: return .jewels
-        case .feet: return .shoes
+        case .feet, .socks: return .shoes
         case .back: return .back
         case .held: return .held
         case .bag: return .bags
@@ -248,6 +264,6 @@ extension DressGarment {
 
     /// In the order of the buttons above the tray.
     enum Shelf: String, CaseIterable {
-        case clothes, shoes, hair, hats, glasses, jewels, back, bags, held
+        case clothes, tops, shoes, hair, hats, glasses, jewels, back, bags, held
     }
 }
