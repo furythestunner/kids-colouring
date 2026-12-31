@@ -22735,6 +22735,56 @@
   ],
   "white": []
  },
+ "menu_soundquiz": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k17a9",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top sparkle D1",
+     "blue note D2",
+     "yellow note E3",
+     "pink note E4",
+     "handle C6",
+     "back cone B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute pastel coral-and-cream cartoon megaphone with three floating musical notes and sparkles",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "tiny floating dots beside the notes are very small",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b2af851",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "fc377c69c49dc9b84ab6a397695bb9a6c7c9dc89c83ad36505d66ed7a1009756",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "megaphone:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "menu_stickers": {
   "answers": [
    {
@@ -24547,6 +24597,56 @@
   ],
   "white": []
  },
+ "obj_airplane": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2314",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "tail fin E2",
+     "right tail wing E4",
+     "front wing D5",
+     "front engine C6",
+     "nose B4",
+     "back wing B2"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute rounded pastel blue and white cartoon airplane",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the far wing tip is slightly shorter than the near wing",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b9fd5bb",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "25527916dc2d51fee20f4d9c2be21a3e8e54323c9394195ec49f0ba42b3dfe34",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "airplane:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "obj_apple": {
   "answers": [
    {
@@ -24853,6 +24953,84 @@
   "script": [],
   "state": "looked",
   "subject": "bed:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_bee": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k9e88",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "D3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [
+       "B6",
+       "C6",
+       "D6",
+       "D5"
+      ],
+      "tails": [],
+      "who": "bee",
+      "wings": [
+       "B2",
+       "C2"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "antennae D1",
+     "head D3",
+     "legs C6",
+     "stinger A5",
+     "left wing B2",
+     "right wing C2"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute yellow and brown striped cartoon bee with light blue wings",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "only four short legs are visible along the bottom of the striped body",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc0498e",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "1d124ecd9c27b71c7a55716a8ed27c0fd794842affc3a20f32679b769985a393",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "bee:icon",
   "warn": [
    "asset"
   ],
@@ -25960,6 +26138,326 @@
   ],
   "white": []
  },
+ "obj_dolphin": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k978a",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "eyes": "far eye hidden in side view"
+      },
+      "legs": [],
+      "tails": [
+       "E6"
+      ],
+      "who": "dolphin",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "dorsal fin D2",
+     "snout B3",
+     "left flipper C5",
+     "right flipper D5",
+     "tail fluke E6",
+     "splash drops E5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute pastel blue cartoon dolphin jumping with small water splash drops",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "tiny water droplets near the tail are very small",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc0498e",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "dca14e7bef87ada4bef9e6799be09b96005996fbe95b138df40f78c0fd3abc07",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "dolphin:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_drum": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k08e8",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left drumstick B2",
+     "right drumstick E2",
+     "right rim E4",
+     "bottom rim C6",
+     "left rim B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute rounded pastel red and cream toy drum with two drumsticks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the zigzag lacing knots are quite tiny on the side of the drum",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bbfa295",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "59d0567e0ee5f1d6237f0e121d1e8f16f16e66cf60877d7d4397b3fb775900e7",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "drum:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_duck": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k3bbf",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "C3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "under the water"
+      },
+      "legs": [],
+      "tails": [
+       "B4"
+      ],
+      "who": "duck",
+      "wings": [
+       "C5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head tuft C2",
+     "beak E3",
+     "right chest E5",
+     "water ripple E6",
+     "tail tip B4",
+     "wing C5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute yellow cartoon duckling swimming on pale blue water ripples",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "tiny pale water ripple lines fade lightly near the outer edge",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc0498e",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "cee516b240a8f941f81b66c17200f2a1505f40da9b8224dd742b0f8f69b0f3cc",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "duck:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_elephant": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ke0c1",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B3",
+       "E3"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "elephant",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair tuft C2",
+     "right ear E3",
+     "neck base D6",
+     "trunk tip C6",
+     "left ear B3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute pastel grey cartoon baby elephant face with big pink ears and short trunk",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "bottom edge of the grey neck fades gently without a closing line",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc0498e",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "a09aba28dace51891eae2a179ce80214f4ceb9e577fd21efa55dac4f55357edd",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "elephant:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_firetruck": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ke1a2",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top ladder C2",
+     "siren E2",
+     "cab front E4",
+     "front wheel E6",
+     "rear wheel B6",
+     "rear body B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute rounded pastel red cartoon firetruck with ladders and blue siren",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the side ladder bars are slightly dense at small size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bbfa295",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "dc86ae09bd8912ff90828a143761f21e73a3986e41115e8a7529dc88bf3dd35c",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "firetruck:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "obj_fish": {
   "answers": [
    {
@@ -26092,6 +26590,54 @@
   ],
   "white": []
  },
+ "obj_flute": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k5261",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "mouthpiece E2",
+     "upper holes D3",
+     "lower holes C5",
+     "bell B6"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute pastel cream cartoon wooden recorder flute angled diagonally",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the lower tiny hole near the bell is very small",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6d2e7b",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "1d459fbea1d2020972e783105c198ba8d2776542a17073613b7eb87ffa69a31a",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "flute:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "obj_fox": {
   "answers": [
    {
@@ -26172,6 +26718,75 @@
   ],
   "white": []
  },
+ "obj_frog": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ka46c",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [
+       "B3",
+       "E3"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "frog",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left eye bump B2",
+     "right eye bump E2",
+     "right cheek E4",
+     "chin C6",
+     "left cheek B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute pastel green cartoon frog face smiling with pink cheeks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "face-only icon has very small nostril dots",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bc0498e",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "9ac7082283dba643dcb59f7b61089e0d4c1870b76b4aa34ff947c2c990c4b5db",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "frog:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "obj_giraffe": {
   "answers": [
    {
@@ -26245,6 +26860,55 @@
   "script": [],
   "state": "looked",
   "subject": "giraffe:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_guitar": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k76b8",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "headstock E2",
+     "neck D3",
+     "body right D5",
+     "body bottom B6",
+     "body left B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute warm honey-wood cartoon acoustic guitar angled diagonally",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "guitar strings are drawn thin across the sound hole",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6d2e7b",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "3e2845687b6fd161165d927465d8927ea2d5d5b9517c9c881428b2c9abd5ac26",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "guitar:icon",
   "warn": [
    "asset"
   ],
@@ -26373,6 +27037,55 @@
   "script": [],
   "state": "looked",
   "subject": "hedgehog:animal",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_helicopter": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k89fe",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top rotor C2",
+     "tail rotor E3",
+     "tail fin E4",
+     "skid D6",
+     "cockpit glass B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute rounded pastel yellow and teal cartoon helicopter",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the rear tail rotor blades are relatively small",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bbfa295",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "709c1d75ad3fe560ff80def60f99c4e0ba5d83a2a1695e3146b9c5ce93aaf8be",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "helicopter:icon",
   "warn": [
    "asset"
   ],
@@ -27173,6 +27886,55 @@
   ],
   "white": []
  },
+ "obj_motorbike": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kc990",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "headlight D2",
+     "handlebar C2",
+     "seat B4",
+     "rear wheel B6",
+     "front wheel E6"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute rounded pastel red and cream cartoon scooter motorbike",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the fork strut on the front wheel is slightly short",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bbfa295",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "22fa3e8c5f8f1777bc1c2751dcaa94ce24bc4e93d197cac4da0f0cec42cf9c33",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "motorbike:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "obj_mouse": {
   "answers": [
    {
@@ -27300,6 +28062,204 @@
   ],
   "white": []
  },
+ "obj_owl": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k1dd6",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {
+       "legs": "tucked behind the round body"
+      },
+      "legs": [],
+      "tails": [],
+      "who": "owl",
+      "wings": [
+       "B5",
+       "E5"
+      ]
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left ear tuft B2",
+     "right ear tuft E2",
+     "right wing E5",
+     "round bottom C6",
+     "left wing B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute pastel brown cartoon owl with big round eyes and tiny beak",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "tiny feet are not drawn under the round body",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b9fd5bb",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "1b1aee429a1a49be65214bdbed2c2feadd63aa010907678b5c3656ee499d9fd1",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "owl:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_piano": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2368",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top lid C2",
+     "right side E4",
+     "right leg E6",
+     "left leg B6",
+     "left side B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute pastel cream cartoon upright toy piano with black and white keys",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the toy keyboard has a simplified non-standard grouping of black keys",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6d2e7b",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "cbb18de963e68eb5739e6a4ef4e8686dcf3f946d18685b2ff10c5f9fba37062b",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "piano:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_pig": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kfc66",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "pig",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left ear B2",
+     "right ear E2",
+     "right cheek E4",
+     "chin C6",
+     "left cheek B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute pastel pink cartoon baby pig face smiling with closed happy eyes",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the right ear fold is slightly smaller than the left ear fold",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b9fd5bb",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "1d6a17178851dda8b854e1cda3ef641265917cbab2b60109941f222122680419",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "pig:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "obj_road": {
   "answers": [
    {
@@ -27419,6 +28379,127 @@
   "script": [],
   "state": "looked",
   "subject": "rocket:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_sheep": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kabd1",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B3",
+       "E3"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "sheep",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top wool puff C2",
+     "right ear E3",
+     "bottom wool C6",
+     "left ear B3"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute fluffy cream-white cartoon sheep face with soft grey ears",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the pale cream wool blends slightly softly near the top highlight",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b9fd5bb",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "37b3319f1b6294445d191ee1b0b2a8fb6ca5d30f74dfdc3c8f99f3ccdd2be6cd",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "sheep:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_ship": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kc504",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "smoke puff E1",
+     "funnel D3",
+     "cabin C3",
+     "hull right E4",
+     "wave D6",
+     "bow B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute rounded pastel blue and white cartoon boat with a funnel and puff of smoke",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the pale blue wave below the hull has no outline on its bottom edge",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bbfa295",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "c4352e31e120784750ff5d77d0fa86f368fa652592d6f0c125ae42c179effd2f",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "ship:icon",
   "warn": [
    "asset"
   ],
@@ -28162,6 +29243,176 @@
   "script": [],
   "state": "looked",
   "subject": "tulip:plant",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_violin": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kc007",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "scroll E2",
+     "neck D3",
+     "bow E5",
+     "chinrest B6",
+     "upper bout B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute pastel caramel-wood cartoon violin with a bow beside it",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the f-holes and bridge strokes are fairly fine",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6d2e7b",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "389a57cadff185b118f4fef608f4d09e1a6dc536439b059cb5f1f369912f5aa5",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "violin:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_wolf": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k81f0",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [
+       "B2",
+       "E2"
+      ],
+      "eyes": [
+       "C4",
+       "D4"
+      ],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "wolf",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "left ear B2",
+     "right ear E2",
+     "right cheek tuft E5",
+     "chin C6",
+     "left cheek tuft B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute pastel grey cartoon wolf face smiling with fluffy ears",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "small fur tufts on the cheeks are slightly asymmetric",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b9fd5bb",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "b312d8606f56cbff821d207483e2b4bcf1dd98ad550cef5312152ff84f40e6be",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "wolf:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "obj_xylophone": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k9e58",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "top blue bar E2",
+     "right frame E4",
+     "crossed mallets E6",
+     "left frame B4",
+     "pink bar B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute pastel rainbow wooden xylophone with five bars and two mallets",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the mallets sit slightly separately below the right corner of the frame",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b6d2e7b",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "53a5a49ee815a74651ac01ec173ce1ea39237b9f45457aa0dc4a732eae516aad",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "xylophone:icon",
   "warn": [
    "asset"
   ],

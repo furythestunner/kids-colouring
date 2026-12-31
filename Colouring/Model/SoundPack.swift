@@ -29,6 +29,13 @@ enum PackSound: String, CaseIterable {
     case tap = "ui_tap", pop = "ui_pop", colour = "ui_colour", undo = "ui_undo", bin = "ui_bin", twinkle = "ui_twinkle", fanfare = "party_fanfare"
     case heart = "ui_heart", tab = "ui_tab", back = "ui_back"
     case fireworks = "party_fireworks", balloons = "party_balloons", cheer = "party_cheer"
+    // Hangfelismerő sound game and finished colouring sheets.
+    case quizAirplane = "quiz_airplane", quizBee = "quiz_bee", quizCar = "quiz_car", quizDog = "quiz_dog"
+    case quizDolphin = "quiz_dolphin", quizDrum = "quiz_drum", quizDuck = "quiz_duck", quizElephant = "quiz_elephant"
+    case quizFiretruck = "quiz_firetruck", quizFlute = "quiz_flute", quizFrog = "quiz_frog", quizGuitar = "quiz_guitar"
+    case quizHelicopter = "quiz_helicopter", quizHorse = "quiz_horse", quizLion = "quiz_lion", quizMotorbike = "quiz_motorbike"
+    case quizOwl = "quiz_owl", quizPiano = "quiz_piano", quizPig = "quiz_pig", quizSheep = "quiz_sheep"
+    case quizShip = "quiz_ship", quizViolin = "quiz_violin", quizWolf = "quiz_wolf", quizXylophone = "quiz_xylophone"
 
     var url: URL? {
         let url = SoundPack.folder.appendingPathComponent("\(rawValue).wav")
