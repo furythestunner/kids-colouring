@@ -87,6 +87,8 @@ struct DressUpView: View {
         let done: CGPoint
         /// Where the finished girls stand, the oldest first.
         let friends: [CGPoint]
+        /// Allowed vertical center range so dragged finished girls stay on the floor/ground.
+        let floorY: ClosedRange<CGFloat>
         let bin: CGPoint
 
         static let friendSize: CGFloat = 340
@@ -94,10 +96,12 @@ struct DressUpView: View {
         static let lying = Layout(size: CGSize(width: 1080, height: 810), girl: CGPoint(x: 540, y: 270), girlSize: 560,
                                   tray: CGRect(x: 24, y: 600, width: 936, height: 192), rows: 2, done: CGPoint(x: 1018, y: 696),
                                   friends: [CGPoint(x: 290, y: 345), CGPoint(x: 790, y: 345), CGPoint(x: 128, y: 365), CGPoint(x: 952, y: 365)],
+                                  floorY: 325...375,
                                   bin: CGPoint(x: 1018, y: 580))
         static let standing = Layout(size: CGSize(width: 810, height: 1080), girl: CGPoint(x: 405, y: 366), girlSize: 690,
                                      tray: CGRect(x: 24, y: 772, width: 660, height: 290), rows: 3, done: CGPoint(x: 746, y: 917),
-                                     friends: [CGPoint(x: 196, y: 470), CGPoint(x: 614, y: 470), CGPoint(x: 86, y: 515), CGPoint(x: 724, y: 515)],
+                                     friends: [CGPoint(x: 196, y: 485), CGPoint(x: 614, y: 485), CGPoint(x: 86, y: 515), CGPoint(x: 724, y: 515)],
+                                     floorY: 460...545,
                                      bin: CGPoint(x: 746, y: 790))
 
         /// The part of the screen where a dropped garment lands on her.
@@ -110,11 +114,11 @@ struct DressUpView: View {
             all.map { $0.place.map { spot(CGPoint(x: $0.x * size.width, y: $0.y * size.height)) } ?? friends[$0.stand] }
         }
 
-        /// The nearest point where a finished girl is in sight: above the tray, and beside the girl who gets dressed.
+        /// The nearest point where a finished girl stands on the floor/ground, beside the girl who gets dressed.
         func spot(_ p: CGPoint) -> CGPoint {
             let side = girlSize * 0.3
             let x = abs(p.x - girl.x) < side ? girl.x + (p.x < girl.x ? -side : side) : p.x
-            return CGPoint(x: min(max(x, 70), size.width - 70), y: min(max(p.y, 190), tray.minY - 200))
+            return CGPoint(x: min(max(x, 70), size.width - 70), y: min(max(p.y, floorY.lowerBound), floorY.upperBound))
         }
 
         func overBin(_ p: CGPoint) -> Bool { hypot(p.x - bin.x, p.y - bin.y) < 80 }
@@ -231,6 +235,7 @@ struct DressUpView: View {
         Image(sceneryName)
             .resizable()
             .frame(width: Self.scenerySize, height: Self.scenerySize)
+            .offset(y: -75)
             .id(sceneryName)
             .transition(.opacity)
             .allowsHitTesting(false)
