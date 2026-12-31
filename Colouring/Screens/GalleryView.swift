@@ -77,7 +77,7 @@ struct GalleryView: View {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 24) {
                         ForEach(Array(pictures.enumerated()), id: \.element.id) { index, art in
-                            Button { Sound.tap.play(); tapped(art) } label: {
+                            Button { tapped(art) } label: {
                                 ThumbView(url: store.thumbURL(art.id), version: art.updated)
                                     .aspectRatio(4 / 3, contentMode: .fit)
                                     .tilePicture()
@@ -132,12 +132,21 @@ struct GalleryView: View {
         let id = art.id
         guard picks.selecting else {
             if !picks.bin {
+                if let sound = SoundQuizItem.sound(forSheetID: art.sheetID) {
+                    sound.play(else: .tap)
+                } else {
+                    Sound.tap.play()
+                }
                 router.go(.colouring(.existing(id)))
             } else if ArtworkStore.hasSheet(art, in: library) {
+                Sound.tap.play()
                 takeFromBin(id)
+            } else {
+                Sound.tap.play()
             }
             return
         }
+        Sound.tap.play()
         if picks.selected.contains(id) { picks.selected.remove(id) } else { picks.selected.insert(id) }
     }
 }

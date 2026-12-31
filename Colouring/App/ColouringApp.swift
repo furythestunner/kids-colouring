@@ -136,6 +136,8 @@ struct RootView: View {
                         LetterHuntView()
                     case .mirrorMenu:
                         MirrorMenuView()
+                    case .soundQuiz:
+                        SoundQuizView()
                     }
                 }
         }

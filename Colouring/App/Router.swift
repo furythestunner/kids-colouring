@@ -68,6 +68,8 @@ enum Route: Hashable {
     case scribblePet
     /// The mirror drawing menu: X2, X4 and X6 cards that open white paper with that mirror on.
     case mirrorMenu
+    /// The Hangfelismerő sound game.
+    case soundQuiz
 }
 
 final class Router: ObservableObject {

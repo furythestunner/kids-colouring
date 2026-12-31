@@ -308,7 +308,7 @@ final class ScreenshotTests: XCTestCase {
         app.swipeUp()
         app.swipeUp()
         pause(1.5)
-        XCTAssertLessThanOrEqual(app.buttons["dress-up"].frame.maxY, app.buttons["parent"].frame.minY, "the last card stays behind the parents' strip")
+        XCTAssertLessThanOrEqual(app.buttons["sound-quiz"].frame.maxY, app.buttons["parent"].frame.minY, "the last card stays behind the parents' strip")
         shot("02a2-tab-games-scrolled")
 
         let canvas = openSheet(mode: "mode-free")
@@ -2786,7 +2786,7 @@ final class ScreenshotTests: XCTestCase {
     func testScreensGames() {
         app.buttons["tab-games"].tap()
         both("s40-home-games")
-        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story", "sticker-scene", "aquarium", "scribble-pet", "railway", "dress-up"].enumerated() {
+        for (i, id) in ["letter-hunt", "maze-game", "colour-mix", "next-game", "balloon-game", "story", "sticker-scene", "aquarium", "scribble-pet", "railway", "dress-up", "sound-quiz"].enumerated() {
             openMenu(id)
             pause(1)
             both("s4\(i + 1)-\(id)")
@@ -3069,6 +3069,37 @@ final class ScreenshotTests: XCTestCase {
         add(attachment)
         if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] {
             try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+        }
+    }
+
+    /// Hangfelismerő: plays a sound, checks a wrong tap and the right tap, and verifies layout in landscape and portrait.
+    func testSoundQuiz() {
+        openMenu("sound-quiz")
+        let play = app.buttons["sound-quiz-play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 5), "no play button")
+        play.tap()
+        let first = app.buttons["sound-quiz-choice-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "no choices")
+        both("s-sound-quiz")
+        var wrongIndex: Int?
+        var targetIndex: Int?
+        for i in 0..<4 {
+            let b = app.buttons["sound-quiz-choice-\(i)"]
+            guard b.exists else { continue }
+            if (b.value as? String) == "target" {
+                targetIndex = i
+            } else if wrongIndex == nil {
+                wrongIndex = i
+            }
+        }
+        if let wrongIndex {
+            app.buttons["sound-quiz-choice-\(wrongIndex)"].tap()
+            pause(0.4)
+        }
+        XCTAssertNotNil(targetIndex, "no target choice found")
+        if let targetIndex {
+            app.buttons["sound-quiz-choice-\(targetIndex)"].tap()
+            pause(1.3)
         }
     }
 
