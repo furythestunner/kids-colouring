@@ -4,7 +4,7 @@ import Foundation
 
 /// One garment of the dress-up game (Öltöztető). The boxes say where its pictures lie on the 1024 x 1024 girl.
 struct DressGarment: Identifiable {
-    enum Slot: String, CaseIterable { case body, coat, legs, shirt, hat, band, face, neck, jewel, wrist, back, feet, socks, held, bag, hair, tint }
+    enum Slot: String, CaseIterable { case body, coat, legs, skirt, shirt, hat, band, face, neck, jewel, wrist, back, feet, socks, held, bag, hair, tint }
 
     let id: String
     let slot: Slot
@@ -36,6 +36,12 @@ enum DressClothes {
         DressGarment(id: "jeans", slot: .legs, title: "Farmernadrág", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
         DressGarment(id: "leggings", slot: .legs, title: "Leggings", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
         DressGarment(id: "redpants", slot: .legs, title: "Piros nadrág", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
+        DressGarment(id: "denimskirt", slot: .skirt, title: "Farmerszoknya", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
+        DressGarment(id: "pinkskirt", slot: .skirt, title: "Rózsaszín tüllszoknya", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
+        DressGarment(id: "dotskirt", slot: .skirt, title: "Pöttyös szoknya", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
+        DressGarment(id: "plaidskirt", slot: .skirt, title: "Kockás szoknya", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
+        DressGarment(id: "flowerskirt", slot: .skirt, title: "Virágos szoknya", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
+        DressGarment(id: "starskirt", slot: .skirt, title: "Csillagos szoknya", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
         DressGarment(id: "sweater", slot: .shirt, title: "Pulóver", top: CGRect(x: 304, y: 690, width: 383, height: 66), back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
         DressGarment(id: "tshirt", slot: .shirt, title: "Csíkos póló", top: CGRect(x: 382, y: 690, width: 228, height: 62), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
         DressGarment(id: "hoodie", slot: .shirt, title: "Kapucnis felső", top: CGRect(x: 306, y: 690, width: 380, height: 64), back: nil, girl: CGRect(x: 269, y: 131, width: 453, height: 858)),
