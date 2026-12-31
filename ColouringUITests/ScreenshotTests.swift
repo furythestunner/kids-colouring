@@ -407,7 +407,7 @@ final class ScreenshotTests: XCTestCase {
         shot("180-numbers-to-10")
         goHome()
 
-        openParents(row: "letter-set")
+        openParents(category: "parent-cat-games", row: "letter-set")
         XCTAssertTrue(app.buttons["letter-chip-A"].waitForExistence(timeout: 5), "no letters to choose")
         if app.buttons["letters-all"].exists && app.buttons["letters-all"].isEnabled { app.buttons["letters-all"].tap() }
         for letter in ["A", "B", "ZS"] {
@@ -436,7 +436,7 @@ final class ScreenshotTests: XCTestCase {
         shot("184-balloons-chosen")
         goHome()
 
-        openParents(row: "letter-set")
+        openParents(category: "parent-cat-games", row: "letter-set")
         let all = app.buttons["letters-all"]
         scrollTo(all, in: app)
         all.tap()
@@ -448,18 +448,19 @@ final class ScreenshotTests: XCTestCase {
 
     /// Out of a page of the parents' settings, to the home screen.
     private func closeParents() {
-        app.navigationBars.buttons.firstMatch.tap()
-        let done = app.buttons["Kész"]
+        let back = app.navigationBars.element(boundBy: app.navigationBars.count - 1).buttons.firstMatch
+        if back.exists && back.label != "Kész" { back.tap() }
+        let done = app.buttons["parent-done"]
         XCTAssertTrue(done.waitForExistence(timeout: 5), "no way out of the parents' settings")
         done.tap()
         pause(0.5)
     }
 
     /// Home, the parents' sum, then the list of menu cards.
-    private func openCardSettings() { openParents(row: "menu-cards") }
+    private func openCardSettings() { openParents(category: "parent-cat-layout", row: "menu-cards") }
 
     /// Home, the parents' sum, then one page of the settings.
-    private func openParents(row: String) {
+    private func openParents(category: String? = nil, row: String) {
         app.buttons["parent"].tap()
         let sum = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' + '")).firstMatch
         XCTAssertTrue(sum.waitForExistence(timeout: 5), "no parent sum")
@@ -467,6 +468,16 @@ final class ScreenshotTests: XCTestCase {
         guard parts.count >= 2 else { return XCTFail("unreadable sum: \(sum.label)") }
         for digit in String(parts[0] + parts[1]) { app.buttons["key-\(digit)"].tap() }
         app.buttons["key-OK"].tap()
+        if let category {
+            let cat = app.buttons[category].firstMatch
+            if !cat.waitForExistence(timeout: 3) {
+                let cell = app.cells[category].firstMatch
+                if cell.waitForExistence(timeout: 3) { cell.tap() }
+            } else {
+                cat.tap()
+            }
+            pause(0.3)
+        }
         let page = app.buttons[row]
         scrollTo(page, in: app)
         page.tap()

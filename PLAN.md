@@ -148,8 +148,9 @@ Agreed on 2026-12-13. Private: never App Store, never shared.
   the two picture buttons top left switch between one picture and the hidden things (`ScratchGameView`), and the choice is remembered. Five things lie under the cover of a room, a sea or a
   forest. A thing that is rubbed free flies to its shadow on the shelf; all five there: party, then the next scene. Same tools, sizes
   and growing back as the scratch picture (`Screens/ScratchControls.swift`).
-- Parent area also: voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
-  left-handed layout (tools on the right), reset of the traced numbers and letters (their stickers go too).
+- Parent area also: two-column iPad layout (`NavigationSplitView`, 2026-12-31, #243) with 4 categories in the sidebar
+  (Hangok, Játékok és tanulás, Elrendezés, Témák és app); voice on/off, music on/off and volume, pixel marks (shapes, numbers or letters),
+  left-handed layout (tools on the right), reset of the traced numbers and letters (their stickers go too), and downloaded themes on their own subpage.
 - Pixel game (home card): 10 x 10 squares, each shape belongs to one colour (circle, star, square, heart).
   Tap or swipe the matching squares; a wrong shape only wiggles. A quick swipe leaves no holes; the squares are UIKit
   layers (`PixelGrid.swift`), so an old iPad keeps up with the finger. 12 original pictures, progress kept.
