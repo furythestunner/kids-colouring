@@ -2425,6 +2425,54 @@
   ],
   "white": []
  },
+ "dress_denimshorts_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k7860",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "waistband C2",
+     "button C2",
+     "right cuff E6",
+     "left cuff B6"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pastel blue denim cuffed cartoon shorts with pockets and button",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the tiny coin pocket stitching is faint at small size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bfe98ce",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "34302d4dce58c6daae19647cee70e31adfedf0904755ff14cd1b2618b7ab866f",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "shorts:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_denimskirt_tray": {
   "answers": [
    {
@@ -4270,6 +4318,174 @@
   "script": [],
   "state": "looked",
   "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_denimshorts": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "ka6f4",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "B3",
+       "E3"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C2",
+     "right arm E5",
+     "denim shorts hem D6",
+     "socks C8",
+     "left arm B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute cartoon girl wearing a cream undershirt, blue denim shorts, and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the waistband sits tightly against the bottom line of the shirt",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bfe98ce",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "3003fd5d3a3c369a8b53bae182d57b3bffcc948f9f9f0ba00fbeff69baee3bd3",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_denimshorts_3": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k9de8",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "B3",
+       "E3"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C2",
+     "right arm E5",
+     "denim shorts hem D6",
+     "socks C8",
+     "left arm B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, blue denim shorts, and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the tiny button on the denim shorts is small at icon size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb5a8d4",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "d488311068f17568f17993b9e0d10acd3af565fc164359949a9b16f875180932",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:icon",
   "warn": [
    "asset"
   ],
@@ -8348,6 +8564,174 @@
   ],
   "white": []
  },
+ "dress_girl_pinkshorts": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k52da",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "B3",
+       "E3"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C2",
+     "right arm E5",
+     "pink shorts hem D6",
+     "socks C8",
+     "left arm B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute cartoon girl wearing a cream undershirt, pink bow shorts, and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the tiny bow sits near the center of the waistband seam",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb5a8d4",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "07c0449b77cc4c10c17d71970a33cba72ba981068227da05c576893abd989e7f",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_pinkshorts_3": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k94c1",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "B3",
+       "E3"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C2",
+     "right arm E5",
+     "pink shorts hem D6",
+     "socks C8",
+     "left arm B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, pink bow shorts, and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the elastic waist ripples are subtle at small size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb5a8d4",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "897804e35c7e51e23f806f6ace1e6729c9ab2bf18370835bf389ffa849c41538",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_girl_pinkskirt": {
   "answers": [
    {
@@ -10899,6 +11283,174 @@
   ],
   "white": []
  },
+ "dress_girl_stripedshorts": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k22d1",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "B3",
+       "E3"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C2",
+     "right arm E5",
+     "striped shorts hem D6",
+     "socks C8",
+     "left arm B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute cartoon girl wearing a cream undershirt, mint and cream striped shorts, and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the pale cream stripes look similar in tone to the undershirt",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb5a8d4",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "0c0f2850438d696b9b548f861e0cd5238c1e8f7893a35027c0cc9155533c900c",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_stripedshorts_3": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kd537",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "B3",
+       "E3"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C2",
+     "right arm E5",
+     "striped shorts hem D6",
+     "socks C8",
+     "left arm B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, mint and cream striped shorts, and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the pale cream stripes look similar in tone to the undershirt",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bf6a8c9",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "d229568d8c8577edb22ba406d3f5f002420faa5c461efacb2b199529f94c1210",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_girl_sweater": {
   "answers": [
    {
@@ -12017,6 +12569,174 @@
   "script": [],
   "state": "looked",
   "subject": "girl:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_yellowshorts": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2c6d",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "B3",
+       "E3"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C2",
+     "right arm E5",
+     "yellow shorts hem D6",
+     "socks C8",
+     "left arm B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute cartoon girl wearing a cream undershirt, butter-yellow sporty shorts, and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the elastic gather lines on the waistband are fairly fine",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bb5a8d4",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "3539f79c1d8f9e751611b230ab535a9482d9b0f70a4170f1a3f5455e3fda31ca",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_yellowshorts_3": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k2dcc",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "B5",
+       "E5"
+      ],
+      "ears": [
+       "B3",
+       "E3"
+      ],
+      "eyes": [
+       "C3",
+       "D3"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "A6",
+       "F6"
+      ],
+      "hidden": {},
+      "legs": [
+       "C7",
+       "D7"
+      ],
+      "tails": [],
+      "who": "girl",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "head C2",
+     "right arm E5",
+     "yellow shorts hem D6",
+     "socks C8",
+     "left arm B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, butter-yellow sporty shorts, and white socks",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the white side trim looks slightly thin along the hem",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bf6a8c9",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "11209ea544114c8f2e2b6a79518541c11c5bd2b9a2d6ec0974ff8ea38083a493",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl:icon",
   "warn": [
    "asset"
   ],
@@ -14981,6 +15701,54 @@
   ],
   "white": []
  },
+ "dress_pinkshorts_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "kb777",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "elastic waistband C2",
+     "center bow C3",
+     "right leg hem E6",
+     "left leg hem B6"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pastel pink cotton cartoon shorts with a tiny bow at the waist",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the little bow ribbons are small at tray icon size",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bfe98ce",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "e8b1d19f95073c97c29406f3e704d67b6e03fb1bbed31db2699d5e44dc7527d5",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "shorts:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_pinkskirt_tray": {
   "answers": [
    {
@@ -17096,6 +17864,55 @@
   ],
   "white": []
  },
+ "dress_stripedshorts_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k9a2c",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "waistband C2",
+     "right side E5",
+     "right leg hem E6",
+     "left leg hem B6",
+     "left side B5"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pastel mint-green and cream horizontal striped cartoon shorts",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the center seam line crosses the cream stripes lightly",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bfe98ce",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "d0a8d2b9d27a7a088ae8707f63699f3c3aa86108612c9143df0e69b14ef1b0be",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "shorts:icon",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_stripesocks_top": {
   "answers": [
    {
@@ -18428,6 +19245,55 @@
   "script": [],
   "state": "looked",
   "subject": "flower crown:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_yellowshorts_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k6b28",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "elastic waistband C2",
+     "right pocket E4",
+     "right leg hem E6",
+     "left leg hem B6",
+     "left pocket B4"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "a pastel butter-yellow sporty cartoon shorts with white side trim",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the white trim sits very close to the outer dark outline",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "bfe98ce",
+  "canary": "found",
+  "date": "2026-12-31",
+  "gate": 1,
+  "hash": "f707f9a3c94af0c65007aebe6c52ce711281866b2a8b717cd16abc4ec8eaa263",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "shorts:icon",
   "warn": [
    "asset"
   ],

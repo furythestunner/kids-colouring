@@ -2155,6 +2155,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(worn(), ["pinkskirt", "sweater"], "a skirt and a jumper must stay on together")
         wear("jeans", "tops")
         XCTAssertEqual(worn(), ["jeans", "sweater"], "jeans must take the place of a skirt")
+        wear("denimshorts", "tops")
+        XCTAssertEqual(worn(), ["denimshorts", "sweater"], "shorts must take the place of jeans")
         // Trousers, a top, a hairband under a hat and all the jewellery go together; a dress takes the place of the top only.
         for (id, shelf) in [("jeans", "tops"), ("sweater", "tops"), ("hairband", "hats"), ("hatstraw", "hats"), ("beads", "jewels"), ("bracelet", "jewels")] {
             wear(id, shelf)
