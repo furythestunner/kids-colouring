@@ -46,7 +46,8 @@ struct DressPiece: Identifiable {
                 pieces.append(DressPiece(name: "dress_girl\(other)", box: DressClothes.girl, rows: rows))
             }
         }
-        let dress = worn(.body), coat = worn(.coat), legs = worn(.legs), shirt = worn(.shirt)
+        let dress = worn(.body), coat = worn(.coat), legs = worn(.legs), skirt = worn(.skirt), shirt = worn(.shirt)
+        let lower = skirt ?? legs
         add(worn(.back), back: true)
         let hair = Self.hair(clothes, look: look)
         let style = DressClothes.named(hair.style).first, tint = DressClothes.tints[hair.tint]
@@ -58,16 +59,16 @@ struct DressPiece: Identifiable {
             ribbons()
         }
         // What shows on her legs under a coat or a dress.
-        let under = legs ?? (dress?.top == nil ? dress : nil)
-        if let over = coat ?? (legs == nil ? nil : dress), under != nil || dress != nil {
+        let under = lower ?? (dress?.top == nil ? dress : nil)
+        if let over = coat ?? (lower == nil ? nil : dress), under != nil || dress != nil {
             girl(under, rows: hem...1024)
             girl(over, rows: 0...hem + 6) // a little under the hem piece, or a thin gap shows
-        } else if let shirt, let legs, coat == nil {
-            girl(legs, rows: waist...1024)
+        } else if let shirt, let lower, coat == nil {
+            girl(lower, rows: waist...1024)
             girl(shirt, rows: 0...waist + 6)
             add(shirt)
         } else {
-            girl(coat ?? dress ?? shirt ?? legs)
+            girl(coat ?? dress ?? shirt ?? lower)
         }
         if let box = style?.top {
             pieces.append(DressPiece(name: "dress_\(hair.style)_front", box: box, tint: tint))
@@ -240,7 +241,7 @@ extension DressGarment {
     /// She cannot wear both: two of the same kind, a top and a dress, or trousers and one with trousers of its own.
     func takesPlace(of other: DressGarment) -> Bool {
         func one(_ a: Slot, _ b: Slot) -> Bool { (slot, other.slot) == (a, b) || (slot, other.slot) == (b, a) }
-        if slot == other.slot || one(.body, .shirt) { return true }
+        if slot == other.slot || one(.body, .shirt) || one(.legs, .skirt) || one(.body, .skirt) { return true }
         if one(.socks, .feet), DressPiece.feet.contains(slot == .feet ? id : other.id) { return true } // her toes show in them
         return one(.body, .legs) && (slot == .body ? top : other.top) == nil
     }
@@ -248,7 +249,7 @@ extension DressGarment {
     /// Its picture in the tray. Hair has none: the tray shows her head with it, and a blob of paint for a colour.
     var tray: String {
         switch slot {
-        case .body, .coat, .legs, .shirt, .back, .wrist, .held, .bag: return "dress_\(id)_tray"
+        case .body, .coat, .legs, .skirt, .shirt, .back, .wrist, .held, .bag: return "dress_\(id)_tray"
         case .hat, .band, .face, .neck, .jewel, .feet, .socks: return "dress_\(id)_top"
         case .hair, .tint: return ""
         }
@@ -259,6 +260,7 @@ extension DressGarment {
         switch slot {
         case .body, .coat: return .clothes
         case .shirt, .legs: return .tops
+        case .skirt: return .skirts
         case .hat, .band: return .hats
         case .hair, .tint: return .hair
         case .face: return .glasses
@@ -272,6 +274,6 @@ extension DressGarment {
 
     /// In the order of the buttons above the tray.
     enum Shelf: String, CaseIterable {
-        case clothes, tops, shoes, hair, hats, glasses, jewels, back, bags, held
+        case clothes, tops, skirts, shoes, hair, hats, glasses, jewels, back, bags, held
     }
 }

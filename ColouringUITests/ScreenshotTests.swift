@@ -2149,6 +2149,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(worn(), [], "the next girl must wait undressed")
         XCTAssertEqual(behind(), ["0:dungarees,rain,wellies:0"], "the finished girl is not in the background")
         app.buttons["dress-weather-rain"].tap() // back to the room
+        // Skirts have their own tab and combine with tops; jeans take the place of a skirt.
+        wear("pinkskirt", "skirts")
+        wear("sweater", "tops")
+        XCTAssertEqual(worn(), ["pinkskirt", "sweater"], "a skirt and a jumper must stay on together")
+        wear("jeans", "tops")
+        XCTAssertEqual(worn(), ["jeans", "sweater"], "jeans must take the place of a skirt")
         // Trousers, a top, a hairband under a hat and all the jewellery go together; a dress takes the place of the top only.
         for (id, shelf) in [("jeans", "tops"), ("sweater", "tops"), ("hairband", "hats"), ("hatstraw", "hats"), ("beads", "jewels"), ("bracelet", "jewels")] {
             wear(id, shelf)

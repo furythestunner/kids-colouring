@@ -273,7 +273,7 @@ struct DressUpView: View {
     }
 
     /// What a finger on her takes off first. The box of a hat with a brim holds the glasses too, so they come before it.
-    private static let touch: [DressGarment.Slot] = [.wrist, .held, .bag, .face, .hat, .band, .neck, .jewel, .feet, .socks, .back, .coat, .body, .shirt, .legs]
+    private static let touch: [DressGarment.Slot] = [.wrist, .held, .bag, .face, .hat, .band, .neck, .jewel, .feet, .socks, .back, .coat, .body, .shirt, .legs, .skirt]
 
     private func girl(_ layout: Layout) -> some View {
         DressedGirl(clothes: worn, look: look, size: layout.girlSize)
@@ -385,7 +385,7 @@ struct DressUpView: View {
                 front = clothes.contains { $0.slot == .legs } ? Self.legs.divided(atDistance: 28, from: .minYEdge).slice : Self.legs
             case .body: front = Self.torso
             case .shirt: front = clothes.contains { $0.slot == .coat } ? nil : Self.torso.divided(atDistance: 230, from: .minYEdge).slice
-            case .legs: front = clothes.contains { $0.slot == .coat || $0.slot == .body } ? Self.legs : Self.torso.union(Self.legs)
+            case .legs, .skirt: front = clothes.contains { $0.slot == .coat || $0.slot == .body } ? Self.legs : Self.torso.union(Self.legs)
             // One on each hand: the body between them does not count.
             case .wrist: front = g.top.flatMap { abs(p.x - $0.midX) > $0.width / 2 - 60 ? $0 : nil }
             // Their boxes are large and mostly empty: only what is drawn counts.
@@ -441,6 +441,7 @@ struct DressUpView: View {
         switch s {
         case .clothes: look = ("dress_dresssummer_tray", "Ruhák")
         case .tops: look = ("dress_sweater_tray", "Pulcsik és nadrágok")
+        case .skirts: look = ("dress_pinkskirt_tray", "Szoknyák")
         case .shoes: look = ("dress_wellies_top", "Zoknik és cipők")
         case .hair: look = ("", "Frizurák és hajszínek")
         case .hats: look = ("dress_hatstraw_top", "Kalapok")
