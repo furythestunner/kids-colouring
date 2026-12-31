@@ -2688,26 +2688,37 @@ final class ScreenshotTests: XCTestCase {
         canvas.pinch(withScale: 2, velocity: 2) // the zoom button makes the function column taller
         pause(0.5)
         both("s16-zoomed")
-        app.buttons["zoom-reset"].tap()
+        tapWhenReady("zoom-reset")
         pause(0.5)
-        app.buttons["colour-button"].tap()
-        pause(0.5)
+        openPanel("colour-button", expecting: "swatch-4")
         both("s11-colours")
-        app.buttons["swatch-4"].tap()
-        app.buttons["tool-sticker"].tap()
-        pause(0.5)
+        tapWhenReady("swatch-4")
+        openPanel("tool-sticker", expecting: "sticker-0")
         both("s12-stickers")
-        app.buttons["sticker-0"].tap()
-        app.buttons["drawing-voice"].tap()
-        pause(0.5)
+        tapWhenReady("sticker-0")
+        openPanel("drawing-voice", expecting: "sound-close")
         both("s13-sound")
-        app.buttons["sound-close"].tap()
-        app.buttons["clear"].tap()
-        pause(0.5)
+        tapWhenReady("sound-close")
+        openPanel("clear", expecting: "clear-no")
         both("s14-clear")
-        app.buttons["clear-no"].tap()
-        app.buttons["done"].tap()
+        tapWhenReady("clear-no")
+        tapWhenReady("done")
         if app.buttons["word-letter-0"].waitForExistence(timeout: 5) { both("s15-word") }
+    }
+
+    private func tapWhenReady(_ id: String, timeout: TimeInterval = 5) {
+        let button = app.buttons[id]
+        XCTAssertTrue(button.waitForExistence(timeout: timeout), "missing button \(id)")
+        button.tap()
+    }
+
+    private func openPanel(_ openerId: String, expecting expectedId: String, timeout: TimeInterval = 5) {
+        tapWhenReady(openerId, timeout: timeout)
+        let expected = app.buttons[expectedId]
+        if !expected.waitForExistence(timeout: 3) {
+            tapWhenReady(openerId, timeout: timeout)
+            XCTAssertTrue(expected.waitForExistence(timeout: timeout), "panel from \(openerId) did not show \(expectedId)")
+        }
     }
 
     /// The other ways to colour a sheet, each lying and standing.
@@ -2805,11 +2816,23 @@ final class ScreenshotTests: XCTestCase {
         shot("\(name)-L")
         checkButtons("\(name)-L")
         XCUIDevice.shared.orientation = .portrait
-        pause(1.5)
+        waitForOrientation(portrait: true)
         shot("\(name)-P")
         checkButtons("\(name)-P")
         XCUIDevice.shared.orientation = .landscapeLeft
-        pause(1.2)
+        waitForOrientation(portrait: false)
+    }
+
+    private func waitForOrientation(portrait: Bool, timeout: TimeInterval = 3) {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            let f = app.windows.firstMatch.frame
+            if portrait ? (f.height > f.width) : (f.width > f.height) {
+                break
+            }
+            pause(0.2)
+        }
+        pause(0.5)
     }
 
     /// No button may be cut off at the side of the screen, and outside a list none may be cut off at the top or bottom.
@@ -3040,20 +3063,30 @@ final class ScreenshotTests: XCTestCase {
 
     /// Lazy grids build cards only near the screen: swipe up until the element exists and can be tapped.
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
+        if scrollCurrentList(to: element, in: app) { return }
         // On the home screen the card may be on the other tab. (Under the parents' screen the tabs exist but cannot be tapped.)
-        for tab in ["tab-games", "tab-drawing"] where !element.exists && app.buttons[tab].exists && app.buttons[tab].isHittable {
-            app.buttons[tab].tap()
-            pause(0.3)
+        for tab in ["tab-games", "tab-drawing"] {
+            let tabButton = app.buttons[tab]
+            guard tabButton.exists && tabButton.isHittable else { continue }
+            tabButton.tap()
+            pause(0.4)
+            if scrollCurrentList(to: element, in: app) { return }
         }
+    }
+
+    private func scrollCurrentList(to element: XCUIElement, in app: XCUIApplication) -> Bool {
+        if element.exists && element.isHittable { return true }
         var tries = 0
         while !(element.exists && element.isHittable) && tries < 6 {
             app.swipeUp()
             tries += 1
         }
+        if element.exists && element.isHittable { return true }
         tries = 0
         while !(element.exists && element.isHittable) && tries < 12 {
             app.swipeDown() // the list may have been scrolled past it
             tries += 1
         }
+        return element.exists && element.isHittable
     }
 }
