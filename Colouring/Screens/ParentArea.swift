@@ -77,6 +77,33 @@ struct ParentGate: View {
     }
 }
 
+enum ParentCategory: String, CaseIterable, Identifiable {
+    case sounds
+    case games
+    case layout
+    case themes
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .sounds: "Hangok"
+        case .games: "Játékok és tanulás"
+        case .layout: "Elrendezés"
+        case .themes: "Témák és app"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .sounds: "speaker.wave.2.fill"
+        case .games: "gamecontroller.fill"
+        case .layout: "rectangle.grid.2x2.fill"
+        case .themes: "paintpalette.fill"
+        }
+    }
+}
+
 struct ParentSettings: View {
     let onClose: () -> Void
     @EnvironmentObject private var library: ThemeLibrary
@@ -89,6 +116,8 @@ struct ParentSettings: View {
     @AppStorage("music.on") private var musicOn = true
     @AppStorage("music.volume") private var musicVolume = 0.18
     @AppStorage("pixel.keys") private var pixelKeys = PixelKeys.shapes.rawValue
+    @State private var selection: ParentCategory? = .sounds
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var askResetLearning = false
     @State private var askRemoveToken = false
     @State private var tracedCount = StickerBook.items.filter { $0.hasPrefix("trace:") }.count
@@ -102,188 +131,228 @@ struct ParentSettings: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("Témák letöltése") {
-                    LabeledContent("Kulcs", value: sync.hasToken ? "Megvan" : "Nincs")
-                    Button("Kulcs beillesztése a vágólapról") {
-                        if let text = UIPasteboard.general.string { sync.setToken(text) }
-                    }
-                    .accessibilityIdentifier("paste-token")
-                    Button("Frissítés most") { sync.run(library: library, force: true) }
-                        .disabled(sync.running)
-                        .accessibilityIdentifier("sync-now")
-                    if sync.running { ProgressView() }
-                    if !sync.status.isEmpty { Text(sync.status).foregroundStyle(.secondary) }
-                    if let last = sync.lastSync {
-                        LabeledContent("Utolsó sikeres frissítés",
-                                       value: last.formatted(date: .abbreviated, time: .shortened))
-                    }
-                    if sync.hasToken {
-                        Button("Kulcs törlése", role: .destructive) { askRemoveToken = true }
-                            .confirmationDialog("Biztosan törlöd a kulcsot?", isPresented: $askRemoveToken,
-                                                titleVisibility: .visible) {
-                                Button("Kulcs törlése", role: .destructive) { sync.removeToken() }
-                            }
+        NavigationSplitView(columnVisibility: $columnVisibility) {
+            List(ParentCategory.allCases, selection: $selection) { category in
+                NavigationLink(value: category) {
+                    Label(category.title, systemImage: category.icon)
+                }
+                .accessibilityIdentifier("parent-cat-\(category.rawValue)")
+            }
+            .navigationTitle("Szülői beállítások")
+            .navigationSplitViewColumnWidth(min: 220, ideal: 250, max: 300)
+        } detail: {
+            NavigationStack {
+                Form {
+                    switch selection ?? .sounds {
+                    case .sounds: soundsSections
+                    case .games: gamesSections
+                    case .layout: layoutSections
+                    case .themes: themesSections
                     }
                 }
-                Section("Hangok") {
-                    Toggle("Hangeffektek", isOn: $soundOn)
-                        .onChange(of: soundOn) { _, on in
-                            if on { Sound.setEffectsMuted(false) } else { SoundBank.shared.refreshBackground() }
-                        }
-                    if soundOn && Sound.effectsMuted {
-                        Text("A rajzolás Hang panelján jelenleg némítva van.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    Toggle("Beszéd (számok, betűk, szavak)", isOn: $voiceOn)
-                        .accessibilityIdentifier("voice-on")
-                    if voiceOn {
-                        Picker("Mesélő hang", selection: $voiceGender) {
-                            Text("Női").tag("female")
-                            Text("Férfi").tag("male")
-                        }
-                        .pickerStyle(.segmented)
-                        .accessibilityIdentifier("voice-gender")
-                        Text(voicePackStatus)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .accessibilityIdentifier("voice-pack-status")
-                        Toggle("Angol dicséret is (néha)", isOn: $englishPraiseOn)
-                            .accessibilityIdentifier("voice-english")
-                    }
-                    if voiceOn && !Speech.hasHungarianVoice {
-                        Text("Nincs magyar hang telepítve. Beállítások > Kisegítő lehetőségek > Felolvasott tartalom > Hangok > Magyar.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    Toggle("Háttérzene", isOn: $musicOn)
-                        .onChange(of: musicOn) { _, on in
-                            if on { Sound.setMusicMuted(false) }
-                            Music.settingsChanged()
-                        }
-                        .accessibilityIdentifier("music-on")
-                    if musicOn && Sound.musicMuted {
-                        Text("Jelenleg némítva van (a főmenü hangjegyével vagy a rajzolás Hang panelján).")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    if musicOn {
-                        HStack {
-                            Image(systemName: "speaker.fill").foregroundStyle(.secondary)
-                            Slider(value: $musicVolume, in: 0.05...0.6)
-                                .onChange(of: musicVolume) { _, _ in Music.settingsChanged() }
-                            Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
-                        }
-                    }
-                    Text("A némító kapcsoló és a hangerő gombok is hatnak rájuk. A letöltött mesélő hangok Wi-Fin érkeznek a témákkal; "
-                         + "hiányukban az iPad magyar hangja szólal meg.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                Section("Tanulás") {
-                    Toggle(isOn: $bigNumbers) {
-                        Text("Nagyobb számok is")
-                        Text(bigNumbers ? "Számok 0-tól 100-ig, Párosító 1-től 10-ig" : "Számok 0-tól 10-ig, Párosító 1-től 5-ig")
-                    }
-                    .accessibilityIdentifier("big-numbers")
-                    NavigationLink { LetterSetSettings() } label: {
-                        LabeledContent("Betűkészlet", value: letterSet.isEmpty ? "Minden betű" : letterSet)
-                    }
-                    .accessibilityIdentifier("letter-set")
-                    Button("Számok és betűk előrehaladásának törlése (\(tracedCount))", role: .destructive) {
-                        askResetLearning = true
-                    }
-                    .disabled(tracedCount == 0)
-                    .accessibilityIdentifier("reset-learning")
-                    .confirmationDialog("Törlöd a kész számok és betűk pipáit?", isPresented: $askResetLearning,
-                                        titleVisibility: .visible) {
-                        Button("Törlés", role: .destructive) {
-                            StickerBook.remove(prefix: "trace:")
-                            tracedCount = 0
-                        }
-                    } message: {
-                        Text("A rajzok megmaradnak.")
-                    }
-                }
-                Section("Pontösszekötő") {
-                    Stepper("Pontok száma: \(dotsCount)", value: $dotsCount, in: 5...40)
-                }
-                Section("Kaparós kép") {
-                    Picker("Mennyit kell lekaparni", selection: $scratchShare) {
-                        ForEach(ScratchSettings.shares.indices, id: \.self) { i in
-                            Text(ScratchSettings.shares[i].label).tag(ScratchSettings.shares[i].share)
-                        }
-                    }
-                }
-                Section("Pixel játék jelei") {
-                    Picker("Jelek a négyzeteken", selection: $pixelKeys) {
-                        Text("Formák").tag(PixelKeys.shapes.rawValue)
-                        Text("Számok").tag(PixelKeys.numbers.rawValue)
-                        Text("Betűk").tag(PixelKeys.letters.rawValue)
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("pixel-keys")
-                }
-                Section("Elrendezés") {
-                    Toggle("Balkezes (eszközök jobb oldalon)", isOn: $leftHanded)
-                        .accessibilityIdentifier("left-handed")
-                    NavigationLink("Főmenü kártyái") { MenuCardSettings() }
-                        .accessibilityIdentifier("menu-cards")
-                    Button("Menü eredeti sorrendje") {
-                        drawingOrder = ""
-                        taskOrder = ""
-                    }
-                    .disabled(drawingOrder.isEmpty && taskOrder.isEmpty)
-                    .accessibilityIdentifier("reset-menu-order")
-                    Text("A főmenüben a kártyák áthelyezhetők: tartsd nyomva az egyiket, és húzd az új helyére.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                Section("Témák a készüléken") {
-                    ForEach(library.themes) { theme in
-                        LabeledContent(theme.name, value: "\(theme.sheets.count) kép")
-                    }
-                }
-                Section("Alkalmazás") {
-                    LabeledContent("Verzió", value: Self.versionText)
-                    switch update.state {
-                    case .idle, .checking:
-                        HStack {
-                            Text("Új verzió keresése…").foregroundStyle(.secondary)
-                            Spacer()
-                            ProgressView()
-                        }
-                    case .upToDate:
-                        Label("Ez a legújabb verzió.", systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
-                    case .available(let latest):
-                        VStack(alignment: .leading, spacing: 6) {
-                            Label("Új verzió: \(latest.version) (\(latest.build))", systemImage: "arrow.down.circle.fill")
-                                .foregroundStyle(.orange)
-                                .font(.headline)
-                            if !latest.notes.isEmpty {
-                                Text(latest.notes).foregroundStyle(.secondary)
-                            }
-                            Text("Az AltStore-ban: My Apps, majd Update a Színező mellett. A PC legyen bekapcsolva, és fusson az AltServer.")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                        Button("AltStore megnyitása") { openURL(UpdateCheck.altStore) }
-                            .accessibilityIdentifier("open-altstore")
-                    case .failed:
-                        Button("Nem sikerült ellenőrizni. Újra") { update.run() }
+                .navigationTitle((selection ?? .sounds).title)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Kész") { onClose() }
+                            .accessibilityIdentifier("parent-done")
                     }
                 }
             }
-            .navigationTitle("Szülői beállítások")
-            .task { update.run() }
-            .onDisappear { update.cancel() }
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Kész") { onClose() }
+        }
+        .navigationSplitViewStyle(.balanced)
+        .task { update.run() }
+        .onDisappear { update.cancel() }
+    }
+
+    @ViewBuilder
+    private var soundsSections: some View {
+        Section("Hangok") {
+            Toggle("Hangeffektek", isOn: $soundOn)
+                .accessibilityIdentifier("sound-on")
+                .onChange(of: soundOn) { _, on in
+                    if on { Sound.setEffectsMuted(false) } else { SoundBank.shared.refreshBackground() }
                 }
+            if soundOn && Sound.effectsMuted {
+                Text("A rajzolás Hang panelján jelenleg némítva van.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Toggle("Beszéd (számok, betűk, szavak)", isOn: $voiceOn)
+                .accessibilityIdentifier("voice-on")
+            if voiceOn {
+                Picker("Mesélő hang", selection: $voiceGender) {
+                    Text("Női").tag("female")
+                    Text("Férfi").tag("male")
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("voice-gender")
+                Text(voicePackStatus)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("voice-pack-status")
+                Toggle("Angol dicséret is (néha)", isOn: $englishPraiseOn)
+                    .accessibilityIdentifier("voice-english")
+            }
+            if voiceOn && !Speech.hasHungarianVoice {
+                Text("Nincs magyar hang telepítve. Beállítások > Kisegítő lehetőségek > Felolvasott tartalom > Hangok > Magyar.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Toggle("Háttérzene", isOn: $musicOn)
+                .onChange(of: musicOn) { _, on in
+                    if on { Sound.setMusicMuted(false) }
+                    Music.settingsChanged()
+                }
+                .accessibilityIdentifier("music-on")
+            if musicOn && Sound.musicMuted {
+                Text("Jelenleg némítva van (a főmenü hangjegyével vagy a rajzolás Hang panelján).")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            if musicOn {
+                HStack {
+                    Image(systemName: "speaker.fill").foregroundStyle(.secondary)
+                    Slider(value: $musicVolume, in: 0.05...0.6)
+                        .onChange(of: musicVolume) { _, _ in Music.settingsChanged() }
+                    Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
+                }
+            }
+            Text("A némító kapcsoló és a hangerő gombok is hatnak rájuk. A letöltött mesélő hangok Wi-Fin érkeznek a témákkal; "
+                 + "hiányukban az iPad magyar hangja szólal meg.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private var gamesSections: some View {
+        Section("Tanulás") {
+            Toggle(isOn: $bigNumbers) {
+                Text("Nagyobb számok is")
+                Text(bigNumbers ? "Számok 0-tól 100-ig, Párosító 1-től 10-ig" : "Számok 0-tól 10-ig, Párosító 1-től 5-ig")
+            }
+            .accessibilityIdentifier("big-numbers")
+            NavigationLink { LetterSetSettings() } label: {
+                LabeledContent("Betűkészlet", value: letterSet.isEmpty ? "Minden betű" : letterSet)
+            }
+            .accessibilityIdentifier("letter-set")
+            Button("Számok és betűk előrehaladásának törlése (\(tracedCount))", role: .destructive) {
+                askResetLearning = true
+            }
+            .disabled(tracedCount == 0)
+            .accessibilityIdentifier("reset-learning")
+            .confirmationDialog("Törlöd a kész számok és betűk pipáit?", isPresented: $askResetLearning,
+                                titleVisibility: .visible) {
+                Button("Törlés", role: .destructive) {
+                    StickerBook.remove(prefix: "trace:")
+                    tracedCount = 0
+                }
+            } message: {
+                Text("A rajzok megmaradnak.")
+            }
+        }
+        Section("Pontösszekötő") {
+            Stepper("Pontok száma: \(dotsCount)", value: $dotsCount, in: 5...40)
+        }
+        Section("Kaparós kép") {
+            Picker("Mennyit kell lekaparni", selection: $scratchShare) {
+                ForEach(ScratchSettings.shares.indices, id: \.self) { i in
+                    Text(ScratchSettings.shares[i].label).tag(ScratchSettings.shares[i].share)
+                }
+            }
+        }
+        Section("Pixel játék jelei") {
+            Picker("Jelek a négyzeteken", selection: $pixelKeys) {
+                Text("Formák").tag(PixelKeys.shapes.rawValue)
+                Text("Számok").tag(PixelKeys.numbers.rawValue)
+                Text("Betűk").tag(PixelKeys.letters.rawValue)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("pixel-keys")
+        }
+    }
+
+    @ViewBuilder
+    private var layoutSections: some View {
+        Section("Elrendezés") {
+            Toggle("Balkezes (eszközök jobb oldalon)", isOn: $leftHanded)
+                .accessibilityIdentifier("left-handed")
+            NavigationLink("Főmenü kártyái") { MenuCardSettings() }
+                .accessibilityIdentifier("menu-cards")
+            Button("Menü eredeti sorrendje") {
+                drawingOrder = ""
+                taskOrder = ""
+            }
+            .disabled(drawingOrder.isEmpty && taskOrder.isEmpty)
+            .accessibilityIdentifier("reset-menu-order")
+            Text("A főmenüben a kártyák áthelyezhetők: tartsd nyomva az egyiket, és húzd az új helyére.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private var themesSections: some View {
+        Section("Témák letöltése") {
+            LabeledContent("Kulcs", value: sync.hasToken ? "Megvan" : "Nincs")
+            Button("Kulcs beillesztése a vágólapról") {
+                if let text = UIPasteboard.general.string { sync.setToken(text) }
+            }
+            .accessibilityIdentifier("paste-token")
+            Button("Frissítés most") { sync.run(library: library, force: true) }
+                .disabled(sync.running)
+                .accessibilityIdentifier("sync-now")
+            if sync.running { ProgressView() }
+            if !sync.status.isEmpty { Text(sync.status).foregroundStyle(.secondary) }
+            if let last = sync.lastSync {
+                LabeledContent("Utolsó sikeres frissítés",
+                               value: last.formatted(date: .abbreviated, time: .shortened))
+            }
+            if sync.hasToken {
+                Button("Kulcs törlése", role: .destructive) { askRemoveToken = true }
+                    .confirmationDialog("Biztosan törlöd a kulcsot?", isPresented: $askRemoveToken,
+                                        titleVisibility: .visible) {
+                        Button("Kulcs törlése", role: .destructive) { sync.removeToken() }
+                    }
+            }
+            NavigationLink {
+                List(library.themes) { theme in
+                    LabeledContent(theme.name, value: "\(theme.sheets.count) kép")
+                }
+                .navigationTitle("Témák a készüléken")
+            } label: {
+                LabeledContent("Témák a készüléken", value: "\(library.themes.count) téma")
+            }
+            .accessibilityIdentifier("themes-list")
+        }
+        Section("Alkalmazás") {
+            LabeledContent("Verzió", value: Self.versionText)
+            switch update.state {
+            case .idle, .checking:
+                HStack {
+                    Text("Új verzió keresése…").foregroundStyle(.secondary)
+                    Spacer()
+                    ProgressView()
+                }
+            case .upToDate:
+                Label("Ez a legújabb verzió.", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            case .available(let latest):
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Új verzió: \(latest.version) (\(latest.build))", systemImage: "arrow.down.circle.fill")
+                        .foregroundStyle(.orange)
+                        .font(.headline)
+                    if !latest.notes.isEmpty {
+                        Text(latest.notes).foregroundStyle(.secondary)
+                    }
+                    Text("Az AltStore-ban: My Apps, majd Update a Színező mellett. A PC legyen bekapcsolva, és fusson az AltServer.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Button("AltStore megnyitása") { openURL(UpdateCheck.altStore) }
+                    .accessibilityIdentifier("open-altstore")
+            case .failed:
+                Button("Nem sikerült ellenőrizni. Újra") { update.run() }
             }
         }
     }
