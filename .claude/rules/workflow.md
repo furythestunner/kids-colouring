@@ -2,10 +2,9 @@
      and the sync pull request brings it here. This repo's own rules go in its CLAUDE.md. -->
 # Session workflow (shared by every repo)
 
-Same in every repo, from the master copy. The work branch is `WORK_BRANCH` and the user is `USER_NAME` in
-`.claude/ground-truth.conf`. **This repo's CLAUDE.md adds to these rules, never replaces them** (stack, checks, hard
-rules, extra "ask before" items). If a line there seems to contradict this file, follow this file, tell the user,
-and propose a change in the master copy or a fix to CLAUDE.md.
+The work branch is `WORK_BRANCH` and the user is `USER_NAME` in `.claude/ground-truth.conf`. **This repo's CLAUDE.md
+adds to these rules, never replaces them** (stack, checks, hard rules, extra "ask before" items). If a line there seems
+to contradict this file, follow this file, tell the user, and propose a fix (master copy or CLAUDE.md).
 
 ## Sessions and trackers
 
@@ -43,13 +42,13 @@ and propose a change in the master copy or a fix to CLAUDE.md.
   its checks green, merges without asking: turn on auto-merge when opening the pull request (merge commit), or merge
   it once the checks pass if auto-merge cannot be turned on. Only a two-way door (`/pr-body`, "Safe to merge or not"; when
   unsure, it is one-way), and nothing this repo's CLAUDE.md lists as always asking. A one-way door waits for the user.
-- **One feature, one branch, one pull request** (`questions.md` §2): each feature or issue gets `WORK_BRANCH-<topic>` (1
-  to 4 lowercase words; `branch-guard.mjs`) from `origin/main`, and its own pull request to `main`. Never work on
-  `main`; rename a `claude/...` branch first (`git branch -m`). `WORK_BRANCH` holds only the docs (handoff, `notes/`,
-  trackers); from a feature branch, commit them in `git worktree add --detach <scratch> origin/WORK_BRANCH` and `git
-  push origin HEAD:WORK_BRANCH` (rejected: fetch, rebase, retry). Sessions never share a folder (PC: a worktree each).
-  Say so before two features change one file. Open feature branches go in Unfinished. Merged branches delete themselves:
-  on GitHub within the hour, on the PC at the next session start (README.md, "Delete merged branches by themselves").
+- **One feature, one branch, one pull request** (`questions.md` §2): each feature or issue gets `WORK_BRANCH-<topic>`
+  (1 to 4 lowercase words; `branch-guard.mjs`) from `origin/main`, and its own pull request to `main`. Never work on
+  `main`; rename a `claude/...` branch first (`git branch -m`; not in a project thread: `project-threads.md`).
+  `WORK_BRANCH` holds only the docs (handoff, `notes/`, trackers); from a feature branch, commit them in `git worktree
+  add --detach <scratch> origin/WORK_BRANCH` and `git push origin HEAD:WORK_BRANCH` (rejected: fetch, rebase, retry).
+  Sessions never share a folder (PC: a worktree each). Say so before two features change one file. Open feature
+  branches go in Unfinished. Merged branches delete themselves (README.md, "Delete merged branches by themselves").
 - **Facts expire:** a fact that can go stale (a version, an IP address, a price, who owns what, a menu path) goes in
   `notes/lessons.md`, never in a memory, ending in exactly `(check by YYYY-MM-DD)`: 3 months ahead by default, 12 at
   most. One the user confirmed reads `(verified by the user, YYYY-MM-DD)`, gets 12 months and wins over one Claude
@@ -64,8 +63,9 @@ and propose a change in the master copy or a fix to CLAUDE.md.
 - **Size lanes and time:** sort a job by size first. Spike: one cheap probe, then a two-sentence finding. Bounded: an
   isolated fix or 1 to 3 files; propose a change to a public interface or to data first. Architectural (over 3 files,
   several parts or breaking changes): `/crew` starts by itself (say so; the brief waits for the OK), `/grill-me` for
-  open questions. Spike and small Bounded jobs never go to helpers: they cost 14 to 30% more (#65). A round: 1 to 15
-  min in 18 measured (feel 4 to 6 times too high); many files are several rounds, say how many; the user's part apart.
+  open questions. From Bounded up, first say "Done when: ...": the start-to-finish test, plus a number to hit where one
+  helps. Spike and small Bounded jobs never go to helpers: they cost 14 to 30% more (#65). A round: 1 to 15 min in 18
+  measured (feel 4 to 6 times too high); many files are several rounds, say how many; the user's part apart.
 - **Use the skill that fits** even when not called, and say so in one line ("Used `/plain` for this"). A review on
   a pull request always goes through `/verify`. `/crew` holds its roles; at start, read an open round in `notes/crew/`.
 - **Off switch:** when the session start says WORKFLOW OFF (the user created `.claude/workflow-off` on GitHub), no

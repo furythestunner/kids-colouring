@@ -2,6 +2,8 @@
 // Blocks opening a pull request (the GitHub tools' create_pull_request, or gh pr create) until /code-review has run
 // since the session's last pull request (or its start): Claude called the code-review skill, or the user typed
 // /code-review. A guard against mistakes: it cannot tell whether the review covered the latest diff.
+// A Gemini review also counts (Balázs, 2026-12-21, the /gemini-delegate trial): a Bash or PowerShell call that runs
+// agy with agy-review-settings.json.
 // A pull request that changes only files under notes/ needs no review (Balázs, 2026-11-02): the diff is read from
 // the local clone, origin/<base>...origin/<head> (or HEAD); when git cannot tell, the review is still required.
 import { readFileSync } from 'node:fs';
@@ -43,6 +45,14 @@ try {
 } catch { process.exit(0); }
 const isPr = b => b.type === 'tool_use' && (/^mcp__.*github.*create_pull_request$/i.test(b.name || '') ||
   (b.name === 'Bash' && /(^|[;&|(\n]|\$\()\s*gh\s+pr\s+create\b/.test(String(b.input?.command ?? ''))));
+// A Gemini review through the Antigravity CLI: agy (agy.exe, $agy or a path to it) at command position, run with
+// --settings <...>agy-review-settings.json, and its result was not an error (failed, denied or not signed in).
+const agyRun = /(^|[;&|(\n]|\$\()\s*(&\s*)?(\$agy|"[^"\n]*\bagy(\.exe)?"|'[^'\n]*\bagy(\.exe)?'|[^\s"';&|()]*\bagy(\.exe)?)(\s|$)/i;
+const reviewSettings = /--settings[ =](["'][^"'\n]*|[^\s"']*)agy-review-settings\.json/;
+const failed = new Set(entries.flatMap(e => e.type === 'user' && Array.isArray(e.message?.content)
+  ? e.message.content.filter(b => b.type === 'tool_result' && b.is_error).map(b => b.tool_use_id) : []));
+const isGemini = b => b.type === 'tool_use' && (b.name === 'Bash' || b.name === 'PowerShell') && !failed.has(b.id) &&
+  agyRun.test(String(b.input?.command ?? '')) && reviewSettings.test(String(b.input?.command ?? ''));
 // The call being checked may already be in the transcript: it is not an earlier pull request.
 const prs = entries.flatMap(e => e.type === 'assistant' && Array.isArray(e.message?.content) ? e.message.content.filter(isPr) : []);
 const current = input.tool_use_id ? prs.find(b => b.id === input.tool_use_id) : prs.at(-1);
@@ -53,6 +63,7 @@ for (const e of entries) {
   const c = e.message?.content;
   if (e.type === 'assistant' && Array.isArray(c)) for (const b of c) {
     if (b.type === 'tool_use' && b.name === 'Skill' && /(^|:)code-review$/.test(String(b.input?.skill ?? ''))) reviewed = true;
+    if (isGemini(b)) reviewed = true;
     if (isPr(b) && b !== current) reviewed = false;
   }
   if (e.type === 'user' && !e.isMeta) {
@@ -67,7 +78,7 @@ console.log(JSON.stringify({
     hookEventName: 'PreToolUse',
     permissionDecision: 'deny',
     permissionDecisionReason: 'Review guard: no /code-review since the last pull request (or the session start). Run it on the diff against main ' +
-      '(the code-review skill), fix what it finds, and give each finding left as is a line in the pull request ' +
+      '(the code-review skill, or the Gemini review in /gemini-delegate where agy is installed), fix what it finds, and give each finding left as is a line in the pull request ' +
       'saying why (.claude/rules/workflow.md, "Sessions and trackers", item "Pull requests"). Then open it again.',
   },
 }));

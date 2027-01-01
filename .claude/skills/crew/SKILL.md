@@ -98,7 +98,7 @@ Files: <every path the implementer may change or add; a folder ends in /; * work
 Out of scope: <what stays untouched, named>
 Done when:
 - <checks to run>
-- <what the user must see (rows, numbers, labels, a dialog) and how to get there>
+- <what the user must see (rows, numbers, labels, a dialog), how to get there, and a number to hit where one helps>
 Report: use your report format.
 ```
 
