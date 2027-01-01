@@ -40,6 +40,7 @@ enum DressClothes {
         DressGarment(id: "pinkshorts", slot: .legs, title: "Rózsaszín rövidnadrág", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
         DressGarment(id: "yellowshorts", slot: .legs, title: "Sárga rövidnadrág", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
         DressGarment(id: "stripedshorts", slot: .legs, title: "Csíkos rövidnadrág", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
+        DressGarment(id: "rainbowshorts", slot: .legs, title: "Szivárványos rövidnadrág", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
         DressGarment(id: "denimskirt", slot: .skirt, title: "Farmerszoknya", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
         DressGarment(id: "pinkskirt", slot: .skirt, title: "Rózsaszín tüllszoknya", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
         DressGarment(id: "dotskirt", slot: .skirt, title: "Pöttyös szoknya", top: nil, back: nil, girl: CGRect(x: 269, y: 131, width: 454, height: 858)),
