@@ -19,6 +19,10 @@ cat >"$tmp/bin/gh" <<'GH'
 #!/bin/bash
 case "$*" in
   *"/issues?"*) printf 'ready\tbug\t1\tApproved one\nin-progress\tfeature\t2\tBeing built\nbacklog\tdocs\t3\tLater\nblocked\tbug\t4\tOld status\ndone\tbug\t6\tGone status\n\tbug\t5\tNo status\n' ;;
+  *"/actions/workflows?"*) printf '8\tnightly\n9\tweekly job\n' ;;
+  *"/actions/workflows/8/runs?"*) [ -n "$FAKE_ACTIONS" ] && printf '28\t2026-12-14\t99\n' ;;
+  *"/actions/runs/99/jobs"*) echo 7 ;;
+  *"/check-runs/7/annotations"*) echo "payments have failed" ;;
 esac
 exit 0
 GH
@@ -56,6 +60,11 @@ has "old Blocked shown as backlog" "#4 [bug] Old status (label is still Status: 
 has "old Done needs a label" "#6 [bug] Gone status (status: done)"
 has "no status needs a label" "#5 [bug] No status (status: none)"
 hasnot "no merge mode line" "MERGE MODE"
+
+hasnot "Actions fine: no line" "GitHub Actions FAILING"
+out=$(FAKE_ACTIONS=1 gt --no-fetch)
+has "Actions failing: named with count, date and reason" "nightly: 28 run(s) in a row since 2026-12-14: payments have failed"
+hasnot "Actions failing: a job that passes is not named" "weekly job"
 
 # 3b. Old steps, on the work branch: a Waiting item 14+ days old is listed with its age; a fresh one, one on hold and
 #     one outside Waiting are not. A hold date in another spelling is called out.

@@ -1,5 +1,6 @@
 // PreToolUse hook: every pull request gets a review before it opens (26 Oct 2026; rule since 23 Oct, enforced now).
-// Blocks opening a pull request (the GitHub tools' create_pull_request, or gh pr create) until /code-review has run
+// Blocks opening a pull request (the GitHub tools' create_pull_request, gh pr create, or gh api .../pulls: the only
+// one that works in a cloud session, 22 Dec 2026) until /code-review has run
 // since the session's last pull request (or its start): Claude called the code-review skill, or the user typed
 // /code-review. A guard against mistakes: it cannot tell whether the review covered the latest diff.
 // A Gemini review also counts (Balázs, 2026-12-21, the /gemini-delegate trial): a Bash or PowerShell call that runs
@@ -13,21 +14,31 @@ let input;
 try { input = JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { process.exit(0); }
 const tool = input.tool_name || '';
 const cmd = String(input.tool_input?.command ?? '');
-const opens = /^mcp__.*github.*create_pull_request$/i.test(tool) ||
-  (tool === 'Bash' && /(^|[;&|(\n]|\$\()\s*gh\s+pr\s+create\b/.test(cmd));
+// The "gh api" call in a command that opens a pull request (a POST to repos/<owner>/<repo>/pulls), or ''.
+const API = /(?:^|[;&|(\n]|\$\()\s*gh\s+api\b((?:"(?:\\[\s\S]|[^"\\])*"|'[^']*'|\\[\s\S]|[^;&|\n"'\\])*)/g;
+const PULLS = /(?:^|[\s"'/])repos\/[^/\s"']+\/([^/\s"']+)\/pulls["']?(?=\s|$)/;
+// Quoted text with a space in it (a title, a body) is left out first: it may mention such a call.
+const apiPr = c => [...c.matchAll(API)].map(m => m[1].replace(/"(?:\\[\s\S]|[^"\\])*"|'[^']*'/g, q => /\s/.test(q) ? '""' : q)).find(s => PULLS.test(s) &&
+  ((s.match(/\s(?:-X|--method)[=\s]*["']?([A-Za-z]+)/) || [])[1]?.toUpperCase() ||
+    (/\s(-f|-F|--field|--raw-field|--input)[=\s]/.test(s) ? 'POST' : 'GET')) === 'POST') || '';
+const opensPr = c => /(^|[;&|(\n]|\$\()\s*gh\s+pr\s+create\b/.test(c) || apiPr(c) !== '';
+const opens = /^mcp__.*github.*create_pull_request$/i.test(tool) || (tool === 'Bash' && opensPr(cmd));
 if (!opens || !input.transcript_path) process.exit(0);
 
-// Notes only: no review needed. MCP calls name base and head; gh pr create may name them with -B/--base, -H/--head.
+// Notes only: no review needed. MCP calls name base and head; gh pr create may name them with -B/--base, -H/--head,
+// gh api with the fields base= and head=.
 const flag = (re) => (cmd.match(re) || [])[1];
-const base = String(input.tool_input?.base ?? flag(/(?:-B|--base)[ =]["']?([\w./-]+)/) ?? 'main');
-const head = input.tool_input?.head ?? flag(/(?:-H|--head)[ =]["']?([\w./-]+)/);
+const api = tool === 'Bash' ? apiPr(cmd) : '';
+const field = (name) => (api.match(new RegExp(String.raw`\s(?:-f|-F|--field|--raw-field)[ =]["']?${name}=["']?([\w./-]+)`)) || [])[1];
+const base = String(input.tool_input?.base ?? field('base') ?? flag(/(?:-B|--base)[ =]["']?([\w./-]+)/) ?? 'main');
+const head = input.tool_input?.head ?? field('head') ?? flag(/(?:-H|--head)[ =]["']?([\w./-]+)/);
 // Run git in the folder the command runs in: in a worktree, CLAUDE_PROJECT_DIR is the main checkout (#83).
 const gitDir = input.cwd || process.env.CLAUDE_PROJECT_DIR || '.';
 const git = (args) => execFileSync('git', args,
   { cwd: gitDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 try {
   // Only when the pull request is for this clone's repo: another repo's diff is not here to read.
-  const want = input.tool_input?.repo;
+  const want = input.tool_input?.repo ?? ((api.match(PULLS) || [])[1] || '').replace(/^\{repo\}$/, '');
   if (/\s(-R|--repo)[ =]/.test(cmd)) throw 0;
   if (want && !new RegExp(`/${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\.git)?/?$`, 'i')
     .test(git(['remote', 'get-url', 'origin']).trim())) throw 0;
@@ -44,7 +55,7 @@ try {
   }).filter(Boolean);
 } catch { process.exit(0); }
 const isPr = b => b.type === 'tool_use' && (/^mcp__.*github.*create_pull_request$/i.test(b.name || '') ||
-  (b.name === 'Bash' && /(^|[;&|(\n]|\$\()\s*gh\s+pr\s+create\b/.test(String(b.input?.command ?? ''))));
+  (b.name === 'Bash' && opensPr(String(b.input?.command ?? ''))));
 // A Gemini review through the Antigravity CLI: agy (agy.exe, $agy or a path to it) at command position, run with
 // --settings <...>agy-review-settings.json, and its result was not an error (failed, denied or not signed in).
 const agyRun = /(^|[;&|(\n]|\$\()\s*(&\s*)?(\$agy|"[^"\n]*\bagy(\.exe)?"|'[^'\n]*\bagy(\.exe)?'|[^\s"';&|()]*\bagy(\.exe)?)(\s|$)/i;

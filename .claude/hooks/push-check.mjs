@@ -2,17 +2,19 @@
 // 1. The repo's own checks pass before a push, not only in CI afterwards (26 Oct 2026). Runs CHECK from
 //    .claude/ground-truth.conf (for example CHECK="bash scripts/check.sh") in the project root and blocks the push
 //    when it fails, with the failing lines. No CHECK, no check. A check that runs longer than 100 seconds is let
-//    through, so a slow one never blocks for good.
+//    through, so a slow one never blocks for good, but Claude is told that the push went out unchecked (22 Dec 2026:
+//    the master copy's own check had grown to 130 s, so its pushes went out unchecked and nobody knew).
 // 2. No work behind a merged pull request (23 Nov 2026; it happened twice in the intranet, #9 and #138). A push to
 //    WORK_BRANCH is blocked when the branch's newest pull request is merged, no pull request from it is open, and
 //    the push carries new work: files outside DOCS, in commits the push adds. Not counted: commits the remote work
 //    branch already has (9 Dec 2026: a sync merge already on intra-test blocked every docs push after it), and
 //    commits in the merged pull request or its base (those matter when the remote branch was deleted, or main
 //    was merged in). Docs alone (the handoff after a merge) ride along to the next pull request. The way through:
-//    push and open the new pull request in the same command (git push ... && gh pr create ...). It asks GitHub
-//    through `gh api` (REST, which cloud sessions allow); without gh, or offline, it lets the push through: a guard
-//    against mistakes.
-//    (PUSH_CHECK_GH names a stand-in for gh, a node script: the tests use it.)
+//    push and open the new pull request in the same command (git push ... && gh pr create ..., or gh api
+//    .../pulls). It asks GitHub through `gh api` (REST, which cloud sessions allow); without gh, or offline, it lets
+//    the push through: a guard against mistakes.
+//    (PUSH_CHECK_GH names a stand-in for gh, a node script: the tests use it. PUSH_CHECK_LIMIT: the 100 s
+//    limit in ms, for the tests too.)
 // Deleting a branch is not checked.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -29,10 +31,13 @@ const command = String(input.tool_input?.command ?? '');
 // Each push keeps its words and what came before it in the same folder (git add, git commit), and whether a
 // gh pr create follows it.
 const pushes = []; let cwd = root; const before = new Map();
-for (const seg of command.split(/&&|\|\||[;|\n]/)) {
+for (const seg of command.replace(/\\\r?\n/g, ' ').split(/&&|\|\||[;|\n]/)) {
   const words = (seg.match(/"[^"]*"|'[^']*'|\S+/g) || []).map(w => w.replace(/^(["'])(.*)\1$/, '$2'));
   if (words[0] === 'cd' && words[1]) { cwd = resolve(cwd, words[1]); continue; }
-  if (/(^|\s|\()gh\s+pr\s+create\b/.test(seg)) { pushes.forEach(p => { p.prAfter = true; }); continue; }
+  // gh pr create, or its cloud form: gh api repos/<owner>/<repo>/pulls with fields.
+  const viaApi = /(^|\s|\()gh\s+api\b/.test(seg) && /repos\/[^/\s"']+\/[^/\s"']+\/pulls["']?(\s|$)/.test(seg) &&
+    !/\s(-X|--method)[=\s]*["']?(?!POST\b)[A-Za-z]/.test(seg) && /\s(-X|--method|-f|-F|--field|--raw-field|--input)[=\s]/.test(seg);
+  if (viaApi || /(^|\s|\()gh\s+pr\s+create\b/.test(seg)) { pushes.forEach(p => { p.prAfter = true; }); continue; }
   if (words[0] !== 'git') continue;
   let i = 1, dir = cwd;
   if (words[1] === '-C' && words[2]) { dir = resolve(cwd, words[2]); i = 3; }
@@ -151,7 +156,7 @@ function mergedPr(p) {
   return `Pull request #${last.number} from ${work} is already merged, and no pull request from ${work} is open. ` +
     `This push carries new work (${newWork.slice(0, 5).join(', ')}${newWork.length > 5 ? ', ...' : ''}): pushed alone, ` +
     `it would sit behind the merged pull request, and nobody would see it. Push and open a new pull request for ` +
-    `this work in the same command (git push ... && gh pr create ..., after /code-review). Or first check that ` +
+    `this work in the same command (git push ... && gh pr create ..., in a cloud session gh api repos/<owner>/<repo>/pulls -f ..., after /code-review). Or first check that ` +
     `this work belongs on ${work} at all.`;
 }
 
@@ -169,17 +174,28 @@ if (blocked.length) {
 }
 
 // Check 1: the repo's own checks.
-const failed = [];
+const failed = [], slow = [];
 for (const dir of dirs) {
   const check = val(conf(dir), 'CHECK');
   if (!check) continue;
-  const r = spawnSync('bash', ['-c', check], { cwd: dir, encoding: 'utf8', timeout: 100000, maxBuffer: 64 << 20 });
+  const r = spawnSync('bash', ['-c', check], { cwd: dir, encoding: 'utf8', timeout: Number(process.env.PUSH_CHECK_LIMIT) || 100000, maxBuffer: 64 << 20 });
+  if (r.error?.code === 'ETIMEDOUT') { slow.push(`\`${check}\` in ${dir}`); continue; }
   if (r.error || r.status === 0 || r.status === null) continue;
   const out = `${r.stdout || ''}\n${r.stderr || ''}`.split('\n').filter(Boolean);
   const fails = out.filter(l => /\bFAIL|error|Error/.test(l));
   failed.push(`\`${check}\` in ${dir} failed (exit ${r.status}):\n` + (fails.length ? fails : out).slice(-15).join('\n'));
 }
-if (!failed.length) process.exit(0);
+if (!failed.length) {
+  // No permissionDecision: the push goes the normal way, Claude only learns that it was not checked.
+  if (slow.length) console.log(JSON.stringify({
+    hookSpecificOutput: {
+      hookEventName: 'PreToolUse',
+      additionalContext: 'Push check: ' + slow.join(', ') + ' ran over 100 s and was stopped, so this push is NOT ' +
+        'checked. Run the check by itself now, and tell the user that it is too slow for the push check.',
+    },
+  }));
+  process.exit(0);
+}
 
 console.log(JSON.stringify({
   hookSpecificOutput: {

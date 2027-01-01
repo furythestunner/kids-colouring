@@ -20,12 +20,15 @@ run() { # <expected block|allow> <name>: runs the hook on the current case
 }
 t() { # <name> <block|allow> <setup commands> [stop_hook_active]
   r="$tmp/$1" tx="$tmp/$1.jsonl"; : >"$tx"
-  git init -q --bare "$r.git"; git init -q -b work "$r"; g remote add origin "$r.git"
-  mkdir -p "$r/.claude"; echo 'WORK_BRANCH="work" HANDOFF="notes/handoff.md" CONTEXT_WARN=150000' >"$r/.claude/ground-truth.conf"
-  c code.sh; c notes/handoff.md; g push -q -u origin work 2>/dev/null
+  cp -r "$tmp/base.git" "$r.git"; cp -r "$tmp/base" "$r"; g remote set-url origin "$r.git"  # a copy: faster than a new clone
   eval "$3"
   active=${4:-false} run "$2" "$1"
 }
+# The clone every case starts from: one code commit, then the handoff, both pushed.
+r=$tmp/base
+git init -q --bare "$r.git"; git init -q -b work "$r"; g remote add origin "$r.git"
+mkdir -p "$r/.claude"; echo 'WORK_BRANCH="work" HANDOFF="notes/handoff.md" CONTEXT_WARN=150000' >"$r/.claude/ground-truth.conf"
+c code.sh; c notes/handoff.md; g push -q -u origin work 2>/dev/null
 # Pushed commits newer than the handoff.
 t code-pushed-after-handoff block 'c app.sh; g push -q'
 t docs-pushed-after-handoff block 'c notes/x.md; g push -q'

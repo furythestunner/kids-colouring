@@ -51,6 +51,9 @@ const BACKLOG = new RegExp(String.raw`status${SEP}backlog\b`, 'i');
 // mentions one, such as a commit message, passes.
 const run = re => new RegExp(String.raw`(^|[;&|(\n]|\$\()\s*` + re.source);
 
+// One "gh api" call with its arguments, quoted text kept whole.
+const API = /(?:^|[;&|(\n]|\$\()\s*gh\s+api\b((?:"(?:\\[\s\S]|[^"\\])*"|'[^']*'|\\[\s\S]|[^;&|\n"'\\])*)/g;
+
 function check() {
   if (/^mcp__.*github/i.test(tool)) {
     if (/__(list|get|search)_|_read$/i.test(tool)) return null; // reading, e.g. listing the ready issues
@@ -79,6 +82,16 @@ function check() {
   }
   if (run(/gh\s+label\s+(edit|delete)\b/).test(cmd) && APPROVED.test(cmd))
     return 'change the "Status: Ready" or "Status: Done" label';
+  // Opening an issue through gh api (a POST to repos/<owner>/<repo>/issues): the only way in a cloud session.
+  // Quoted text with a space in it (a title, a body) may mention such a call. The label is looked for
+  // in the whole command: a quote inside the body can end the call early here.
+  for (const [, raw] of cmd.matchAll(API)) {
+    const call = raw.replace(/"(?:\\[\s\S]|[^"\\])*"|'[^']*'/g, q => /\s/.test(q) ? '""' : q);
+    if (!/(?:^|[\s"'/])repos\/[^/\s"']+\/[^/\s"']+\/issues["']?(?=\s|$)/.test(call) || /\s--input[=\s]/.test(call)) continue;
+    const m = (call.match(/\s(?:-X|--method)[=\s]*["']?([A-Za-z]+)/) || [])[1]?.toUpperCase();
+    if ((m || (/\s(-f|-F|--field|--raw-field)[=\s]/.test(call) ? 'POST' : 'GET')) === 'POST' && !BACKLOG.test(cmd))
+      return 'open an issue outside "Status: Backlog" (add -f "labels[]=Status: Backlog" and one "Type:" label)';
+  }
   if (run(/(gh\s+api|curl)\b/).test(cmd)) {
     const method = (cmd.match(/(?:-X|--method|--request)[=\s]+["']?([A-Za-z]+)/) || [])[1]?.toUpperCase() ||
       (/\s(-f|-F|--field|--raw-field|--input|-d|--data\S*)[=\s]/.test(cmd) ? 'POST' : 'GET');
