@@ -25,8 +25,8 @@ A task started from the phone must not stop at "the PC is off". Wake it, wait, g
 3. **Go on there.** In a project thread: `list_devices` again, then `start_remote_control` with the listed folder.
    A device still not reachable 1 min after "up": Claude did not start on the PC (Setup, PC, step 2). In a plain
    cloud session: tell the user in one line to open the PC's Remote Control session in the Claude app (Code tab,
-   the session named after the PC). The hook `wake-pc.mjs` already sends the wake request when a project thread
-   calls a device tool, so step 2 often finds the PC on its way up.
+   the session named after the PC). The hook `wake-pc.mjs` does not run in a project thread (no repo hook does),
+   so there nothing wakes the PC before step 2.
 4. **Finish the PC sessions that stopped** (after a wake, or when the user asks). A session on the PC that stopped
    mid-work (the usage limit, an API error, a shutdown) comes back once Claude runs there again; it only needs a
    message. `list_sessions` (`mine: true`, limit 50): take the rows with `environment_kind: bridge` updated in the

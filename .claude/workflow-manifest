@@ -33,6 +33,7 @@
 .claude/hooks/wake-pc.mjs
 .claude/hooks/wake-pc.test.sh
 .claude/lessons/shared-facts.md
+.claude/rules/project-threads.md
 .claude/rules/shared-lessons.md
 .claude/rules/workflow.md
 .claude/skills/CHEATSHEET.md
@@ -44,6 +45,9 @@
 .claude/skills/crew/fence.test.sh
 .claude/skills/diagnosing-bugs/SKILL.md
 .claude/skills/distill/SKILL.md
+.claude/skills/gemini-delegate/SKILL.md
+.claude/skills/gemini-delegate/agy-edit-settings.json
+.claude/skills/gemini-delegate/agy-review-settings.json
 .claude/skills/gemini-image-prompt/SKILL.md
 .claude/skills/grill-me/SKILL.md
 .claude/skills/handoff/SKILL.md

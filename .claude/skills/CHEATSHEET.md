@@ -39,6 +39,8 @@ prints this file. Update it in the same commit when a skill is added, renamed or
   Haiku scouts read one piece each, and Claude confirms every finding.
 - `/gemini-image-prompt`: turns a rough image idea (Hungarian is fine) into one English prompt to paste into the
   free Gemini app, plus two ready follow-up lines. Also for turning a Revit or Enscape view into a rendered image.
+- `/gemini-delegate`: Claude plans, then hands scoped subtasks and every code review to Gemini through the
+  Antigravity CLI (`agy`), and checks the result. Needs `agy` installed and signed in on that PC. Trial until 2027-01-04.
 
 - `/wake-pc`: wakes your PC from the phone (Home Assistant sends Wake-on-LAN), waits until Windows and Claude run,
   then goes on there with Remote Control and tells PC sessions that stopped (usage limit) to continue. Claude uses it
