@@ -4328,7 +4328,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "ka6f4",
+    "card": "kaf13",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -4339,32 +4339,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "cartoon child",
       "wings": []
      }
     ],
@@ -4374,34 +4374,38 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "denim shorts hem D6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear (viewer's right)",
+     "right arm and hand (viewer's right)",
+     "denim shorts right side",
+     "right foot in white sock (viewer's right)",
+     "left foot in white sock (viewer's left)",
+     "denim shorts left side",
+     "left arm and hand (viewer's left)",
+     "left ear (viewer's left)"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl wearing a cream undershirt, blue denim shorts, and white socks",
+    "seen": "A smiling cartoon child with light skin, short reddish-orange hair, a cream t-shirt, light blue cuffed denim shorts, and white socks, standing facing forward with arms out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the waistband sits tightly against the bottom line of the shirt",
+    "worst": "The denim shorts look slightly flat compared to the detailed hair highlights, and the cuffs are very thin.",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bfe98ce",
+  "batch": "b7436b2",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "3003fd5d3a3c369a8b53bae182d57b3bffcc948f9f9f0ba00fbeff69baee3bd3",
+  "hash": "cf22311be2a50f35c2e488a205610d64b923aebc8190d2479b8d7a0c557b725b",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in denim shorts:person",
   "warn": [
    "asset"
   ],
@@ -4412,7 +4416,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k9de8",
+    "card": "k41b9",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -4423,32 +4427,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "cartoon child",
       "wings": []
      }
     ],
@@ -4458,34 +4462,38 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "denim shorts hem D6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear (viewer's right)",
+     "right arm and hand (viewer's right)",
+     "denim shorts right side",
+     "right foot in white sock (viewer's right)",
+     "left foot in white sock (viewer's left)",
+     "denim shorts left side",
+     "left arm and hand (viewer's left)",
+     "left ear (viewer's left)"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, blue denim shorts, and white socks",
+    "seen": "A smiling cartoon child with brown skin, short reddish-orange hair, a cream t-shirt, light blue cuffed denim shorts, and white socks, standing facing forward with arms out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the tiny button on the denim shorts is small at icon size",
+    "worst": "Both hands have four fingers instead of five, with a short outer thumb-like digit.",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bb5a8d4",
+  "batch": "b7436b2",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "d488311068f17568f17993b9e0d10acd3af565fc164359949a9b16f875180932",
+  "hash": "773152fbfa635ef7e920b4f392eb248b7812c309cf36aad13b5db31254f2811d",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in denim shorts:person",
   "warn": [
    "asset"
   ],
@@ -4496,7 +4504,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k1814",
+    "card": "k421b",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -4507,32 +4515,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "cartoon child",
       "wings": []
      }
     ],
@@ -4542,34 +4550,38 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "denim skirt hem D6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear (viewer's right)",
+     "right arm and hand (viewer's right)",
+     "denim skirt right side",
+     "right foot in white sock (viewer's right)",
+     "left foot in white sock (viewer's left)",
+     "denim skirt left side",
+     "left arm and hand (viewer's left)",
+     "left ear (viewer's left)"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl wearing a cream undershirt, blue denim skirt, and white socks",
+    "seen": "A smiling cartoon child with light skin, short reddish-orange hair, a cream t-shirt, a light blue denim skirt with two front patch pockets, and white socks, standing facing forward with arms out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the top edge of the denim skirt slightly meets the bottom shirt line",
+    "worst": "The two front patch pockets sit oddly low on the denim skirt beside a center seam that runs straight to the hem.",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b4b0d71",
+  "batch": "b7436b2",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "633a37241c855c10e13f8e220482a46bd4df49dc2682741ac6a85182c3304ee0",
+  "hash": "fe9bf5a6e613319cb525e80bb8c6aed7f9e9d6769d576acfaca9030fd4604eac",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in denim skirt:person",
   "warn": [
    "asset"
   ],
@@ -4580,7 +4592,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k7269",
+    "card": "ke969",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -4591,32 +4603,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "cartoon child",
       "wings": []
      }
     ],
@@ -4626,34 +4638,38 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "denim skirt hem D6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear (viewer's right)",
+     "right arm and hand (viewer's right)",
+     "denim skirt right side",
+     "right foot in white sock (viewer's right)",
+     "left foot in white sock (viewer's left)",
+     "denim skirt left side",
+     "left arm and hand (viewer's left)",
+     "left ear (viewer's left)"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, blue denim skirt, and white socks",
+    "seen": "A smiling cartoon child with brown skin, short reddish-orange hair, a cream t-shirt, a light blue denim skirt with two front pockets, and white socks, standing facing forward with arms out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the pocket stitching on the denim skirt is subtle at small size",
+    "worst": "Each hand has four fingers instead of five, and the denim skirt has a straight vertical center seam down to the hem.",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b195db6",
+  "batch": "b7436b2",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "a6bda00d91642f35e913a159a6acf22406b291ce4c2df955c4944605f81d11f0",
+  "hash": "9686800718795d4ede971f34285d72f676c0a1ec285dd9033bd1ff65e0eb8583",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in denim skirt:person",
   "warn": [
    "asset"
   ],
@@ -5030,7 +5046,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k4c80",
+    "card": "k0067",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -5041,32 +5057,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "cartoon child",
       "wings": []
      }
     ],
@@ -5076,34 +5092,38 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "polka dot skirt hem E6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear (viewer's right)",
+     "right arm and hand (viewer's right)",
+     "pink polka-dot skirt right side",
+     "right foot in white sock (viewer's right)",
+     "left foot in white sock (viewer's left)",
+     "pink polka-dot skirt left side",
+     "left arm and hand (viewer's left)",
+     "left ear (viewer's left)"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl wearing a cream undershirt, coral-red polka dot skirt, and white socks",
+    "seen": "A smiling cartoon child with light skin, short reddish-orange hair, a cream t-shirt, a pink pleated skirt with white polka dots, and white socks, standing facing forward with arms out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the skirt waistband sits tightly against the bottom hem of the shirt",
+    "worst": "The white polka dots on the pink pleated skirt are tiny and spaced evenly without curving with the pleats.",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b4b0d71",
+  "batch": "b7436b2",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "484b248092fc476b986f668f70d1c557b558848d14d17dc94fa10bfc07d3fbc2",
+  "hash": "2429d982028a1e8dce112b8017f1739b9236519de0217f8af69fb52a10d2169b",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in polka dot skirt:person",
   "warn": [
    "asset"
   ],
@@ -5114,7 +5134,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k2781",
+    "card": "k6bb8",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -5125,32 +5145,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -5160,34 +5180,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "polka dot skirt hem E6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm and hand",
+     "skirt right hem",
+     "right foot in sock",
+     "left foot in sock",
+     "skirt left hem",
+     "left arm and hand",
+     "left sleeve",
+     "left ear"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, coral polka dot skirt, and white socks",
+    "seen": "A smiling chibi child with brown skin, short orange-red hair, a cream short-sleeved t-shirt, a coral-pink pleated skirt with small white polka dots, and cream socks, standing with arms outstretched.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the skirt waistband sits tightly against the bottom hem of the shirt",
+    "worst": "the white polka dots on the coral skirt lie flat instead of curving with the pleats",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b195db6",
+  "batch": "b8ca52a",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "8cc53c64ba822fb7275a94b14e791e271f1bbc15e71dd55953ac1304e0277b08",
+  "hash": "884c5465220baf305a09c7337549693506d4f2fbc7440b7bcc51cc879433ca11",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in polka dot skirt:person",
   "warn": [
    "asset"
   ],
@@ -6300,7 +6326,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kbeec",
+    "card": "k1b52",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -6311,32 +6337,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -6346,34 +6372,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "mint skirt hem E6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm and hand",
+     "skirt right hem",
+     "right foot in sock",
+     "left foot in sock",
+     "skirt left hem",
+     "left arm and hand",
+     "left sleeve",
+     "left ear"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl wearing a cream undershirt, mint floral skirt, and white socks",
+    "seen": "A smiling chibi child with light skin, short orange-red hair, a cream short-sleeved t-shirt, a mint-green pleated skirt with small pink and yellow flowers, and cream socks, standing with arms outstretched.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the small flower dots are very fine at icon size",
+    "worst": "each hand shows four fingers instead of five in stylized chibi proportions",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b195db6",
+  "batch": "b8ca52a",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "83d82cd2f216eaadfbc6b48253e135f730aa409ebe48e614ebf78de49d953df9",
+  "hash": "3a929ad177dda97a162c8bb42f7d388817ae058b31d98ca9e8f81dff97ecac52",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in flower skirt:person",
   "warn": [
    "asset"
   ],
@@ -6384,7 +6416,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k7e34",
+    "card": "kbaac",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -6395,32 +6427,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -6430,34 +6462,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "mint skirt hem E6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm and hand",
+     "skirt right hem",
+     "right foot in sock",
+     "left foot in sock",
+     "skirt left hem",
+     "left arm and hand",
+     "left sleeve",
+     "left ear"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, mint floral skirt, and white socks",
+    "seen": "A smiling chibi child with brown skin, short orange-red hair, a cream short-sleeved t-shirt, a mint-green pleated skirt with small pink and yellow flowers, and cream socks, standing with arms outstretched.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the small flower dots are very fine at icon size",
+    "worst": "several small flowers on the mint skirt are clipped tightly against the hem and pleat lines",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "be9ce41",
+  "batch": "b8ca52a",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "a9eac0cc06ebcea9551d60fafaf9abd450ccc51a9681d7a5b97c64c83979f891",
+  "hash": "34486016daee59208150638bdd42b66e0b86c243d203075f9026a02de0a145b8",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in flower skirt:person",
   "warn": [
    "asset"
   ],
@@ -8569,7 +8607,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k52da",
+    "card": "k4977",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -8580,32 +8618,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -8615,34 +8653,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "pink shorts hem D6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm and hand",
+     "shorts right hem",
+     "right foot in sock",
+     "left foot in sock",
+     "shorts left hem",
+     "left arm and hand",
+     "left sleeve",
+     "left ear"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl wearing a cream undershirt, pink bow shorts, and white socks",
+    "seen": "A smiling chibi child with light skin, short orange-red hair, a cream short-sleeved t-shirt, light pink drawstring shorts, and cream socks, standing with arms outstretched.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the tiny bow sits near the center of the waistband seam",
+    "worst": "the drawstring bow on the pink shorts has thin closely packed lines that nearly merge at small size",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bb5a8d4",
+  "batch": "b8ca52a",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "07c0449b77cc4c10c17d71970a33cba72ba981068227da05c576893abd989e7f",
+  "hash": "1fbed22a3408e1ce9b7dbcab8b9a719e5b328f1808e57efd9b48988d9a185cb9",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in pink shorts:person",
   "warn": [
    "asset"
   ],
@@ -8653,7 +8697,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k94c1",
+    "card": "k9849",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -8664,32 +8708,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -8699,34 +8743,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "pink shorts hem D6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm and hand",
+     "shorts right hem",
+     "right foot in sock",
+     "left foot in sock",
+     "shorts left hem",
+     "left arm and hand",
+     "left sleeve",
+     "left ear"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, pink bow shorts, and white socks",
+    "seen": "A smiling chibi child with brown skin, short orange-red hair, a cream short-sleeved t-shirt, light pink drawstring shorts, and cream socks, standing with arms outstretched.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the elastic waist ripples are subtle at small size",
+    "worst": "the cream t-shirt is very plain with no shading or folds compared to the pink drawstring shorts",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bb5a8d4",
+  "batch": "b8ca52a",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "897804e35c7e51e23f806f6ace1e6729c9ab2bf18370835bf389ffa849c41538",
+  "hash": "3642c77c659d711ac40d982cd8201e4fdd02c801eb3e8d94f9b34eea9b128580",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in pink shorts:person",
   "warn": [
    "asset"
   ],
@@ -8737,7 +8787,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k4add",
+    "card": "k6abb",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -8748,32 +8798,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -8783,34 +8833,123 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "pink tulle skirt hem E6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm",
+     "right hand",
+     "pink tutu skirt right edge",
+     "right leg",
+     "right sock",
+     "left sock",
+     "left leg",
+     "pink tutu skirt left edge",
+     "left hand",
+     "left arm",
+     "left sleeve",
+     "left ear",
+     "hair left side"
     ],
     "questions": {
-     "asset": "no"
+     "asset": "yes"
     },
-    "seen": "a cute cartoon girl wearing a cream undershirt, fluffy pink tulle skirt, and white socks",
-    "strange": [],
+    "seen": "A smiling cartoon child with light skin, orange-brown short hair, a cream t-shirt, a soft pink ruffled tutu skirt, and cream socks, standing facing forward with arms angled down and out.",
+    "strange": [
+     "the pink ruffled tutu skirt has no dark outline and is painted in a softer style than the rest of the child"
+    ],
     "unsure": [],
     "white_painted": [],
-    "worst": "the pink skirt outline is slightly softer than the rest of the girl",
-    "worst_is_mistake": false,
+    "worst": "The pink ruffled tutu skirt has no dark outline and looks pasted on in a softer style than the thick-outlined child and neighbouring backpack.",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k26b4",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "left arm",
+       "right arm"
+      ],
+      "ears": [
+       "left ear",
+       "right ear"
+      ],
+      "eyes": [
+       "left eye",
+       "right eye"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "left hand",
+       "right hand"
+      ],
+      "hidden": {},
+      "legs": [
+       "left leg",
+       "right leg"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm",
+     "right hand",
+     "right skirt edge",
+     "right leg and sock",
+     "left leg and sock",
+     "left skirt edge",
+     "left hand",
+     "left arm",
+     "left sleeve",
+     "left ear"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "A smiling cartoon child with coral-red short hair, light skin, a cream t-shirt, a pink ruffled tutu skirt, and cream socks.",
+    "strange": [
+     "the pink tutu skirt has no dark outline and uses a softer painterly style that does not match the rest of the character"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the light-skinned child's pink ruffled skirt lacks the dark outline used on the rest of the figure and the neighbouring backpack",
+    "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b4b0d71",
+  "batch": "b335417",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "8d110ed0e7a945623e4a3817a5cc8f1cd7f13b62093f7b20b04f1ed0fef4fe33",
+  "hash": "2df2c9bae0d048171dd08ee4e316c52f1d876ccabd7f5ab724461645cf63f0b5",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl wearing pink tulle skirt:person",
   "warn": [
    "asset"
   ],
@@ -8821,7 +8960,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "ka4c1",
+    "card": "k17d7",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -8832,32 +8971,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -8867,34 +9006,123 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "pink tulle skirt hem E6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm",
+     "right hand",
+     "pink tutu skirt right edge",
+     "right leg",
+     "right sock",
+     "left sock",
+     "left leg",
+     "pink tutu skirt left edge",
+     "left hand",
+     "left arm",
+     "left sleeve",
+     "left ear",
+     "hair left side"
     ],
     "questions": {
-     "asset": "no"
+     "asset": "yes"
     },
-    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, fluffy pink tulle skirt, and white socks",
-    "strange": [],
+    "seen": "A smiling cartoon child with brown skin, orange-brown short hair, a cream t-shirt, a soft pink ruffled tutu skirt, and cream socks, standing facing forward with arms angled down and out.",
+    "strange": [
+     "the pink ruffled tutu skirt has no dark outline and is painted in a softer style than the rest of the child"
+    ],
     "unsure": [],
     "white_painted": [],
-    "worst": "the pink skirt outline is slightly softer than the rest of the girl",
-    "worst_is_mistake": false,
+    "worst": "The brown-skinned child's pink ruffled tutu skirt lacks dark outlines and looks softer and flatter than the crisp outlined body and neighbouring backpack.",
+    "worst_is_mistake": true,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k4a6f",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "left arm",
+       "right arm"
+      ],
+      "ears": [
+       "left ear",
+       "right ear"
+      ],
+      "eyes": [
+       "left eye",
+       "right eye"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "left hand",
+       "right hand"
+      ],
+      "hidden": {},
+      "legs": [
+       "left leg",
+       "right leg"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm",
+     "right hand",
+     "right skirt edge",
+     "right leg and sock",
+     "left leg and sock",
+     "left skirt edge",
+     "left hand",
+     "left arm",
+     "left sleeve",
+     "left ear"
+    ],
+    "questions": {
+     "asset": "yes"
+    },
+    "seen": "A smiling cartoon child with coral-red short hair, brown skin, a cream t-shirt, a pink ruffled tutu skirt, and cream socks.",
+    "strange": [
+     "the pink tutu skirt has no dark outline and uses a softer painterly style that does not match the rest of the character"
+    ],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the pink tutu skirt is lineless with rough edges in a different style from the outlined character and neighbours",
+    "worst_is_mistake": true,
     "wrong_colours": []
    }
   ],
-  "batch": "b195db6",
+  "batch": "b335417",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "c590e180525968fe0450b1ba6bc250cbe99ddfdd389247cef4cc8666c8a0b321",
+  "hash": "0e04c7fc18be483135401c393d63b713f99c22eeb1be9ae83477d88c16bdd0fe",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl wearing pink tulle skirt:person",
   "warn": [
    "asset"
   ],
@@ -8905,7 +9133,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k547a",
+    "card": "ka27b",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -8916,32 +9144,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -8951,34 +9179,45 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "plaid skirt hem E6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm",
+     "right hand",
+     "plaid skirt right edge",
+     "right leg",
+     "right sock",
+     "left sock",
+     "left leg",
+     "plaid skirt left edge",
+     "left hand",
+     "left arm",
+     "left sleeve",
+     "left ear",
+     "hair left side"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl wearing a cream undershirt, lavender plaid pleated skirt, and white socks",
+    "seen": "A smiling cartoon child with light skin, orange-brown short hair, a cream t-shirt, a lilac-and-yellow plaid pleated skirt, and cream socks, standing facing forward with arms angled down and out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the fine plaid grid softens slightly near the waist",
+    "worst": "The lilac-and-yellow plaid skirt uses thinner, paler outlines than the thick dark outlines on the t-shirt, arms, and socks.",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b4b0d71",
+  "batch": "b5ee5bf",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "48c9564986f80bae54cef558e484145b5393727dfa947531f48dd20df89f71fb",
+  "hash": "79211e8a336247f010e5b043e2a86728da132c6824d0bc307c87dbf439f63da0",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in plaid skirt:person",
   "warn": [
    "asset"
   ],
@@ -8989,7 +9228,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k3b00",
+    "card": "kfc45",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -9000,32 +9239,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -9035,34 +9274,45 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "plaid skirt hem E6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm",
+     "right hand",
+     "plaid skirt right edge",
+     "right leg",
+     "right sock",
+     "left sock",
+     "left leg",
+     "plaid skirt left edge",
+     "left hand",
+     "left arm",
+     "left sleeve",
+     "left ear",
+     "hair left side"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, lavender plaid skirt, and white socks",
+    "seen": "A smiling cartoon child with brown skin, orange-brown short hair, a cream t-shirt, a lilac-and-yellow plaid pleated skirt, and cream socks, standing facing forward with arms angled down and out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the fine plaid grid softens slightly near the waist",
+    "worst": "The plaid pattern on the pleated skirt is much finer and busier than the simple flat shapes of the rest of the figure, with a thinner muted outline.",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "be9ce41",
+  "batch": "b5ee5bf",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "9e011b35ab5146b7d0d0cb6265941316d2831673b79e8bd87df5cafd1d3244dd",
+  "hash": "25afdb005034567cc70c894c8279b70fb5f2377fe7ead5254575d4e4725cd5e0",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in plaid skirt:person",
   "warn": [
    "asset"
   ],
@@ -10193,6 +10443,191 @@
   ],
   "white": []
  },
+ "dress_girl_rainbowshorts": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k1fb3",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "left arm",
+       "right arm"
+      ],
+      "ears": [
+       "left ear",
+       "right ear"
+      ],
+      "eyes": [
+       "left eye",
+       "right eye"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "left hand",
+       "right hand"
+      ],
+      "hidden": {},
+      "legs": [
+       "left leg",
+       "right leg"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm",
+     "right hand",
+     "rainbow shorts right edge",
+     "right leg",
+     "right sock",
+     "left sock",
+     "left leg",
+     "rainbow shorts left edge",
+     "left hand",
+     "left arm",
+     "left sleeve",
+     "left ear",
+     "hair left side"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A smiling cartoon child with light skin, orange-brown short hair, a cream t-shirt, rainbow striped shorts, and cream socks, standing facing forward with arms angled down and out.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "Both hands have four fingers including the thumb instead of five.",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b5ee5bf",
+  "canary": "found",
+  "date": "2027-01-01",
+  "gate": 1,
+  "hash": "def64a3a0b1219ccaf5ee405636c31f65c5161dee67ef75e76f82b571011ab50",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl in rainbow shorts:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_girl_rainbowshorts_3": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k8a04",
+    "cut_off": [],
+    "eyes_ok": {
+     "complete": true,
+     "match": true,
+     "round": true
+    },
+    "features": [],
+    "figures": [
+     {
+      "arms": [
+       "left arm",
+       "right arm"
+      ],
+      "ears": [
+       "left ear on head",
+       "right ear on head"
+      ],
+      "eyes": [
+       "left eye on face",
+       "right eye on face"
+      ],
+      "fingers_per_hand": [
+       4,
+       4
+      ],
+      "hands": [
+       "left hand",
+       "right hand"
+      ],
+      "hidden": {},
+      "legs": [
+       "left leg",
+       "right leg"
+      ],
+      "tails": [],
+      "who": "child",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm and hand",
+     "right side of shorts",
+     "right leg and foot",
+     "left leg and foot",
+     "left side of shorts",
+     "left arm and hand",
+     "left sleeve",
+     "left ear"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A smiling small child with short reddish-orange hair and brown skin, wearing a cream t-shirt, rainbow horizontally striped shorts, and white socks, standing with arms out.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the rainbow stripes on the shorts are straight horizontal bands without curving to follow the legs",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b3456b0",
+  "canary": "found",
+  "date": "2027-01-01",
+  "gate": 1,
+  "hash": "f89aa2ac75618b60d9c7d04d348586146c8355c89209a4eb3aa9612c9b3f919f",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "girl in rainbow shorts:person",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
  "dress_girl_rainbowsweater": {
   "answers": [
    {
@@ -10940,7 +11375,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kefb6",
+    "card": "k44a2",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -10951,32 +11386,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear on head",
+       "right ear on head"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye on face",
+       "right eye on face"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -10986,34 +11421,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "star skirt hem E6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm and hand",
+     "right side of skirt",
+     "right leg and foot",
+     "left leg and foot",
+     "left side of skirt",
+     "left arm and hand",
+     "left sleeve",
+     "left ear"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl wearing a cream undershirt, sky-blue star skirt, and white socks",
+    "seen": "A smiling small child with short reddish-orange hair and light peach skin, wearing a cream t-shirt, a light blue skirt with yellow stars, and white socks, standing with arms out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "one small yellow star sits close to the side pleat line",
+    "worst": "socks and shoes are drawn as one plain cream shape with no sole detail",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "b195db6",
+  "batch": "b3456b0",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "1266fe928b6e21d316984666d6de2dfbcd378ed451582b27b445b31fd381d6e4",
+  "hash": "dd339c7572cb09ad4c5cf191bf52bd942422d95396c53dffa59767a00fd48d77",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in star skirt:person",
   "warn": [
    "asset"
   ],
@@ -11024,7 +11465,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k445e",
+    "card": "k7672",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -11035,32 +11476,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear on head",
+       "right ear on head"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye on face",
+       "right eye on face"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -11070,34 +11511,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "star skirt hem E6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm and hand",
+     "right side of skirt",
+     "right leg and foot",
+     "left leg and foot",
+     "left side of skirt",
+     "left arm and hand",
+     "left sleeve",
+     "left ear"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, sky-blue star skirt, and white socks",
+    "seen": "A smiling small child with short reddish-orange hair and brown skin, wearing a cream t-shirt, a light blue skirt with yellow stars, and white socks, standing with arms out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "one small yellow star sits close to the side pleat line",
+    "worst": "four fingers drawn on each hand instead of five",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "be9ce41",
+  "batch": "b3456b0",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "ad50f92544f1e7d4e28cb5ee4d83e82954b747bda125e84a5bf4a1775059dd3e",
+  "hash": "77ad94b8e3711d150dd6d2e066ec8cb75d3e7285f2ecf0338cc444bee9463a4c",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in star skirt:person",
   "warn": [
    "asset"
   ],
@@ -11288,7 +11735,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k22d1",
+    "card": "ke8de",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -11299,32 +11746,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear on head",
+       "right ear on head"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye on face",
+       "right eye on face"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -11334,34 +11781,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "striped shorts hem D6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm and hand",
+     "right side of shorts",
+     "right leg and foot",
+     "left leg and foot",
+     "left side of shorts",
+     "left arm and hand",
+     "left sleeve",
+     "left ear"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl wearing a cream undershirt, mint and cream striped shorts, and white socks",
+    "seen": "A smiling small child with short reddish-orange hair and light peach skin, wearing a cream t-shirt, mint-green and white striped shorts, and white socks, standing with arms out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the pale cream stripes look similar in tone to the undershirt",
+    "worst": "the bottom stripes of the shorts slightly curve unevenly at the hem",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bb5a8d4",
+  "batch": "b3456b0",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "0c0f2850438d696b9b548f861e0cd5238c1e8f7893a35027c0cc9155533c900c",
+  "hash": "9b2d6b565039f354940b7552630c108848d52d9ec8e4f81b44cb15b0cd016614",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in striped shorts:person",
   "warn": [
    "asset"
   ],
@@ -11372,7 +11825,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "kd537",
+    "card": "kb4e9",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -11383,32 +11836,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear on head",
+       "right ear on head"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye on face",
+       "right eye on face"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "child",
       "wings": []
      }
     ],
@@ -11418,34 +11871,40 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "striped shorts hem D6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right sleeve",
+     "right arm and hand",
+     "right side of shorts",
+     "right leg and foot",
+     "left leg and foot",
+     "left side of shorts",
+     "left arm and hand",
+     "left sleeve",
+     "left ear"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, mint and cream striped shorts, and white socks",
+    "seen": "A smiling small child with short reddish-orange hair and brown skin, wearing a cream t-shirt, mint-green and white striped shorts, and white socks, standing with arms out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the pale cream stripes look similar in tone to the undershirt",
+    "worst": "the pale mint stripes on the shorts are faint and close in value to the white stripes",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bf6a8c9",
+  "batch": "b3456b0",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "d229568d8c8577edb22ba406d3f5f002420faa5c461efacb2b199529f94c1210",
+  "hash": "58f4fd8d2183c105703c8bb03233e279272aff392cfd876e1727e0e3b098c61c",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in striped shorts:person",
   "warn": [
    "asset"
   ],
@@ -12579,7 +13038,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k2c6d",
+    "card": "k0c81",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -12590,32 +13049,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "smiling child",
       "wings": []
      }
     ],
@@ -12625,34 +13084,44 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "yellow shorts hem D6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right short sleeve",
+     "right arm",
+     "right hand with four fingers",
+     "right shorts leg with pocket and trim",
+     "right leg",
+     "right white sock",
+     "left white sock",
+     "left leg",
+     "left shorts leg with pocket and trim",
+     "left hand with four fingers",
+     "left arm",
+     "left short sleeve",
+     "left ear"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl wearing a cream undershirt, butter-yellow sporty shorts, and white socks",
+    "seen": "A smiling child with short reddish-orange hair and fair skin, wearing a cream t-shirt, yellow shorts with white trim and pockets, and white socks, standing facing forward with arms held slightly out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the elastic gather lines on the waistband are fairly fine",
+    "worst": "both hands are drawn with four fingers instead of five",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bb5a8d4",
+  "batch": "b3eeea8",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "3539f79c1d8f9e751611b230ab535a9482d9b0f70a4170f1a3f5455e3fda31ca",
+  "hash": "21bc56cef55997c1ae81adcfe8994547957e85670217970ee42485da99b195ce",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in yellow shorts:person",
   "warn": [
    "asset"
   ],
@@ -12663,7 +13132,7 @@
    {
     "background": false,
     "bg_kind": "",
-    "card": "k2dcc",
+    "card": "ke06e",
     "cut_off": [],
     "eyes_ok": {
      "complete": true,
@@ -12674,32 +13143,32 @@
     "figures": [
      {
       "arms": [
-       "B5",
-       "E5"
+       "left arm",
+       "right arm"
       ],
       "ears": [
-       "B3",
-       "E3"
+       "left ear",
+       "right ear"
       ],
       "eyes": [
-       "C3",
-       "D3"
+       "left eye",
+       "right eye"
       ],
       "fingers_per_hand": [
        4,
        4
       ],
       "hands": [
-       "A6",
-       "F6"
+       "left hand",
+       "right hand"
       ],
       "hidden": {},
       "legs": [
-       "C7",
-       "D7"
+       "left leg",
+       "right leg"
       ],
       "tails": [],
-      "who": "girl",
+      "who": "smiling child",
       "wings": []
      }
     ],
@@ -12709,34 +13178,44 @@
     "objects": 1,
     "off_model": [],
     "outline": [
-     "head C2",
-     "right arm E5",
-     "yellow shorts hem D6",
-     "socks C8",
-     "left arm B5"
+     "hair top",
+     "right ear",
+     "right short sleeve",
+     "right arm",
+     "right hand with four fingers",
+     "right shorts leg with pocket and trim",
+     "right leg",
+     "right white sock",
+     "left white sock",
+     "left leg",
+     "left shorts leg with pocket and trim",
+     "left hand with four fingers",
+     "left arm",
+     "left short sleeve",
+     "left ear"
     ],
     "questions": {
      "asset": "no"
     },
-    "seen": "a cute cartoon girl with brown skin wearing a cream undershirt, butter-yellow sporty shorts, and white socks",
+    "seen": "A smiling child with short reddish-orange hair and tan-brown skin, wearing a cream t-shirt, yellow shorts with white trim and pockets, and white socks, standing facing forward with arms held slightly out.",
     "strange": [],
     "unsure": [],
     "white_painted": [],
-    "worst": "the white side trim looks slightly thin along the hem",
+    "worst": "the rosy cheeks sit slightly low near the jawline, and each hand has four fingers",
     "worst_is_mistake": false,
     "wrong_colours": []
    }
   ],
-  "batch": "bf6a8c9",
+  "batch": "b3eeea8",
   "canary": "found",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "gate": 1,
-  "hash": "11209ea544114c8f2e2b6a79518541c11c5bd2b9a2d6ec0974ff8ea38083a493",
+  "hash": "7c452f3fe0adfbeeda4e57b73da54abc9cb153a99e3db370bfe1ea3352b59f7c",
   "looker": "gemini-neon",
   "round": 0,
   "script": [],
   "state": "looked",
-  "subject": "girl:icon",
+  "subject": "girl in yellow shorts:person",
   "warn": [
    "asset"
   ],
@@ -16273,6 +16752,103 @@
   "script": [],
   "state": "looked",
   "subject": "dress:object",
+  "warn": [
+   "asset"
+  ],
+  "white": []
+ },
+ "dress_rainbowshorts_tray": {
+  "answers": [
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k4859",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "coral-pink waistband top",
+     "right side edge",
+     "right leg hem",
+     "crotch notch",
+     "left leg hem",
+     "left side edge"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A pair of rainbow-striped shorts with a coral-pink waistband, horizontal orange, yellow, green, blue, and purple stripes, a center vertical seam, and hem stitching on both leg openings.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the hem stitching line on the right leg opening has a small gap, and the outline is slightly soft when enlarged",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   },
+   {
+    "background": false,
+    "bg_kind": "",
+    "card": "k9035",
+    "cut_off": [],
+    "eyes_ok": null,
+    "features": [],
+    "figures": [
+     {
+      "arms": [],
+      "ears": [],
+      "eyes": [],
+      "fingers_per_hand": [],
+      "hands": [],
+      "hidden": {},
+      "legs": [],
+      "tails": [],
+      "who": "rainbow shorts",
+      "wings": []
+     }
+    ],
+    "loose_lines": [],
+    "marks": [],
+    "merged_areas": [],
+    "objects": 1,
+    "off_model": [],
+    "outline": [
+     "waistband top",
+     "right waistband side",
+     "right outer leg",
+     "right hem",
+     "crotch opening",
+     "left hem",
+     "left outer leg",
+     "left waistband side"
+    ],
+    "questions": {
+     "asset": "no"
+    },
+    "seen": "A pair of rainbow-striped shorts with a coral-red waistband, drawn in a clean cartoon style.",
+    "strange": [],
+    "unsure": [],
+    "white_painted": [],
+    "worst": "the enlarged outline looks slightly soft and the hem stitch line on the right leg has a small gap",
+    "worst_is_mistake": false,
+    "wrong_colours": []
+   }
+  ],
+  "batch": "b335417",
+  "canary": "found",
+  "date": "2027-01-01",
+  "gate": 1,
+  "hash": "fd3db6b764192e1558d248a1bdc001c9ae5deda81fe88ed539e91662276e9b2d",
+  "looker": "gemini-neon",
+  "round": 0,
+  "script": [],
+  "state": "looked",
+  "subject": "rainbow shorts:object",
   "warn": [
    "asset"
   ],
