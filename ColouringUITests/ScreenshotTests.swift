@@ -346,8 +346,7 @@ final class ScreenshotTests: XCTestCase {
         let scratch = app.switches["show-scratch"]
         XCTAssertTrue(scratch.waitForExistence(timeout: 5), "no switch for the scratch card")
         scratch.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.buttons["Kész"].tap()
+        closeParents()
         pause(1)
         XCTAssertFalse(app.buttons["scratch"].exists, "the hidden card still shows")
         shot("02f-hidden-card")
@@ -355,8 +354,7 @@ final class ScreenshotTests: XCTestCase {
         let all = app.buttons["show-all-cards"]
         scrollTo(all, in: app)
         all.tap()
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.buttons["Kész"].tap()
+        closeParents()
         XCTAssertTrue(app.buttons["scratch"].waitForExistence(timeout: 5), "the hidden card did not come back")
     }
 
