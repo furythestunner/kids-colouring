@@ -66,3 +66,5 @@
 .claude/skills/wake-pc/ha-package.yaml
 .claude/skills/wake-pc/pc-setup.ps1
 .claude/skills/wake-pc/wake.sh
+.claude/tools/reddit-search.mjs
+.claude/tools/reddit-search.test.sh

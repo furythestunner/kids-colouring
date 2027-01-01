@@ -39,6 +39,10 @@ comes from the workflow master copy with the sync: do not edit it in a project r
   Code's own change, not `/crew` and not this workflow. (check by 2027-02-05)
 - Fast mode (`/fast`) is paid from usage credits only, never from the subscription's included usage, and in a
   cloud session it lasts that session only (Claude Code docs, fast mode page) (check by 2027-02-02)
+- Reddit blocks Claude's web search and page reader, in the cloud and in the desktop app's browser. Gemini's search in
+  `agy` on DESKTOP-FURY reads it, on the Google sign-in, with no API key (`.claude/tools/reddit-search.mjs`). Gemini
+  sees only Google's summary, not the threads. Reddit addresses written in that summary are often wrong; only its
+  source list is right. The Gemini API's free tier has no Google Search (429, 2026-12-29). (check by 2027-03-29)
 - A cloud session cannot download YouTube transcripts, even with youtube.com allowed in the network settings:
   YouTube answers "Sign in to confirm you're not a bot" or 429 (yt-dlp and youtube-transcript-api, 2026-11-19).
   The title still comes from `https://www.youtube.com/oembed?format=json&url=<video link>`. A conference talk may

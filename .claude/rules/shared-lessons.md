@@ -36,6 +36,11 @@ tool, one PC, one limit) goes to `.claude/lessons/shared-facts.md`.
   goes once into the chat message after a merge, never into Waiting: 20 such small items piled up there and the
   user did not know why (Balázs, 2026-11-04, intranet; first correction, a hook candidate).
 - Every step the user has to do starts with 🟡, in any reply, so they can scan for their part (Balázs, 2026-11-02).
+- General research or a web search for the user: search Reddit too, every time; the most useful answers are often
+  there (Balázs, 2026-12-29). Claude's own search cannot read it. On the PC run `node .claude/tools/reddit-search.mjs
+  "question"` in Git Bash with a 300 s timeout (about 2 min; Gemini through `agy`); from the cloud, run it there
+  through Remote Control. Give its thread links and say that its quotes may be reworded. PC off or `agy` not reachable:
+  say in one line that Reddit was not searched.
 - Multiple-choice questions go through the AskUserQuestion tool (the user taps an option, and "Other" lets them
   type), never as a lettered list in the chat (Balázs, 2026-11-02, workflows).
 - "Improve X" is not "replace X": asked to make a colour legend clearer, Claude moved it to a new tab and removed it
