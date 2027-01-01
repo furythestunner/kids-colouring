@@ -16,7 +16,7 @@ import SwiftUI
 }
 
 /// "Öltöztető": the princess stands in her room and the child dresses her from the tray. Only a drag onto her puts a
-/// garment on, another one of the same kind takes its place, a tap on what she wears takes it off. Trousers, a top, a coat
+/// garment on, another one of the same kind takes its place, a tap or dragging a garment off her takes it off. Trousers, a top, a coat
 /// and jewellery go together. The buttons above the tray choose what lies in it. Hairstyles and hair colours work the same way; without one
 /// she has her own hair. She starts in her room; three buttons change the whole background to sun, rain or snow outside, a second tap
 /// on the same one brings the room back. The green tick sends her out as she is (any outfit is right), keeps the picture in
@@ -56,8 +56,12 @@ struct DressUpView: View {
     private struct Hold: Equatable {
         /// The finished girl it carries; nil: it is on the girl who gets dressed, or beside them.
         let friend: Int?
+        /// The worn garment lifted from the girl who gets dressed, if any.
+        let garment: String?
         let from: CGPoint
         var at: CGPoint
+        /// Moved far enough to be a drag; before that it is a tap.
+        var moved: Bool
     }
     @GestureState private var hold: Hold?
     /// The garment that hops in the tray after a tap: it wants to be pulled.
@@ -156,10 +160,13 @@ struct DressUpView: View {
                         .position(layout.done)
                         .transition(.scale.combined(with: .opacity))
                 }
-                if let drag, drag.moved {
-                    thing(drag.id)
+                let lifted: (id: String, at: CGPoint)? =
+                    (drag?.moved == true ? drag.map { ($0.id, $0.at) } : nil)
+                    ?? (hold?.moved == true ? hold.flatMap { h in h.garment.map { ($0, h.at) } } : nil)
+                if let lifted {
+                    thing(lifted.id)
                         .frame(width: 150, height: 150)
-                        .position(x: drag.at.x, y: drag.at.y - 30)
+                        .position(x: lifted.at.x, y: lifted.at.y - 30)
                         .allowsHitTesting(false)
                 }
             }
@@ -276,7 +283,10 @@ struct DressUpView: View {
     private static let touch: [DressGarment.Slot] = [.wrist, .held, .bag, .face, .hat, .band, .neck, .jewel, .feet, .socks, .back, .coat, .body, .shirt, .legs, .skirt]
 
     private func girl(_ layout: Layout) -> some View {
-        DressedGirl(clothes: worn, look: look, size: layout.girlSize)
+        let shown = (hold?.moved == true ? hold?.garment : nil).map { lifted in
+            worn.filter { $0.id != lifted }
+        } ?? worn
+        return DressedGirl(clothes: shown, look: look, size: layout.girlSize)
         .allowsHitTesting(false) // the stage over her takes the finger
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Kislány")
@@ -295,18 +305,34 @@ struct DressUpView: View {
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .named("dress"))
                     .updating($hold) { v, state, _ in
+                        let far = hypot(v.translation.width, v.translation.height) > 14
                         if state == nil || state?.from != v.startLocation {
-                            state = Hold(friend: friend(at: v.startLocation, layout), from: v.startLocation, at: v.location)
+                            let who = friend(at: v.startLocation, layout)
+                            let item = who == nil ? garment(at: inGirl(v.startLocation, layout))?.id : nil
+                            state = Hold(friend: who, garment: item, from: v.startLocation, at: v.location, moved: far)
                         } else {
                             state?.at = v.location
+                            if far { state?.moved = true }
                         }
                     }
                     .onEnded { v in
                         if let i = friend(at: v.startLocation, layout) {
                             put(i, from: v.startLocation, to: v.location, layout)
                         } else {
-                            // A tap or a pull on a garment takes it off; where the finger came down decides.
-                            touched(inGirl(v.startLocation, layout))
+                            let start = inGirl(v.startLocation, layout)
+                            let far = hypot(v.translation.width, v.translation.height) > 14
+                            if let g = garment(at: start) {
+                                let droppedOff = !layout.dropZone.contains(v.location) || v.location.y >= layout.tray.minY - Self.shelfHeight
+                                if !far || droppedOff {
+                                    takeOff(g)
+                                } else {
+                                    Sound.pop.play()
+                                    bounce()
+                                }
+                            } else if !far, DressClothes.girl.contains(start) {
+                                Sound.giggle.play()
+                                bounce()
+                            }
                         }
                     })
             .position(x: layout.size.width / 2, y: (layout.tray.minY - Self.shelfHeight) / 2)
@@ -373,7 +399,7 @@ struct DressUpView: View {
     /// With the torso, where a tap is on her and not on the cape or the wings behind her.
     private static let head = CGRect(x: 300, y: 130, width: 390, height: 390)
 
-    private func touched(_ p: CGPoint) {
+    private func garment(at p: CGPoint) -> DressGarment? {
         let clothes = worn
         for slot in Self.touch {
             guard let g = clothes.first(where: { $0.slot == slot }) else { continue }
@@ -392,16 +418,13 @@ struct DressUpView: View {
             case .held, .bag, .back: front = g.top.flatMap { DressPicture.shows("dress_\(g.id)_top", in: $0, at: p) ? $0 : nil }
             default: front = g.top
             }
-            if front?.contains(p) == true { return takeOff(g) }
+            if front?.contains(p) == true { return g }
         }
         // Last what shows of a cape or wings behind her.
         if let g = clothes.first(where: { $0.slot == .back }), g.back?.contains(p) == true, !Self.torso.contains(p), !Self.head.contains(p) {
-            return takeOff(g)
+            return g
         }
-        if DressClothes.girl.contains(p) {
-            Sound.giggle.play()
-            bounce()
-        }
+        return nil
     }
 
     // MARK: Tray

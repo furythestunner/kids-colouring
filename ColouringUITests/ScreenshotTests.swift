@@ -2157,6 +2157,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(worn(), ["denimshorts", "sweater"], "shorts must take the place of jeans")
         wear("rainbowshorts", "tops")
         XCTAssertEqual(worn(), ["rainbowshorts", "sweater"], "rainbow shorts must take the place of denim shorts")
+        // Dragging a garment off her takes it off too.
+        on(0.5, 0.42).press(forDuration: 0.1, thenDragTo: on(0.15, 0.85))
+        pause(0.5)
+        XCTAssertEqual(worn(), ["rainbowshorts"], "dragging the sweater off must take it off")
         // Trousers, a top, a hairband under a hat and all the jewellery go together; a dress takes the place of the top only.
         for (id, shelf) in [("jeans", "tops"), ("sweater", "tops"), ("hairband", "hats"), ("hatstraw", "hats"), ("beads", "jewels"), ("bracelet", "jewels")] {
             wear(id, shelf)
