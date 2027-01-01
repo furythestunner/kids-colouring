@@ -23,10 +23,13 @@ A task started from the phone must not stop at "the PC is off". Wake it, wait, g
    - 4 or 5: the PC did not wake. Say so in one line (from shutdown: Wake-on-LAN in the BIOS may be off) and go on
      with the rest.
 3. **Go on there.** In a project thread: `list_devices` again, then `start_remote_control` with the listed folder.
-   A device still not reachable 1 min after "up": Claude did not start on the PC (Setup, PC, step 2). In a plain
-   cloud session: tell the user in one line to open the PC's Remote Control session in the Claude app (Code tab,
-   the session named after the PC). The hook `wake-pc.mjs` does not run in a project thread (no repo hook does),
-   so there nothing wakes the PC before step 2.
+   A device still not reachable 1 min after "up": Claude did not start on the PC (Setup, PC). In a plain cloud
+   session: `list_computer_folders`; a PC folder that is `online` means Claude runs there, so tell the user in one
+   line to start the PC work in the Claude app (Code tab, the PC as the environment). No online PC folder 1 min
+   after "up": Claude did not start there, or no folder is shared in its Remote Control settings; say both, and give
+   the PC Setup step (run `pc-setup.ps1` again: before 2026-12-16 it did not restart Claude after a wake from sleep,
+   and the open app's Remote Control stays disconnected). The hook `wake-pc.mjs` does not run in a project thread
+   (no repo hook does), so there nothing wakes the PC before step 2.
 4. **Finish the PC sessions that stopped** (after a wake, or when the user asks). A session on the PC that stopped
    mid-work (the usage limit, an API error, a shutdown) comes back once Claude runs there again; it only needs a
    message. `list_sessions` (`mine: true`, limit 50): take the rows with `environment_kind: bridge` updated in the
@@ -75,6 +78,6 @@ Core restart (ask the user first).
 variables, add `WAKE_PC_ISSUE=<owner>/<repo>#<number>`. No network entry is needed: GitHub is always reachable. A
 project picks that environment in Project settings, Cloud environment. New sessions get it.
 
-**PC** (once; no administrator rights needed): `pc-setup.ps1` from this folder. It makes Claude start at login, and, once Autologon is
+**PC** (once; no administrator rights needed): `pc-setup.ps1` from this folder. It makes Claude start at login and restart after every wake from sleep (its Remote Control does not reconnect after sleep by itself), and, once Autologon is
 on, locks the screen right after login (run it again after Autologon). Then by hand: Wake-on-LAN in the BIOS (needed from shutdown only), and Sysinternals
 Autologon for full shutdown. Test: shut the PC down, start a project thread from the phone that needs the PC.
