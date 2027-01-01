@@ -301,6 +301,41 @@ for spec in "${REPOS[@]}"; do
       done <<<"$prs"
     fi
 
+    # GitHub Actions on the default branch: a workflow whose latest finished run failed, how many in a row and since
+    # when, with GitHub's own reason. Scheduled jobs fail unseen: no pull request shows them (22 Dec 2026: every
+    # job had been stopped by a billing problem for 8 days). A workflow with no run in 30 days is left out.
+    if [ -n "$def" ]; then
+      if ! wfs=$(with_timeout 60 gh api "repos/$gh_repo/actions/workflows?per_page=100" \
+          --jq '.workflows[] | select(.state == "active") | [(.id | tostring), .name] | @tsv' 2>&1); then
+        unknown "GitHub Actions of $gh_repo could not be read: $(head -c 200 <<<"$wfs")"
+      else
+        # Asked per workflow: in one mixed list an hourly job pushes a weekly one out within days.
+        failing=""
+        while IFS=$'\t' read -r id wf; do
+          [ -n "$id" ] || continue
+          if ! runs=$(with_timeout 30 gh api "repos/$gh_repo/actions/workflows/$id/runs?branch=$def&status=completed&per_page=100" --jq '
+              [.workflow_runs[] | select(.event != "pull_request")] |
+              select(length > 0 and (.[0].created_at | fromdate) > (now - 2592000)) |
+              (map(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure") | index(false)) as $ok |
+              (if $ok == null then length else $ok end) as $n | select($n > 0) |
+              [(if $n == 100 then "100 or more" else ($n | tostring) end), .[$n - 1].created_at[:10], (.[0].id | tostring)] | @tsv' 2>/dev/null); then
+            unknown "the runs of $wf in $gh_repo could not be read"; continue
+          fi
+          [ -n "$runs" ] || continue
+          IFS=$'\t' read -r n since run <<<"$runs"
+          job=$(with_timeout 30 gh api "repos/$gh_repo/actions/runs/$run/jobs" --jq '[.jobs[] | select(.conclusion != "success")][0].id // empty' 2>/dev/null)
+          why=""
+          [ -n "$job" ] && why=$(with_timeout 30 gh api "repos/$gh_repo/check-runs/$job/annotations" \
+            --jq '[.[] | select(.annotation_level == "failure") | .message | gsub("\\s+"; " ")][0] // empty' 2>/dev/null)
+          failing+="    $wf: $n run(s) in a row since $since${why:+: ${why:0:200}}"$'\n'
+        done <<<"$wfs"
+        if [ -n "$failing" ]; then
+          echo "  ⚠ GitHub Actions FAILING on $def ($gh_repo): in the brief, one line"
+          printf '%s' "$failing"
+        fi
+      fi
+    fi
+
     # Open issues by status label (each issue has exactly one "Status: x" and one "Type: x" label; the old
     # "status::x" / "type::x" names still count). An issue with a
     # missing or double label is listed under NEEDS A LABEL, never guessed into a status. Closed issues are done.

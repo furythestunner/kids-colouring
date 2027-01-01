@@ -36,6 +36,13 @@ open that already shipped, "done" items whose code changed since).
    - **Background work named in "Next"** → the background section. If it finished, read the last lines of its log
      and note the outcome: done, failed, timed out. Analyze results only once the user picks that task.
    - **Failing CI** (`CI RED`) → `gh pr checks <n> -R <owner/repo>` for the failing job.
+   - **⚠ GitHub Actions FAILING** → one brief line: which jobs, since when, and GitHub's reason. A billing or
+     spending limit reason is a 🟡 step for the user (github.com/settings/billing); until it is fixed, a red check
+     there never ran and says nothing about the code.
+   - **Scheduled Claude runs** (cloud session with a `list_triggers` tool, claude-code-remote; load it if it is
+     deferred): call it once with `enabled: true`, `recurring: true`, `all_in_account: true`. A task whose `last_run`
+     status is FAILED gets one brief line: its name, the date and the reason in plain words (usage limit, ...).
+     Nothing failed, or no such tool: no line.
    - **Today's date and time** against deadlines (expiries, scheduled jobs, events). Anything due within a day goes
      first.
    - Before proposing an issue, re-confirm it in the code: is it still broken or missing? If it is done already,
@@ -61,6 +68,7 @@ open that already shipped, "done" items whose code changed since).
    end of the reply meant scrolling up, and a long brief went unread. One short sentence per line, no explanations;
    details come when the user asks.
    - **Wrong or due**, one line each, only when there is one: stale facts (what each says; re-check it before use),
+     failing GitHub Actions and failed scheduled runs,
      contradictions between the handoff and the ground truth (first), failing checks, deadlines within a day,
      issues that need a label. When there is none: "Nothing wrong or due."
    - **Claude next:** the handoff's Next items, a few words each, on one line; "nothing" when empty. Never a 🟡.

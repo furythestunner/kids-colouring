@@ -17,7 +17,9 @@ case " \$* " in
   *) cat "$tmp/reply" 2>/dev/null ;;
 esac
 EOF
-chmod +x "$tmp/bin/gh"
+# wake.sh waits 10 s between two reads: a short sleep here keeps this test at seconds instead of 45 s.
+printf '#!/bin/bash\nexec "%s" 0.2\n' "$(command -v sleep)" >"$tmp/bin/sleep"
+chmod +x "$tmp/bin/gh" "$tmp/bin/sleep"
 trap 'rm -rf "$tmp"' EXIT
 export PATH=$tmp/bin:$PATH
 n=0
@@ -64,9 +66,9 @@ tr=$(transcript 'The pull request is open and the checks pass.')
 t allow 0 'plain reply' true o/r#12 "{\"hook_event_name\":\"Stop\",\"session_id\":\"s4\",\"transcript_path\":\"$tr\"}"
 t allow 0 'stop hook already active' true o/r#12 "{\"hook_event_name\":\"Stop\",\"session_id\":\"s5\",\"stop_hook_active\":true,\"transcript_path\":\"$tr\"}"
 
-# wake.sh: exit codes (the poll waits 10 s, so only the quick paths and one "up").
+# wake.sh: exit codes.
 w() { # <expect exit> <name> <issue>
-  WAKE_PC_ISSUE=$3 bash "$wake" 15 >/dev/null; local c=$?
+  WAKE_PC_ISSUE=$3 bash "$wake" 2 >/dev/null; local c=$?
   if [ "$c" = "$1" ]; then echo "ok    wake.sh exit $1: $2"; else echo "FAIL  wake.sh expected exit $1, got $c: $2"; fail=1; fi
 }
 w 2 'no issue' ''

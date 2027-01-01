@@ -135,4 +135,22 @@ g reset --hard HEAD~1; g merge --no-commit main; echo changed >"$repo/src/main2.
 m block "$MERGED" 'git add src/main2.js && git commit --no-edit && git push'
 m block "$MERGED" 'git commit -a --no-edit && git push'
 g merge --abort
+# gh api opens the pull request in the same command (the cloud form of gh pr create); reading the list does not.
+g reset --hard HEAD  # the merge above cannot abort over a changed file
+echo n >"$repo/src/new-work.js"; g add -A; g commit -m new-work
+m allow "$MERGED" 'git push && gh api repos/o/r/pulls -f title=x -f head=app-test -f base=main'
+m allow "$MERGED" 'git push && gh api repos/o/r/pulls -f title=x -f head=app-test-xlsx -f base=main'
+m allow "$MERGED" $'git push && gh api --method POST \\\n  repos/o/r/pulls \\\n  -f title=x'
+m block "$MERGED" 'git push && gh api repos/o/r/pulls'
+m block "$MERGED" 'git push && gh api -X GET repos/o/r/pulls -f state=open'
+g reset --hard HEAD~1
+# A check over the time limit: the push is allowed, but Claude is told that it went out unchecked.
+slowrepo=$tmp/slow; mkdir -p "$slowrepo/.claude"; git init -q "$slowrepo"
+echo 'CHECK="sleep 3; exit 1"' >"$slowrepo/.claude/ground-truth.conf"
+out=$(printf '{"tool_name":"Bash","cwd":"%s","tool_input":{"command":"git push origin x"}}' "$slowrepo" | PUSH_CHECK_LIMIT=300 node "$hook")
+case $out in
+  *'"deny"'*) echo "FAIL  slow check: blocked"; fail=1 ;;
+  *'NOT checked'*) echo "ok    slow check: allowed, says it is not checked" ;;
+  *) echo "FAIL  slow check: silent ($out)"; fail=1 ;;
+esac
 exit $fail

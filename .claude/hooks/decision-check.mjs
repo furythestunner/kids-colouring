@@ -46,7 +46,8 @@ const TRACKERS = isMaster ? /(questions\.md|BACKLOG\.md|CLAUDE\.md|README\.md|le
   : /(questions\.md|BACKLOG\.md|CLAUDE\.md|lessons\.md|\.claude\/rules\/)/;
 // A shell command counts only when it writes (a redirect, sed -i, tee, git add or commit), not when it reads a tracker.
 const WRITES = />|\bsed\s+-i|\btee\b|\bgit\s+(add|commit)\b/;
-const NEW_ISSUE = /\bgh\s+issue\s+create\b/;
+// gh issue create, or gh api with fields on repos/<owner>/<repo>/issues (the only way in a cloud session).
+const NEW_ISSUE = /\bgh\s+issue\s+create\b|\bgh\s+api\b(?=[\s\S]*\s(?:-f|-F|--field|--raw-field|--input)[=\s])[\s\S]*\brepos\/[^/\s"']+\/[^/\s"']+\/issues["']?(?=\s|$)/;
 
 const toolUses = turn.flatMap(e => e.type === 'assistant' ? blocks(e).filter(b => b.type === 'tool_use') : []);
 const asked = toolUses.some(b => b.name === 'AskUserQuestion');

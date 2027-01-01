@@ -36,6 +36,9 @@ t block 'From now on the brief is in Hungarian.' Bash '{"command":"cat questions
 t allow 'From now on the brief is in Hungarian.' Bash '{"command":"echo x >> questions.md"}'
 t allow 'From now on the brief is in Hungarian.' mcp__github__issue_write '{"method":"create"}'
 t allow 'From now on the brief is in Hungarian.' Bash '{"command":"gh issue create -t x"}'
+t allow 'From now on the brief is in Hungarian.' Bash '{"command":"gh api repos/o/r/issues -f title=x"}'
+t block 'From now on the brief is in Hungarian.' Bash '{"command":"gh api repos/o/r/issues"}'
+t block 'From now on the brief is in Hungarian.' Bash '{"command":"gh api repos/o/r/issues/12/comments -f body=x"}'
 t allow 'From now on the brief is in Hungarian.' '' '' true
 raw() { # <block|allow> <case name>; reads the transcript lines from stdin (raw entries, not t())
   local f="$tmp/raw.jsonl" out got

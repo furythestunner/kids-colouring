@@ -86,5 +86,14 @@ c allow 'zárd le a 12-t' Bash '{"command":"gh issue close 12"}'
 c block 'close 112' Bash '{"command":"gh issue close 12"}'
 c block 'close 123' Bash '{"command":"gh issue close 12"}'
 c block "don't close 12" Bash '{"command":"gh issue close 12"}'
+# gh api: how a cloud session opens an issue (gh issue create needs GraphQL, which is blocked there).
+c block 'do it' Bash '{"command":"gh api repos/o/r/issues -f title=x -f body=y"}'
+c block 'do it' Bash '{"command":"gh api -X POST repos/o/r/issues -f title=x -f \"labels[]=Type: Bug\""}'
+c allow 'do it' Bash '{"command":"gh api repos/o/r/issues -f title=x -f \"labels[]=Type: Bug\" -f \"labels[]=Status: Backlog\""}'
+c allow 'do it' Bash '{"command":"gh api repos/o/r/issues -f title=x -f body=\"$(cat <<E\nthe \"Save & close\" button\nE\n)\" -f \"labels[]=Status: Backlog\""}'
+c allow 'do it' Bash '{"command":"gh api repos/o/r/issues"}'
+c allow 'do it' Bash '{"command":"gh api -X GET repos/o/r/issues -f state=open"}'
+c allow 'do it' Bash '{"command":"gh api repos/o/r/issues/12/comments -f body=hello"}'
+c allow 'do it' Bash '{"command":"gh api repos/o/r/issues/12/comments -f \\"body=see gh api repos/o/r/issues -f x=1\\""}'
 rm -f "$tr"
 exit $fail
